@@ -10,7 +10,7 @@ import { defineConfig } from "vite";
 const docsAssets = fileURLToPath(new URL("../docs/.output/public", import.meta.url));
 
 export default defineConfig({
-  resolve: { tsconfigPaths: true },
+  resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom"] },
   server: {
     proxy: {
       [`^${docsBase}(?:/|$)`]: { target: `http://127.0.0.1:${docsPort}`, ws: true },
