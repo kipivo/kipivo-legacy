@@ -41,7 +41,9 @@ export function SocialSignIn({
         if (Array.isArray(providers))
           setProviders(providers.filter((value) => value === "google" || value === "github"));
       })
-      .catch(() => {});
+      .catch(() => {
+        // Keep provider buttons hidden if discovery fails so the password form stays usable.
+      });
     return () => abort.abort();
   }, []);
 

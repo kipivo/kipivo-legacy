@@ -1,6 +1,5 @@
-import { createEmailRepository } from "@kipivo/db/email";
 import { sessionCookiePrefix } from "@kipivo/auth/env";
-import { createAuth } from "@kipivo/auth/factory";
+import { createAuthRuntime } from "@kipivo/auth/runtime";
 import { createRequestIdentity } from "@kipivo/auth/session";
 import { createCache } from "@kipivo/cache/factory";
 import { createAccessService, createCurrentAccountQuery } from "@kipivo/core/access";
@@ -22,12 +21,20 @@ async function closeResources(closers: readonly CloseResource[]) {
 export async function createRuntime(config: ResourceConfig) {
   const { databaseUrl, redisUrl, auth: authSettings, storage: storageConfig } = config;
   const closers: CloseResource[] = [];
+  let closeAuth: CloseResource | undefined;
   let closing: Promise<void> | undefined;
   const close = () => (closing ??= closeResources(closers));
 
   try {
     const database = databaseUrl ? createDatabase(databaseUrl) : null;
-    if (database) closers.push(() => database.close());
+    if (database)
+      closers.push(async () => {
+        try {
+          await closeAuth?.();
+        } finally {
+          await database.close();
+        }
+      });
 
     const cache = redisUrl ? createCache(redisUrl) : null;
     if (cache) closers.push(() => cache.close());
@@ -40,7 +47,9 @@ export async function createRuntime(config: ResourceConfig) {
       trustProxy: config.trustProxy,
     };
     if (database && databaseUrl && authSettings) {
-      const auth = createAuth({ database: database.db, ...authSettings });
+      const authRuntime = createAuthRuntime(database, authSettings);
+      const { auth, email } = authRuntime;
+      closeAuth = authRuntime.close;
       const { repositories } = database;
       await repositories.setup.initialize();
       const accounts = createAccessService(repositories.accounts);
@@ -55,7 +64,7 @@ export async function createRuntime(config: ResourceConfig) {
         accounts,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,
-        email: createEmailRepository(database.db, authSettings.secret),
+        email,
         setup: {
           isOpen: cachedInstallStatus(
             repositories.setup.isOpen,

@@ -1,13 +1,11 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
-import { createSetupRepository } from "@kipivo/db/setup";
+import type { EmailMessage } from "@kipivo/email/factory";
 import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { emailOTP } from "better-auth/plugins/email-otp";
-import { createEmailSender } from "@kipivo/email/factory";
-import { createEmailRepository } from "@kipivo/db/email";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
@@ -24,20 +22,18 @@ const mailPaths = new Set([
 export function createAuth(
   options: Omit<AuthSettings, "socialProviders" | "trustedOrigins"> & {
     database: Database;
+    isSetupOpen(): Promise<boolean | undefined>;
+    emailEnabled(): Promise<boolean>;
+    enqueue(message: EmailMessage): void;
     socialProviders?: AuthSettings["socialProviders"];
     trustedOrigins?: AuthSettings["trustedOrigins"];
   },
 ) {
   validateAuthSecret(options.secret);
   const trustedOrigins = options.trustedOrigins ?? [new URL(options.baseURL).origin];
-  const setup = createSetupRepository(options.database);
-  const mail = createEmailRepository(options.database, options.secret);
-  const send = createEmailSender(mail.delivery);
-  // Do not tie response timing or success to whether a particular mailbox exists.
+  // Auth responses must not wait for delivery to a particular mailbox.
   const deliver = (to: string, subject: string, text: string) => {
-    void send({ to, subject, text }).catch(() =>
-      console.error("Authentication email delivery failed."),
-    );
+    options.enqueue({ to, subject, text });
     return Promise.resolve();
   };
   return betterAuth({
@@ -62,7 +58,7 @@ export function createAuth(
         id: "kipivo-auth-methods",
         endpoints: {
           emailMethods: createAuthEndpoint("/email-methods", { method: "GET" }, async (ctx) =>
-            ctx.json({ enabled: await mail.enabled() }),
+            ctx.json({ enabled: await options.emailEnabled() }),
           ),
           socialMethods: createAuthEndpoint("/social-methods", { method: "GET" }, async (ctx) =>
             ctx.json({ providers: Object.keys(options.socialProviders ?? {}) }),
@@ -114,7 +110,7 @@ export function createAuth(
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path && mailPaths.has(ctx.path) && !(await mail.enabled()))
+        if (ctx.path && mailPaths.has(ctx.path) && !(await options.emailEnabled()))
           throw new APIError("SERVICE_UNAVAILABLE", { message: "Email delivery is disabled." });
         if (ctx.path === "/email-otp/send-verification-otp" && ctx.body?.type !== "sign-in")
           throw new APIError("BAD_REQUEST");
@@ -124,7 +120,7 @@ export function createAuth(
           ctx.path !== "/callback/:id"
         )
           return;
-        const open = await setup.isOpen();
+        const open = await options.isSetupOpen();
         if (open === undefined) throw new APIError("SERVICE_UNAVAILABLE");
         if (open)
           throw new APIError("CONFLICT", {

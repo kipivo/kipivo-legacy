@@ -12,7 +12,7 @@ const factories = vi.hoisted(() => ({
 }));
 
 vi.mock("../app", { spy: true });
-vi.mock("@kipivo/auth/factory", () => ({ createAuth: factories.auth }));
+vi.mock("@kipivo/auth/runtime", () => ({ createAuthRuntime: factories.auth }));
 vi.mock("@kipivo/cache/factory", () => ({ createCache: factories.cache }));
 vi.mock("@kipivo/db/factory", () => ({ createDatabase: factories.database }));
 vi.mock("@kipivo/storage/factory", () => ({ createObjectStorage: factories.storage }));
@@ -34,6 +34,7 @@ async function createConfiguredRuntime(overrides: RuntimeEnv = {}) {
   return createRuntime(resolveResourceConfig(env));
 }
 
+const closeAuth = vi.fn();
 const closeDatabase = vi.fn();
 const closeCache = vi.fn();
 const disposeStorage = vi.fn();
@@ -43,11 +44,11 @@ beforeEach(() => {
   vi.resetAllMocks();
   factories.database.mockReturnValue({
     db,
-    repositories: { accounts: {}, setup: { initialize: vi.fn() } },
+    repositories: { accounts: {}, setup: { initialize: vi.fn(), isOpen: vi.fn() } },
     ready: vi.fn(),
     close: closeDatabase,
   });
-  factories.auth.mockReturnValue({});
+  factories.auth.mockReturnValue({ auth: {}, email: {}, close: closeAuth });
   factories.cache.mockReturnValue({ close: closeCache });
   factories.storage.mockReturnValue({ dispose: disposeStorage });
 });
@@ -117,8 +118,7 @@ describe("API resource lifecycle", () => {
     });
     try {
       expect(factories.database).toHaveBeenCalledWith(configuredEnv.DATABASE_URL);
-      expect(factories.auth).toHaveBeenCalledWith({
-        database: db,
+      expect(factories.auth).toHaveBeenCalledWith(factories.database.mock.results[0].value, {
         baseURL: "https://app.example",
         secret: configuredEnv.AUTH_SECRET,
         trustedOrigins: ["https://app.example", "https://www.app.example"],
@@ -164,7 +164,11 @@ describe("API resource lifecycle", () => {
     for (const value of cookies) responseHeaders.append("Set-Cookie", value);
     const getSession = vi.fn(async () => ({ headers: responseHeaders, response: null }));
     const handler = vi.fn();
-    factories.auth.mockReturnValue({ api: { getSession }, handler });
+    factories.auth.mockReturnValue({
+      auth: { api: { getSession }, handler },
+      email: {},
+      close: closeAuth,
+    });
     const runtime = await createConfiguredRuntime();
     try {
       const request = new Request("http://localhost/rpc/auth/session/get", {
@@ -196,6 +200,21 @@ describe("API resource lifecycle", () => {
     expect(closeDatabase).toHaveBeenCalledOnce();
     expect(closeCache).toHaveBeenCalledOnce();
     expect(disposeStorage).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the database available until auth has finished its pending work", async () => {
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    closeAuth.mockReturnValue(pending);
+    const runtime = await createConfiguredRuntime();
+    const closing = runtime.close();
+    await vi.waitFor(() => expect(closeAuth).toHaveBeenCalledOnce());
+    expect(closeDatabase).not.toHaveBeenCalled();
+    finish();
+    await closing;
+    expect(closeDatabase).toHaveBeenCalledOnce();
   });
 
   it("shares one shutdown across concurrent calls", async () => {

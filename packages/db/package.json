@@ -10,7 +10,7 @@
     "./migrate": "./src/migrate.ts",
     "./schema": "./src/schema.ts",
     "./setup": "./src/setup.ts",
-    "./email": "./src/config.ts"
+    "./email": "./src/email.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",

@@ -1,46 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
-import { readTasks, type Task } from "./tasks";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Task } from "./tasks";
+import { createBoardStore } from "./store";
 
 // The parent remounts this hook on identity changes, so one account never sees another board.
 export function useBoard(scope: string) {
-  const key = `kipivo.workbench.v1:${scope}`;
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [ready, setReady] = useState(false);
-  const [warning, setWarning] = useState("");
-  const [invalid, setInvalid] = useState(false);
+  const store = useMemo(() => createBoardStore(scope), [scope]);
+  const [board, setBoard] = useState<ReturnType<typeof store.load> | null>(null);
+  const [error, setError] = useState("");
   const load = useCallback(() => {
-    let value: string | null;
-    try {
-      value = localStorage.getItem(key);
-    } catch {
-      setReady(false);
-      setInvalid(false);
-      setWarning("Cannot access browser storage. Check your browser settings and try again.");
-      return;
-    }
-    try {
-      setTasks(readTasks(value));
-      setReady(true);
-      setInvalid(false);
-      setWarning("");
-    } catch {
-      setReady(false);
-      setInvalid(true);
-      setWarning("Saved board data is invalid. Download a copy before starting a new board.");
-    }
-  }, [key]);
+    setBoard(store.load());
+    setError("");
+  }, [store]);
   useEffect(() => {
     function sync(event: StorageEvent) {
-      if (event.key === null || event.key === key) load();
+      if (event.key === null || event.key === store.key) load();
     }
     load();
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [key, load]);
+  }, [store, load]);
 
   function download() {
     try {
-      const value = localStorage.getItem(key) ?? "[]";
+      const value = store.raw() ?? "[]";
       const url = URL.createObjectURL(new Blob([value], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
@@ -48,36 +30,45 @@ export function useBoard(scope: string) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch {
-      setWarning("Could not download saved data. Check your browser settings and try again.");
+      setError("Could not download saved data. Check your browser settings and try again.");
     }
   }
 
   function reset() {
     try {
-      const value = localStorage.getItem(key);
-      try {
-        // Another tab may have repaired the board since the confirmation opened.
-        readTasks(value);
-      } catch {
-        if (value !== null) localStorage.setItem(`${key}:backup:${crypto.randomUUID()}`, value);
-        localStorage.setItem(key, "[]");
-      }
+      store.reset();
       load();
     } catch {
-      setWarning("Could not start a new board. Check available browser storage and try again.");
+      setError("Could not start a new board. Check available browser storage and try again.");
     }
   }
   function change(update: (current: Task[]) => Task[]) {
     try {
-      const next = update(readTasks(localStorage.getItem(key)));
-      localStorage.setItem(key, JSON.stringify(next));
-      setTasks(next);
-      setWarning("");
+      setBoard({ status: "ready", tasks: store.change(update) });
+      setError("");
       return true;
     } catch {
-      setWarning("Changes were not saved. Check available browser storage and try again.");
+      setError("Changes were not saved. Check available browser storage and try again.");
       return false;
     }
   }
-  return { tasks, ready, warning, invalid, change, retry: load, download, reset };
+  const invalid = board?.status === "invalid";
+  const warning =
+    error ||
+    (invalid
+      ? "Saved board data is invalid. Download a copy before starting a new board."
+      : board?.status === "unavailable"
+        ? "Cannot access browser storage. Check your browser settings and try again."
+        : "");
+  const ready = board?.status === "ready";
+  return {
+    tasks: ready ? board.tasks : [],
+    ready,
+    warning,
+    invalid,
+    change,
+    retry: load,
+    download,
+    reset,
+  };
 }

@@ -4,7 +4,7 @@
 
 Email/password authentication uses database-backed sessions. Passwords require at least 12 characters. Better Auth checks request origins and writes HttpOnly cookies, with Secure enabled for HTTPS deployments.
 
-`@kipivo/db` exports `database` from `DATABASE_URL`. `@kipivo/auth` exports `auth` from the authentication environment and uses that same database pool. For standalone use, call `database.close()` at shutdown. Applications that manage their own resources can use `createDatabase` from `@kipivo/db/factory` and `createAuth` from `@kipivo/auth/factory`.
+`@kipivo/db` exports `database` from `DATABASE_URL`. `@kipivo/auth` exports `auth` from the authentication environment and uses that same database pool. For standalone use, await `closeAuth()` from `@kipivo/auth` before `database.close()`. Applications that own their resources can call `createAuthRuntime(database, settings)` from `@kipivo/auth/runtime` and await its `close()` before closing the pool. The sender allows up to 15 seconds for pending mail during graceful shutdown. Pending deliveries live in process memory.
 
 Web forms call Better Auth under `/api/auth`. The Web account provider reads the current session, permissions, and personal settings with `api.auth.session.get`. See [authentication and session reads](api.md#authentication-and-session-reads).
 

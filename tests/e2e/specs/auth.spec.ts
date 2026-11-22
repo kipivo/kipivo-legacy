@@ -92,6 +92,7 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 
 const { database } = await import("@kipivo/db");
 assert.ok(database);
+const { auth, closeAuth } = await import("@kipivo/auth");
 try {
   const leases = await Promise.all(Array.from({ length: 10 }, () => database.db.$client.reserve()));
   try {
@@ -99,7 +100,6 @@ try {
   } finally {
     for (const lease of leases) lease.release();
   }
-  const { auth } = await import("@kipivo/auth");
   assert.ok(auth);
   assert.equal(await database.ready(), true);
   const { configApp,configKey } = await import("@kipivo/db/schema");
@@ -114,6 +114,7 @@ try {
   });
   assert.equal(result.user.email, email);
 } finally {
+  await closeAuth();
   await database.close();
 }`,
     ],

@@ -51,6 +51,17 @@ function create(context: RuleContext): Visitor {
   const core = importer.startsWith("packages/core/src/");
 
   function checkDependency(node: Node, specifier: string) {
+    if (
+      core &&
+      !/\.test\.[cm]?[jt]sx?$/.test(importer) &&
+      /^(?:drizzle-orm|postgres|hono|@orpc\/[^/]+)(?:\/|$)/.test(specifier)
+    ) {
+      context.report({
+        node,
+        message: `Core cannot depend on ${specifier}. Keep database and HTTP adapters in their owning workspaces.`,
+      });
+      return;
+    }
     if (!specifier.startsWith("@kipivo/")) return;
     const workspace = specifier.split("/", 2).join("/");
     const serverOnly = SERVER_PACKAGES.has(workspace) && !SHARED_ENTRIES.has(specifier);

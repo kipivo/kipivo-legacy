@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./errors": "./src/errors.ts",
     "./native": "./src/native/contract.ts",
+    "./runtime": "./src/runtime.ts",
     "./session": "./src/session.ts",
     "./factory": "./src/factory.ts",
     "./env": "./src/env.ts"

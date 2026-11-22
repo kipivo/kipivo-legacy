@@ -1,7 +1,8 @@
-import { envs, resolveAuthSettings } from "@kipivo/auth/env";
-import { createAuth } from "@kipivo/auth/factory";
 import { database } from "@kipivo/db";
+import { envs, resolveAuthSettings } from "./env";
+import { createAuthRuntime } from "./runtime";
 
 const settings = resolveAuthSettings(envs(), database !== null);
-export const auth =
-  settings && database ? createAuth({ database: database.db, ...settings }) : null;
+const runtime = settings && database ? createAuthRuntime(database, settings) : null;
+export const auth = runtime?.auth ?? null;
+export const closeAuth = async () => runtime?.close();

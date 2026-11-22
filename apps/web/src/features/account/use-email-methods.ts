@@ -9,6 +9,7 @@ export function useEmailMethods() {
       .then((response) => response.json())
       .then(({ enabled }) => setEnabled(enabled === true))
       .catch(() => {
+        // Only offer email methods when the server confirms email delivery is enabled.
         if (!abort.signal.aborted) setEnabled(false);
       });
     return () => abort.abort();

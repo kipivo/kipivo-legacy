@@ -13,6 +13,8 @@ Applications assemble their runtime behavior. Shared workspaces expose explicit 
 
 The root Bun catalog pins Hono, Zod, Vite, and Vitest for the workspaces that use them. Each consumer declares `catalog:` in its own manifest so Turbo and the CI planner can follow the dependency graph.
 
+For changes local to a feature, start with the module that owns the behavior and its tests. The workbench store owns browser data, backups and recovery. Its hook owns browser events and UI state. For authentication, the runtime binds the setup check and email operations once for both the API and the standalone entry. Change delivery and shutdown in the email sender. Core use cases depend on domain operations, and the workspace lint rule checks production imports of database and HTTP adapters.
+
 ## Workspace exports
 
 Auth, Cache, DB, and Storage use the same server-side entry points.

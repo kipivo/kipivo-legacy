@@ -14,6 +14,10 @@ type Fixture = { filename: string; code: string; errors?: number };
 const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
   valid: [
     {
+      filename: "packages/core/src/access.test.ts",
+      code: 'import "vitest"; import "hono/testing";',
+    },
+    {
       filename: "apps/web/src/account.ts",
       code: 'import type { ApiClient } from "@kipivo/contract"; export { errorStatus } from "@kipivo/orpc/errors"; import("@kipivo/orpc/client");',
     },
@@ -46,6 +50,11 @@ const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
     },
   ],
   invalid: [
+    {
+      filename: "packages/core/src/access.ts",
+      code: 'import "hono"; export * from "drizzle-orm/pg-core"; import("postgres"); type Router = import("@orpc/server").Router;',
+      errors: 4,
+    },
     { filename: "apps/web/src/page.ts", code: 'import "../../../scripts/ci/plan.ts";', errors: 1 },
     { filename: "apps/web/src/account.tsx", code: 'import "@kipivo/orpc";', errors: 1 },
     { filename: "apps/web/src/api.server.ts", code: 'import "@kipivo/orpc";', errors: 1 },
