@@ -5,7 +5,7 @@ import { EmailForm } from "@/features/account/email-form";
 import { requireInstallation } from "@/features/account/install-status";
 
 export const Route = createFileRoute("/(auth)/magic-link")({
-  staticData: { contentLanguage: "en" },
+  staticData: { lang: "en" },
   beforeLoad: requireInstallation,
   validateSearch: (input) => ({ ...authSearch(input), ...(input.error ? { failed: true } : {}) }),
   head: () => ({ meta: [{ title: "Sign in by email link | Kipivo" }] }),

@@ -1,8 +1,6 @@
-import { authRequest } from "./auth-client";
 import { nativeAuthorization, type NativeAuthorization } from "@kipivo/auth/native";
 import { m } from "@kipivo/i18n/messages";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 
 export type AuthSearch = {
   next?: "/admin" | "/admin/accounts" | "/settings" | "/workbench";
@@ -46,21 +44,6 @@ export function afterSignIn({ next, authorize }: AuthSearch) {
   return authorize
     ? { to: "/authorize" as const, search: authorize }
     : { to: next ?? ("/" as const) };
-}
-
-export function useEmailMethods() {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    const abort = new AbortController();
-    void authRequest("/email-methods", { signal: abort.signal })
-      .then((response) => response.json())
-      .then(({ enabled }) => setEnabled(enabled === true))
-      .catch(() => {
-        if (!abort.signal.aborted) setEnabled(false);
-      });
-    return () => abort.abort();
-  }, []);
-  return enabled;
 }
 
 export function SignInLink({

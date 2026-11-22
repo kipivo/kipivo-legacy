@@ -7,14 +7,14 @@ const meta = {
   title: "Components/Theme Selector",
   component: ThemeSelector,
   tags: ["autodocs"],
-  args: { theme: "dark", onThemeChange: fn() },
+  args: { theme: "dark", onChange: fn() },
 } satisfies Meta<typeof ThemeSelector>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 function ThemeExample() {
   const [theme, setTheme] = useState<ThemePreference>("dark");
-  return <ThemeSelector theme={theme} onThemeChange={setTheme} />;
+  return <ThemeSelector theme={theme} onChange={setTheme} />;
 }
 
 export const Default: Story = {

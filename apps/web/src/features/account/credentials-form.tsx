@@ -83,7 +83,7 @@ export function CredentialFields({ creating, passwordAction }: CredentialOptions
           {passwordAction}
         </div>
         <PasswordInput
-          visibilityLabels={{ show: m.credentialShowPassword(), hide: m.credentialHidePassword() }}
+          labels={{ show: m.credentialShowPassword(), hide: m.credentialHidePassword() }}
           id="account-password"
           name="password"
           autoComplete={creating ? "new-password" : "current-password"}

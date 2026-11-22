@@ -13,7 +13,7 @@ import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
 
 export const Route = createFileRoute("/(auth)/authorize")({
-  staticData: { contentLanguage: "en" },
+  staticData: { lang: "en" },
   beforeLoad: requireInstallation,
   validateSearch: (input: Record<string, unknown>) =>
     nativeAuthorization.safeParse(input).data ?? {},

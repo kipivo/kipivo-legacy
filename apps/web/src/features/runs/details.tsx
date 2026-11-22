@@ -1,7 +1,7 @@
 import type { RunDetail } from "@kipivo/contracts/runs";
 import { TerminalIcon } from "@kipivo/icons";
 import { sectionHeader, workspacePanel } from "@/layout/workspace-styles";
-import { RunPath } from "./run-path";
+import { RunPath } from "./path";
 import { RunStatus } from "./status";
 
 export function RunDetails({ detail }: { detail?: RunDetail }) {

@@ -1,6 +1,6 @@
 import type { RunDetail } from "@kipivo/contracts/runs";
 import { useState } from "react";
-import modules from "./run-modules.svg?no-inline";
+import modules from "./modules.svg?no-inline";
 
 function RouteSegment({ path, active }: { path: string; active: boolean }) {
   return (

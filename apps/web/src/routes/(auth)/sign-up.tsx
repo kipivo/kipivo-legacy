@@ -11,7 +11,7 @@ import { m } from "@kipivo/i18n/messages";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
   beforeLoad: requireInstallation,
-  staticData: { brandPanel: true, languageSwitch: true },
+  staticData: { branded: true, langSwitch: true },
   validateSearch: socialAuthSearch,
   head: () => ({ meta: [{ title: m.signUpDocumentTitle() }] }),
   component: SignUp,

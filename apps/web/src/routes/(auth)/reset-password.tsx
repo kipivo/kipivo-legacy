@@ -19,7 +19,7 @@ import { useAccountSession } from "@/features/account/session";
 
 export const Route = createFileRoute("/(auth)/reset-password")({
   beforeLoad: requireInstallation,
-  staticData: { languageSwitch: true },
+  staticData: { langSwitch: true },
   head: () => ({
     meta: [{ title: m.resetPasswordDocumentTitle() }, { name: "referrer", content: "no-referrer" }],
   }),

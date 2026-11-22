@@ -11,19 +11,13 @@ export type ThemePreference = (typeof themeOptions)[number]["value"];
 
 interface ThemeSelectorProps {
   theme: ThemePreference | undefined;
-  onThemeChange: (theme: ThemePreference, event: ChangeEvent<HTMLInputElement>) => void;
+  onChange: (theme: ThemePreference, event: ChangeEvent<HTMLInputElement>) => void;
   disabled?: boolean;
   labels?: Record<ThemePreference | "label", string>;
   lang?: string;
 }
 
-export function ThemeSelector({
-  theme,
-  onThemeChange,
-  disabled,
-  labels,
-  lang,
-}: ThemeSelectorProps) {
+export function ThemeSelector({ theme, onChange, disabled, labels, lang }: ThemeSelectorProps) {
   const name = useId();
   const selectedIndex = themeOptions.findIndex(({ value }) => value === theme);
 
@@ -52,7 +46,7 @@ export function ThemeSelector({
               name={name}
               value={value}
               checked={theme === value}
-              onChange={(event) => onThemeChange(value, event)}
+              onChange={(event) => onChange(value, event)}
               className="peer absolute inset-0 size-full cursor-pointer opacity-0"
             />
             <span className="pointer-events-none grid size-8 place-items-center rounded-full text-muted-foreground motion-safe:transition-colors group-hover:text-foreground peer-checked:text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ring pointer-coarse:size-11">

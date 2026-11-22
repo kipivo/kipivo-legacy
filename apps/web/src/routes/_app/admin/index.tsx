@@ -6,10 +6,10 @@ import { AdminAccessGate } from "@/features/admin/access-gate";
 
 export const Route = createFileRoute("/_app/admin/")({
   head: () => ({ meta: [{ title: "Administration | Kipivo" }] }),
-  component: AdministrationRoute,
+  component: Admin,
 });
 
-function AdministrationRoute() {
+function Admin() {
   return (
     <OperationPage
       title="Administration"

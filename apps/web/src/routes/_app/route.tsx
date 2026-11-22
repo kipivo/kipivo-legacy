@@ -3,7 +3,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { WorkspaceFrame } from "@/layout/workspace-frame";
 
 export const Route = createFileRoute("/_app")({
-  staticData: { contentLanguage: "en" },
+  staticData: { lang: "en" },
   beforeLoad: requireInstallation,
   component: () => (
     <WorkspaceFrame>

@@ -5,9 +5,10 @@ import { Input } from "@kipivo/ui/components/input";
 import { Field, FieldError, FieldLabel } from "@kipivo/ui/components/field";
 import { Navigate, useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
-import { afterSignIn, type AuthSearch, useEmailMethods } from "./auth-navigation";
+import { afterSignIn, type AuthSearch } from "./auth-navigation";
 import { authErrorStatus, authRequest } from "./auth-client";
 import { useAccountSession } from "./session";
+import { useEmailMethods } from "./use-email-methods";
 
 type Method = "link" | "code" | "reset";
 const errorMessages = {

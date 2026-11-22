@@ -8,9 +8,9 @@ export function getRouter() {
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
-    contentLanguage?: Locale;
-    brandPanel?: boolean;
-    languageSwitch?: boolean;
+    lang?: Locale;
+    branded?: boolean;
+    langSwitch?: boolean;
   }
 
   interface Register {

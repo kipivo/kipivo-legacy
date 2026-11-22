@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openStory } from "./helpers";
+import { openStory } from "./stories";
 
 test("the story catalog renders with unique IDs", async ({ page, request }, testInfo) => {
   test.slow();

@@ -21,36 +21,33 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
     ],
   }),
-  shellComponent: RootDocument,
+  shellComponent: Document,
   notFoundComponent: NotFound,
 });
 
-function useDocumentLanguage(locale: Locale) {
-  const language = useMatches({
+function useLang(locale: Locale) {
+  const lang = useMatches({
     select: (matches) =>
-      matches.reduce<Locale | undefined>(
-        (language, match) => match.staticData.contentLanguage ?? language,
-        undefined,
-      ),
+      matches.reduce<Locale | undefined>((lang, match) => match.staticData.lang ?? lang, undefined),
   });
-  return language ?? locale;
+  return lang ?? locale;
 }
 
 /** Content language can differ from the saved preference on English-only routes. */
-function DocumentLanguage() {
-  const language = useDocumentLanguage(useLocale());
+function LangSync() {
+  const lang = useLang(useLocale());
   useLayoutEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
+    document.documentElement.lang = lang;
+  }, [lang]);
   return null;
 }
 
-function RootDocument({ children }: { children: ReactNode }) {
+function Document({ children }: { children: ReactNode }) {
   const locale = getLocale();
-  const language = useDocumentLanguage(locale);
+  const lang = useLang(locale);
   return (
     <html
-      lang={language}
+      lang={lang}
       className={`${defaultTheme} bg-background font-sans text-foreground has-data-[public-frame]:scrollbar-gutter-stable`}
       suppressHydrationWarning
     >
@@ -62,7 +59,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <TooltipProvider>
             <LocaleProvider initialLocale={locale}>
-              <DocumentLanguage />
+              <LangSync />
               <AccountProvider>{children}</AccountProvider>
             </LocaleProvider>
           </TooltipProvider>

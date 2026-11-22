@@ -1,9 +1,9 @@
 import { MoonIcon, SunIcon } from "@kipivo/icons";
 import { Button } from "./button";
-import { useThemeSelection } from "./theme-provider";
+import { useTheme } from "./theme-provider";
 
 export function ThemeToggle() {
-  const { theme, selectTheme } = useThemeSelection();
+  const { theme, selectTheme } = useTheme();
 
   return (
     <Button

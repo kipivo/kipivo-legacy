@@ -1,4 +1,4 @@
-import { directoryQueryMaxLength } from "@kipivo/admin/directory";
+import { maxQueryLength } from "@kipivo/admin/directory";
 import { Button } from "@kipivo/ui/components/button";
 import { Input } from "@kipivo/ui/components/input";
 import { Label } from "@kipivo/ui/components/label";
@@ -23,7 +23,7 @@ export function DirectorySearch({ onSearch }: { onSearch(query: string): void })
           type="search"
           className="min-w-40 flex-1"
           value={draft}
-          maxLength={directoryQueryMaxLength}
+          maxLength={maxQueryLength}
           onChange={(event) => setDraft(event.target.value)}
         />
         <Button type="submit" variant="outline">

@@ -171,14 +171,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={{ theme, selectTheme }}>{children}</ThemeContext.Provider>;
 }
 
-export function useThemeSelection() {
+export function useTheme() {
   const selection = useContext(ThemeContext);
   if (!selection) throw new Error("Theme selection requires ThemeProvider");
   return selection;
 }
 
 export function ThemeSwitch({ locale }: { locale: Locale }) {
-  const { theme, selectTheme } = useThemeSelection();
+  const { theme, selectTheme } = useTheme();
   return (
     <ThemeSelector
       lang={locale}
@@ -190,7 +190,7 @@ export function ThemeSwitch({ locale }: { locale: Locale }) {
       }}
       disabled={theme === undefined}
       theme={theme}
-      onThemeChange={(value, event) => selectTheme(value, event.currentTarget, event.nativeEvent)}
+      onChange={(value, event) => selectTheme(value, event.currentTarget, event.nativeEvent)}
     />
   );
 }

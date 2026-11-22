@@ -8,18 +8,18 @@ export function PasswordInput({
   id,
   disabled,
   className,
-  visibilityLabels,
+  labels,
   ...props
 }: Omit<ComponentProps<typeof Input>, "type"> & {
-  visibilityLabels?: { show: string; hide: string };
+  labels?: { show: string; hide: string };
 }) {
   const defaultId = useId();
   const inputId = id ?? defaultId;
   const [revealed, setRevealed] = useState(false);
   const VisibilityIcon = revealed ? EyeOffIcon : EyeIcon;
   const actionLabel = revealed
-    ? (visibilityLabels?.hide ?? "Hide password")
-    : (visibilityLabels?.show ?? "Show password");
+    ? (labels?.hide ?? "Hide password")
+    : (labels?.show ?? "Show password");
 
   return (
     <div className="relative">

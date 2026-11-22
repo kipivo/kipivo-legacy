@@ -5,10 +5,11 @@ import { PageTitle } from "@kipivo/ui/blocks/page";
 import { cn } from "@kipivo/ui/lib/utils";
 import { requireInstallation } from "@/features/account/install-status";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { afterSignIn, socialAuthSearch, useEmailMethods } from "@/features/account/auth-navigation";
+import { afterSignIn, socialAuthSearch } from "@/features/account/auth-navigation";
 import { CredentialsForm } from "@/features/account/credentials-form";
 import { useAccountSession } from "@/features/account/session";
 import { SocialSignIn } from "@/features/account/social-sign-in";
+import { useEmailMethods } from "@/features/account/use-email-methods";
 import { m } from "@kipivo/i18n/messages";
 
 const emailMethodLink = cn(
@@ -18,7 +19,7 @@ const emailMethodLink = cn(
 
 export const Route = createFileRoute("/(auth)/sign-in")({
   beforeLoad: requireInstallation,
-  staticData: { brandPanel: true, languageSwitch: true },
+  staticData: { branded: true, langSwitch: true },
   validateSearch: socialAuthSearch,
   head: () => ({ meta: [{ title: m.signInDocumentTitle() }] }),
   component: SignInRoute,

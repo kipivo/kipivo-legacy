@@ -1,7 +1,7 @@
 import { accountId } from "@kipivo/account";
 import { z } from "zod";
 
-export const directoryQueryMaxLength = 128;
+export const maxQueryLength = 128;
 const pageSize = z.int().min(1).max(100);
 
 export const directoryListInput = z.object({
@@ -10,7 +10,7 @@ export const directoryListInput = z.object({
   query: z
     .string()
     .trim()
-    .max(directoryQueryMaxLength)
+    .max(maxQueryLength)
     .refine((text) => !text.includes("\u0000"), "Invalid search text")
     .optional(),
 });

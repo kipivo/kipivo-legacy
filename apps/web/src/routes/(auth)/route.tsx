@@ -9,13 +9,13 @@ import { LanguageSelect } from "@/features/i18n/language-select";
 export const Route = createFileRoute("/(auth)")({ component: AuthLayout });
 
 function AuthLayout() {
-  const brandPanel = useMatches({
-    select: (matches) => matches.at(-1)?.staticData.brandPanel,
+  const branded = useMatches({
+    select: (matches) => matches.at(-1)?.staticData.branded,
   });
-  const languageSwitch = useMatches({
-    select: (matches) => matches.at(-1)?.staticData.languageSwitch,
+  const langSwitch = useMatches({
+    select: (matches) => matches.at(-1)?.staticData.langSwitch,
   });
-  const actions = languageSwitch ? (
+  const actions = langSwitch ? (
     <div className="flex items-center gap-2">
       <LanguageSelect />
       <ThemeSwitch />
@@ -24,7 +24,7 @@ function AuthLayout() {
     <ThemeSwitch />
   );
 
-  if (brandPanel) return <BrandedAuthLayout actions={actions} />;
+  if (branded) return <BrandedLayout actions={actions} />;
 
   return (
     <main className="relative flex min-h-svh flex-col">
@@ -40,7 +40,7 @@ function AuthLayout() {
   );
 }
 
-function BrandedAuthLayout({ actions }: { actions: ReactNode }) {
+function BrandedLayout({ actions }: { actions: ReactNode }) {
   return (
     <main className="flex min-h-svh flex-col bg-[radial-gradient(ellipse_at_65%_0%,color-mix(in_oklab,var(--color-brand-coral)_8%,transparent),transparent_60%)]">
       <div className="flex items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))]">

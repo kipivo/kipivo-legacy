@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { openStory } from "./helpers";
+import { openStory } from "./stories";
 
 // Resolve OKLCH and translucent surfaces through Chromium's sRGB canvas.
 // Paint ancestor surfaces before sampling the foreground, as the browser does.

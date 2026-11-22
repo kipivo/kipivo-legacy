@@ -8,7 +8,7 @@ import { requireInstallation } from "@/features/account/install-status";
 
 export const Route = createFileRoute("/(auth)/forgot-password")({
   beforeLoad: requireInstallation,
-  staticData: { languageSwitch: true },
+  staticData: { langSwitch: true },
   validateSearch: authSearch,
   head: () => ({ meta: [{ title: m.forgotPasswordDocumentTitle() }] }),
   component: Screen,

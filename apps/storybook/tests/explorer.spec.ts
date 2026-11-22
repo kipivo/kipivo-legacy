@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openStory } from "./helpers";
+import { openStory } from "./stories";
 
 test("native Controls edit and reset the example args", async ({ page }, testInfo) => {
   await page.goto(
