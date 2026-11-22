@@ -2,6 +2,7 @@ import { LanguagesIcon } from "@kipivo/icons";
 import { languageNames } from "@kipivo/i18n/languages";
 import { m } from "@kipivo/i18n/messages";
 import { locales, type Locale } from "@kipivo/i18n/runtime";
+import { buttonVariants } from "./button";
 import {
   Select,
   SelectContent,
@@ -39,14 +40,22 @@ export function LanguageSelect({
         onSelect(next);
       }}
     >
-      <SelectTrigger aria-label={m.languageLabel({}, { locale })} className="gap-1 pr-1.5 pl-2">
+      <SelectTrigger
+        aria-label={m.languageLabel({}, { locale })}
+        showIcon={false}
+        className={buttonVariants({
+          variant: "outline",
+          size: "icon",
+          className: "justify-center gap-0 rounded-full p-0",
+        })}
+      >
         <LanguagesIcon
           aria-hidden="true"
           strokeWidth={2}
           className="size-4 text-muted-foreground"
         />
         {/* The chosen language stays available to assistive tech without taking space. */}
-        <SelectValue>
+        <SelectValue className="sr-only">
           <span className="sr-only" lang={value === "auto" ? locale : value}>
             {value === "auto" ? m.languageAuto({}, { locale }) : languageNames[value]}
           </span>
