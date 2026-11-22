@@ -17,6 +17,7 @@ import githubGlyph from "@hugeicons/core-free-icons/GithubIcon";
 import googleGlyph from "@hugeicons/core-free-icons/GoogleIcon";
 import homeGlyph from "@hugeicons/core-free-icons/Home01Icon";
 import menuGlyph from "@hugeicons/core-free-icons/Menu01Icon";
+import languagesGlyph from "@hugeicons/core-free-icons/LanguagesIcon";
 import loginGlyph from "@hugeicons/core-free-icons/Login01Icon";
 import monitorGlyph from "@hugeicons/core-free-icons/MonitorIcon";
 import moonGlyph from "@hugeicons/core-free-icons/Moon02Icon";
@@ -63,6 +64,9 @@ export const GoogleIcon = (props: IconProps) => <HugeiconsIcon {...props} icon={
 export const HomeIcon = (props: IconProps) => <HugeiconsIcon {...props} icon={homeGlyph} />;
 export const BookBookmarkIcon = (props: IconProps) => (
   <HugeiconsIcon {...props} icon={bookBookmarkGlyph} />
+);
+export const LanguagesIcon = (props: IconProps) => (
+  <HugeiconsIcon {...props} icon={languagesGlyph} />
 );
 export const LoginIcon = (props: IconProps) => <HugeiconsIcon {...props} icon={loginGlyph} />;
 export const PanelLeftCloseIcon = (props: IconProps) => (

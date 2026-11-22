@@ -1,6 +1,7 @@
 import type { Locale } from "@kipivo/i18n/runtime";
 
+/** Each language's own name, for selectors that list every locale. */
 export const languageNames = {
-  en: { full: "English", short: "EN" },
-  "zh-CN": { full: "简体中文", short: "简中" },
-} satisfies Record<Locale, { full: string; short: string }>;
+  en: "English",
+  "zh-CN": "简体中文",
+} satisfies Record<Locale, string>;

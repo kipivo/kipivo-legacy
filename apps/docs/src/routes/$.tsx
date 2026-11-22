@@ -1,8 +1,6 @@
 import { setLocalePreference } from "@kipivo/i18n/preference";
-import { languageNames } from "@kipivo/i18n/languages";
-import { m } from "@kipivo/i18n/messages";
-import { locales, type Locale } from "@kipivo/i18n/runtime";
 import { Wordmark } from "@kipivo/ui";
+import { LanguageSelect } from "@kipivo/ui/components/language-select";
 import { ThemeSwitch } from "@kipivo/ui/components/theme-provider";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
@@ -10,14 +8,6 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import mdxComponents from "fumadocs-ui/mdx";
 import { use } from "react";
 import logo from "@assets/logo.svg?no-inline";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@kipivo/ui/components/select";
 import { guidePath, guideUrl } from "../language";
 import { documents, source } from "../content";
 
@@ -47,27 +37,16 @@ function DocsPreferences() {
   const { language, slugs } = Route.useLoaderData();
   return (
     <div className="flex items-center gap-2">
-      <Select<Locale>
+      <LanguageSelect
         value={language}
-        onValueChange={(next) => {
-          if (!next || next === language) return;
+        locale={language}
+        allowAuto={false}
+        onSelect={(next) => {
+          if (next === "auto") return;
           setLocalePreference(next);
           window.location.assign(guideUrl(slugs, next) + window.location.search);
         }}
-      >
-        <SelectTrigger aria-label={m.languageLabel({}, { locale: language })}>
-          <SelectValue>{languageNames[language].full}</SelectValue>
-        </SelectTrigger>
-        <SelectContent align="end" alignItemWithTrigger={false}>
-          <SelectGroup>
-            {locales.map((code) => (
-              <SelectItem key={code} value={code} lang={code}>
-                {languageNames[code].full}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+      />
       <ThemeSwitch locale={language} />
     </div>
   );
