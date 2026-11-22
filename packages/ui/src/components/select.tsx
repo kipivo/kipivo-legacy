@@ -28,12 +28,10 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 function SelectTrigger({
   className,
   size = "default",
-  showIcon = true,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default";
-  showIcon?: boolean;
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -46,16 +44,14 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      {showIcon && (
-        <SelectPrimitive.Icon
-          render={
-            <UnfoldMoreIcon
-              strokeWidth={2}
-              className="pointer-events-none size-4 text-muted-foreground"
-            />
-          }
-        />
-      )}
+      <SelectPrimitive.Icon
+        render={
+          <UnfoldMoreIcon
+            strokeWidth={2}
+            className="pointer-events-none size-4 text-muted-foreground"
+          />
+        }
+      />
     </SelectPrimitive.Trigger>
   );
 }

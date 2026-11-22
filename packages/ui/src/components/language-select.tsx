@@ -1,16 +1,10 @@
+import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { LanguagesIcon } from "@kipivo/icons";
 import { languageNames } from "@kipivo/i18n/languages";
 import { m } from "@kipivo/i18n/messages";
 import { locales, type Locale } from "@kipivo/i18n/runtime";
-import { buttonVariants } from "./button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./select";
+import { Button } from "./button";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectValue } from "./select";
 
 /** A saved choice, or `auto` to follow the browser. */
 export type LanguagePreference = Locale | "auto";
@@ -40,27 +34,24 @@ export function LanguageSelect({
         onSelect(next);
       }}
     >
-      <SelectTrigger
+      <SelectPrimitive.Trigger
         aria-label={m.languageLabel({}, { locale })}
-        showIcon={false}
-        className={buttonVariants({
-          variant: "outline",
-          size: "icon",
-          className: "justify-center gap-0 rounded-full p-0",
-        })}
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-[calc(2.25rem+2px)] rounded-full pointer-coarse:size-[calc(3rem+2px)]"
+          />
+        }
       >
-        <LanguagesIcon
-          aria-hidden="true"
-          strokeWidth={2}
-          className="size-4 text-muted-foreground"
-        />
+        <LanguagesIcon aria-hidden="true" strokeWidth={2} className="text-muted-foreground" />
         {/* The chosen language stays available to assistive tech without taking space. */}
         <SelectValue className="sr-only">
           <span className="sr-only" lang={value === "auto" ? locale : value}>
             {value === "auto" ? m.languageAuto({}, { locale }) : languageNames[value]}
           </span>
         </SelectValue>
-      </SelectTrigger>
+      </SelectPrimitive.Trigger>
       <SelectContent align="end" alignItemWithTrigger={false} className="w-max">
         <SelectGroup>
           {allowAuto && <SelectItem value="auto">{m.languageAuto({}, { locale })}</SelectItem>}
