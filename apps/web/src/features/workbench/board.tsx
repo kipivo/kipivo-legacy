@@ -3,6 +3,7 @@ import { Button } from "@kipivo/ui/components/button";
 import { useRef, useState } from "react";
 import { pageHeader, sectionHeader } from "@/layout/workspace-styles";
 import { QuickAdd } from "./quick-add";
+import { Recovery } from "./recovery";
 import { TaskEditor, type Draft } from "./task-editor";
 import { lanes, type Stage, type Task } from "./tasks";
 import { useBoard } from "./use-board";
@@ -16,7 +17,7 @@ const focusTitle =
   "line-clamp-2 text-[clamp(1.375rem,2vw,1.875rem)] leading-[1.08] font-[555] tracking-[-0.045em] text-balance wrap-anywhere";
 
 export function Board({ scope, description }: { scope: string; description: string }) {
-  const { tasks, ready, warning, change } = useBoard(scope);
+  const { tasks, ready, warning, invalid, change, retry, download, reset } = useBoard(scope);
   const [draft, setDraft] = useState<Draft | null>(null);
   const opener = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -30,7 +31,7 @@ export function Board({ scope, description }: { scope: string; description: stri
     setDraft({ stage, task });
   }
 
-  if (!ready && tasks.length === 0) {
+  if (!ready) {
     return (
       <header className={pageHeader}>
         <div>
@@ -41,6 +42,9 @@ export function Board({ scope, description }: { scope: string; description: stri
           >
             {warning || "Opening your board…"}
           </p>
+          {warning && (
+            <Recovery invalid={invalid} retry={retry} download={download} reset={reset} />
+          )}
         </div>
       </header>
     );

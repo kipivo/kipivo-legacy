@@ -181,6 +181,7 @@ export function ThemeSwitch({ locale }: { locale: Locale }) {
   const { theme, selectTheme } = useThemeSelection();
   return (
     <ThemeSelector
+      lang={locale}
       labels={{
         label: m.themeLabel({}, { locale }),
         light: m.themeLight({}, { locale }),

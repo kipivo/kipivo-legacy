@@ -1,4 +1,5 @@
 import { createRouter } from "@tanstack/react-router";
+import type { Locale } from "@kipivo/i18n/runtime";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -7,6 +8,7 @@ export function getRouter() {
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
+    contentLanguage?: Locale;
     brandPanel?: boolean;
     languageSwitch?: boolean;
   }

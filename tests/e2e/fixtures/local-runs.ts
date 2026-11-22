@@ -23,6 +23,11 @@ interface RunsFixture {
 }
 
 export const test = base.extend<{ runs: RunsFixture }, { localWeb: LocalWebFixture }>({
+  page: async ({ page }, use) => {
+    // This fixture has no API server. Resolve a guest session explicitly instead of relying on an outage.
+    await page.route("**/rpc/auth/session/get", (route) => route.fulfill({ json: { json: null } }));
+    await use(page);
+  },
   localWeb: [
     // eslint-disable-next-line no-empty-pattern -- Playwright parses fixture dependencies from this parameter.
     async ({}, use) => {

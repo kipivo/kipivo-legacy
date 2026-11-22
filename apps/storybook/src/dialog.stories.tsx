@@ -27,6 +27,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const LongContent: Story = {
+  args: {
+    description:
+      "Review the saved data before confirming this change. 请确认账号和相关权限。 ".repeat(16),
+  },
+};
+
 export const Drawer: Story = {
   render: () => (
     <Dialog>

@@ -14,15 +14,23 @@ interface ThemeSelectorProps {
   onThemeChange: (theme: ThemePreference, event: ChangeEvent<HTMLInputElement>) => void;
   disabled?: boolean;
   labels?: Record<ThemePreference | "label", string>;
+  lang?: string;
 }
 
-export function ThemeSelector({ theme, onThemeChange, disabled, labels }: ThemeSelectorProps) {
+export function ThemeSelector({
+  theme,
+  onThemeChange,
+  disabled,
+  labels,
+  lang,
+}: ThemeSelectorProps) {
   const name = useId();
   const selectedIndex = themeOptions.findIndex(({ value }) => value === theme);
 
   return (
     <fieldset
       data-slot="theme-selector"
+      lang={lang}
       className="inline-flex items-center rounded-full border border-border bg-muted/60 p-0.5 disabled:pointer-events-none disabled:opacity-50"
       disabled={disabled}
     >

@@ -1,6 +1,7 @@
 import { defaultTheme, ThemeHead, ThemeProvider } from "@kipivo/ui/components/theme-provider";
 import { TooltipProvider } from "@kipivo/ui/components/tooltip";
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Scripts, useMatches } from "@tanstack/react-router";
+import type { Locale } from "@kipivo/i18n/runtime";
 import { useLayoutEffect, type ReactNode } from "react";
 import { CloudflareAnalytics } from "@/cloudflare-analytics";
 import { AccountProvider } from "@/features/account/session";
@@ -24,20 +25,32 @@ export const Route = createRootRoute({
   notFoundComponent: NotFound,
 });
 
-/** Keep the document language in sync when the locale changes without a reload. */
+function useDocumentLanguage(locale: Locale) {
+  const language = useMatches({
+    select: (matches) =>
+      matches.reduce<Locale | undefined>(
+        (language, match) => match.staticData.contentLanguage ?? language,
+        undefined,
+      ),
+  });
+  return language ?? locale;
+}
+
+/** Content language can differ from the saved preference on English-only routes. */
 function DocumentLanguage() {
-  const locale = useLocale();
+  const language = useDocumentLanguage(useLocale());
   useLayoutEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
+    document.documentElement.lang = language;
+  }, [language]);
   return null;
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
   const locale = getLocale();
+  const language = useDocumentLanguage(locale);
   return (
     <html
-      lang={locale}
+      lang={language}
       className={`${defaultTheme} bg-background font-sans text-foreground has-data-[public-frame]:scrollbar-gutter-stable`}
       suppressHydrationWarning
     >

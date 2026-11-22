@@ -54,24 +54,58 @@ function DialogContent({
   children,
   showCloseButton = true,
   presentation = "center",
+  initialFocus,
+  ref,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
   presentation?: DialogPresentation;
 }) {
+  const popupRef = React.useRef<HTMLDivElement>(null);
+  const setPopupRef = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      popupRef.current = element;
+      if (typeof ref === "function") {
+        const cleanup = ref(element);
+        if (cleanup)
+          return () => {
+            popupRef.current = null;
+            cleanup();
+          };
+      } else if (ref) ref.current = element;
+    },
+    [ref],
+  );
+
   return (
     <DialogPortal>
       <DialogOverlay presentation={presentation} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        ref={setPopupRef}
+        initialFocus={
+          initialFocus ??
+          ((interaction) => {
+            const element = popupRef.current;
+            // Keep long dialog introductions visible instead of jumping to footer actions.
+            if (
+              element &&
+              (interaction === "touch" ||
+                (presentation === "center" && element.scrollHeight > element.clientHeight))
+            ) {
+              return element;
+            }
+            return true;
+          })
+        }
         className={cn(
           "fixed z-50 gap-4 bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none",
           presentation === "drawer" && drawerMotion,
           presentation === "drawer"
             ? "inset-y-0 left-0 flex w-80 max-w-[calc(100%-3rem)] flex-col overflow-y-auto overscroll-contain shadow-xl data-open:slide-in-from-left-full data-closed:slide-out-to-left-full"
-            : "top-1/2 left-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl duration-100 sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            : "top-1/2 left-1/2 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl duration-100 sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           presentation === "detail" &&
-            "max-h-[calc(100dvh-2rem)] overflow-y-auto md:inset-y-0 md:right-0 md:left-auto md:h-dvh md:max-h-none md:w-[28rem] md:max-w-full md:translate-0 md:content-start md:rounded-none md:data-open:animate-none md:data-closed:animate-none",
+            "md:inset-y-0 md:right-0 md:left-auto md:h-dvh md:max-h-none md:w-[28rem] md:max-w-full md:translate-0 md:content-start md:rounded-none md:data-open:animate-none md:data-closed:animate-none",
           className,
         )}
         {...props}

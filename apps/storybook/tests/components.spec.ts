@@ -107,6 +107,30 @@ test("dialog restores focus after Escape and Cancel", async ({ page }, testInfo)
   await expect(trigger).toBeFocused();
 });
 
+test("long centered dialogs fit short viewports and keep actions reachable", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await openStory(page, "components-dialog--long-content", testInfo.project.name);
+  const trigger = page.locator("#storybook-root").getByRole("button", { name: "Delete run" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Delete this run?" });
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await dialog.boundingBox();
+      return Boolean(box && box.y >= 15 && box.y + box.height <= 305);
+    })
+    .toBe(true);
+  await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeInViewport();
+  const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+  await cancel.scrollIntoViewIfNeeded();
+  await expect(cancel).toBeInViewport();
+  await cancel.click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test("menu supports keyboard navigation and disabled actions", async ({ page }, testInfo) => {
   await openStory(page, "components-dropdown-menu--default", testInfo.project.name);
   const preview = page.locator("#storybook-root");

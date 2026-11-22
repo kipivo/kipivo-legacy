@@ -5,6 +5,7 @@ import { EmailForm } from "@/features/account/email-form";
 import { requireInstallation } from "@/features/account/install-status";
 
 export const Route = createFileRoute("/(auth)/email-code")({
+  staticData: { contentLanguage: "en" },
   beforeLoad: requireInstallation,
   validateSearch: authSearch,
   head: () => ({ meta: [{ title: "Sign in with a code | Kipivo" }] }),
