@@ -29,6 +29,7 @@ export function TaskEditor({
   returnFocus: RefObject<HTMLElement | null>;
 }) {
   const [title, setTitle] = useState(draft.task?.title ?? "");
+  const [titleInvalid, setTitleInvalid] = useState(false);
   const [note, setNote] = useState(draft.task?.note ?? "");
   const [stage, setStage] = useState(draft.stage);
   const [confirm, setConfirm] = useState(false);
@@ -57,10 +58,6 @@ export function TaskEditor({
           className="grid gap-4 md:min-h-0 md:grid-rows-[minmax(0,1fr)_auto] md:gap-0"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!title.trim()) {
-              setError("Enter a task title.");
-              return;
-            }
             if (
               save({
                 id: draft.task?.id ?? crypto.randomUUID(),
@@ -81,9 +78,21 @@ export function TaskEditor({
                 required
                 maxLength={140}
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                pattern="[\s\S]*\S[\s\S]*"
+                aria-invalid={titleInvalid || undefined}
+                aria-describedby={titleInvalid ? "task-title-error" : undefined}
+                onInvalid={() => setTitleInvalid(true)}
+                onChange={(event) => {
+                  setTitle(event.currentTarget.value);
+                  if (event.currentTarget.validity.valid) setTitleInvalid(false);
+                }}
                 placeholder="What needs to happen?"
               />
+              {titleInvalid && (
+                <p id="task-title-error" className="text-sm text-destructive">
+                  Enter a task title.
+                </p>
+              )}
             </div>
             <div className="grid gap-2">
               <Label htmlFor="task-notes">

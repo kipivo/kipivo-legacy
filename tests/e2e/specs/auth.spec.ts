@@ -1236,12 +1236,18 @@ test.describe("password authentication language", () => {
     await page.getByLabel("密码", { exact: true }).fill(password);
     await page.getByRole("button", { name: "显示密码" }).click();
     await page.getByRole("button", { name: "创建账号", exact: true }).click();
-    await expect(page.getByRole("alert")).toHaveText("请输入姓名。");
+    await expect(page.getByLabel("姓名", { exact: true })).toHaveAccessibleDescription(
+      "请输入姓名。",
+    );
+    await expect(page.getByText("请输入姓名。", { exact: true })).toBeVisible();
 
     await page.getByRole("combobox", { name: "语言" }).click();
     await page.getByRole("option", { name: "English", exact: true }).click();
     await expect(page).toHaveTitle("Create an account | Kipivo");
-    await expect(page.getByRole("alert")).toHaveText("Enter your name.");
+    await expect(page.getByLabel("Name", { exact: true })).toHaveAccessibleDescription(
+      "Enter your name.",
+    );
+    await expect(page.getByText("Enter your name.", { exact: true })).toBeVisible();
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue("   ");
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue(email);
     await expect(page.getByLabel("Password", { exact: true })).toHaveValue(password);
@@ -1491,4 +1497,52 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   const cookies = await context.cookies(origin);
   expect(cookies.find((c) => c.name === "locale")?.value).toBe("zh-CN");
   expect(cookies.find((c) => c.name === "locale-auto")).toBeUndefined();
+});
+
+test("sign-in keeps keyboard focus while a rejected request is pending and after it fails", async ({
+  page,
+}) => {
+  let reject!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    reject = resolve;
+  });
+  let attempts = 0;
+  await page.route("**/api/auth/sign-in/email", async (route) => {
+    attempts++;
+    await pending;
+    await route.fulfill({ status: 401, json: { message: "Invalid credentials" } });
+  });
+  await page.goto(`${origin}/sign-in`);
+  await page.getByLabel("Email", { exact: true }).fill("keyboard@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("keyboard-password");
+  const submit = page.locator('form button[type="submit"]');
+  await expect(submit).toBeEnabled();
+  try {
+    await submit.press("Enter");
+    await expect.poll(() => attempts).toBe(1);
+    await expect(submit).toBeFocused();
+    await page.keyboard.press("Enter");
+  } finally {
+    reject();
+  }
+  await expect(page.getByRole("alert")).toContainText("The email or password is incorrect.");
+  await expect(submit).toBeEnabled();
+  await expect(submit).toBeFocused();
+  expect(attempts).toBe(1);
+});
+
+test("sign-up focuses a blank name and clears its error when corrected", async ({ page }) => {
+  await page.goto(`${origin}/sign-up`);
+  const name = page.getByLabel("Name", { exact: true });
+  await name.fill("   ");
+  await page.getByLabel("Email", { exact: true }).fill("keyboard@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("keyboard-password");
+  const submit = page.getByRole("button", { name: "Create account", exact: true });
+  await expect(submit).toBeEnabled();
+  await submit.press("Enter");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription("Enter your name.");
+  await name.fill("Keyboard User");
+  await expect(name).not.toHaveAttribute("aria-invalid");
+  await expect(page.getByText("Enter your name.")).toHaveCount(0);
 });

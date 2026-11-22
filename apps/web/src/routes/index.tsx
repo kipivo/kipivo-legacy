@@ -34,7 +34,7 @@ function Home() {
   const hero = useRef<HTMLElement>(null);
   return (
     <AppFrame menu={<HomeMenu />} navigation={<HomeNavigation />} actions={<HomeHeaderActions />}>
-      <Page className="py-0 sm:py-0">
+      <Page id="main-content" tabIndex={-1} className="py-0 sm:py-0">
         <section
           ref={hero}
           aria-labelledby="home-title"

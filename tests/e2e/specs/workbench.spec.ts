@@ -251,3 +251,35 @@ for (const { device, viewport, placement } of [
     await expect(task).toBeFocused();
   });
 }
+
+test("task validation and a failed delete preserve keyboard focus", async ({ page, localWeb }) => {
+  await page.goto(`${localWeb.origin}/workbench`);
+  const add = page.getByRole("button", { name: "New task", exact: true });
+  await expect(add).toBeEnabled();
+  await add.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const title = dialog.getByLabel("Title", { exact: true });
+  await title.fill("   ");
+  await dialog.getByRole("button", { name: "Create task" }).press("Enter");
+  await expect(title).toBeFocused();
+  await expect(title).toHaveAccessibleDescription("Enter a task title.");
+  await title.fill("Keep this task");
+  await expect(title).not.toHaveAttribute("aria-invalid");
+  await expect(dialog.getByText("Enter a task title.")).toHaveCount(0);
+  await title.press("Enter");
+  const task = page.getByRole("button", { name: "Keep this task", exact: true });
+  await task.press("Enter");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("kipivo.workbench.v1:"))
+        throw new DOMException("Full", "QuotaExceededError");
+      original.call(this, key, value);
+    };
+  });
+  await dialog.getByRole("button", { name: "Delete task" }).press("Enter");
+  await dialog.getByRole("button", { name: "Confirm delete" }).press("Enter");
+  await expect(dialog.getByRole("alert")).toContainText("Could not delete");
+  await page.keyboard.press("Escape");
+  await expect(task).toBeFocused();
+});

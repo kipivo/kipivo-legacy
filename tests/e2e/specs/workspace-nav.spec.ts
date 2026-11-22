@@ -176,3 +176,13 @@ test("narrow workspace navigation sits at the viewport bottom without horizontal
   await expectCurrentRuns(page);
   await expectSidebar(page);
 });
+
+test("the first tab on the homepage can skip the header", async ({ page, localWeb }) => {
+  await page.goto(localWeb.origin);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("main").getByRole("link", { name: /Open workbench/ })).toBeFocused();
+});

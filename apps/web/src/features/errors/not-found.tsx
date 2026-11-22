@@ -33,7 +33,11 @@ export function NotFound() {
   return (
     <AppFrame>
       <title>404: Page not found | Kipivo</title>
-      <Page className="my-auto flex flex-col items-center text-center">
+      <Page
+        id="main-content"
+        tabIndex={-1}
+        className="my-auto flex flex-col items-center text-center"
+      >
         <OpenCircuit />
         <PageTitle>
           <span className="sr-only">404: </span>Page not found.

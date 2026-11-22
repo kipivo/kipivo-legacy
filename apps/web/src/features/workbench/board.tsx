@@ -264,8 +264,9 @@ export function Board({ scope, description }: { scope: string; description: stri
             return saved;
           }}
           remove={(id) => {
-            opener.current = addButton.current;
-            return change((current) => current.filter((t) => t.id !== id));
+            const removed = change((current) => current.filter((task) => task.id !== id));
+            if (removed) opener.current = addButton.current;
+            return removed;
           }}
         />
       )}

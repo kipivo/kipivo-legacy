@@ -88,6 +88,7 @@
   "homeDocumentTitle": "Kipivo — From spark to done.",
   "homeWorkspace": "Developer workspace",
   "homeIntro": "Plan tasks on your board, run checks in your local checkout, and read the logs when something fails.",
+  "skipToContent": "Skip to content",
   "homeOpenWorkbench": "Open workbench",
   "homeCreateAccount": "Create an account",
   "homeExploreRun": "Explore a sample run",
