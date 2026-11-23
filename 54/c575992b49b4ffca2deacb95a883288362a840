@@ -1,0 +1,29 @@
+apps/web/src/server.ts
+  s_8fb31bd7f745ca::t_5d5bdc59818e9c 18,24
+tests/e2e/specs/auth.spec.ts
+  s_8fb31bd7f745ca::t_d304ffe8306a19 2,1374-1390,1394-1395,1399,1409
+.railway/gateway/smoke/upstreams.mjs
+  s_8fb31bd7f745ca::t_5d5bdc59818e9c 27
+.railway/gateway/Caddyfile
+  s_8fb31bd7f745ca::t_5d5bdc59818e9c 30
+.railway/gateway/smoke/test.mjs
+  s_8fb31bd7f745ca::t_5d5bdc59818e9c 106,116
+scripts/smoke/web.ts
+  s_8fb31bd7f745ca::t_c7ee23c6981e5f 39-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "54c575992b49b4ffca2deacb95a883288362a840",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
