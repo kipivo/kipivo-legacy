@@ -1,0 +1,36 @@
+apps/docs/src/routes/$.tsx
+  s_8fb31bd7f745ca::t_44664d238e3a5a 14,35-43,45-48
+  s_8fb31bd7f745ca::t_d304ffe8306a19 49
+apps/docs/src/routes/{$}[.]md/route.ts
+  s_8fb31bd7f745ca::t_c7ee23c6981e5f 2,8-11,13,16
+  s_8fb31bd7f745ca::t_ed1404427bce92 4,12,14-15,24,28,30
+  s_8fb31bd7f745ca::t_44664d238e3a5a 1,3,5-7,17-23,29,31-37
+  s_8fb31bd7f745ca::t_c2ac4c7ac9d1ea 25-27
+apps/docs/src/content.ts
+  s_8fb31bd7f745ca::t_44664d238e3a5a 6-12
+apps/docs/src/language.ts
+  s_8fb31bd7f745ca::t_44664d238e3a5a 22-25
+scripts/smoke/web.ts
+  s_8fb31bd7f745ca::t_fc9cd604be5708 60
+  s_8fb31bd7f745ca::t_c7ee23c6981e5f 55-59,61
+apps/web/public/llms.txt
+  s_8fb31bd7f745ca::t_44664d238e3a5a 1-25
+scripts/smoke/docs.ts
+  s_8fb31bd7f745ca::t_c7ee23c6981e5f 115-132,134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5ec5a7f00671a38d18b353a946ec192934753e7a",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
