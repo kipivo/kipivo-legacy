@@ -1,0 +1,25 @@
+.github/workflows/ci.yml
+  s_7339603d06303c::t_258e2e59bf5744 33,204-206,236,260-285,289
+scripts/ci/plan.test.ts
+  s_7339603d06303c::t_5729075e46ae0e 134-139,148,160,175,182,198,213-223,250,382-391,399,413,416-420,423-426,429,478,481,508-516,518,606-615,658-668,696,712,714-716,727-728
+scripts/ci/plan.ts
+  s_7339603d06303c::t_6aa5e8f8e4641e 22,79-84,282
+scripts/ci/result.ts
+  s_7339603d06303c::t_adb781cf6b940b 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cdea40ebebecfb4ab48d7f4d193477dd5b378d07",
+  "prompts": {},
+  "sessions": {
+    "s_7339603d06303c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e8ae-62bf-76c1-ada3-8724d7eed8a5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
