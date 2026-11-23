@@ -1,4 +1,5 @@
 import { ThemeHead, ThemeProvider } from "@kipivo/ui/components/theme-provider";
+import { TooltipProvider } from "@kipivo/ui/components/tooltip";
 import { ClientOnly, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { LocaleProvider } from "../features/preferences/locale";
@@ -28,10 +29,12 @@ function Document({ children }: { children: ReactNode }) {
         {/* The packaged HTML contains only the shell until the client resolves its route. */}
         <ClientOnly>
           <ThemeProvider defaultPreference="system">
-            <LocaleProvider>
-              <WindowPreferences />
-              {children}
-            </LocaleProvider>
+            <TooltipProvider>
+              <LocaleProvider>
+                <WindowPreferences />
+                {children}
+              </LocaleProvider>
+            </TooltipProvider>
           </ThemeProvider>
         </ClientOnly>
         <Scripts />

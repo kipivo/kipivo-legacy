@@ -2,6 +2,9 @@
   "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
+    "transit": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/assets/logo.svg", "!src-tauri/**"]
+    },
     "build": {
       "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**"],
       "outputs": ["dist/**", "src/routeTree.gen.ts"]
