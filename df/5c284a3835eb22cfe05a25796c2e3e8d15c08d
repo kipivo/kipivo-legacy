@@ -1,0 +1,23 @@
+scripts/smoke/web.ts
+  s_8fb31bd7f745ca::t_b23d37a5fe8367 18,21
+packages/i18n/messages/en.json
+  s_8fb31bd7f745ca::t_b23d37a5fe8367 87
+packages/i18n/messages/zh-CN.json
+  s_8fb31bd7f745ca::t_b23d37a5fe8367 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "df5c284a3835eb22cfe05a25796c2e3e8d15c08d",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
