@@ -1,0 +1,32 @@
+apps/web/src/features/home/command-line.tsx
+  h_f0766e80fd3864 1-2,10-11,13-19
+apps/web/src/features/home/navigation.tsx
+  h_f0766e80fd3864 37-67,70,74-90
+apps/web/src/features/home/quickstart.tsx
+  h_f0766e80fd3864 13,20,22,36,39-42,71,73,81-92
+apps/web/src/features/home/run-example.tsx
+  h_f0766e80fd3864 3,6,33-34,38,44,47-50,53-58,72-73,75,83,86,94,96-102,108,110-113,115-121,124-131,135-136,146
+apps/web/src/features/home/workspace-guide.tsx
+  h_f0766e80fd3864 2-4,13-14,20,23-26,39-54
+apps/web/src/features/runs/command.tsx
+  h_f0766e80fd3864 2,5,12-13,20-41,51,53-60
+apps/web/src/layout/frame.tsx
+  h_f0766e80fd3864 22-27,29-33,35-44
+apps/web/src/layout/skip-link.tsx
+  h_f0766e80fd3864 5
+apps/web/src/routes/index.tsx
+  h_f0766e80fd3864 48-49,75-79,91,95-100,118-121
+packages/ui/src/styles/globals.css
+  h_f0766e80fd3864 78-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9d7c0198833054c78bbe6ceb5c8c5e3531f65545",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
