@@ -204,6 +204,7 @@
       "name": "@kipivo/admin",
       "dependencies": {
         "@kipivo/account": "workspace:*",
+        "@kipivo/rbac": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {

@@ -6,6 +6,7 @@ import { hasPermission } from "@kipivo/rbac";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "./factory";
+import { recordAdminAudit } from "./audit";
 import { configApp, configKey, user, configUser } from "./schema";
 
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -129,6 +130,10 @@ export function createSettingsRepository(db: Database) {
           .insert(configApp)
           .values({ key, value })
           .onConflictDoUpdate({ target: configApp.key, set: { value } });
+        await recordAdminAudit(tx, id, {
+          action: "settings.directory_saved",
+          pageSize: value.pageSize,
+        });
         return value;
       }),
   };
@@ -168,7 +173,13 @@ export function createEmailRepository(db: Database, secret: string) {
           .insert(configApp)
           .values({ key: allowed.key, value })
           .onConflictDoUpdate({ target: configApp.key, set: { value } });
-        return redactEmailSettings(value);
+        const settings = redactEmailSettings(value);
+        await recordAdminAudit(tx, id, {
+          action: "settings.email_saved",
+          enabled: settings.enabled,
+          hasApiKey: settings.hasApiKey,
+        });
+        return settings;
       }),
   };
 }

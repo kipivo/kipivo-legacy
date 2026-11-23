@@ -62,6 +62,7 @@ export async function createRuntime(config: ResourceConfig) {
       };
       services.procedures = {
         accounts,
+        audit: repositories.audit,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,
         email,

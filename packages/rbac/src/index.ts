@@ -7,6 +7,7 @@ export const permissions = [
   "accounts.read",
   "accounts.roles.update",
   "settings.manage",
+  "audit.read",
 ] as const;
 export type Permission = (typeof permissions)[number];
 

@@ -23,7 +23,13 @@ describe("createAccessService", () => {
     { account: member, permissions: ["account.read"] },
     {
       account: admin,
-      permissions: ["account.read", "accounts.read", "accounts.roles.update", "settings.manage"],
+      permissions: [
+        "account.read",
+        "accounts.read",
+        "accounts.roles.update",
+        "settings.manage",
+        "audit.read",
+      ],
     },
   ])(
     "returns the current account with permissions for $account.role",

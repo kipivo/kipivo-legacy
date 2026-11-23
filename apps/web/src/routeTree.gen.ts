@@ -30,6 +30,8 @@ import { Route as ApiOpenapiDotjsonRouteRouteImport } from './routes/api/openapi
 import { Route as RpcSplatRouteRouteImport } from './routes/rpc/$/route'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppAdminAccountsRouteImport } from './routes/_app/admin/accounts'
+import { Route as AppAdminAuditRouteImport } from './routes/_app/admin/audit'
+import { Route as AppAdminConfigRouteImport } from './routes/_app/admin/config'
 import { Route as ApiAuthSplatRouteRouteImport } from './routes/api/auth/$/route'
 import { Route as ApiV1SplatRouteRouteImport } from './routes/api/v1/$/route'
 import { Route as ApiLocalRunsIndexRouteImport } from './routes/api/local/runs/index'
@@ -138,6 +140,16 @@ const AppAdminAccountsRoute = AppAdminAccountsRouteImport.update({
   path: '/admin/accounts',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppAdminAuditRoute = AppAdminAuditRouteImport.update({
+  id: '/admin/audit',
+  path: '/admin/audit',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppAdminConfigRoute = AppAdminConfigRouteImport.update({
+  id: '/admin/config',
+  path: '/admin/config',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const ApiAuthSplatRouteRoute = ApiAuthSplatRouteRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -180,6 +192,8 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
+  '/admin/audit': typeof AppAdminAuditRoute
+  '/admin/config': typeof AppAdminConfigRoute
   '/admin/': typeof AppAdminIndexRoute
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/api/local/runs/': typeof ApiLocalRunsIndexRoute
@@ -205,6 +219,8 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
+  '/admin/audit': typeof AppAdminAuditRoute
+  '/admin/config': typeof AppAdminConfigRoute
   '/admin': typeof AppAdminIndexRoute
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/api/local/runs': typeof ApiLocalRunsIndexRoute
@@ -233,6 +249,8 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
   '/_app/admin/accounts': typeof AppAdminAccountsRoute
+  '/_app/admin/audit': typeof AppAdminAuditRoute
+  '/_app/admin/config': typeof AppAdminConfigRoute
   '/_app/admin/': typeof AppAdminIndexRoute
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/api/local/runs/': typeof ApiLocalRunsIndexRoute
@@ -260,6 +278,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/v1/$'
     | '/admin/accounts'
+    | '/admin/audit'
+    | '/admin/config'
     | '/admin/'
     | '/api/local/runs/$id'
     | '/api/local/runs/'
@@ -285,6 +305,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/v1/$'
     | '/admin/accounts'
+    | '/admin/audit'
+    | '/admin/config'
     | '/admin'
     | '/api/local/runs/$id'
     | '/api/local/runs'
@@ -312,6 +334,8 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/v1/$'
     | '/_app/admin/accounts'
+    | '/_app/admin/audit'
+    | '/_app/admin/config'
     | '/_app/admin/'
     | '/api/local/runs/$id'
     | '/api/local/runs/'
@@ -480,6 +504,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminAccountsRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/admin/audit': {
+      id: '/_app/admin/audit'
+      path: '/admin/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AppAdminAuditRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/admin/config': {
+      id: '/_app/admin/config'
+      path: '/admin/config'
+      fullPath: '/admin/config'
+      preLoaderRoute: typeof AppAdminConfigRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -543,6 +581,8 @@ interface AppRouteRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppWorkbenchRoute: typeof AppWorkbenchRoute
   AppAdminAccountsRoute: typeof AppAdminAccountsRoute
+  AppAdminAuditRoute: typeof AppAdminAuditRoute
+  AppAdminConfigRoute: typeof AppAdminConfigRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
 }
 
@@ -552,6 +592,8 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppWorkbenchRoute: AppWorkbenchRoute,
   AppAdminAccountsRoute: AppAdminAccountsRoute,
+  AppAdminAuditRoute: AppAdminAuditRoute,
+  AppAdminConfigRoute: AppAdminConfigRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
 }
 

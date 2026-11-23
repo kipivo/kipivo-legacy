@@ -35,3 +35,5 @@ Add a filter such as `select(.status >= 200 and .status < 300)` if you want to c
 `telemetry` contains only a fixed event name: no IDs, settings values, role values, credentials, or other payload data. This is not a guarantee about the full request log. Normal request metadata (such as the request ID or REST path) and the existing `access` audit field for role changes are separate and unchanged. Limit access to raw logs and project only the fields needed for analysis.
 
 Telemetry has the same retention and delivery limits as request logs. It is not stored with the database transaction; a committed write can be missing from logs, and repeated successful requests count separately. Do not use these counts as a complete audit trail or a source of truth for current state.
+
+Use the [administrator audit log](admin.md#audit-log) for the database-backed record of role changes and instance configuration saves.

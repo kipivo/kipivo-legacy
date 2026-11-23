@@ -1,6 +1,8 @@
+import type { AuditEvent } from "@kipivo/admin/audit";
 import { accountRoles, defaultAccountRole } from "@kipivo/rbac";
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
@@ -35,6 +37,17 @@ export const user = pgTable("auth_user", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+export const adminAuditLog = pgTable(
+  "admin_audit_log",
+  {
+    id: bigint("id", { mode: "bigint" }).generatedAlwaysAsIdentity().primaryKey(),
+    createdAt: createdAt(),
+    actorId: text("actor_id").notNull(),
+    event: jsonb("event").$type<AuditEvent>().notNull(),
+  },
+  (t) => [index("admin_audit_log_action_id_idx").on(sql`(${t.event}->>'action')`, t.id)],
+);
 
 export const configKey = pgTable(
   "config_key",

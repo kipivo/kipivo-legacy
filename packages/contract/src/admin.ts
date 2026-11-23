@@ -1,4 +1,5 @@
 import { accountId } from "@kipivo/account";
+import { auditListInput, auditPage } from "@kipivo/admin/audit";
 import { directoryListInput, directorySettings } from "@kipivo/admin/directory";
 import { emailSettings, emailSettingsInput } from "@kipivo/email/settings";
 import { z } from "zod";
@@ -7,6 +8,19 @@ import { sessionRead, trustedWrite } from "./policies";
 import { restRoute } from "./rest";
 
 export const adminContract = {
+  audit: {
+    list: sessionRead
+      .meta(
+        ...restRoute({
+          method: "GET",
+          path: "/admin/audit",
+          summary: "List administrator audit records",
+          description: "Requires audit.read. Pass nextCursor with the same action filter.",
+        }),
+      )
+      .input(auditListInput)
+      .output(auditPage),
+  },
   accounts: {
     list: sessionRead
       .meta(

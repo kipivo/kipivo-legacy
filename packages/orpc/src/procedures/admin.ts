@@ -1,4 +1,4 @@
-import type { AccessService } from "@kipivo/core/access";
+import type { AccessService, AuditAccess } from "@kipivo/core/access";
 import type { EmailSettingsAccess, SettingsAccess } from "@kipivo/core/settings";
 import { readAccountResult } from "./errors";
 import { createSignedIn } from "./builders";
@@ -8,12 +8,19 @@ export function createAdminProcedures(
   accounts: Pick<AccessService, "list" | "changeRole"> | undefined,
   settings: Pick<SettingsAccess, "directory" | "saveDirectory"> | undefined,
   email: EmailSettingsAccess | undefined,
+  audit: AuditAccess | undefined,
 ) {
   const directoryAccounts = createSignedIn(accounts).admin.accounts;
   const directorySettings = createSignedIn(settings).admin.settings.directory;
   const emailSettings = createSignedIn(email).admin.settings.email;
 
   return {
+    audit: {
+      list: createSignedIn(audit).admin.audit.list.handler(
+        async ({ context: { actorId, service }, input, errors }) =>
+          readAccountResult(await service.list(actorId, input), errors),
+      ),
+    },
     accounts: {
       list: directoryAccounts.list.handler(
         async ({ context: { actorId, service }, input, errors }) =>

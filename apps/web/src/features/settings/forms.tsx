@@ -4,20 +4,21 @@ import { Input } from "@kipivo/ui/components/input";
 import { Field, FieldLabel, FieldSet } from "@kipivo/ui/components/field";
 import { useRef, useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import { accountClient, errorStatus } from "@/features/account/client";
-import { useAccountSession } from "@/features/account/session";
+
+type AccessFeedback = { onAccessError(status: number | undefined): void };
 
 function SettingsForm({
   title,
   description,
   save,
+  onAccessError,
   children,
 }: {
   title: string;
   description: string;
   save(data: FormData): Promise<void>;
   children: ReactNode;
-}) {
-  const { refresh } = useAccountSession();
+} & AccessFeedback) {
   const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,7 +29,7 @@ function SettingsForm({
       setState("saved");
     } catch (error) {
       setState("failed");
-      if ([401, 403].includes(errorStatus(error) ?? 0)) await refresh();
+      onAccessError(errorStatus(error));
     }
   }
   return (
@@ -65,7 +66,7 @@ function SettingsForm({
   );
 }
 
-export function DirectorySettingsForm() {
+export function DirectorySettingsForm({ onAccessError }: AccessFeedback) {
   const [size, setSize] = useState<number>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -76,12 +77,14 @@ export function DirectorySettingsForm() {
         (result) => {
           if (!controller.signal.aborted) setSize(result.pageSize);
         },
-        () => {
-          if (!controller.signal.aborted) setFailed(true);
+        (cause: unknown) => {
+          if (controller.signal.aborted) return;
+          onAccessError(errorStatus(cause));
+          setFailed(true);
         },
       );
     return () => controller.abort();
-  }, []);
+  }, [onAccessError]);
   if (size === undefined)
     return (
       <p role="status">
@@ -94,6 +97,7 @@ export function DirectorySettingsForm() {
     <SettingsForm
       title="Account directory"
       description="Applies to all administrators using this instance."
+      onAccessError={onAccessError}
       save={async (data) => {
         const api = await accountClient();
         await api.admin.settings.directory.update({ pageSize: Number(data.get("size")) });
@@ -115,7 +119,7 @@ export function DirectorySettingsForm() {
   );
 }
 
-export function EmailSettingsForm() {
+export function EmailSettingsForm({ onAccessError }: AccessFeedback) {
   const [settings, setSettings] =
     useState<Awaited<ReturnType<ApiClient["admin"]["settings"]["email"]["get"]>>>();
   const [failed, setFailed] = useState(false);
@@ -127,11 +131,13 @@ export function EmailSettingsForm() {
       .then((result) => {
         if (!abort.signal.aborted) setSettings(result);
       })
-      .catch(() => {
-        if (!abort.signal.aborted) setFailed(true);
+      .catch((cause: unknown) => {
+        if (abort.signal.aborted) return;
+        onAccessError(errorStatus(cause));
+        setFailed(true);
       });
     return () => abort.abort();
-  }, []);
+  }, [onAccessError]);
   if (!settings)
     return (
       <p role="status">
@@ -142,6 +148,7 @@ export function EmailSettingsForm() {
     <SettingsForm
       title="Email delivery"
       description="Instance-wide delivery for sign-in links, email codes, and password resets."
+      onAccessError={onAccessError}
       save={async (data) => {
         const from = String(data.get("from") ?? "").trim() || null;
         const replacement = String(data.get("apiKey") ?? "").trim();

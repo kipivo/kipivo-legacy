@@ -1,4 +1,5 @@
 import type { AccountProfile } from "@kipivo/account";
+import type { AuditListInput, AuditPage } from "@kipivo/admin/audit";
 import type { DirectoryListInput } from "@kipivo/admin/directory";
 import { getPermissions, hasPermission, type AccountRole, type Permission } from "@kipivo/rbac";
 import type { SettingsAccess } from "./settings";
@@ -57,6 +58,13 @@ export function createAccessService(accounts: AccountRepository) {
 }
 
 export type AccessService = ReturnType<typeof createAccessService>;
+
+export interface AuditAccess {
+  list(
+    actorId: string,
+    input: AuditListInput,
+  ): Promise<{ status: "ok"; value: AuditPage } | { status: "forbidden" }>;
+}
 
 export function createCurrentAccountQuery(
   accounts: Pick<AccessService, "getMe">,

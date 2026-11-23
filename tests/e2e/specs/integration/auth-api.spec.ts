@@ -162,6 +162,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
 }) => {
   const rest = `${stack.origin}/api/v1`;
   const accounts = `${rest}/admin/accounts`;
+  const audit = `${rest}/admin/audit`;
   const roleUrl = (id: string) => `${accounts}/${id}/role`;
   const headers = { Origin: stack.origin };
   const member = await playwright.request.newContext();
@@ -195,6 +196,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(anonymous.status()).toBe(401);
     expect(anonymous.headers()["cache-control"]).toBe("no-store");
     expect((await admin.get(`${rest}/account/me`)).status()).toBe(404);
+    expect((await admin.get(audit)).status()).toBe(401);
 
     const specification = await admin.get(`${stack.origin}/api/openapi.json`);
     expect(specification.status(), await specification.text()).toBe(200);
@@ -221,6 +223,14 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
           put: {
             requestBody: expect.any(Object),
             responses: { "403": expect.any(Object), "404": expect.any(Object) },
+          },
+        },
+        "/admin/audit": {
+          get: {
+            parameters: expect.arrayContaining([
+              expect.objectContaining({ name: "action", in: "query" }),
+              expect.objectContaining({ name: "cursor", in: "query" }),
+            ]),
           },
         },
       },
@@ -258,6 +268,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     ).toBe(400);
     const directory = `${rest}/admin/settings/directory`;
     expect((await member.get(directory)).status()).toBe(403);
+    expect((await member.get(audit)).status()).toBe(403);
     expect((await member.put(directory, { headers, data: { pageSize: 1 } })).status()).toBe(403);
     await stack.assignAdminRole(adminAccount.id);
 
@@ -271,12 +282,58 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(await adminClient.accounts.me.get()).toMatchObject({
       ...adminAccount,
       role: "admin",
-      permissions: ["account.read", "accounts.read", "accounts.roles.update", "settings.manage"],
+      permissions: [
+        "account.read",
+        "accounts.read",
+        "accounts.roles.update",
+        "settings.manage",
+        "audit.read",
+      ],
     });
     expect(await adminClient.admin.settings.directory.get()).toEqual({ pageSize: 25 });
     await adminClient.admin.settings.directory.update({ pageSize: 1 });
     expect((await adminClient.admin.accounts.list({})).items).toHaveLength(1);
     await adminClient.admin.settings.directory.update({ pageSize: 25 });
+    const directoryAudit = await admin.get(audit, {
+      params: { action: "settings.directory_saved", limit: 1 },
+    });
+    expect(directoryAudit.status()).toBe(200);
+    const savedDirectory = await directoryAudit.json();
+    expect(savedDirectory).toMatchObject({
+      items: [
+        {
+          actorId: adminAccount.id,
+          actorName: adminAccount.name,
+          event: { action: "settings.directory_saved", pageSize: 25 },
+        },
+      ],
+      nextCursor: savedDirectory.items[0]?.id,
+    });
+    const olderSetting = await adminClient.admin.audit.list({
+      action: "settings.directory_saved",
+      cursor: savedDirectory.nextCursor,
+      limit: 1,
+    });
+    expect(olderSetting).toMatchObject({
+      items: [{ event: { action: "settings.directory_saved", pageSize: 1 } }],
+      nextCursor: null,
+    });
+    expect((await admin.get(audit, { params: { cursor: "9223372036854775808" } })).status()).toBe(
+      400,
+    );
+    const sender = "audit-sender@example.com";
+    const key = "fixture-audit-email-key";
+    await adminClient.admin.settings.email.update({ enabled: false, from: sender, apiKey: key });
+    const savedEmail = await adminClient.admin.audit.list({ action: "settings.email_saved" });
+    expect(savedEmail.items).toHaveLength(1);
+    expect(savedEmail.items[0]?.event).toEqual({
+      action: "settings.email_saved",
+      enabled: false,
+      hasApiKey: true,
+    });
+    expect(JSON.stringify(savedEmail)).not.toContain(sender);
+    expect(JSON.stringify(savedEmail)).not.toContain(key);
+    await adminClient.admin.settings.email.update({ enabled: false, from: null, apiKey: null });
     const firstPage = await admin.get(`${accounts}?limit=1`);
     expect(firstPage.status(), await firstPage.text()).toBe(200);
     const { items, nextCursor } = await firstPage.json();
@@ -331,6 +388,24 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
       role: "admin",
     });
     expect((await member.get(accounts)).status()).toBe(200);
+    const roleAudit = await adminClient.admin.audit.list({
+      action: "account.role_changed",
+      limit: 1,
+    });
+    expect(roleAudit.items[0]).toMatchObject({
+      actorId: adminAccount.id,
+      targetName: memberAccount.name,
+      event: {
+        action: "account.role_changed",
+        before: "member",
+        after: "admin",
+        targetId: memberAccount.id,
+      },
+    });
+    await adminClient.admin.accounts.role.update({ id: memberAccount.id, role: "admin" });
+    expect(
+      await adminClient.admin.audit.list({ action: "account.role_changed", limit: 1 }),
+    ).toEqual(roleAudit);
     expect(
       (await admin.put(roleUrl(memberAccount.id), { headers, data: { role: "member" } })).status(),
     ).toBe(200);

@@ -3,6 +3,7 @@ import type { DirectoryListInput } from "@kipivo/admin/directory";
 import { canAssignAccountRole, getPermissions, type AccountRole } from "@kipivo/rbac";
 import { and, asc, eq, gt, inArray, or, sql } from "drizzle-orm";
 import type { Database } from "./factory";
+import { recordAdminAudit } from "./audit";
 import { directoryConfig } from "./config";
 import { user } from "./schema";
 
@@ -65,6 +66,12 @@ export function createAccountRepository(db: Database) {
         if (!target) return { status: "not_found" } as const;
         if (target.role !== role) {
           await tx.update(user).set({ role }).where(eq(user.id, targetId));
+          await recordAdminAudit(tx, actorId, {
+            action: "account.role_changed",
+            targetId,
+            before: target.role,
+            after: role,
+          });
         }
         return { status: "ok", account: { ...target, role } } as const;
       });

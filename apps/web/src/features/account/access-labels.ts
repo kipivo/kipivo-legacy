@@ -10,4 +10,5 @@ export const permissionLabel: Record<Permission, string> = {
   "accounts.read": "View all accounts",
   "settings.manage": "Manage instance settings",
   "accounts.roles.update": "Change account roles",
+  "audit.read": "View the administrator audit log",
 };

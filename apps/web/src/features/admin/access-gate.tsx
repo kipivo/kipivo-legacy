@@ -1,15 +1,22 @@
+import type { Permission } from "@kipivo/rbac";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import { Link, Navigate } from "@tanstack/react-router";
 import { useCallback, useState, type ReactNode } from "react";
+import type { AuthSearch } from "@/features/account/auth-navigation";
 import type { CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 
 type AdminAccessGateProps = {
-  returnTo: "/admin" | "/admin/accounts";
+  returnTo: Extract<AuthSearch["next"], `/admin${string}`>;
+  permission?: Permission;
   children(account: CurrentAccount, onAccessError: (status: number | undefined) => void): ReactNode;
 };
 
-export function AdminAccessGate({ returnTo, children }: AdminAccessGateProps) {
+export function AdminAccessGate({
+  returnTo,
+  permission = "accounts.read",
+  children,
+}: AdminAccessGateProps) {
   const { session, refresh } = useAccountSession();
   const [accessChanged, setAccessChanged] = useState(false);
 
@@ -48,7 +55,7 @@ export function AdminAccessGate({ returnTo, children }: AdminAccessGateProps) {
     );
   }
 
-  if (session.account.permissions.includes("accounts.read")) {
+  if (session.account.permissions.includes(permission)) {
     return children(session.account, onAccessError);
   }
 
@@ -57,7 +64,7 @@ export function AdminAccessGate({ returnTo, children }: AdminAccessGateProps) {
       <h2 className="font-medium">Administrator access required</h2>
       <p role="alert" className="mt-2 text-sm text-muted-foreground">
         {accessChanged
-          ? "Your permissions changed. You no longer have access to manage accounts."
+          ? "Your permissions changed. You no longer have access to this page."
           : `You’re signed in as ${session.account.email}. An administrator can grant you access.`}
       </p>
       <Link to="/" className={buttonVariants({ variant: "outline", className: "mt-4" })}>

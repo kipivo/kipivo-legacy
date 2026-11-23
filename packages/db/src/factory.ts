@@ -2,8 +2,17 @@ import { isNotNull } from "drizzle-orm";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres, { type Sql } from "postgres";
 import { createSettingsRepository } from "./config";
-import { user, session, account, oauthWebhookDelivery, verification, configUser } from "./schema";
+import {
+  user,
+  session,
+  account,
+  oauthWebhookDelivery,
+  verification,
+  configUser,
+  adminAuditLog,
+} from "./schema";
 import { createAccountRepository } from "./access";
+import { createAuditRepository } from "./audit";
 import { createSetupRepository } from "./setup";
 
 export function createDatabase(connectionString: string) {
@@ -22,6 +31,7 @@ export function createDatabase(connectionString: string) {
     db,
     repositories: {
       accounts: createAccountRepository(db),
+      audit: createAuditRepository(db),
       setup,
       settings: createSettingsRepository(db),
     },
@@ -39,6 +49,7 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: oauthWebhookDelivery.deliveryId }).from(oauthWebhookDelivery))
           .unionAll(db.select({ id: verification.id }).from(verification))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
+          .unionAll(db.select({ id: adminAuditLog.actorId }).from(adminAuditLog))
           .limit(0),
       ]);
       return open !== undefined;

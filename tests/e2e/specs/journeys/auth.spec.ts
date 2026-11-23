@@ -284,7 +284,14 @@ test("account management recovers from sign-in and permission changes in the bro
     await expect(page.getByRole("combobox", { name: "Show in account menu" })).toHaveText(
       "Email address",
     );
+    await page.getByRole("link", { name: "Open configuration" }).click();
+    await expect(page).toHaveURL(`${stack.origin}/admin/config`);
     await expect(page.getByLabel("Accounts per page")).toHaveValue("25");
+    const directoryForm = page
+      .locator("form")
+      .filter({ has: page.getByLabel("Accounts per page") });
+    await directoryForm.getByRole("button", { name: "Save changes" }).click();
+    await expect(directoryForm.getByRole("status")).toHaveText("Changes saved.");
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(`${stack.origin}/`);
@@ -328,7 +335,17 @@ test("account management recovers from sign-in and permission changes in the bro
     await page.getByRole("menuitem", { name: "Administration" }).click();
     await expect(page).toHaveURL(landingUrl);
     await expect(page.getByRole("heading", { name: "Administration", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Open settings" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open configuration" })).toBeVisible();
+    await page.getByRole("link", { name: "View audit log" }).click();
+    await expect(page).toHaveURL(`${stack.origin}/admin/audit`);
+    await page.getByLabel("Operation").selectOption("settings.directory_saved");
+    const auditEntries = page.getByRole("list", { name: "Audit entries" });
+    await expect(auditEntries.getByText("25 accounts per page")).toBeVisible();
+    await expect(auditEntries.getByText("Directory settings saved")).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "Breadcrumb" })
+      .getByRole("link", { name: "Administration" })
+      .click();
     await page.getByRole("link", { name: "Manage accounts" }).click();
     await expect(page).toHaveURL(adminUrl);
     await expect(page.getByRole("heading", { name: "Accounts" })).toBeVisible();
@@ -567,7 +584,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
   ).toBe(400);
   // Manage delivery through the same form an administrator would use; no API restart.
   await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
-  await page.goto(`${stack.origin}/settings`);
+  await page.goto(`${stack.origin}/admin/config`);
   const mailForm = page
     .locator("form")
     .filter({ has: page.getByRole("heading", { name: "Email delivery" }) });

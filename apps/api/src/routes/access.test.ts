@@ -111,6 +111,7 @@ function stubProcedures() {
   return {
     currentAccount: createCurrentAccountQuery(accounts, settings),
     accounts,
+    audit: { list: vi.fn<ProcedureServices["audit"]["list"]>() },
     settings,
     email: { get: vi.fn(), save: vi.fn<ProcedureServices["email"]["save"]>() },
     setup: {

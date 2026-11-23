@@ -3,17 +3,23 @@ import { m } from "@kipivo/i18n/messages";
 import { Link } from "@tanstack/react-router";
 import { requireInstallation } from "./install-status";
 
+const authDestinations = [
+  "/admin",
+  "/admin/accounts",
+  "/admin/audit",
+  "/admin/config",
+  "/settings",
+  "/workbench",
+] as const;
+type AuthDestination = (typeof authDestinations)[number];
 export type AuthSearch = {
-  next?: "/admin" | "/admin/accounts" | "/settings" | "/workbench";
+  next?: AuthDestination;
   authorize?: NativeAuthorization;
 };
 type AuthQuery = Omit<AuthSearch, "authorize"> & { authorize?: unknown };
 
 export function authSearch({ next, authorize }: Record<string, unknown>): AuthQuery {
-  const destination =
-    next === "/admin" || next === "/admin/accounts" || next === "/settings" || next === "/workbench"
-      ? next
-      : undefined;
+  const destination = authDestinations.find((path) => path === next);
   return { next: destination, authorize };
 }
 

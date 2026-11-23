@@ -4,7 +4,13 @@ import { accountRoles, canAssignAccountRole, getPermissions, type AccountRole } 
 describe("getPermissions", () => {
   const expectedPermissions = {
     member: ["account.read"],
-    admin: ["account.read", "accounts.read", "accounts.roles.update", "settings.manage"],
+    admin: [
+      "account.read",
+      "accounts.read",
+      "accounts.roles.update",
+      "settings.manage",
+      "audit.read",
+    ],
   } satisfies Record<AccountRole, readonly string[]>;
 
   it.each(accountRoles)("returns the exact permissions for %s", (role) => {
