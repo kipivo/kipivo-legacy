@@ -1,0 +1,104 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import { createTestDatabase } from "./database";
+import { healthy, launch, launchBuiltApi, repoRoot } from "./process";
+
+export const origin = "http://127.0.0.1:4383";
+const apiOrigin = "http://127.0.0.1:4382";
+export const authSecret = "kipivo-auth-e2e-disposable-database-secret";
+export const githubWebhookSecret = "kipivo-github-e2e-webhook-signing-secret";
+export const authPreload = join(repoRoot, "tests/e2e/fixtures/auth-preload.mjs");
+
+export function nativeProof() {
+  const verifier = randomBytes(32).toString("base64url");
+  return { verifier, challenge: createHash("sha256").update(verifier).digest("base64url") };
+}
+
+export interface AuthStackState {
+  database: Awaited<ReturnType<typeof createTestDatabase>>;
+  firstAdmin: APIRequestContext;
+  inbox: string;
+  assignAdminRole(id: string): Promise<void>;
+}
+
+export function registerAuthStack(): AuthStackState {
+  let api: ReturnType<typeof launch> | undefined;
+  let web: ReturnType<typeof launch> | undefined;
+  let database!: Awaited<ReturnType<typeof createTestDatabase>>;
+  let firstAdmin!: APIRequestContext;
+  let inbox = "";
+
+  test.beforeAll(async ({ playwright }) => {
+    inbox = await mkdtemp(join(tmpdir(), "kipivo-email-test-"));
+    database = await createTestDatabase();
+    api = launchBuiltApi(
+      4382,
+      {
+        DATABASE_URL: database.url,
+        DB_MIGRATE_ON_START: "true",
+        AUTH_URL: origin,
+        AUTH_SECRET: authSecret,
+        API_TRUST_PROXY: "true",
+        GOOGLE_CLIENT_ID: "test-google",
+        GOOGLE_CLIENT_SECRET: "test-google-secret",
+        GITHUB_CLIENT_ID: "test-github",
+        GITHUB_CLIENT_SECRET: "test-github-secret",
+        GITHUB_AUTH_MODE: "github-app",
+        GITHUB_WEBHOOK_SECRET: githubWebhookSecret,
+        E2E_MAIL_FILE: join(inbox, "last.json"),
+      },
+      authPreload,
+    );
+    await api.waitFor(
+      async () => (await fetch(`${apiOrigin}/readyz`, { signal: AbortSignal.timeout(2000) })).ok,
+    );
+    web = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
+      PORT: "4383",
+      HOST: "127.0.0.1",
+      API_ORIGIN: apiOrigin,
+    });
+    await web.waitFor(() => healthy(origin));
+    firstAdmin = await playwright.request.newContext({
+      baseURL: origin,
+      extraHTTPHeaders: { Origin: origin, "X-Forwarded-For": "198.51.100.30" },
+    });
+    const credentials = {
+      name: "First Administrator",
+      email: `first-${randomUUID()}@example.com`,
+      password: randomUUID(),
+    };
+    expect((await firstAdmin.post("/api/v1/setup", { data: credentials })).status()).toBe(200);
+    expect((await firstAdmin.post("/api/auth/sign-in/email", { data: credentials })).status()).toBe(
+      200,
+    );
+  });
+
+  test.afterAll(async () => {
+    await firstAdmin?.dispose();
+    await web?.stop();
+    await api?.stop();
+    await database?.drop();
+    if (inbox) await rm(inbox, { recursive: true, force: true });
+  });
+
+  return {
+    get database() {
+      return database;
+    },
+    get firstAdmin() {
+      return firstAdmin;
+    },
+    get inbox() {
+      return inbox;
+    },
+    async assignAdminRole(id: string) {
+      const response = await firstAdmin.put(`/api/v1/admin/accounts/${id}/role`, {
+        data: { role: "admin" },
+      });
+      expect(response.status(), await response.text()).toBe(200);
+    },
+  };
+}

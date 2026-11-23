@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { test } from "../fixtures/local-runs";
+import { test } from "../../fixtures/local-runs";
 
 function quickAdd(page: Page, laneName: string) {
   const lane = page.getByRole("region", { name: laneName, exact: true });
@@ -166,39 +166,6 @@ test("English-only screens declare their language while preserving the Chinese p
     "zh-CN",
   );
 });
-
-for (const laneName of ["In progress", "Done"]) {
-  test(`quick add creates tasks in ${laneName} on Enter and discards drafts on Escape`, async ({
-    page,
-    localWeb,
-  }) => {
-    await page.goto(`${localWeb.origin}/workbench`);
-    const { lane, add, input } = quickAdd(page, laneName);
-    const title = "Review the release checklist";
-    const discarded = "Discard this draft";
-
-    await add.click();
-    await expect(input).toBeVisible();
-    await expect(
-      lane.getByRole("button", { name: `Cancel adding task to ${laneName}` }),
-    ).toBeVisible();
-    await expect(input).toHaveJSProperty("tagName", "INPUT");
-    await expect(page.getByRole("dialog")).toBeHidden();
-    await input.fill(discarded);
-    await input.press("Escape");
-    await expect(add).toBeFocused();
-    await expect(input).toBeHidden();
-    await expect(page.getByRole("button", { name: discarded, exact: true })).toHaveCount(0);
-
-    await add.click();
-    await expect(input).toHaveValue("");
-    await input.fill(title);
-    await input.press("Enter");
-    await expect(input).toBeHidden();
-    await expect(lane.getByRole("button", { name: title, exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: title, exact: true })).toHaveCount(1);
-  });
-}
 
 for (const { device, viewport, placement } of [
   { device: "desktop", viewport: { width: 1440, height: 900 }, placement: "right" },

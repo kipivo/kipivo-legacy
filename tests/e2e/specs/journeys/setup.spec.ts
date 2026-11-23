@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
-import { createTestDatabase } from "../fixtures/database";
-import { healthy, launch, launchBuiltApi, repoRoot } from "../fixtures/process";
+import { createTestDatabase } from "../../fixtures/database";
+import { healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
 
 test("only one anonymous installer can create the first administrator", async ({
   page,

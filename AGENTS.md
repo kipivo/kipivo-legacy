@@ -61,7 +61,7 @@ Use `bun run kpdev check` for formatting, lint, CI planner tests, Drizzle metada
 | Area                                 | Check                                                                                           |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Full local end-to-end suite          | `bun run kpdev test e2e all` with Docker running                                                |
-| Web, CLI runner, or public API flows | `bun run kpdev test e2e`                                                                        |
+| Web, CLI runner, or public API flows | `bun run kpdev test e2e` (core journeys) and `bun run kpdev test e2e ui` (boundary UI)          |
 | Shared UI and Storybook              | `bun run kpdev test stories` and `bun run kpdev test ui`                                        |
 | Database and Auth                    | `bun run kpdev test auth` with `TEST_DATABASE_URL` pointing to a disposable PostgreSQL database |
 | Redis and S3                         | `bun run kpdev test resources` with Docker running                                              |

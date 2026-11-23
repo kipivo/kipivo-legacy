@@ -9,20 +9,35 @@ export default defineConfig({
   expect: { timeout: 12_000 },
   use: { trace: "retain-on-failure" },
   projects: [
-    { name: "api", testMatch: "api.spec.ts" },
+    { name: "api", testMatch: "integration/api.spec.ts" },
+    { name: "resources", testMatch: "integration/resources.spec.ts" },
+    { name: "auth-api", testMatch: "integration/auth-api.spec.ts" },
     {
       name: "auth",
-      testMatch: ["auth.spec.ts", "setup.spec.ts"],
+      testMatch: ["journeys/setup.spec.ts", "journeys/auth.spec.ts"],
       use: { browserName: "chromium" },
     },
-    { name: "resources", testMatch: "resources.spec.ts" },
     {
-      name: "chromium",
+      name: "auth-ui",
+      testMatch: "ui/auth-edge.spec.ts",
+      use: { browserName: "chromium" },
+    },
+    {
+      name: "web-journeys",
       testMatch: [
-        "local-runs.spec.ts",
-        "workbench.spec.ts",
-        "workspace-nav.spec.ts",
-        "not-found.spec.ts",
+        "journeys/landing.spec.ts",
+        "journeys/workbench.spec.ts",
+        "journeys/local-runs.spec.ts",
+        "journeys/not-found.spec.ts",
+      ],
+      use: { browserName: "chromium" },
+    },
+    {
+      name: "web-ui",
+      testMatch: [
+        "ui/layout-and-theme.spec.ts",
+        "ui/workspace-nav.spec.ts",
+        "ui/workbench-recovery.spec.ts",
       ],
       use: { browserName: "chromium" },
     },

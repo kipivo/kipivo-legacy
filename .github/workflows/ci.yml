@@ -30,6 +30,7 @@ jobs:
       auth: ${{ steps.plan.outputs.auth }}
       e2e: ${{ steps.plan.outputs.e2e }}
       web-e2e: ${{ steps.plan.outputs.web-e2e }}
+      web-ui: ${{ steps.plan.outputs.web-ui }}
       has-images: ${{ steps.plan.outputs.has-images }}
       run-topology: ${{ steps.plan.outputs.run-topology }}
       images: ${{ steps.plan.outputs.images }}
@@ -200,6 +201,9 @@ jobs:
         with:
           workspace: tests/e2e
       - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - name: Auth edge UI E2E (advisory)
+        continue-on-error: true
+        run: bun run turbo run '@kipivo/e2e#ci:auth-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
@@ -229,11 +233,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
   web-e2e:
-    name: Web E2E (advisory)
+    name: Web E2E
     needs: changes
     if: needs.changes.outputs.web-e2e == 'true'
     runs-on: ubuntu-26.04
-    continue-on-error: true
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
@@ -254,10 +257,36 @@ jobs:
           path: tests/e2e/test-results/
           if-no-files-found: ignore
           retention-days: 7
+  web-ui:
+    name: Web UI E2E (advisory)
+    needs: changes
+    if: needs.changes.outputs.web-ui == 'true'
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    env:
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: web-ui
+      - uses: ./.github/actions/setup-playwright
+        with:
+          workspace: tests/e2e
+      - run: bun run turbo run '@kipivo/e2e#ci:web-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: web-ui-playwright-results
+          path: tests/e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
   result:
     name: CI result
     if: always()
-    needs: [changes, check, ui, cli, mobile, auth, e2e, images]
+    needs: [changes, check, ui, cli, mobile, auth, e2e, web-e2e, images]
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6

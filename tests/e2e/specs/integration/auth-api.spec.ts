@@ -1,0 +1,407 @@
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { createApiClient } from "@kipivo/orpc/client";
+import { expect, test, type APIRequestContext } from "@playwright/test";
+import postgres from "postgres";
+import { authSecret, nativeProof, origin, registerAuthStack } from "../../fixtures/auth-stack";
+import { launch, repoRoot } from "../../fixtures/process";
+
+const stack = registerAuthStack();
+
+test("standalone database and authentication use the configured pool", async () => {
+  const probe = launch(
+    [
+      "--no-env-file",
+      "-e",
+      `import assert from "node:assert/strict";
+import { createAuth } from "@kipivo/auth/factory";
+import { createDatabase } from "@kipivo/db/factory";
+
+assert.equal(typeof createAuth, "function");
+assert.equal(typeof createDatabase, "function");
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+
+const { database } = await import("@kipivo/db");
+assert.ok(database);
+const { auth, closeAuth } = await import("@kipivo/auth");
+try {
+  const leases = await Promise.all(Array.from({ length: 10 }, () => database.db.$client.reserve()));
+  try {
+    await assert.rejects(database.db.$client.begin(async () => {}), { code: "QUEUE_TIMEOUT" });
+  } finally {
+    for (const lease of leases) lease.release();
+  }
+  assert.ok(auth);
+  assert.equal(await database.ready(), true);
+  const { configApp,configKey } = await import("@kipivo/db/schema");
+  const definitions=await database.db.select().from(configKey);
+  assert.ok(definitions.some(row=>row.key==="admin_setup" && row.scope==="instance" && row.editor==="system" && row.defaultValue===null));
+  for (const key of ["not_registered", "account_display"]) {
+    await assert.rejects(database.db.insert(configApp).values({key,value:{}}).execute(), err=>err.cause?.code==="23503");
+  }
+  const email = \`e2e-\${crypto.randomUUID()}@example.com\`;
+  const result = await auth.api.signUpEmail({
+    body: { name: "Kipivo E2E", email, password: "kipivo-test-password-123" },
+  });
+  assert.equal(result.user.email, email);
+} finally {
+  await closeAuth();
+  await database.close();
+}`,
+    ],
+    join(repoRoot, "apps/api"),
+    {
+      TEST_DATABASE_URL: stack.database.url,
+      DATABASE_URL: "invalid-database-config",
+      AUTH_URL: origin,
+      AUTH_SECRET: authSecret,
+    },
+  );
+  try {
+    const { code, output } = await probe.waitForExit();
+    expect(code, output).toBe(0);
+  } finally {
+    await probe.stop();
+  }
+});
+
+test("email authentication persists and revokes sessions through Web", async ({ request }) => {
+  const url = `${origin}/api/auth`;
+  const email = `e2e-${randomUUID()}@example.com`;
+  const password = "kipivo-test-password-123";
+  const signUpData = { name: "Kipivo E2E", email, password };
+  const headers = { Origin: origin, "X-Forwarded-For": "198.51.100.10" };
+  const requestId = `auth-${randomUUID()}`;
+
+  expect(await (await request.get(`${url}/get-session`)).json()).toBeNull();
+  const signUp = await request.post(`${url}/sign-up/email`, {
+    headers: { ...headers, "X-Request-Id": requestId },
+    data: signUpData,
+  });
+  expect(signUp.status(), await signUp.text()).toBe(200);
+  expect(signUp.headers()["x-request-id"]).toBe(requestId);
+  expect(
+    signUp
+      .headersArray()
+      .some(({ name, value }) => name.toLowerCase() === "set-cookie" && value.includes("HttpOnly")),
+  ).toBe(true);
+  const duplicate = await request.post(`${url}/sign-up/email`, { headers, data: signUpData });
+  expect(duplicate.status(), await duplicate.text()).toBe(422);
+  expect(await duplicate.json()).toMatchObject({
+    code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+  });
+  const signedIn = await (await request.get(`${url}/get-session`)).json();
+  expect(signedIn.user.email).toBe(email);
+  expect(signedIn.session.ipAddress).toBe("198.51.100.10");
+  const { cookies } = await request.storageState();
+  const authenticatedCookie = cookies.map(({ name, value }) => `${name}=${value}`).join("; ");
+
+  const rejected = await request.post(`${url}/sign-out`, {
+    headers: { Origin: "https://untrusted.example" },
+    data: {},
+  });
+  expect(rejected.status()).toBe(403);
+  expect((await (await request.get(`${url}/get-session`)).json()).user.email).toBe(email);
+
+  expect((await request.post(`${url}/sign-out`, { headers, data: {} })).status()).toBe(200);
+  expect(await (await request.get(`${url}/get-session`)).json()).toBeNull();
+  expect(
+    await (
+      await request.get(`${url}/get-session`, {
+        headers: { Cookie: authenticatedCookie },
+      })
+    ).json(),
+  ).toBeNull();
+  const wrongPassword = await request.post(`${url}/sign-in/email`, {
+    headers,
+    data: { email, password: "wrong-password-123" },
+  });
+  expect(wrongPassword.status()).toBe(401);
+  // The typed transport and the native Better Auth endpoints share the same cookie jar.
+  const rpc = `${origin}/rpc/auth`;
+  const login = await request.post(`${url}/sign-in/email`, {
+    headers,
+    data: { email, password },
+  });
+  expect(login.status(), await login.text()).toBe(200);
+  expect(login.headers()["cache-control"]).toBe("no-store");
+  const readSession = () => request.post(`${rpc}/session/get`, { data: {} });
+  const current = await (await readSession()).json();
+  expect(current).toEqual({
+    json: {
+      user: { id: expect.any(String), name: "Kipivo E2E", email },
+      session: { id: expect.any(String), expiresAt: expect.any(String) },
+    },
+  });
+  const expiresSoon = new Date(Date.now() + 60 * 60 * 1000);
+  const sql = postgres(stack.database.url, { max: 1 });
+  try {
+    const aged = await sql`
+      UPDATE auth_session SET expires_at = ${expiresSoon} WHERE id = ${current.json.session.id}
+    `;
+    expect(aged.count).toBe(1);
+  } finally {
+    await sql.end();
+  }
+  const refreshed = await readSession();
+  expect(refreshed.status()).toBe(200);
+  expect(refreshed.headersArray()).toContainEqual({
+    name: expect.stringMatching(/^set-cookie$/i),
+    value: expect.stringMatching(/^kipivo\.session_token=.*;\s*HttpOnly\b/i),
+  });
+  const renewed = await refreshed.json();
+  expect(renewed.json.session.id).toBe(current.json.session.id);
+  expect(Date.parse(renewed.json.session.expiresAt)).toBeGreaterThan(expiresSoon.valueOf());
+  expect((await request.post(`${url}/sign-out`, { headers, data: {} })).status()).toBe(200);
+  expect(await (await readSession()).json()).toEqual({ json: null });
+});
+
+test("RPC and REST enforce roles and publish the same API contract through Web", async ({
+  request: admin,
+  playwright,
+}) => {
+  const rest = `${origin}/api/v1`;
+  const accounts = `${rest}/admin/accounts`;
+  const roleUrl = (id: string) => `${accounts}/${id}/role`;
+  const headers = { Origin: origin };
+  const member = await playwright.request.newContext();
+
+  const directoryName = `Directory ${randomUUID()}`;
+  async function signUp(request: APIRequestContext, suffix: string) {
+    const response = await request.post(`${origin}/api/auth/sign-up/email`, {
+      headers,
+      data: {
+        name: `${directoryName} ${suffix}`,
+        email: `rbac-${randomUUID()}@example.com`,
+        password: "kipivo-test-password-123",
+        role: "admin",
+      },
+    });
+    expect(response.status(), await response.text()).toBe(200);
+    const { user } = (await response.json()) as {
+      user: { id: string; email: string; name: string };
+    };
+    return { id: user.id, email: user.email, name: user.name };
+  }
+
+  try {
+    const publicClient = createApiClient(origin);
+    expect(await publicClient.system.ping()).toEqual({ ok: true });
+    await expect(publicClient.accounts.me.get()).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+      defined: true,
+    });
+    const anonymous = await admin.get(`${rest}/accounts/me`);
+    expect(anonymous.status()).toBe(401);
+    expect(anonymous.headers()["cache-control"]).toBe("no-store");
+    expect((await admin.get(`${rest}/account/me`)).status()).toBe(404);
+
+    const specification = await admin.get(`${origin}/api/openapi.json`);
+    expect(specification.status(), await specification.text()).toBe(200);
+    expect(await specification.json()).toMatchObject({
+      openapi: expect.stringMatching(/^3\.1\./),
+      servers: [{ url: "/api/v1" }],
+      paths: {
+        "/system/ping": { get: { responses: { "200": expect.any(Object) } } },
+        "/accounts/me": {
+          get: {
+            security: [{ sessionCookie: [] }, { secureSessionCookie: [] }],
+            responses: { "401": expect.any(Object) },
+          },
+        },
+        "/admin/accounts": {
+          get: {
+            parameters: expect.arrayContaining([
+              expect.objectContaining({ name: "limit", in: "query" }),
+              expect.objectContaining({ name: "query", in: "query" }),
+            ]),
+          },
+        },
+        "/admin/accounts/{id}/role": {
+          put: {
+            requestBody: expect.any(Object),
+            responses: { "403": expect.any(Object), "404": expect.any(Object) },
+          },
+        },
+      },
+    });
+
+    const adminAccount = await signUp(admin, "owner");
+    const memberAccount = await signUp(member, "M%_\\");
+    expect(await (await member.get(`${rest}/accounts/me`)).json()).toEqual({
+      ...memberAccount,
+      settings: { menuLabel: "name" },
+      role: "member",
+      permissions: ["account.read"],
+    });
+    expect((await admin.get(accounts)).status()).toBe(403);
+    expect((await member.get(accounts, { params: { query: memberAccount.email } })).status()).toBe(
+      403,
+    );
+    expect(
+      (await member.put(roleUrl(adminAccount.id), { headers, data: { role: "admin" } })).status(),
+    ).toBe(403);
+
+    const personal = `${rest}/accounts/me/settings`;
+    expect((await member.put(personal, { headers, data: { menuLabel: "email" } })).status()).toBe(
+      200,
+    );
+    expect(await (await member.get(personal)).json()).toEqual({ menuLabel: "email" });
+    expect(await (await admin.get(personal)).json()).toEqual({ menuLabel: "name" });
+    expect(
+      (
+        await member.put(personal, {
+          headers,
+          data: { menuLabel: "email", userId: adminAccount.id },
+        })
+      ).status(),
+    ).toBe(400);
+    const directory = `${rest}/admin/settings/directory`;
+    expect((await member.get(directory)).status()).toBe(403);
+    expect((await member.put(directory, { headers, data: { pageSize: 1 } })).status()).toBe(403);
+    await stack.assignAdminRole(adminAccount.id);
+
+    const { cookies } = await admin.storageState();
+    const adminClient = createApiClient(origin, {
+      headers: {
+        ...headers,
+        Cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; "),
+      },
+    });
+    expect(await adminClient.accounts.me.get()).toMatchObject({
+      ...adminAccount,
+      role: "admin",
+      permissions: ["account.read", "accounts.read", "accounts.roles.update", "settings.manage"],
+    });
+    expect(await adminClient.admin.settings.directory.get()).toEqual({ pageSize: 25 });
+    await adminClient.admin.settings.directory.update({ pageSize: 1 });
+    expect((await adminClient.admin.accounts.list({})).items).toHaveLength(1);
+    await adminClient.admin.settings.directory.update({ pageSize: 25 });
+    const firstPage = await admin.get(`${accounts}?limit=1`);
+    expect(firstPage.status(), await firstPage.text()).toBe(200);
+    const { items, nextCursor } = await firstPage.json();
+    expect(items).toHaveLength(1);
+    expect(nextCursor).toBe(items[0].id);
+    const secondPage = await adminClient.admin.accounts.list({ cursor: nextCursor, limit: 1 });
+    expect(secondPage.items).toHaveLength(1);
+    expect(secondPage.items[0]?.id).not.toBe(nextCursor);
+    expect((await admin.get(`${accounts}?limit=0`)).status()).toBe(400);
+    const query = `  ${directoryName.toUpperCase()}  `;
+    const filtered = await adminClient.admin.accounts.list({ query, limit: 1 });
+    expect(filtered.items).toHaveLength(1);
+    expect(filtered.nextCursor).toBe(filtered.items[0]!.id);
+    const last = await adminClient.admin.accounts.list({
+      query,
+      limit: 1,
+      cursor: filtered.nextCursor!,
+    });
+    expect(last.items).toHaveLength(1);
+    expect(last.nextCursor).toBeNull();
+    expect([filtered.items[0]!.id, last.items[0]!.id]).toEqual(
+      [adminAccount.id, memberAccount.id].sort(),
+    );
+    for (const text of [memberAccount.email.toUpperCase(), "%", "_", "\\"]) {
+      const response = await admin.get(accounts, { params: { query: text } });
+      expect(await response.json()).toEqual({
+        items: [{ ...memberAccount, role: "member" }],
+        nextCursor: null,
+      });
+    }
+    expect((await admin.get(accounts, { params: { query: "x".repeat(129) } })).status()).toBe(400);
+
+    const promote = { role: "admin" };
+    const crossOrigin = await admin.put(roleUrl(memberAccount.id), {
+      headers: { Origin: "https://untrusted.example" },
+      data: promote,
+    });
+    expect(crossOrigin.status()).toBe(403);
+    expect((await admin.put(roleUrl(memberAccount.id), { data: promote })).status()).toBe(403);
+    expect(
+      (await admin.put(roleUrl(adminAccount.id), { headers, data: { role: "member" } })).status(),
+    ).toBe(403);
+    expect((await admin.put(roleUrl(randomUUID()), { headers, data: promote })).status()).toBe(404);
+    expect(
+      (await admin.put(roleUrl(memberAccount.id), { headers, data: { role: "owner" } })).status(),
+    ).toBe(400);
+
+    await expect(
+      adminClient.admin.accounts.role.update({ id: memberAccount.id, role: "admin" }),
+    ).resolves.toEqual({
+      ...memberAccount,
+      role: "admin",
+    });
+    expect((await member.get(accounts)).status()).toBe(200);
+    expect(
+      (await admin.put(roleUrl(memberAccount.id), { headers, data: { role: "member" } })).status(),
+    ).toBe(200);
+    expect((await member.get(accounts)).status()).toBe(403);
+
+    expect((await admin.put(roleUrl(memberAccount.id), { headers, data: promote })).status()).toBe(
+      200,
+    );
+    const competingDemotions = await Promise.all([
+      admin.put(roleUrl(memberAccount.id), { headers, data: { role: "member" } }),
+      member.put(roleUrl(adminAccount.id), { headers, data: { role: "member" } }),
+    ]);
+    expect(competingDemotions.map((response) => response.status()).sort()).toEqual([200, 403]);
+  } finally {
+    await member.dispose();
+  }
+});
+
+test("desktop authorization pins its callback and rejects expired grants", async ({ request }) => {
+  const { verifier, challenge } = nativeProof();
+  const account = await (await stack.firstAdmin.get("/api/v1/accounts/me")).json();
+  const body = {
+    client_id: "desktop",
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    state: randomUUID(),
+    account_id: account.id,
+  };
+  const path = "/api/auth/native/authorize";
+  expect(
+    (await request.post(`${origin}${path}`, { data: body, headers: { Origin: origin } })).status(),
+  ).toBe(401);
+  expect(
+    (
+      await stack.firstAdmin.post(path, {
+        data: body,
+        headers: { Origin: "https://wrong.example" },
+      })
+    ).status(),
+  ).toBe(403);
+  for (const invalid of [
+    { client_id: "unknown" },
+    { code_challenge_method: "plain" },
+    { redirect_uri: "https://wrong.example" },
+  ]) {
+    expect((await stack.firstAdmin.post(path, { data: { ...body, ...invalid } })).ok()).toBe(false);
+  }
+  const issued = await stack.firstAdmin.post(path, { data: body });
+  expect(issued.status(), await issued.text()).toBe(200);
+  const callback = new URL((await issued.json()).callback);
+  expect(`${callback.protocol}//${callback.host}${callback.pathname}`).toBe(
+    "kipivo-desktop://auth/callback",
+  );
+  const sql = postgres(stack.database.url, { max: 1 });
+  try {
+    const updated =
+      await sql`UPDATE auth_verification SET expires_at = now() - interval '1 second' WHERE identifier LIKE ${`native-login:desktop:%:${challenge}`}`;
+    expect(updated.count).toBe(1);
+  } finally {
+    await sql.end();
+  }
+  expect(
+    (
+      await request.post(`${origin}/api/auth/native/exchange`, {
+        data: {
+          client_id: "desktop",
+          code: callback.searchParams.get("code"),
+          code_verifier: verifier,
+        },
+      })
+    ).status(),
+  ).toBe(400);
+  expect((await request.get(`${origin}/api/v1/accounts/me`)).status()).toBe(401);
+});

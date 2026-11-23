@@ -19,6 +19,7 @@ export const ciTasks = {
   auth: "@kipivo/e2e#ci:auth",
   e2e: "@kipivo/e2e#ci:integration",
   "web-e2e": "@kipivo/e2e#ci:web-e2e",
+  "web-ui": "@kipivo/e2e#ci:web-ui",
 } as const;
 export const imageDefinitions = {
   "web-image": { app: "web", dockerfile: "apps/web/Dockerfile" },
@@ -74,6 +75,12 @@ const knownRootInputs = new Set([
   "scripts/smoke/turbo.ts",
   "scripts/check/workspace-lint.ts",
   "scripts/check/workspace-lint.test.ts",
+]);
+const apiImageE2eInputs = new Set([
+  "tests/e2e/specs/integration/api.spec.ts",
+  "tests/e2e/fixtures/process.ts",
+  "tests/e2e/playwright.config.ts",
+  "tests/e2e/package.json",
 ]);
 const TURBO_BIN = join(ROOT, "node_modules", ".bin", "turbo");
 
@@ -272,7 +279,7 @@ function selectPlan(
   if (includeImages) {
     for (const path of paths) {
       for (const job of imageInputJobs(path)) (reasons[job] ??= []).push(path);
-      if (path.startsWith("tests/e2e/") && !/^tests\/e2e\/readme\.md$/i.test(path)) {
+      if (apiImageE2eInputs.has(path)) {
         (reasons["api-image"] ??= []).push(path);
       }
     }

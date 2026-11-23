@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createApiClient } from "@kipivo/orpc/client";
-import { healthy, launchBuiltApi } from "../fixtures/process";
+import { healthy, launchBuiltApi } from "../../fixtures/process";
 
 const origin = process.env.E2E_API_ORIGIN || "http://127.0.0.1:4381";
 let server: ReturnType<typeof launchBuiltApi> | undefined;

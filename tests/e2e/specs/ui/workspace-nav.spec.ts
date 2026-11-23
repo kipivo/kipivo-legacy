@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { test } from "../fixtures/local-runs";
+import { test } from "../../fixtures/local-runs";
 
 const desktop = { width: 1280, height: 800 };
 const narrow = { width: 360, height: 640 };

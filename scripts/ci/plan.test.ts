@@ -131,10 +131,12 @@ describe("CI selection", () => {
     }
   }
 
-  test("documentation is check only, including mixed workspace README changes", () => {
-    expect(selected(planFor(["README.md", "docs/testing.md", "apps/web/README.md"]))).toEqual([
-      "check",
-    ]);
+  test("documentation is check only, including mixed workspace README and AGENTS changes", () => {
+    expect(
+      selected(
+        planFor(["README.md", "docs/testing.md", "apps/web/README.md", "apps/web/AGENTS.md"]),
+      ),
+    ).toEqual(["check"]);
     expect(
       selected(planFor(["docs/testing.md", "apps/mobile/README.md", "apps/storybook/src/test.ts"])),
     ).toEqual(["check", "ui"]);
@@ -142,8 +144,8 @@ describe("CI selection", () => {
       "check",
       "ui",
       "auth",
-      "e2e",
       "web-e2e",
+      "web-ui",
       "web-image",
       "docs-image",
     ]);
@@ -155,6 +157,7 @@ describe("CI selection", () => {
       "auth",
       "e2e",
       "web-e2e",
+      "web-ui",
       "web-image",
       "api-image",
     ]);
@@ -168,15 +171,15 @@ describe("CI selection", () => {
       "check",
       "ui",
       "auth",
-      "e2e",
       "web-e2e",
+      "web-ui",
       "web-image",
       "docs-image",
     ]);
   });
   test.each(["cache", "storage"])("Turbo selects the %s resource consumers", (resource) => {
     const plan = planFor([`packages/${resource}/src/factory.ts`]);
-    expect(selected(plan)).toEqual(["check", "auth", "e2e", "web-e2e", "api-image"]);
+    expect(selected(plan)).toEqual(["check", "auth", "e2e", "api-image"]);
     expect(plan.reasons.e2e).toEqual([ciTasks.e2e]);
   });
   test.each([
@@ -192,6 +195,7 @@ describe("CI selection", () => {
       "auth",
       "e2e",
       "web-e2e",
+      "web-ui",
       "web-image",
       "api-image",
     ]);
@@ -206,7 +210,17 @@ describe("CI selection", () => {
     "packages/orpc/src/session.ts",
     "packages/core/src/access.ts",
   ])("Turbo selects API jobs for server-only changes to %s", (path) => {
-    expect(selected(planFor([path]))).toEqual(["check", "auth", "e2e", "web-e2e", "api-image"]);
+    expect(selected(planFor([path]))).toEqual(["check", "auth", "e2e", "api-image"]);
+  });
+  test("i18n message changes select only i18n consumers", () => {
+    expect(selected(planFor(["packages/i18n/messages/zh-CN.json"]))).toEqual([
+      "check",
+      "ui",
+      "auth",
+      "web-e2e",
+      "web-ui",
+      "web-image",
+    ]);
   });
   test("special inputs union with Turbo's scopes without expanding unrelated jobs", () => {
     expect(
@@ -232,8 +246,8 @@ describe("CI selection", () => {
       "ui",
       "cli",
       "auth",
-      "e2e",
       "web-e2e",
+      "web-ui",
       "web-image",
       "docs-image",
     ]);
@@ -358,7 +372,6 @@ describe("CI selection", () => {
     expect(selected(planFor([".railway/gateway/Caddyfile", "apps/cli/src/index.ts"]))).toEqual([
       "check",
       "cli",
-      "e2e",
       "web-e2e",
       "gateway-image",
     ]);
@@ -366,23 +379,30 @@ describe("CI selection", () => {
   });
   test("Turbo selects the Web and CLI consumers of runtime", () => {
     const plan = planFor(["packages/runtime/src/local/connection.ts"]);
-    expect(selected(plan)).toEqual(["check", "ui", "cli", "auth", "e2e", "web-e2e", "web-image"]);
-    expect(plan.reasons.e2e).toEqual([ciTasks.e2e]);
+    expect(selected(plan)).toEqual([
+      "check",
+      "ui",
+      "cli",
+      "auth",
+      "web-e2e",
+      "web-ui",
+      "web-image",
+    ]);
+    expect(plan.reasons["web-e2e"]).toEqual([ciTasks["web-e2e"]]);
   });
   test("entry points select their declared jobs", () => {
     expect(selected(planFor(["apps/web/src/routes/index.tsx"]))).toEqual([
       "check",
       "ui",
       "auth",
-      "e2e",
       "web-e2e",
+      "web-ui",
       "web-image",
     ]);
     expect(selected(planFor(["apps/api/src/index.ts"]))).toEqual([
       "check",
       "auth",
       "e2e",
-      "web-e2e",
       "api-image",
     ]);
     expect(selected(planFor(["tests/e2e/playwright.config.ts"]))).toEqual([
@@ -390,14 +410,23 @@ describe("CI selection", () => {
       "auth",
       "e2e",
       "web-e2e",
+      "web-ui",
       "api-image",
     ]);
-    expect(selected(planFor(["apps/cli/src/index.ts"]))).toEqual([
+    expect(selected(planFor(["tests/e2e/specs/ui/workspace-nav.spec.ts"]))).toEqual([
       "check",
-      "cli",
+      "web-ui",
+    ]);
+    expect(selected(planFor(["tests/e2e/specs/integration/api.spec.ts"]))).toEqual([
+      "check",
       "e2e",
+      "api-image",
+    ]);
+    expect(selected(planFor(["tests/e2e/specs/journeys/landing.spec.ts"]))).toEqual([
+      "check",
       "web-e2e",
     ]);
+    expect(selected(planFor(["apps/cli/src/index.ts"]))).toEqual(["check", "cli", "web-e2e"]);
     expect(selected(planFor(["apps/mobile/src/app/index.tsx"]))).toEqual(["check", "mobile"]);
   });
   test("shared and unmapped inputs conservatively select the full suite", () => {
@@ -446,10 +475,10 @@ describe("CI selection", () => {
     try {
       process.chdir(directory);
       const args = ["--base", base, "--head", head];
-      const expected = ["check", "ui", "auth", "e2e", "web-e2e", "web-image", "docs-image"];
+      const expected = ["check", "ui", "auth", "web-e2e", "web-ui", "web-image", "docs-image"];
       expect(selected(planFromArgs(args))).toEqual(expected);
       const nextPlan = planFromArgs(args, { useRailwayBuilds: true });
-      expect(selected(nextPlan)).toEqual(["check", "ui", "auth", "e2e", "web-e2e"]);
+      expect(selected(nextPlan)).toEqual(["check", "ui", "auth", "web-e2e", "web-ui"]);
       expect(nextPlan.base).toBe(base);
       expect(nextPlan.images).toEqual([]);
 
@@ -476,9 +505,17 @@ describe("CI selection", () => {
     try {
       process.chdir(directory);
       const plan = planFromArgs(["--base", git("rev-parse", "HEAD"), "--head", head]);
-      expect(selected(plan)).toEqual(["check", "ui", "cli", "auth", "e2e", "web-e2e", "web-image"]);
+      expect(selected(plan)).toEqual([
+        "check",
+        "ui",
+        "cli",
+        "auth",
+        "web-e2e",
+        "web-ui",
+        "web-image",
+      ]);
       expect(plan.reasons.ui).toEqual([ciTasks.ui]);
-      expect(plan.reasons.e2e).toEqual([ciTasks.e2e]);
+      expect(plan.reasons["web-e2e"]).toEqual([ciTasks["web-e2e"]]);
     } finally {
       process.chdir(previous);
     }
@@ -566,7 +603,16 @@ describe("next push baseline", () => {
       const ciHead = commit(".github/workflows/ci.yml", "Change CI configuration");
       const ciPlan = await planForNextPush({ ...env, GITHUB_SHA: ciHead });
       expect(ciPlan.baseline).toBe(baseline);
-      expect(selected(ciPlan)).toEqual(["check", "ui", "cli", "mobile", "auth", "e2e", "web-e2e"]);
+      expect(selected(ciPlan)).toEqual([
+        "check",
+        "ui",
+        "cli",
+        "mobile",
+        "auth",
+        "e2e",
+        "web-e2e",
+        "web-ui",
+      ]);
       expect(ciPlan.images).toEqual([]);
       expect(ciPlan.base).toBe("");
 
@@ -609,7 +655,17 @@ describe("next push baseline", () => {
 });
 
 describe("CI result", () => {
-  const RESULT_JOBS = ["changes", "check", "ui", "cli", "mobile", "auth", "e2e", "images"] as const;
+  const RESULT_JOBS = [
+    "changes",
+    "check",
+    "ui",
+    "cli",
+    "mobile",
+    "auth",
+    "e2e",
+    "web-e2e",
+    "images",
+  ] as const;
   const results = (plan: Plan) =>
     Object.fromEntries(
       RESULT_JOBS.map((job) => [
@@ -637,7 +693,7 @@ describe("CI result", () => {
       }
     }
   });
-  test("the Web browser job is advisory while Storybook and integrations gate CI", () => {
+  test("core Web journeys gate CI while boundary Web UI E2E is advisory", () => {
     const workflow = Bun.YAML.parse(
       readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"),
     ) as {
@@ -653,8 +709,11 @@ describe("CI result", () => {
       >;
     };
     const web = workflow.jobs["web-e2e"];
-    expect(web["continue-on-error"]).toBe(true);
+    expect(web["continue-on-error"]).toBeUndefined();
     expect(web.if).toBe("needs.changes.outputs.web-e2e == 'true'");
+    const webUi = workflow.jobs["web-ui"];
+    expect(webUi["continue-on-error"]).toBe(true);
+    expect(webUi.if).toBe("needs.changes.outputs.web-ui == 'true'");
     expect(workflow.jobs.ui["continue-on-error"]).toBeUndefined();
     expect(smokeCommands.cli).toContain(ciTasks.cli);
     for (const [job, task] of Object.entries(ciTasks)) {
@@ -665,7 +724,8 @@ describe("CI result", () => {
     }
     expect(workflow.jobs.result.needs).toContain("ui");
     expect(workflow.jobs.result.needs).toContain("e2e");
-    expect(workflow.jobs.result.needs).not.toContain("web-e2e");
+    expect(workflow.jobs.result.needs).toContain("web-e2e");
+    expect(workflow.jobs.result.needs).not.toContain("web-ui");
   });
   test("invalid plan and unexpected unselected executions fail", () => {
     const plan = planFromArgs(["--base", "HEAD", "--head", "HEAD"]);

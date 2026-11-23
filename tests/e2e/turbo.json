@@ -3,20 +3,86 @@
   "extends": ["//"],
   "tasks": {
     "ci:auth": {
-      "dependsOn": ["transit", "api#build", "web#build"],
-      "inputs": [],
+      "dependsOn": ["api#build", "web#build"],
+      "inputs": [
+        "specs/integration/auth-api.spec.ts",
+        "specs/journeys/setup.spec.ts",
+        "specs/journeys/auth.spec.ts",
+        "specs/ui/auth-edge.spec.ts",
+        "fixtures/auth-preload.mjs",
+        "fixtures/auth-stack.ts",
+        "fixtures/database.ts",
+        "fixtures/process.ts",
+        "playwright.config.ts",
+        "package.json",
+        "tsconfig.json",
+        "turbo.json"
+      ],
+      "cache": false,
+      "passThroughEnv": ["CI", "PLAYWRIGHT_*", "TEST_DATABASE_URL"]
+    },
+    "ci:auth-ui": {
+      "dependsOn": ["api#build", "web#build"],
+      "inputs": [
+        "specs/ui/auth-edge.spec.ts",
+        "fixtures/auth-preload.mjs",
+        "fixtures/auth-stack.ts",
+        "fixtures/database.ts",
+        "fixtures/process.ts",
+        "playwright.config.ts",
+        "package.json",
+        "tsconfig.json",
+        "turbo.json"
+      ],
       "cache": false,
       "passThroughEnv": ["CI", "PLAYWRIGHT_*", "TEST_DATABASE_URL"]
     },
     "ci:integration": {
-      "dependsOn": ["transit", "api#build", "web#transit", "kipivo#transit"],
-      "inputs": [],
+      "dependsOn": ["api#build"],
+      "inputs": [
+        "specs/integration/api.spec.ts",
+        "specs/integration/resources.spec.ts",
+        "fixtures/process.ts",
+        "fixtures/resources.ts",
+        "playwright.config.ts",
+        "package.json",
+        "tsconfig.json",
+        "turbo.json"
+      ],
       "cache": false,
       "passThroughEnv": ["CI", "DOCKER_*", "E2E_API_ORIGIN"]
     },
     "ci:web-e2e": {
-      "dependsOn": ["transit", "kipivo#build", "web#transit", "api#transit"],
-      "inputs": [],
+      "dependsOn": ["kipivo#build", "web#transit"],
+      "inputs": [
+        "specs/journeys/landing.spec.ts",
+        "specs/journeys/workbench.spec.ts",
+        "specs/journeys/local-runs.spec.ts",
+        "specs/journeys/not-found.spec.ts",
+        "fixtures/check.mjs",
+        "fixtures/local-runs.ts",
+        "fixtures/process.ts",
+        "playwright.config.ts",
+        "package.json",
+        "tsconfig.json",
+        "turbo.json"
+      ],
+      "cache": false,
+      "passThroughEnv": ["CI", "PLAYWRIGHT_*"]
+    },
+    "ci:web-ui": {
+      "dependsOn": ["web#transit"],
+      "inputs": [
+        "specs/ui/layout-and-theme.spec.ts",
+        "specs/ui/workspace-nav.spec.ts",
+        "specs/ui/workbench-recovery.spec.ts",
+        "fixtures/local-runs.ts",
+        "fixtures/process.ts",
+        "playwright.config.ts",
+        "package.json",
+        "tsconfig.json",
+        "turbo.json"
+      ],
       "cache": false,
       "passThroughEnv": ["CI", "PLAYWRIGHT_*"]
     }

@@ -11,27 +11,30 @@ Choose the smallest test that can observe the behavior being protected. Extend a
 | Domain rules, data validation, and handler responses                    | Workspace Bun or Vitest tests that call the public function or HTTP handler                                             |
 | Component states, keyboard and focus behavior, and responsive layout    | [Storybook stories and browser checks](#component-tests)                                                                |
 | Sessions, migrations, and resource adapters with real dependencies      | [Auth and database tests](#database-and-authentication-tests) or [resource tests](#resource-tests)                      |
-| Browser routing, SSR, and workflows across services                     | [Playwright end-to-end tests](#end-to-end-tests)                                                                        |
+| Core cross-page/cross-service user journeys (no pixel assertions)       | [Playwright end-to-end journeys](#end-to-end-tests) (`tests/e2e/specs/journeys/`)                                       |
+| Page-level boundary UI, overflow, focus, and storage recovery           | [Playwright boundary UI checks](#end-to-end-tests) (`tests/e2e/specs/ui/`, advisory in CI)                              |
 | Runtime files, container startup, and routing between deployed services | [Production image smoke checks](#api-production-image-smoke-test) and [topology smoke](#production-topology-smoke-test) |
 
 For a regression, reproduce the reported outcome at the affected entry point. Preserve the request shape, stored state, or event order that caused it, and substitute test values for credentials and personal data. When the affected revision can be replayed, verify that the focused check fails at the assertion for the reported behavior. Run the same check against the fix and confirm that it passes. Record the command and results with the change, including any conditions you could not reproduce.
 
-Use disposable state for real dependencies and local fixtures for third-party responses. For timing failures, control the event order in the fixture and wait for an observable state. Use Playwright's web-first assertions or `expect.poll` for asynchronous results, and advance a controlled clock when browser timers drive the transition. The [local runner tests](../tests/e2e/specs/local-runs.spec.ts) exercise both techniques.
+Use disposable state for real dependencies and local fixtures for third-party responses. For timing failures, control the event order in the fixture and wait for an observable state. Use Playwright's web-first assertions or `expect.poll` for asynchronous results, and advance a controlled clock when browser timers drive the transition. The [local runner tests](../tests/e2e/specs/journeys/local-runs.spec.ts) exercise both techniques.
+
+Keep `tests/e2e/specs/journeys/` focused on user-visible end-to-end outcomes; do not add pixel-level `getBoundingClientRect` assertions to core journeys. Put page-level responsive overflow, theme transition, keyboard focus, and storage recovery regressions in `tests/e2e/specs/ui/`, and prefer Storybook component tests for isolated control states.
 
 ## CI job selection
 
 Every pull request runs `check` in parallel with a lightweight `changes` job. The planner uses `turbo run … --affected --dry=json` to select CI tasks from their inputs and dependency graph. The selected jobs run the same tasks with `--affected`. Both steps use the same Git range through `TURBO_SCM_BASE` and `TURBO_SCM_HEAD`, including the PR merge commit.
 
-| Affected consumer | Additional jobs                           |
-| ----------------- | ----------------------------------------- |
-| Mobile            | `mobile` (iOS and Android Expo exports)   |
-| Storybook         | `ui`                                      |
-| Web               | `ui`, `auth`, `e2e`, `web-e2e`, Web image |
-| API               | `auth`, `e2e`, `web-e2e`, API image       |
-| CLI (`kipivo`)    | `cli`, `e2e`, `web-e2e`                   |
-| `tests/e2e`       | `auth`, `e2e`, `web-e2e`, API image       |
+| Affected consumer | Additional jobs                                                |
+| ----------------- | -------------------------------------------------------------- |
+| Mobile            | `mobile` (iOS and Android Expo exports)                        |
+| Storybook         | `ui`                                                           |
+| Web               | `ui`, `auth`, `web-e2e`, `web-ui`, Web image                   |
+| API               | `auth`, `e2e`, API image                                       |
+| CLI (`kipivo`)    | `cli`, `web-e2e`                                               |
+| `tests/e2e`       | Scoped by touched spec layer (`e2e`/`auth`/`web-e2e`/`web-ui`) |
 
-Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"extends": ["//"]`. For example, Storybook's `ci:ui` depends on `web#transit` so changes to Web or its dependencies select the Storybook checks. Shared library changes follow their consumers through Turbo. Root and existing workspace `README.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or Turbo cannot determine the scope, the planner runs the full suite and reports the error.
+Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"extends": ["//"]`. For example, Storybook's `ci:ui` depends on `web#transit` so changes to Web or its dependencies select the Storybook checks. Shared library changes follow their consumers through Turbo. Root and existing workspace `README.md` / `AGENTS.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or Turbo cannot determine the scope, the planner runs the full suite and reports the error.
 
 Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/auth/errors` and `@kipivo/auth/native`. The API also tracks the Auth implementation through `@kipivo/auth#server` and the oRPC procedures through `@kipivo/orpc#server`. Changes to the shared public contract select both applications.
 
@@ -41,7 +44,7 @@ Pushes to `next` compare against the most recent ancestor with a successful `nex
 
 A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the `next` baseline when available and explains which jobs were selected.
 
-Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations. `Web E2E (advisory)` runs the Chromium application tests and uploads failure traces to `web-playwright-results`. Its result is advisory. Railway's **Wait for CI** still waits for the workflow to finish.
+Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth` gates CI on core database/API and browser authentication journeys (with edge auth UI checks running as an advisory step), and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). `Web UI E2E (advisory)` runs boundary Web UI regressions (`specs/ui/`) and uploads failure traces to `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
 
 Reproduce and test the plan locally:
 
@@ -81,13 +84,14 @@ With workspace dependencies installed and a local Docker engine running, run the
 bun run kpdev test e2e all
 ```
 
-This checks Docker, installs the Playwright Chromium headless shell if needed, builds the API, Web and CLI, and runs the `api`, `auth`, `resources` and `chromium` projects against the local build. The command starts PostgreSQL 17 on a random loopback port and removes its container and volume on exit. Set `TEST_DATABASE_URL` to reuse an existing disposable PostgreSQL server with permission to create databases. The resource tests manage their own Redis and RustFS containers.
+This checks Docker, installs the Playwright Chromium headless shell if needed, builds the API, Web and CLI, and runs every Playwright project (`api`, `resources`, `auth-api`, `auth`, `auth-ui`, `web-journeys`, `web-ui`) against the local build. The command starts PostgreSQL 17 on a random loopback port and removes its container and volume on exit. Set `TEST_DATABASE_URL` to reuse an existing disposable PostgreSQL server with permission to create databases. The resource tests manage their own Redis and RustFS containers.
 
-To run just the API and Chromium projects, use the focused entry point.
+To run just the API checks and core Web journeys, or only the boundary Web UI regressions, use the focused entry points:
 
 ```sh
 bun run kpdev test e2e install --only-shell
 bun run kpdev test e2e
+bun run kpdev test e2e ui
 ```
 
 Playwright starts a built API for HTTP checks and shares one Web development server across the Chromium tests. The runner tests use the built CLI and give each test a fresh SQLite database, temporary checkout, and controlled check script. The suite uses loopback ports 4380 and 4381 and assigns each runner an ephemeral port. CI retains traces when tests fail.

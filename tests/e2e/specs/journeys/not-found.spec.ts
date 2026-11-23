@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { test } from "../fixtures/local-runs";
+import { test } from "../../fixtures/local-runs";
 
 test("missing pages return 404 and offer working recovery links", async ({ page, localWeb }) => {
   await page.setViewportSize({ width: 360, height: 780 });

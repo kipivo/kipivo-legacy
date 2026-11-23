@@ -6,8 +6,8 @@ import { createApiClient } from "@kipivo/orpc/client";
 import { createCache } from "@kipivo/cache/factory";
 import { createObjectStorage } from "@kipivo/storage/factory";
 import type { APIRequestContext } from "@playwright/test";
-import { healthy, launch, launchBuiltApi, repoRoot } from "../fixtures/process";
-import { expect, test } from "../fixtures/resources";
+import { healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
+import { expect, test } from "../../fixtures/resources";
 
 async function availablePort() {
   const server = createServer();

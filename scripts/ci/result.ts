@@ -18,7 +18,7 @@ export function validateResults(plan: unknown, needs: Needs | null) {
   if (JSON.stringify(plan.images) !== JSON.stringify(images)) {
     throw new Error("Image matrix does not match the CI plan");
   }
-  for (const job of ["ui", "cli", "mobile", "auth", "e2e", "images"] as const) {
+  for (const job of ["ui", "cli", "mobile", "auth", "e2e", "web-e2e", "images"] as const) {
     const selected = job === "images" ? images.length > 0 : plan[job];
     const expected = selected ? "success" : "skipped";
     const actual = needs?.[job]?.result;
