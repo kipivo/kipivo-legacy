@@ -1,6 +1,6 @@
 import { baseLocale, isLocale, locales, type Locale } from "@kipivo/i18n/runtime";
 import type { I18nConfig } from "fumadocs-core/i18n";
-import { docsBase } from "../mount";
+import { docsBase } from "../mount.ts";
 
 export const i18n: I18nConfig<Locale> = {
   languages: [...locales],
