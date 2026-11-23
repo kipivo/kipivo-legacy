@@ -3,11 +3,24 @@
   "extends": ["//"],
   "tasks": {
     "compile": {
-      "inputs": ["$TURBO_DEFAULT$", "messages/**", "project.inlang/**", "!README.md", "!AGENTS.md"],
+      "inputs": [
+        "messages/**",
+        "project.inlang/paraglide.config.ts",
+        "project.inlang/settings.json",
+        "package.json",
+        "turbo.json"
+      ],
       "outputs": ["generated/**"]
     },
     "transit": {
-      "dependsOn": ["$TURBO_EXTENDS$", "compile"]
+      "dependsOn": ["$TURBO_EXTENDS$", "compile"],
+      "inputs": ["$TURBO_EXTENDS$", "!project.inlang/cache/**", "!generated/**"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "!project.inlang/cache/**", "!generated/**"]
+    },
+    "test": {
+      "inputs": ["$TURBO_EXTENDS$", "!project.inlang/cache/**", "!generated/**"]
     }
   }
 }
