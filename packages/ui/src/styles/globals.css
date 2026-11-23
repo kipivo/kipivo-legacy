@@ -75,7 +75,8 @@
 }
 
 @theme inline {
-  --font-heading: "Geist Variable", "Geist Heading Fallback", sans-serif;
+  --font-heading:
+    "Geist Variable", "Geist Heading Fallback", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-sans: "Geist Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);

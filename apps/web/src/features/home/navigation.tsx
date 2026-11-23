@@ -34,21 +34,60 @@ const repositoryUrl = "https://github.com/kipivo/kipivo";
 const footerLink =
   "control-focus inline-flex min-h-8 items-center rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline pointer-coarse:min-h-11";
 
+const sectionIds = ["example", "quickstart", "workspace-guide"] as const;
+
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((element): element is HTMLElement => element !== null);
+    if (elements.length === 0) return;
+
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const current = sectionIds.find((id) => visible.has(id)) ?? null;
+        setActive(current);
+      },
+      { rootMargin: "-20% 0px -55% 0px" },
+    );
+
+    for (const element of elements) observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return active;
+}
+
 export function HomeNavigation() {
   const homeLinks = useHomeLinks();
+  const active = useActiveSection();
   return (
     <nav aria-label={m.homeNavigation()} className="hidden lg:block">
       <ul className="flex items-center justify-center gap-1 text-sm font-medium text-muted-foreground">
-        {homeLinks.map(({ href, label }) => (
-          <li key={href}>
-            <a
-              href={href}
-              className="control-focus inline-flex min-h-8 items-center rounded-lg px-2 whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground xl:px-3 pointer-coarse:min-h-11"
-            >
-              {label()}
-            </a>
-          </li>
-        ))}
+        {homeLinks.map(({ href, label }) => {
+          const isCurrent = href.startsWith("#") && active === href.slice(1);
+          return (
+            <li key={href}>
+              <a
+                href={href}
+                aria-current={isCurrent ? "location" : undefined}
+                className={cn(
+                  "control-focus inline-flex min-h-8 items-center rounded-lg px-2 whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground xl:px-3 pointer-coarse:min-h-11",
+                  isCurrent && "bg-muted text-foreground",
+                )}
+              >
+                {label()}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

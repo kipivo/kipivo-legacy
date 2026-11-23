@@ -1,12 +1,15 @@
 import { m } from "@kipivo/i18n/messages";
+import { CheckIcon } from "@kipivo/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { copyText } from "@kipivo/ui/lib/clipboard";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface CommandProps {
   title: string;
   commands: string;
 }
+
+const copiedResetMs = 2500;
 
 export function CopyCommands({
   title,
@@ -14,6 +17,28 @@ export function CopyCommands({
   className,
 }: CommandProps & { className?: string }) {
   const [result, setResult] = useState<"copied" | "failed">();
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimer.current !== null) clearTimeout(resetTimer.current);
+    };
+  }, []);
+
+  async function handleCopy() {
+    if (resetTimer.current !== null) {
+      clearTimeout(resetTimer.current);
+      resetTimer.current = null;
+    }
+    const status = await copyText(commands);
+    setResult(status);
+    if (status === "copied") {
+      resetTimer.current = setTimeout(() => {
+        resetTimer.current = null;
+        setResult(undefined);
+      }, copiedResetMs);
+    }
+  }
 
   return (
     <>
@@ -23,9 +48,16 @@ export function CopyCommands({
         size="sm"
         aria-label={m.copyCommandsLabel({ title })}
         className={className}
-        onClick={async () => setResult(await copyText(commands))}
+        onClick={() => void handleCopy()}
       >
-        {result === "copied" ? m.commandsCopied() : m.copyCommands()}
+        {result === "copied" ? (
+          <>
+            <CheckIcon strokeWidth={2} aria-hidden="true" className="size-3.5" />
+            <span>{m.commandsCopied()}</span>
+          </>
+        ) : (
+          <span>{m.copyCommands()}</span>
+        )}
       </Button>
       <span role="status" className={result === "failed" ? "basis-full text-xs" : "sr-only"}>
         {result === "copied" && m.commandsCopiedStatus()}

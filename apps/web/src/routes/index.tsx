@@ -45,7 +45,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  useLocale();
+  const locale = useLocale();
+  const isZh = locale.startsWith("zh");
   const { session } = useAccountSession();
   const member = session.status === "signed-in";
   const hero = useRef<HTMLElement>(null);
@@ -71,7 +72,11 @@ function Home() {
             <PageTitle
               id="home-title"
               scale="display"
-              className="max-w-[9ch] text-[clamp(3.8rem,7vw,6.6rem)] leading-[0.98]"
+              className={
+                isZh
+                  ? "max-w-[8em] text-[clamp(2.85rem,5.4vw,5rem)] leading-[1.14] tracking-[-0.02em]"
+                  : "max-w-[9ch] text-[clamp(3.8rem,7vw,6.6rem)] leading-[0.98]"
+              }
             >
               {m.brandTagline()}
             </PageTitle>
@@ -83,11 +88,16 @@ function Home() {
                 to="/workbench"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "h-11 bg-[#121214] px-5 text-[#FAF7F5] hover:bg-[#2A2A2F] dark:border-input",
+                  "h-11 bg-foreground px-5 text-background shadow-xs hover:bg-foreground/90",
                 )}
               >
                 {m.homeOpenWorkbench()}
-                <span aria-hidden="true">→</span>
+                <span
+                  aria-hidden="true"
+                  className="motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5"
+                >
+                  →
+                </span>
               </Link>
               {!member && (
                 <Link
@@ -105,7 +115,10 @@ function Home() {
               </a>
             </div>
           </div>
-          <Assembly fetchPriority="high" />
+          <Assembly
+            fetchPriority="high"
+            className="shadow-md shadow-black/8 dark:border-white/12 dark:shadow-black/35"
+          />
         </section>
         <RunExample />
         <Quickstart />
