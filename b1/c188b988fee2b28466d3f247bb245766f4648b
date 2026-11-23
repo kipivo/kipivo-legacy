@@ -1,0 +1,35 @@
+scripts/turbo.json
+  s_0e398b62ebac89::t_0bfc5368e772e8 1-56
+scripts/ci/plan.ts
+  s_0e398b62ebac89::t_6d1b48d222cc62 14,51-53,56-69,133-138,148,166,258-260,272,275-276,281-286,304-305,307-311,313-314,316,319,321,323-325
+  s_0e398b62ebac89::t_6fd46566bf0adb 300-302
+  s_0e398b62ebac89::t_944616233036de 54-55,329-330,332
+  s_0e398b62ebac89::t_400f7c9d893ac1 287-299,303,306,312,322,326,328,338-340
+  s_0e398b62ebac89::t_de98495fe421fe 341
+scripts/ci/plan.test.ts
+  s_0e398b62ebac89::t_c670a0717a7750 69,85,121,132,394-406
+  s_0e398b62ebac89::t_22be73b28d31dc 407
+docs/testing.md
+  s_0e398b62ebac89::t_817f6a8c6badad 42
+apps/cli/turbo.json
+  s_0e398b62ebac89::t_0bfc5368e772e8 6
+  s_0e398b62ebac89::t_b4baec8b556f92 7
+scripts/kpdev.test.ts
+  s_0e398b62ebac89::t_400f7c9d893ac1 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b1c188b988fee2b28466d3f247bb245766f4648b",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
