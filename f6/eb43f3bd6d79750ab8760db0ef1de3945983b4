@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  s_0e398b62ebac89::t_0278c2baae8dac 130-136,144-146,149-154,156,158-173,175-178,180
+  s_0e398b62ebac89::t_0f1952a4f171af 155,157,174
+docs/testing.md
+  s_0e398b62ebac89::t_0278c2baae8dac 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f6eb43f3bd6d79750ab8760db0ef1de3945983b4",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
