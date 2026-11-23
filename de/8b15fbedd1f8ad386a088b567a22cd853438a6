@@ -1,0 +1,25 @@
+apps/docs/turbo.json
+  s_7339603d06303c::t_803cc76d97c206 9-22
+apps/web/package.json
+  s_7339603d06303c::t_6264b3269940b3 7,10-11
+packages/i18n/package.json
+  s_7339603d06303c::t_43d54eb14d6b53 17-18
+packages/orpc/turbo.json
+  s_7339603d06303c::t_268745a4db29e7 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "de8b15fbedd1f8ad386a088b567a22cd853438a6",
+  "prompts": {},
+  "sessions": {
+    "s_7339603d06303c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e8ae-62bf-76c1-ada3-8724d7eed8a5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
