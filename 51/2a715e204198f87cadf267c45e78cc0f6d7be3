@@ -1,0 +1,19 @@
+tests/e2e/package.json
+  s_7339603d06303c::t_5915e9f66777f1 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "512a715e204198f87cadf267c45e78cc0f6d7be3",
+  "prompts": {},
+  "sessions": {
+    "s_7339603d06303c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e8ae-62bf-76c1-ada3-8724d7eed8a5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
