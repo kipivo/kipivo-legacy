@@ -56,6 +56,9 @@ typings/
 # TypeScript cache
 *.tsbuildinfo
 
+# Cargo workspace build output
+/target/
+
 # Monorepo and web build output
 .turbo/
 .output/
