@@ -1,0 +1,26 @@
+.github/workflows/ci.yml
+  h_f0766e80fd3864 30,124-151,358
+apps/desktop/package.json
+  h_f0766e80fd3864 10
+apps/desktop/turbo.json
+  h_f0766e80fd3864 19-29
+docs/testing.md
+  h_f0766e80fd3864 31
+scripts/ci/plan.test.ts
+  h_f0766e80fd3864 39,45,52,140-146,155,179,183,230,260,444-461,509-518,521,651,705,771
+scripts/ci/plan.ts
+  h_f0766e80fd3864 19,159-162,170
+scripts/ci/result.ts
+  h_f0766e80fd3864 21-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cafdf698480c29744a753065cb6149518aa1e9c2",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
