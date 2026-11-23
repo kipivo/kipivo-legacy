@@ -19,6 +19,10 @@ export function guideUrl(slugs: string[], language: string = baseLocale) {
   return [docsBase, ...(language === baseLocale ? [] : [language]), ...slugs].join("/");
 }
 
+export function guideMarkdownUrl(slugs: string[], language: Locale) {
+  return guideUrl(slugs.length ? slugs : ["index"], language) + ".md";
+}
+
 export const chineseLabels = {
   "Search(search dialog)": "搜索文档",
   "Search(search trigger)": "搜索",

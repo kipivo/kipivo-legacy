@@ -1,0 +1,25 @@
+# Kipivo
+
+> Kipivo is a workspace for planning tasks, running checks in a local checkout, and reviewing run logs.
+
+## English
+
+- [Overview](/docs/index.md)
+- [Quickstart](/docs/quickstart.md)
+- [Local runner](/docs/local-runner.md)
+- [Self-hosting](/docs/self-hosting.md)
+- [Mobile](/docs/mobile.md)
+- [API reference](/docs/api-reference.md)
+
+## 简体中文
+
+- [概览](/docs/zh-CN/index.md)
+- [快速开始](/docs/zh-CN/quickstart.md)
+- [本地运行器](/docs/zh-CN/local-runner.md)
+- [自行部署](/docs/zh-CN/self-hosting.md)
+- [移动端](/docs/zh-CN/mobile.md)
+- [API 参考](/docs/zh-CN/api-reference.md)
+
+## API
+
+- [OpenAPI JSON](/api/openapi.json)

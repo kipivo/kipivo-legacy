@@ -52,6 +52,13 @@ if (process.argv.includes("--production")) {
   assert.match(fontResponse.headers.get("content-type") ?? "", /^font\/woff2\b/);
 
   await verifyDocs(base);
+  const llms = await get("/llms.txt");
+  assert.match(llms.headers.get("content-type") ?? "", /^text\/plain\b/);
+  const index = await llms.text();
+  assert.match(index, /^# Kipivo\n/);
+  for (const path of ["/docs/index.md", "/docs/zh-CN/index.md", "/api/openapi.json"]) {
+    assert.ok(index.includes(`](${path})`), `llms.txt links to ${path}`);
+  }
 
   for (const path of [
     "/runs",

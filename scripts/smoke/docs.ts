@@ -112,7 +112,26 @@ export async function verifyDocs(origin: URL | string) {
   assert.ok(searchIndex && typeof searchIndex === "object" && "type" in searchIndex);
   assert.equal(searchIndex.type, "advanced");
   assert.ok("i18n" in searchIndex && searchIndex.i18n === true);
+
+  await Promise.all(
+    [...guides].map(async ([path, locale]) => {
+      const guideHome = path === docsBase || path === `${docsBase}/${chineseLocale}`;
+      const markdownPath = guideHome ? `${path}/index.md` : `${path}.md`;
+      const response = await request(markdownPath);
+      assert.match(response.headers.get("content-type") ?? "", /^text\/markdown\b/, markdownPath);
+      const markdown = await response.text();
+      assert.match(markdown, /^# /, markdownPath);
+      if (guideHome) {
+        const title = locale === "en" ? "Overview" : "概览";
+        assert.ok(markdown.startsWith(`# ${title}\n\n`), markdownPath);
+        assert.ok(markdown.includes(`](${path}/quickstart)`), markdownPath);
+        assert.doesNotMatch(markdown, /<Cards?\b/, markdownPath);
+      }
+    }),
+  );
+
   await request("/docs/missing-guide", 404);
+  await request("/docs/missing-guide.md", 404);
 }
 
 if (import.meta.main) {

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as SearchDotjsonRouteRouteImport } from './routes/search[.]json/route'
+import { Route as Char123Char125DotmdRouteRouteImport } from './routes/{$}[.]md/route'
 
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
@@ -22,30 +23,40 @@ const SearchDotjsonRouteRoute = SearchDotjsonRouteRouteImport.update({
   path: '/search.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char123Char125DotmdRouteRoute =
+  Char123Char125DotmdRouteRouteImport.update({
+    id: '/{$}.md',
+    path: '/{$}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/search.json': typeof SearchDotjsonRouteRoute
+  '/{$}.md': typeof Char123Char125DotmdRouteRoute
   '/$': typeof SplatRoute
 }
 export interface FileRoutesByTo {
   '/search.json': typeof SearchDotjsonRouteRoute
+  '/{$}.md': typeof Char123Char125DotmdRouteRoute
   '/$': typeof SplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/search.json': typeof SearchDotjsonRouteRoute
+  '/{$}.md': typeof Char123Char125DotmdRouteRoute
   '/$': typeof SplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/search.json' | '/$'
+  fullPaths: '/search.json' | '/{$}.md' | '/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/search.json' | '/$'
-  id: '__root__' | '/search.json' | '/$'
+  to: '/search.json' | '/{$}.md' | '/$'
+  id: '__root__' | '/search.json' | '/{$}.md' | '/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   SearchDotjsonRouteRoute: typeof SearchDotjsonRouteRoute
+  Char123Char125DotmdRouteRoute: typeof Char123Char125DotmdRouteRoute
   SplatRoute: typeof SplatRoute
 }
 
@@ -65,11 +76,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchDotjsonRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{$}.md': {
+      id: '/{$}.md'
+      path: '/{$}.md'
+      fullPath: '/{$}.md'
+      preLoaderRoute: typeof Char123Char125DotmdRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   SearchDotjsonRouteRoute: SearchDotjsonRouteRoute,
+  Char123Char125DotmdRouteRoute: Char123Char125DotmdRouteRoute,
   SplatRoute: SplatRoute,
 }
 export const routeTree = rootRouteImport

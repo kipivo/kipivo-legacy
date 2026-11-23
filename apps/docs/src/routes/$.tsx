@@ -11,7 +11,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import mdxComponents from "fumadocs-ui/mdx";
 import { use, type ComponentProps } from "react";
 import logo from "@assets/logo.svg?no-inline";
-import { guidePath, guideUrl } from "../language";
+import { guideMarkdownUrl, guidePath, guideUrl } from "../language";
 import { documents, source } from "../content";
 
 export const Route = createFileRoute("/$")({
@@ -32,7 +32,21 @@ export const Route = createFileRoute("/$")({
       { title: loaderData ? `${loaderData.title} | Kipivo Docs` : "Kipivo Docs" },
       { name: "description", content: loaderData?.description },
     ],
+    links: loaderData
+      ? [
+          {
+            rel: "alternate",
+            type: "text/markdown",
+            href: guideMarkdownUrl(loaderData.slugs, loaderData.language),
+          },
+        ]
+      : [],
   }),
+  // Nitro follows the Markdown representation when it prerenders each guide.
+  headers: ({ loaderData }) =>
+    loaderData
+      ? { "X-Nitro-Prerender": guideMarkdownUrl(loaderData.slugs, loaderData.language) }
+      : undefined,
   component: Guide,
 });
 
