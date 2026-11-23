@@ -11,6 +11,8 @@ test("native Controls edit and reset the example args", async ({ page }, testInf
   await label.fill("Check now");
   await preview.getByRole("button", { name: "Check now" }).click();
   await expect(preview.getByRole("status")).toHaveText("Action ran 1 time.");
+  await preview.getByRole("button", { name: "Check now" }).click();
+  await expect(preview.getByRole("status")).toHaveText("Action ran 2 times.");
   await controls.getByRole("switch", { name: "disabled", exact: true }).press("Space");
   await expect(preview.getByRole("button", { name: "Check now" })).toBeDisabled();
   await controls.getByRole("button", { name: "Reset controls" }).click();

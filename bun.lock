@@ -129,6 +129,7 @@
     "apps/storybook": {
       "name": "storybook",
       "dependencies": {
+        "@kipivo/i18n": "workspace:*",
         "@kipivo/icons": "workspace:*",
         "@kipivo/ui": "workspace:*",
         "react": "19.3.1",

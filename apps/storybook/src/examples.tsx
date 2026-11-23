@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { Wordmark, type WordmarkProps } from "@kipivo/ui";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
@@ -59,9 +60,7 @@ export function ButtonExample({
         {loading ? "Running checks…" : label}
       </Button>
       <p className="text-xs text-muted-foreground" role="status">
-        {clicks === 0
-          ? "Click to try the action."
-          : `Action ran ${clicks} ${clicks === 1 ? "time" : "times"}.`}
+        {m.storybookActionRuns({ count: clicks }, { locale: "en" })}
       </p>
     </div>
   );

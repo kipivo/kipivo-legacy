@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { PlusIcon } from "@kipivo/icons";
 import { Button } from "@kipivo/ui/components/button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -89,9 +90,7 @@ function IconAction() {
         <PlusIcon aria-hidden="true" />
       </Button>
       <p role="status" className="text-xs text-muted-foreground">
-        {queued === 0
-          ? "No checks queued."
-          : `${queued} ${queued === 1 ? "check" : "checks"} queued.`}
+        {m.storybookQueuedChecks({ count: queued }, { locale: "en" })}
       </p>
     </div>
   );
@@ -114,9 +113,13 @@ import { Button } from "@kipivo/ui/components/button";
   },
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Queue a check" });
+    const status = canvas.getByRole("status");
+    await expect(status).toHaveTextContent("No checks queued.");
     await userEvent.tab();
     await expect(button).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByRole("status")).toHaveTextContent("1 check queued.");
+    await expect(status).toHaveTextContent("1 check queued.");
+    await userEvent.keyboard("{Enter}");
+    await expect(status).toHaveTextContent("2 checks queued.");
   },
 };

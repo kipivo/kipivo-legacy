@@ -14,6 +14,7 @@
     "typecheck": "bun run compile && tsc --noEmit"
   },
   "dependencies": {
+    "@kipivo/i18n": "workspace:*",
     "@kipivo/icons": "workspace:*",
     "@kipivo/ui": "workspace:*",
     "react": "19.3.1",

@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import en from "../messages/en.json" with { type: "json" };
 import zh from "../messages/zh-CN.json" with { type: "json" };
 
-// Setup-specific copy falls back to the base locale.
+// Setup-specific copy and English Storybook examples use the base locale.
 const englishOnly = new Set([
   "setupDocumentTitle",
   "setupHeading",
@@ -13,6 +13,8 @@ const englishOnly = new Set([
   "setupFailed",
   "setupUnavailable",
   "setupCheckAgain",
+  "storybookActionRuns",
+  "storybookQueuedChecks",
 ]);
 
 interface MessageFile {
