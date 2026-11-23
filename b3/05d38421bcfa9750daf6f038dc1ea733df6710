@@ -1,0 +1,21 @@
+apps/docs/src/language.ts
+  s_8fb31bd7f745ca::t_f354246fcb36e4 3
+apps/docs/vite.config.ts
+  s_8fb31bd7f745ca::t_f354246fcb36e4 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b305d38421bcfa9750daf6f038dc1ea733df6710",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
