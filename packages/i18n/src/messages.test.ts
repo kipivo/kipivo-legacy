@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { expect, it } from "vitest";
 import en from "../messages/en.json" with { type: "json" };
 import zh from "../messages/zh-CN.json" with { type: "json" };
@@ -43,7 +44,32 @@ it("keeps English-only surfaces out of the Chinese catalog", () => {
 
 it.each([en, zh])("never ships an empty message", (catalog) => {
   for (const [id, value] of Object.entries(catalog)) {
-    if (id !== "$schema") expect(value, id).toEqual(expect.any(String));
-    if (typeof value === "string") expect(value.trim(), id).not.toBe("");
+    if (id === "$schema") continue;
+    if (typeof value === "string") {
+      expect(value.trim(), id).not.toBe("");
+      continue;
+    }
+    expect(value, id).toEqual(expect.any(Array));
+    expect(value, id).not.toHaveLength(0);
+    for (const { match } of value) {
+      const variants = Object.values(match);
+      expect(variants, id).not.toHaveLength(0);
+      for (const variant of variants) {
+        expect(variant.trim(), id).not.toBe("");
+      }
+    }
   }
+});
+
+it.each([
+  [0, 0, "0 tasks", "<count>0 of 0</count> tasks complete"],
+  [0, 1, "1 task", "<count>0 of 1</count> task complete"],
+  [1, 2, "2 tasks", "<count>1 of 2</count> tasks complete"],
+])("formats workbench counts for %i of %i completed tasks", (done, total, count, complete) => {
+  expect(m.workbenchTaskCount({ count: total }, { locale: "en" })).toBe(count);
+  expect(m.workbenchTasksComplete({ done, total }, { locale: "en" })).toBe(complete);
+  expect(m.workbenchTaskCount({ count: total }, { locale: "zh-CN" })).toBe(`${total} 项任务`);
+  expect(m.workbenchTasksComplete({ done, total }, { locale: "zh-CN" })).toBe(
+    `已完成 <count>${done}/${total}</count> 项任务`,
+  );
 });

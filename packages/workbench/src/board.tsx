@@ -1,8 +1,13 @@
 import { PlusIcon } from "@kipivo/icons";
+import { renderMarkup } from "@kipivo/i18n";
+import { m } from "@kipivo/i18n/messages";
+import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
+import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { useRef, useState } from "react";
-import { pageHeader, sectionHeader } from "@kipivo/ui/lib/workspace-styles";
+import { sectionHeader } from "@kipivo/ui/lib/workspace-styles";
 import { QuickAdd } from "./quick-add";
+import { laneCopy } from "./lane-copy";
 import { Recovery } from "./recovery";
 import { TaskEditor, type Draft } from "./task-editor";
 import { lanes, type Stage, type Task } from "./tasks";
@@ -16,8 +21,20 @@ const focusContent =
 const focusTitle =
   "line-clamp-2 text-[clamp(1.375rem,2vw,1.875rem)] leading-[1.08] font-[555] tracking-[-0.045em] text-balance wrap-anywhere";
 
-export function Board({ scope, description }: { scope: string; description: string }) {
-  const { tasks, ready, warning, invalid, change, retry, download, reset } = useBoard(scope);
+export function Board({
+  scope,
+  description,
+  locale = "en",
+}: {
+  scope: string;
+  description: string;
+  locale?: Locale;
+}) {
+  const options = { locale };
+  const { tasks, ready, warning, invalid, change, retry, download, reset } = useBoard(
+    scope,
+    locale,
+  );
   const [draft, setDraft] = useState<Draft | null>(null);
   const opener = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -33,39 +50,45 @@ export function Board({ scope, description }: { scope: string; description: stri
 
   if (!ready) {
     return (
-      <header className={pageHeader}>
-        <div>
-          <h1 className="text-workspace-title">Workbench</h1>
-          <p
-            className="mt-2 text-sm/normal text-muted-foreground"
-            role={warning ? "alert" : "status"}
-          >
-            {warning || "Opening your board…"}
-          </p>
-          {warning && (
-            <Recovery invalid={invalid} retry={retry} download={download} reset={reset} />
-          )}
-        </div>
-      </header>
+      <>
+        <WorkspacePageHeader
+          title={m.workbenchTitle({}, options)}
+          description={
+            <span role={warning ? "alert" : "status"}>
+              {warning || m.workbenchOpening({}, options)}
+            </span>
+          }
+        />
+        {warning && (
+          <Recovery
+            locale={locale}
+            invalid={invalid}
+            retry={retry}
+            download={download}
+            reset={reset}
+          />
+        )}
+      </>
     );
   }
 
   return (
     <>
-      <header className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-2 md:mb-6 md:gap-x-3 md:gap-y-1.5">
-        <h1 className="text-workspace-title">Workbench</h1>
-        <Button
-          ref={addButton}
-          disabled={!ready}
-          size="lg"
-          className="px-3 pointer-coarse:px-4"
-          onClick={(event) => openDraft("todo", event.currentTarget)}
-        >
-          <PlusIcon aria-hidden="true" />
-          New task
-        </Button>
-        <p className="col-span-full text-sm/normal text-muted-foreground">{description}</p>
-      </header>
+      <WorkspacePageHeader
+        title={m.workbenchTitle({}, options)}
+        description={description}
+        action={
+          <Button
+            ref={addButton}
+            size="lg"
+            className="px-3 pointer-coarse:px-4"
+            onClick={(event) => openDraft("todo", event.currentTarget)}
+          >
+            <PlusIcon aria-hidden="true" />
+            {m.workbenchNewTask({}, options)}
+          </Button>
+        }
+      />
       {tasks.length === 0 ? (
         <section
           className={`${focusPanel} min-h-[clamp(8.75rem,15vw,11rem)]`}
@@ -80,17 +103,17 @@ export function Board({ scope, description }: { scope: string; description: stri
           />
           <div className={`${focusContent} w-[65%] gap-2`}>
             <h2 id="first-task-title" className={focusTitle}>
-              Add your first task
+              {m.workbenchFirstTask({}, options)}
             </h2>
             <p className="max-w-[38ch] text-sm/normal text-[#e5d9cf]">
-              Choose New task to include notes, or use + in a column to add just a title.
+              {m.workbenchFirstTaskHint({}, options)}
             </p>
           </div>
         </section>
       ) : (
         <section
           className="grid grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)] gap-4 workspace-stacked:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] workspace-stacked:gap-3 workspace-compact:grid-cols-1 workspace-compact:gap-0"
-          aria-label="Board summary"
+          aria-label={m.workbenchSummary({}, options)}
         >
           <section
             className={`${focusPanel} min-h-[222px] workspace-stacked:min-h-[210px] workspace-compact:min-h-[164px]`}
@@ -108,10 +131,14 @@ export function Board({ scope, description }: { scope: string; description: stri
             >
               <span className="flex items-center gap-2 font-mono text-[10px]/normal font-semibold tracking-[0.12em] text-[#e5d9cf] uppercase">
                 <i aria-hidden="true" className="size-[7px] rounded-full bg-brand-amber" />
-                {active ? "Current focus" : focus ? "Up next" : "Board complete"}
+                {(active
+                  ? m.workbenchCurrentFocus
+                  : focus
+                    ? m.workbenchUpNext
+                    : m.workbenchComplete)({}, options)}
               </span>
               <h2 id="focus-title" className={`${focusTitle} max-w-[13ch]`}>
-                {focus?.title ?? "All caught up."}
+                {focus?.title ?? m.workbenchCaughtUp({}, options)}
               </h2>
               <button
                 type="button"
@@ -122,7 +149,7 @@ export function Board({ scope, description }: { scope: string; description: stri
                   pointer-coarse:min-h-11"
                 onClick={(event) => openDraft(focus?.stage ?? "todo", event.currentTarget, focus)}
               >
-                {focus ? "Edit task" : "Add a task"}
+                {(focus ? m.workbenchEditTask : m.workbenchAddATask)({}, options)}
               </button>
             </div>
           </section>
@@ -137,7 +164,7 @@ export function Board({ scope, description }: { scope: string; description: stri
               id="progress-title"
               className="text-sm/[1.4] font-semibold workspace-compact:sr-only"
             >
-              Board progress
+              {m.workbenchProgress({}, options)}
             </h2>
             <p className="mt-[9px] mb-[13px] text-[40px]/none font-[540] tracking-[-0.065em] tabular-nums workspace-compact:hidden">
               {percent}
@@ -152,15 +179,16 @@ export function Board({ scope, description }: { scope: string; description: stri
                 workspace-compact:overflow-hidden workspace-compact:rounded-[3px] workspace-compact:mask-none
                 [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:block
                 [&::-webkit-progress-value]:h-full [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary"
-              aria-label="Task completion"
+              aria-label={m.workbenchCompletion({}, options)}
               value={done}
               max={tasks.length || 1}
             />
             <p className="text-sm text-muted-foreground workspace-compact:text-[12px]">
-              <strong className="font-semibold text-foreground">
-                {done} of {tasks.length}
-              </strong>{" "}
-              {tasks.length === 1 ? "task" : "tasks"} complete
+              {renderMarkup(m.workbenchTasksComplete({ done, total: tasks.length }, options), {
+                count: (children) => (
+                  <strong className="font-semibold text-foreground">{children}</strong>
+                ),
+              })}
             </p>
           </section>
         </section>
@@ -168,11 +196,11 @@ export function Board({ scope, description }: { scope: string; description: stri
       <section className="mt-8 workspace-compact:mt-5" aria-labelledby="board-title">
         <div className={sectionHeader}>
           <h2 id="board-title" className="text-section-title">
-            Task board
+            {m.workbenchBoard({}, options)}
           </h2>
           {tasks.length > 0 && (
             <span className="font-mono text-xs/normal text-muted-foreground">
-              {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
+              {m.workbenchTaskCount({ count: tasks.length }, options)}
             </span>
           )}
         </div>
@@ -184,6 +212,8 @@ export function Board({ scope, description }: { scope: string; description: stri
         <div className="grid grid-cols-3 gap-4 workspace-stacked:grid-cols-1 workspace-compact:gap-3">
           {lanes.map((lane) => {
             const items = tasks.filter((task) => task.stage === lane.id);
+            const copy = laneCopy[lane.id];
+            const label = copy.label({}, options);
             return (
               <section
                 className={`flex min-w-0 flex-col rounded-panel border bg-workspace-lane px-2.5 pb-2.5 ${tasks.length === 0 ? "not-has-[form]:pb-0" : ""}`}
@@ -191,7 +221,8 @@ export function Board({ scope, description }: { scope: string; description: stri
                 aria-labelledby={"console-" + lane.id}
               >
                 <QuickAdd
-                  laneLabel={lane.label}
+                  laneLabel={label}
+                  locale={locale}
                   disabled={!ready}
                   add={(title) =>
                     change((current) => [
@@ -208,7 +239,7 @@ export function Board({ scope, description }: { scope: string; description: stri
                     className="text-sm/4.5 font-[620] tracking-[-0.016em]"
                     id={"console-" + lane.id}
                   >
-                    {lane.label}
+                    {label}
                   </h3>
                   <span className="rounded-[5px] border px-[5px] py-px font-mono text-[11px]/[15px] text-muted-foreground">
                     {items.length}
@@ -239,7 +270,7 @@ export function Board({ scope, description }: { scope: string; description: stri
                 ) : (
                   tasks.length > 0 && (
                     <p className="grid flex-1 place-items-center rounded-lg border border-dashed border-input px-3 py-6 text-center text-[13px] text-muted-foreground">
-                      {lane.empty}
+                      {copy.empty({}, options)}
                     </p>
                   )
                 )}
@@ -250,6 +281,7 @@ export function Board({ scope, description }: { scope: string; description: stri
       </section>
       {draft && (
         <TaskEditor
+          locale={locale}
           draft={draft}
           close={() => setDraft(null)}
           returnFocus={opener}

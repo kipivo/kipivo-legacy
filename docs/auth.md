@@ -31,7 +31,13 @@ This is a first-party session handoff, not a general OAuth provider. Native clie
 
 5. Use an empty native cookie jar for the exchange (no browser `Origin`, `Sec-Fetch-*` or existing cookies). Success is `200 {"success":true}` with the new Better Auth session in `Set-Cookie`, not a bearer token in JSON. Keep that cookie in the app's protected, origin-scoped cookie storage. Use it for existing authenticated APIs; protected writes and sign-out still need the configured Web `Origin`. Signing out in the app does not sign out the browser. Discard pending state and verifier on completion or cancellation; after expiry or a lost exchange response, start a new login.
 
-The Web and API sides are implemented here. Native launch, deep-link registration/handling, secure storage, and device-level testing belong to the desktop and Expo apps. A custom scheme alone does not establish that the OS launched the genuine app; PKCE binds redemption to the initiating app's verifier.
+### Kipivo Desktop
+
+Choose **Sign in with Web** in the workbench, sign in and authorize Kipivo Desktop in your browser, then open Kipivo Desktop when prompted. Desktop stores the session cookie in the system credential store. On Linux, it uses a Secret Service provider such as GNOME Keyring or KWallet. **Sign out** ends the desktop session.
+
+The desktop build uses `https://kipivo.com` by default. Set `KIPIVO_DESKTOP_WEB_ORIGIN` when building to use a self-hosted HTTPS origin or a local HTTP loopback origin such as `http://localhost:3000`. For macOS callback testing, build and open the bundled `Kipivo.app` so Launch Services can register the desktop scheme.
+
+PKCE binds redemption to the initiating app's verifier even if the operating system delivers the callback to another handler.
 
 ## Local development
 

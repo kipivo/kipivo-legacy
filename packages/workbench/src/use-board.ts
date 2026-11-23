@@ -1,15 +1,23 @@
+import { m } from "@kipivo/i18n/messages";
+import type { Locale } from "@kipivo/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Task } from "./tasks";
 import { createBoardStore } from "./store";
 
+const storageErrors = {
+  download: m.workbenchDownloadError,
+  reset: m.workbenchResetError,
+  change: m.workbenchChangeError,
+};
+
 // The parent remounts this hook on identity changes, so one account never sees another board.
-export function useBoard(scope: string) {
+export function useBoard(scope: string, locale: Locale) {
   const store = useMemo(() => createBoardStore(scope), [scope]);
   const [board, setBoard] = useState<ReturnType<typeof store.load> | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<keyof typeof storageErrors>();
   const load = useCallback(() => {
     setBoard(store.load());
-    setError("");
+    setError(undefined);
   }, [store]);
   useEffect(() => {
     function sync(event: StorageEvent) {
@@ -30,7 +38,7 @@ export function useBoard(scope: string) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch {
-      setError("Could not download saved data. Check your browser settings and try again.");
+      setError("download");
     }
   }
 
@@ -39,32 +47,32 @@ export function useBoard(scope: string) {
       store.reset();
       load();
     } catch {
-      setError("Could not start a new board. Check available browser storage and try again.");
+      setError("reset");
     }
   }
   function change(update: (current: Task[]) => Task[]) {
     try {
       setBoard({ status: "ready", tasks: store.change(update) });
-      setError("");
+      setError(undefined);
       return true;
     } catch {
-      setError("Changes were not saved. Check available browser storage and try again.");
+      setError("change");
       return false;
     }
   }
   const invalid = board?.status === "invalid";
-  const warning =
-    error ||
-    (invalid
-      ? "Saved board data is invalid. Download a copy before starting a new board."
+  const warningMessage = error
+    ? storageErrors[error]
+    : invalid
+      ? m.workbenchInvalidBoard
       : board?.status === "unavailable"
-        ? "Cannot access browser storage. Check your browser settings and try again."
-        : "");
+        ? m.workbenchStorageUnavailable
+        : undefined;
   const ready = board?.status === "ready";
   return {
     tasks: ready ? board.tasks : [],
     ready,
-    warning,
+    warning: warningMessage?.({}, { locale }) ?? "",
     invalid,
     change,
     retry: load,

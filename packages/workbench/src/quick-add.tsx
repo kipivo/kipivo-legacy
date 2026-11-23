@@ -1,4 +1,6 @@
 import { CloseIcon, PlusIcon } from "@kipivo/icons";
+import { m } from "@kipivo/i18n/messages";
+import type { Locale } from "@kipivo/i18n/runtime";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@kipivo/ui/components/button";
 import { Input } from "@kipivo/ui/components/input";
@@ -6,11 +8,13 @@ import { Input } from "@kipivo/ui/components/input";
 export function QuickAdd({
   children,
   laneLabel,
+  locale,
   disabled,
   add,
 }: {
   children: ReactNode;
   laneLabel: string;
+  locale: Locale;
   disabled: boolean;
   add: (title: string) => boolean;
 }) {
@@ -19,7 +23,11 @@ export function QuickAdd({
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
-  const toggleLabel = open ? `Cancel adding task to ${laneLabel}` : `Add task to ${laneLabel}`;
+  const options = { locale };
+  const toggleLabel = (open ? m.workbenchCancelQuickAdd : m.workbenchOpenQuickAdd)(
+    { lane: laneLabel },
+    options,
+  );
   const ToggleIcon = open ? CloseIcon : PlusIcon;
 
   useLayoutEffect(() => {
@@ -71,8 +79,8 @@ export function QuickAdd({
         >
           <Input
             ref={input}
-            aria-label="Task title"
-            placeholder="Task title"
+            aria-label={m.workbenchTaskTitle({}, options)}
+            placeholder={m.workbenchTaskTitle({}, options)}
             maxLength={140}
             required
             value={title}
@@ -80,10 +88,10 @@ export function QuickAdd({
           />
           <div className="flex flex-wrap items-center gap-1">
             <Button size="sm" type="submit" disabled={disabled || !title.trim()}>
-              Add task
+              {m.workbenchAddTask({}, options)}
             </Button>
             <Button size="sm" type="button" variant="ghost" onClick={close}>
-              Cancel
+              {m.actionCancel({}, options)}
             </Button>
           </div>
         </form>

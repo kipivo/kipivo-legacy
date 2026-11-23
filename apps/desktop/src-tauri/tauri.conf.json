@@ -11,10 +11,22 @@
   },
   "app": {
     "windows": [
-      { "title": "Kipivo", "width": 1080, "height": 760, "minWidth": 480, "minHeight": 400 }
+      {
+        "title": "Kipivo",
+        "hiddenTitle": true,
+        "width": 1080,
+        "height": 760,
+        "minWidth": 480,
+        "minHeight": 400
+      }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": { "schemes": ["kipivo-desktop"] }
     }
   },
   "bundle": {

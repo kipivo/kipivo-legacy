@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import type { Locale } from "@kipivo/i18n/runtime";
 import { useState, type RefObject } from "react";
 import { Button } from "@kipivo/ui/components/button";
 import {
@@ -12,16 +14,19 @@ import { Input } from "@kipivo/ui/components/input";
 import { Label } from "@kipivo/ui/components/label";
 import { Textarea } from "@kipivo/ui/components/textarea";
 import { NativeSelect, NativeSelectOption } from "@kipivo/ui/components/native-select";
+import { laneCopy } from "./lane-copy";
 import { lanes, type Stage, type Task } from "./tasks";
 
 export type Draft = { stage: Stage; task?: Task };
 export function TaskEditor({
+  locale,
   draft,
   close,
   save,
   remove,
   returnFocus,
 }: {
+  locale: Locale;
   draft: Draft;
   close: () => void;
   save: (task: Task) => boolean;
@@ -33,7 +38,8 @@ export function TaskEditor({
   const [note, setNote] = useState(draft.task?.note ?? "");
   const [stage, setStage] = useState(draft.stage);
   const [confirm, setConfirm] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"save" | "remove">();
+  const options = { locale };
   return (
     <Dialog
       open
@@ -44,14 +50,15 @@ export function TaskEditor({
       <DialogContent
         finalFocus={returnFocus}
         presentation="detail"
+        closeLabel={m.actionClose({}, options)}
         className="sm:max-w-md md:grid-rows-[auto_minmax(0,1fr)] md:content-stretch md:gap-0 md:overflow-hidden md:p-0"
       >
         <DialogHeader className="md:border-b md:border-border md:p-6">
-          <DialogTitle>{draft.task ? "Edit task" : "New task"}</DialogTitle>
+          <DialogTitle>
+            {(draft.task ? m.workbenchEditTask : m.workbenchNewTask)({}, options)}
+          </DialogTitle>
           <DialogDescription>
-            {draft.task
-              ? "Update the title, notes, or status."
-              : "Give the task a title and choose where it belongs."}
+            {(draft.task ? m.workbenchEditTaskHint : m.workbenchCreateTaskHint)({}, options)}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -67,12 +74,12 @@ export function TaskEditor({
               })
             )
               close();
-            else setError("Could not save the task. Check browser storage and try again.");
+            else setError("save");
           }}
         >
           <div className="grid content-start gap-4 md:overflow-y-auto md:p-6">
             <div className="grid gap-2">
-              <Label htmlFor="task-title">Title</Label>
+              <Label htmlFor="task-title">{m.workbenchTitleField({}, options)}</Label>
               <Input
                 id="task-title"
                 required
@@ -86,17 +93,20 @@ export function TaskEditor({
                   setTitle(event.currentTarget.value);
                   if (event.currentTarget.validity.valid) setTitleInvalid(false);
                 }}
-                placeholder="What needs to happen?"
+                placeholder={m.workbenchTitlePlaceholder({}, options)}
               />
               {titleInvalid && (
                 <p id="task-title-error" className="text-sm text-destructive">
-                  Enter a task title.
+                  {m.workbenchTitleRequired({}, options)}
                 </p>
               )}
             </div>
             <div className="grid gap-2">
               <Label htmlFor="task-notes">
-                Notes <span className="font-normal text-muted-foreground">(optional)</span>
+                {m.workbenchNotes({}, options)}{" "}
+                <span className="font-normal text-muted-foreground">
+                  {m.workbenchOptional({}, options)}
+                </span>
               </Label>
               <Textarea
                 id="task-notes"
@@ -107,7 +117,7 @@ export function TaskEditor({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="task-stage">Status</Label>
+              <Label htmlFor="task-stage">{m.workbenchStatus({}, options)}</Label>
               <NativeSelect
                 id="task-stage"
                 className="w-full"
@@ -116,19 +126,22 @@ export function TaskEditor({
               >
                 {lanes.map((lane) => (
                   <NativeSelectOption key={lane.id} value={lane.id}>
-                    {lane.label}
+                    {laneCopy[lane.id].label({}, options)}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
             </div>
             {error && (
               <p role="alert" className="text-sm text-destructive">
-                {error}
+                {(error === "save" ? m.workbenchSaveTaskError : m.workbenchDeleteTaskError)(
+                  {},
+                  options,
+                )}
               </p>
             )}
             {confirm && (
               <p role="status" className="text-sm text-destructive">
-                Delete this task and its notes? This cannot be undone.
+                {m.workbenchConfirmDeletePrompt({}, options)}
               </p>
             )}
           </div>
@@ -144,16 +157,18 @@ export function TaskEditor({
                     return;
                   }
                   if (draft.task && remove(draft.task.id)) close();
-                  else setError("Could not delete the task. Try again.");
+                  else setError("remove");
                 }}
               >
-                {confirm ? "Confirm delete" : "Delete task"}
+                {(confirm ? m.workbenchConfirmDelete : m.workbenchDeleteTask)({}, options)}
               </Button>
             )}
             <Button type="button" variant="outline" onClick={close}>
-              Cancel
+              {m.actionCancel({}, options)}
             </Button>
-            <Button type="submit">{draft.task ? "Save changes" : "Create task"}</Button>
+            <Button type="submit">
+              {(draft.task ? m.workbenchSaveTask : m.workbenchCreateTask)({}, options)}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,4 +1,5 @@
 @import "@kipivo/ui/globals.css";
+@import "@kipivo/ui/theme-transition.css";
 @import "@kipivo/workbench/styles.css";
 
 @source ".";

@@ -26,11 +26,12 @@ const ThemeContext = createContext<{
 
 // The cached HTML uses the default. Apply the browser's preference before the body paints.
 // Own theme-color outside React so hydration doesn't duplicate the recolored tag.
-const themeScript = `(() => {
+function themeScript(defaultPreference: ThemePreference) {
+  return `(() => {
   let theme;
   try { theme = localStorage.getItem(${JSON.stringify(storageKey)}); } catch {}
   if (theme !== "light" && theme !== "dark" && theme !== "system") {
-    theme = ${JSON.stringify(defaultTheme)};
+    theme = ${JSON.stringify(defaultPreference)};
   }
   const dark = theme === "system" ? matchMedia(${JSON.stringify(systemQuery)}).matches : theme === "dark";
   document.documentElement.classList.toggle("dark", dark);
@@ -39,9 +40,18 @@ const themeScript = `(() => {
   meta.content = dark ? ${JSON.stringify(themeColors.dark)} : ${JSON.stringify(themeColors.light)};
   document.head.append(meta);
 })();`;
+}
 
-export function ThemeHead({ nonce }: { nonce?: string }) {
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />;
+export function ThemeHead({
+  nonce,
+  defaultPreference = defaultTheme,
+}: {
+  nonce?: string;
+  defaultPreference?: ThemePreference;
+}) {
+  return (
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript(defaultPreference) }} />
+  );
 }
 
 function revealOrigin(trigger: HTMLElement, activation?: Event) {
@@ -60,14 +70,14 @@ function clearReveal() {
   root.style.removeProperty("--theme-reveal-origin");
 }
 
-function readTheme(): ThemePreference {
+function readTheme(defaultPreference: ThemePreference): ThemePreference {
   try {
     const stored = localStorage.getItem(storageKey);
     if (stored === "light" || stored === "dark" || stored === "system") return stored;
   } catch {
     // Storage can be unavailable in restricted browsing contexts.
   }
-  return defaultTheme;
+  return defaultPreference;
 }
 
 function resolveAppearance(theme: ThemePreference, systemDark: boolean): Appearance {
@@ -86,7 +96,13 @@ function applyAppearance(appearance: Appearance) {
   meta.content = themeColors[appearance];
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function ThemeProvider({
+  children,
+  defaultPreference = defaultTheme,
+}: {
+  children: ReactNode;
+  defaultPreference?: ThemePreference;
+}) {
   const [theme, setTheme] = useState<ThemePreference>();
   const activeTransition = useRef<ViewTransition | null>(null);
   const cancelTransition = useCallback(() => {
@@ -99,11 +115,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setTheme(readTheme());
+    setTheme(readTheme(defaultPreference));
     const syncStorage = (event: StorageEvent) => {
       if (event.key !== storageKey && event.key !== null) return;
       cancelTransition();
-      const nextTheme = readTheme();
+      const nextTheme = readTheme(defaultPreference);
       applyAppearance(resolveAppearance(nextTheme, window.matchMedia(systemQuery).matches));
       setTheme(nextTheme);
     };
@@ -112,7 +128,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", syncStorage);
       cancelTransition();
     };
-  }, [cancelTransition]);
+  }, [cancelTransition, defaultPreference]);
 
   useEffect(() => {
     if (!theme) return;

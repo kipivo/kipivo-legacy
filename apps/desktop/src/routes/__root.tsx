@@ -1,5 +1,8 @@
+import { ThemeHead, ThemeProvider } from "@kipivo/ui/components/theme-provider";
 import { ClientOnly, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { LocaleProvider } from "../features/preferences/locale";
+import { WindowPreferences } from "../features/preferences/window";
 import styles from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -16,13 +19,21 @@ export const Route = createRootRoute({
 
 function Document({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <ThemeHead defaultPreference="system" />
       </head>
       <body>
         {/* The packaged HTML contains only the shell until the client resolves its route. */}
-        <ClientOnly>{children}</ClientOnly>
+        <ClientOnly>
+          <ThemeProvider defaultPreference="system">
+            <LocaleProvider>
+              <WindowPreferences />
+              {children}
+            </LocaleProvider>
+          </ThemeProvider>
+        </ClientOnly>
         <Scripts />
       </body>
     </html>

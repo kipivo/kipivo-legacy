@@ -4,16 +4,19 @@
   "type": "module",
   "scripts": {
     "start": "tauri dev",
-    "serve": "vite --host 127.0.0.1 --port 1420 --strictPort",
-    "build": "vite build",
+    "serve": "bun run paraglide:compile && vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "bun run paraglide:compile && vite build",
     "bundle": "tauri build -- --locked",
+    "paraglide:compile": "bun run --cwd ../../packages/i18n compile",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@kipivo/i18n": "workspace:*",
     "@kipivo/ui": "workspace:*",
     "@kipivo/workbench": "workspace:*",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.169.5",
+    "@tauri-apps/api": "2.12.5",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
