@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import {
   chmodSync,
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   realpathSync,
@@ -29,6 +30,7 @@ beforeAll(() => {
     "check/run.ts",
     "cmds/check.ts",
     "cmds/ci.ts",
+    "cmds/clean.ts",
     "cmds/commit.ts",
     "cmds/commit/lint.ts",
     "cmds/i18n.ts",
@@ -361,4 +363,49 @@ test("rejects unknown tasks, including typos below a known task", () => {
       err: expect.stringContaining("Unknown command"),
     });
   }
+});
+
+test("clean previews and removes only ignored outputs at known paths", () => {
+  const git = (...args: string[]) => invoke(["git", "-C", root, ...args]);
+  const outputs = [
+    ".DS_Store",
+    ".turbo/cache/artifact",
+    "apps/desktop/dist/index.html",
+    "apps/web[old]/.output/server/index.mjs",
+    "apps/web/dist/bundle.js",
+    "packages/old/.turbo/build.log",
+    "target/debug/kipivo",
+    "tests/e2e/test-results/report.json",
+  ];
+  const tracked = "apps/web/dist/tracked.txt";
+  const kept = [
+    tracked,
+    ".env.local",
+    "apps/web/.env",
+    "apps/web/node_modules/.bin/tool",
+    "packages/i18n/generated/messages.js",
+    "local.sqlite",
+    "notes.txt",
+  ];
+  for (const path of [...outputs, ...kept]) {
+    const file = join(root, path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "");
+  }
+  copyFileSync(new URL("../.gitignore", import.meta.url), join(root, ".gitignore"));
+  expect(git("init", "--quiet").code).toBe(0);
+  expect(git("add", "--force", "--", tracked).code).toBe(0);
+
+  const preview = run("clean", "--dry-run");
+  expect(preview.code).toBe(0);
+  expect(preview.out).toContain("apps/web/dist/bundle.js");
+  expect(preview.out).toContain("apps/web[old]/.output/");
+  expect(preview.out).not.toContain("node_modules");
+  expect(run("clean", "--dr-run").code).toBe(1);
+  for (const path of [...outputs, ...kept]) expect(existsSync(join(root, path))).toBe(true);
+
+  expect(run("clean").code).toBe(0);
+  for (const path of outputs) expect(existsSync(join(root, path))).toBe(false);
+  for (const path of kept) expect(existsSync(join(root, path))).toBe(true);
+  expect(run("clean", "-n")).toMatchObject({ code: 0, out: "" });
 });

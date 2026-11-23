@@ -36,6 +36,7 @@
     "kipivo": "bun ./apps/cli/src/index.ts",
     "kpvo": "bun ./apps/cli/src/index.ts",
     "build": "turbo run build",
+    "clean": "kpdev clean",
     "start": "bun run --filter web start",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

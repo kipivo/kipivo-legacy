@@ -8,6 +8,7 @@ async function main(argv: string[]) {
   const commands = {
     check: () => import("./cmds/check").then((module) => module.default),
     ci: () => import("./cmds/ci").then((module) => module.default),
+    clean: () => import("./cmds/clean").then((module) => module.default),
     commit: () => import("./cmds/commit").then((module) => module.default),
     i18n: () => import("./cmds/i18n").then((module) => module.default),
     prepare: () => import("./cmds/prepare").then((module) => module.default),
