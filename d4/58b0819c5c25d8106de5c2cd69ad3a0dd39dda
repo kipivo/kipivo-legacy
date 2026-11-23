@@ -1,0 +1,36 @@
+scripts/kpdev.test.ts
+  s_8fb31bd7f745ca::t_4e699724b0b419 390,401-403
+  s_8fb31bd7f745ca::t_0070515ccd99f1 5,33,367-389,391-400,404-410
+  s_63e404c8d4c33d::t_da55eb8aceb101 411
+README.md
+  s_8fb31bd7f745ca::t_0070515ccd99f1 30-31
+scripts/kpdev.ts
+  s_8fb31bd7f745ca::t_0070515ccd99f1 11
+scripts/cmds/clean.ts
+  s_8fb31bd7f745ca::t_0070515ccd99f1 1-21,26-51
+  s_8fb31bd7f745ca::t_dcadd75d891c9a 22-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d458b0819c5c25d8106de5c2cd69ad3a0dd39dda",
+  "prompts": {},
+  "sessions": {
+    "s_63e404c8d4c33d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f274-e20f-7360-9e35-a19c3e6bb297",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    },
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
