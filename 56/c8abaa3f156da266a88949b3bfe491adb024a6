@@ -1,0 +1,29 @@
+.railway/gateway/Caddyfile
+  s_c8619e8785ec46::t_4c5ab285dfdc29 47
+scripts/ci/plan.test.ts
+  s_c8619e8785ec46::t_4c5ab285dfdc29 272
+docs/auth.md
+  s_c8619e8785ec46::t_4c5ab285dfdc29 64
+scripts/ci/plan.ts
+  s_c8619e8785ec46::t_4c5ab285dfdc29 66
+packages/shared/src/site.ts
+  s_c8619e8785ec46::t_4c5ab285dfdc29 1
+.railway/gateway/Dockerfile
+  s_c8619e8785ec46::t_4c5ab285dfdc29 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "56c8abaa3f156da266a88949b3bfe491adb024a6",
+  "prompts": {},
+  "sessions": {
+    "s_c8619e8785ec46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a207a4-f699-7b82-a6ea-468c6c8b4837",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
