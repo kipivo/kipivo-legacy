@@ -1,0 +1,75 @@
+apps/web/src/api-proxy.server.ts
+  s_c8619e8785ec46::t_ca596c6e06c59b 27-30,32-33
+  s_c8619e8785ec46::t_67d0ef11efd7ec 31,48-51
+packages/db/src/schema.ts
+  s_c8619e8785ec46::t_e47da680da7a4e 146,149-152,157-158
+  s_c8619e8785ec46::t_50f97a4e377eab 144-145,147-148,153-156
+apps/web/src/features/settings/github-authorization.tsx
+  s_c8619e8785ec46::t_733d4ea56c143a 1-26
+packages/auth/src/oauth/webhook.ts
+  s_c8619e8785ec46::t_50f97a4e377eab 1-37
+packages/i18n/messages/zh-CN.json
+  s_c8619e8785ec46::t_733d4ea56c143a 85-86
+packages/auth/src/env.ts
+  s_c8619e8785ec46::t_e47da680da7a4e 16-17,46-47,53-57,128-132
+packages/auth/src/factory.ts
+  s_c8619e8785ec46::t_f954adbdffbbf6 38,62-67
+  s_c8619e8785ec46::t_50f97a4e377eab 13
+packages/auth/src/env.test.ts
+  s_c8619e8785ec46::t_205398cf9a9c29 9-23
+packages/db/drizzle/0005_oauth-webhook-delivery.sql
+  s_c8619e8785ec46::t_7e09fa0881c3c2 1-9
+docs/api.md
+  s_c8619e8785ec46::t_4ae1d7de84d5eb 17-18
+docs/auth.md
+  s_c8619e8785ec46::t_733d4ea56c143a 108-113
+tests/e2e/fixtures/process.ts
+  s_c8619e8785ec46::t_0d1564e3849735 99-100
+packages/auth/src/oauth/github/authorization.ts
+  s_c8619e8785ec46::t_50f97a4e377eab 1-78
+apps/web/src/routes/api/auth/$/route.ts
+  s_c8619e8785ec46::t_ca596c6e06c59b 4-5,7-13
+tests/e2e/fixtures/auth-preload.mjs
+  s_c8619e8785ec46::t_2a6df3d6957a2f 26,49-64
+packages/auth/src/oauth/github/plugin.ts
+  s_c8619e8785ec46::t_8f411cf2c2f351 43
+  s_c8619e8785ec46::t_50f97a4e377eab 1-42,44-79
+.railway/railway.ts
+  s_c8619e8785ec46::t_e47da680da7a4e 75-76
+packages/i18n/messages/en.json
+  s_c8619e8785ec46::t_733d4ea56c143a 85-86
+packages/auth/src/oauth/github/authorization.test.ts
+  s_c8619e8785ec46::t_50f97a4e377eab 1-59
+packages/db/package.json
+  s_c8619e8785ec46::t_50f97a4e377eab 11
+apps/web/src/routes/_app/settings.tsx
+  s_c8619e8785ec46::t_733d4ea56c143a 4,29
+packages/db/src/oauth-authorization.ts
+  s_c8619e8785ec46::t_50f97a4e377eab 1-89
+packages/db/src/factory.ts
+  s_c8619e8785ec46::t_50f97a4e377eab 5,39
+tests/e2e/specs/auth.spec.ts
+  s_c8619e8785ec46::t_2a6df3d6957a2f 1,14,38-39
+  s_c8619e8785ec46::t_4ae1d7de84d5eb 1173-1178
+  s_c8619e8785ec46::t_51d037c4c7c59d 1143-1172,1179-1220
+packages/db/drizzle/meta/0005_snapshot.json
+  s_c8619e8785ec46::t_ce8b94ef0e4cf4 1-639
+packages/db/drizzle/meta/_journal.json
+  s_c8619e8785ec46::t_5293d0d7ed1ad5 39-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "913f7dc31376d85a220fdb81b57bfc5c250e5ba1",
+  "prompts": {},
+  "sessions": {
+    "s_c8619e8785ec46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a207a4-f699-7b82-a6ea-468c6c8b4837",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
