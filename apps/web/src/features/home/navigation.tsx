@@ -225,38 +225,43 @@ export function HomeMenu() {
 export function HomeFooter() {
   const homeLinks = useHomeLinks();
   return (
-    <footer className="border-t border-border bg-muted/40">
-      <div className="page-gutter grid items-center gap-4 pt-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:gap-5 sm:py-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
-          <HomeLink />
+    <footer className="border-t border-border bg-muted/30">
+      <div className="page-gutter pt-10 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pt-12 lg:pt-14 lg:pb-12">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+          <div className="space-y-2.5">
+            <HomeLink />
+            <p className="text-sm leading-relaxed text-muted-foreground">{m.brandTagline()}</p>
+          </div>
+          <nav aria-label={m.homeFooter()} className="lg:pt-1">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm font-medium text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-2">
+              <li>
+                <Link to="/workbench" className={footerLink}>
+                  {m.homeWorkbench()}
+                </Link>
+              </li>
+              {homeLinks.map(({ href, label }) => (
+                <li key={href}>
+                  <a href={href} className={footerLink}>
+                    {label()}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/60 pt-5 lg:mt-10 lg:pt-6">
+          <small className="font-mono text-xs text-muted-foreground">
+            © {new Date().getUTCFullYear()} Kipivo
+          </small>
           <a
             href={repositoryUrl}
-            className={cn(footerLink, "gap-1.5 text-sm text-muted-foreground")}
+            className={cn(footerLink, "gap-1.5 text-xs font-medium text-muted-foreground")}
           >
-            <GitHubIcon strokeWidth={1.8} aria-hidden="true" className="size-4" />
+            <GitHubIcon strokeWidth={1.8} aria-hidden="true" className="size-3.5" />
             GitHub
-            <ArrowUpRightIcon strokeWidth={2} aria-hidden="true" className="size-3.5" />
+            <ArrowUpRightIcon strokeWidth={2} aria-hidden="true" className="size-3" />
           </a>
         </div>
-        <nav aria-label={m.homeFooter()}>
-          <ul className="grid grid-cols-2 gap-x-4 text-sm text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-x-5">
-            <li>
-              <Link to="/workbench" className={footerLink}>
-                {m.homeWorkbench()}
-              </Link>
-            </li>
-            {homeLinks.map(({ href, label }) => (
-              <li key={href}>
-                <a href={href} className={footerLink}>
-                  {label()}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <small className="text-xs text-muted-foreground lg:justify-self-end">
-          © {new Date().getUTCFullYear()} Kipivo
-        </small>
       </div>
     </footer>
   );
