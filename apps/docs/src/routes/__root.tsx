@@ -1,11 +1,11 @@
 import { defaultTheme, ThemeHead, ThemeProvider } from "@kipivo/ui/components/theme-provider";
-import { HeadContent, Scripts, createRootRoute, useParams } from "@tanstack/react-router";
+import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import type { ReactNode } from "react";
 import logo from "@assets/logo.svg?no-inline";
 import { docsBase } from "../../mount";
-import { chineseLabels, guidePath, guideUrl } from "../language";
-import { DocsLink } from "../link";
+import { chineseLabels, guideUrl } from "../language";
+import { DocsLink, useGuideLocation } from "../link";
 import "../styles.css";
 
 export const Route = createRootRoute({
@@ -21,8 +21,7 @@ export const Route = createRootRoute({
 });
 
 function Document({ children }: { children: ReactNode }) {
-  const { _splat } = useParams({ strict: false });
-  const { language } = guidePath(_splat);
+  const { language } = useGuideLocation();
   return (
     <html
       lang={language}
@@ -54,8 +53,7 @@ function Document({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
-  const { _splat } = useParams({ strict: false });
-  const { language } = guidePath(_splat);
+  const { language } = useGuideLocation();
   const title = language === "zh-CN" ? "找不到该页面" : "Page not found";
   return (
     <main className="mx-auto max-w-2xl px-6 py-20">

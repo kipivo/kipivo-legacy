@@ -9,14 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SplatRouteImport } from './routes/$'
+import { Route as docsRouteRouteImport } from './routes/(docs)/route'
+import { Route as legalRouteRouteImport } from './routes/(legal)/route'
 import { Route as SearchDotjsonRouteRouteImport } from './routes/search[.]json/route'
 import { Route as SitemapDotxmlRouteRouteImport } from './routes/sitemap[.]xml/route'
 import { Route as Char123Char125DotmdRouteRouteImport } from './routes/{$}[.]md/route'
+import { Route as docsSplatRouteImport } from './routes/(docs)/$'
+import { Route as legalChar123LanguageChar125PrivacyRouteImport } from './routes/(legal)/{-$language}/privacy'
+import { Route as legalChar123LanguageChar125TermsRouteImport } from './routes/(legal)/{-$language}/terms'
 
-const SplatRoute = SplatRouteImport.update({
-  id: '/$',
-  path: '/$',
+const docsRouteRoute = docsRouteRouteImport.update({
+  id: '/(docs)',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const legalRouteRoute = legalRouteRouteImport.update({
+  id: '/(legal)',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchDotjsonRouteRoute = SearchDotjsonRouteRouteImport.update({
@@ -35,48 +42,106 @@ const Char123Char125DotmdRouteRoute =
     path: '/{$}.md',
     getParentRoute: () => rootRouteImport,
   } as any)
+const docsSplatRoute = docsSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => docsRouteRoute,
+} as any)
+const legalChar123LanguageChar125PrivacyRoute =
+  legalChar123LanguageChar125PrivacyRouteImport.update({
+    id: '/{-$language}/privacy',
+    path: '/{-$language}/privacy',
+    getParentRoute: () => legalRouteRoute,
+  } as any)
+const legalChar123LanguageChar125TermsRoute =
+  legalChar123LanguageChar125TermsRouteImport.update({
+    id: '/{-$language}/terms',
+    path: '/{-$language}/terms',
+    getParentRoute: () => legalRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof legalRouteRouteWithChildren
   '/search.json': typeof SearchDotjsonRouteRoute
   '/sitemap.xml': typeof SitemapDotxmlRouteRoute
   '/{$}.md': typeof Char123Char125DotmdRouteRoute
-  '/$': typeof SplatRoute
+  '/$': typeof docsSplatRoute
+  '/{-$language}/privacy': typeof legalChar123LanguageChar125PrivacyRoute
+  '/{-$language}/terms': typeof legalChar123LanguageChar125TermsRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof legalRouteRouteWithChildren
   '/search.json': typeof SearchDotjsonRouteRoute
   '/sitemap.xml': typeof SitemapDotxmlRouteRoute
   '/{$}.md': typeof Char123Char125DotmdRouteRoute
-  '/$': typeof SplatRoute
+  '/$': typeof docsSplatRoute
+  '/{-$language}/privacy': typeof legalChar123LanguageChar125PrivacyRoute
+  '/{-$language}/terms': typeof legalChar123LanguageChar125TermsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/(docs)': typeof docsRouteRouteWithChildren
+  '/(legal)': typeof legalRouteRouteWithChildren
   '/search.json': typeof SearchDotjsonRouteRoute
   '/sitemap.xml': typeof SitemapDotxmlRouteRoute
   '/{$}.md': typeof Char123Char125DotmdRouteRoute
-  '/$': typeof SplatRoute
+  '/(docs)/$': typeof docsSplatRoute
+  '/(legal)/{-$language}/privacy': typeof legalChar123LanguageChar125PrivacyRoute
+  '/(legal)/{-$language}/terms': typeof legalChar123LanguageChar125TermsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/search.json' | '/sitemap.xml' | '/{$}.md' | '/$'
+  fullPaths:
+    | '/'
+    | '/search.json'
+    | '/sitemap.xml'
+    | '/{$}.md'
+    | '/$'
+    | '/{-$language}/privacy'
+    | '/{-$language}/terms'
   fileRoutesByTo: FileRoutesByTo
-  to: '/search.json' | '/sitemap.xml' | '/{$}.md' | '/$'
-  id: '__root__' | '/search.json' | '/sitemap.xml' | '/{$}.md' | '/$'
+  to:
+    | '/'
+    | '/search.json'
+    | '/sitemap.xml'
+    | '/{$}.md'
+    | '/$'
+    | '/{-$language}/privacy'
+    | '/{-$language}/terms'
+  id:
+    | '__root__'
+    | '/(docs)'
+    | '/(legal)'
+    | '/search.json'
+    | '/sitemap.xml'
+    | '/{$}.md'
+    | '/(docs)/$'
+    | '/(legal)/{-$language}/privacy'
+    | '/(legal)/{-$language}/terms'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  docsRouteRoute: typeof docsRouteRouteWithChildren
+  legalRouteRoute: typeof legalRouteRouteWithChildren
   SearchDotjsonRouteRoute: typeof SearchDotjsonRouteRoute
   SitemapDotxmlRouteRoute: typeof SitemapDotxmlRouteRoute
   Char123Char125DotmdRouteRoute: typeof Char123Char125DotmdRouteRoute
-  SplatRoute: typeof SplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/$': {
-      id: '/$'
-      path: '/$'
-      fullPath: '/$'
-      preLoaderRoute: typeof SplatRouteImport
+    '/(docs)': {
+      id: '/(docs)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof docsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(legal)': {
+      id: '/(legal)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof legalRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search.json': {
@@ -100,14 +165,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123Char125DotmdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(docs)/$': {
+      id: '/(docs)/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof docsSplatRouteImport
+      parentRoute: typeof docsRouteRoute
+    }
+    '/(legal)/{-$language}/privacy': {
+      id: '/(legal)/{-$language}/privacy'
+      path: '/{-$language}/privacy'
+      fullPath: '/{-$language}/privacy'
+      preLoaderRoute: typeof legalChar123LanguageChar125PrivacyRouteImport
+      parentRoute: typeof legalRouteRoute
+    }
+    '/(legal)/{-$language}/terms': {
+      id: '/(legal)/{-$language}/terms'
+      path: '/{-$language}/terms'
+      fullPath: '/{-$language}/terms'
+      preLoaderRoute: typeof legalChar123LanguageChar125TermsRouteImport
+      parentRoute: typeof legalRouteRoute
+    }
   }
 }
 
+interface docsRouteRouteChildren {
+  docsSplatRoute: typeof docsSplatRoute
+}
+
+const docsRouteRouteChildren: docsRouteRouteChildren = {
+  docsSplatRoute: docsSplatRoute,
+}
+
+const docsRouteRouteWithChildren = docsRouteRoute._addFileChildren(
+  docsRouteRouteChildren,
+)
+
+interface legalRouteRouteChildren {
+  legalChar123LanguageChar125PrivacyRoute: typeof legalChar123LanguageChar125PrivacyRoute
+  legalChar123LanguageChar125TermsRoute: typeof legalChar123LanguageChar125TermsRoute
+}
+
+const legalRouteRouteChildren: legalRouteRouteChildren = {
+  legalChar123LanguageChar125PrivacyRoute:
+    legalChar123LanguageChar125PrivacyRoute,
+  legalChar123LanguageChar125TermsRoute: legalChar123LanguageChar125TermsRoute,
+}
+
+const legalRouteRouteWithChildren = legalRouteRoute._addFileChildren(
+  legalRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
+  docsRouteRoute: docsRouteRouteWithChildren,
+  legalRouteRoute: legalRouteRouteWithChildren,
   SearchDotjsonRouteRoute: SearchDotjsonRouteRoute,
   SitemapDotxmlRouteRoute: SitemapDotxmlRouteRoute,
   Char123Char125DotmdRouteRoute: Char123Char125DotmdRouteRoute,
-  SplatRoute: SplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

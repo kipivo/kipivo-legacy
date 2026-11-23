@@ -1,11 +1,22 @@
 import { createRouter } from "@tanstack/react-router";
 import { getGlobalStartContext } from "@tanstack/react-start";
 import type { Locale } from "@kipivo/i18n/runtime";
+import type { PolicyUrls } from "./env.server";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
-  const nonce = getGlobalStartContext()?.nonce;
-  return createRouter({ routeTree, scrollRestoration: true, ssr: { nonce } });
+  const startContext = getGlobalStartContext();
+  const context = { policyLinks: startContext?.policyLinks ?? { terms: null, privacy: null } };
+  return createRouter({
+    routeTree,
+    context,
+    scrollRestoration: true,
+    ssr: { nonce: startContext?.nonce },
+    dehydrate: () => context.policyLinks,
+    hydrate: (policyLinks) => {
+      context.policyLinks = policyLinks;
+    },
+  });
 }
 
 declare module "@tanstack/react-router" {
@@ -17,6 +28,6 @@ declare module "@tanstack/react-router" {
 
   interface Register {
     router: ReturnType<typeof getRouter>;
-    server: { requestContext: { nonce?: string } };
+    server: { requestContext: { nonce?: string; policyLinks?: PolicyUrls } };
   }
 }

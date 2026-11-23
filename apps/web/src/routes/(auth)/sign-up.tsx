@@ -6,6 +6,7 @@ import { afterSignIn, loadAuthSearch, socialAuthSearch } from "@/features/accoun
 import { CredentialsForm } from "@/features/account/credentials-form";
 import { useAccountSession } from "@/features/account/session";
 import { SocialSignIn } from "@/features/account/social-sign-in";
+import { PolicyLinks } from "@/features/legal/links";
 import { m } from "@kipivo/i18n/messages";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
@@ -42,6 +43,7 @@ function SignUp() {
           ),
         })}
       </p>
+      <PolicyLinks className="mt-3 justify-center" />
     </>
   );
 }

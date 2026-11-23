@@ -15,6 +15,7 @@ import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useLocale } from "@/features/i18n/locale";
 import { LanguageSelect } from "@/features/i18n/language-select";
+import { PolicyLinks } from "@/features/legal/links";
 import { HeaderActions } from "@/layout/header-actions";
 import { HomeLink } from "@/layout/home-link";
 import { homeScrollBehavior } from "./scroll";
@@ -253,14 +254,17 @@ export function HomeFooter() {
           <small className="font-mono text-xs text-muted-foreground">
             © {new Date().getUTCFullYear()} Kipivo
           </small>
-          <a
-            href={repositoryUrl}
-            className={cn(footerLink, "gap-1.5 text-xs font-medium text-muted-foreground")}
-          >
-            <GitHubIcon strokeWidth={1.8} aria-hidden="true" className="size-3.5" />
-            GitHub
-            <ArrowUpRightIcon strokeWidth={2} aria-hidden="true" className="size-3" />
-          </a>
+          <div className="flex flex-wrap items-center gap-x-4">
+            <PolicyLinks />
+            <a
+              href={repositoryUrl}
+              className={cn(footerLink, "gap-1.5 text-xs font-medium text-muted-foreground")}
+            >
+              <GitHubIcon strokeWidth={1.8} aria-hidden="true" className="size-3.5" />
+              GitHub
+              <ArrowUpRightIcon strokeWidth={2} aria-hidden="true" className="size-3" />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

@@ -79,6 +79,17 @@ AUTH_COOKIE_DOMAIN=kipivo.example
 
 Each trusted origin must use the same scheme as `AUTH_URL`. In shared mode the cookie domain must be below a public suffix and cover every interactive hostname. Use HTTPS for deployments and matching HTTP origins for local development. Enable the shared cookie only when you control the subdomains covered by that domain. Browsers send it to all matching subdomains. Enabling it switches to a separate cookie name, so existing browser users sign in again once.
 
+## Web policy links
+
+The homepage footer and the sign-in and registration pages link to the policy pages in Docs in the visitor's language. The bundled pages contain drafts for review. Edit the Markdown in `apps/docs/content/docs/` to publish your policies there, or set these runtime variables on the Web service to use existing policy URLs.
+
+```sh
+WEB_TERMS_URL=https://example.com/legal/terms
+WEB_PRIVACY_URL=https://example.com/legal/privacy
+```
+
+Use full HTTP(S) URLs. Web uses the corresponding Docs page when a variable is empty or invalid. On Railway, add the variables to the `web` service. For Docker, pass them with `-e` when starting the Web container.
+
 ## Authentication endpoints
 
 Kipivo forms and integrations can call Better Auth under `/api/auth/*` on the same Web origin. The Web proxy forwards cookies, Origin and client address headers to the API and relays each Set-Cookie header. Hono resolves the address using the same [trusted proxy settings as RPC session reads](api.md#authentication-and-session-reads) and supplies it to Better Auth for session metadata and rate limiting. Authentication responses use `Cache-Control: no-store`.

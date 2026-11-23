@@ -1,7 +1,7 @@
 import { defaultTheme, ThemeHead, ThemeProvider } from "@kipivo/ui/components/theme-provider";
 import { TooltipProvider } from "@kipivo/ui/components/tooltip";
 import {
-  createRootRoute,
+  createRootRouteWithContext,
   HeadContent,
   Scripts,
   useMatches,
@@ -10,12 +10,13 @@ import {
 import { getLocale, type Locale } from "@kipivo/i18n/runtime";
 import { useLayoutEffect, type ReactNode } from "react";
 import { CloudflareAnalytics } from "@/cloudflare-analytics";
+import type { PolicyUrls } from "@/env.server";
 import { AccountProvider } from "@/features/account/session";
 import { NotFound } from "@/features/errors/not-found";
 import { LocaleProvider, useLocale } from "@/features/i18n/locale";
 import "@/styles/globals.css";
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ policyLinks: PolicyUrls }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },

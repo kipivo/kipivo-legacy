@@ -120,6 +120,8 @@ export default defineRailway(() => {
     },
     env: {
       API_ORIGIN: "http://${{api.RAILWAY_PRIVATE_DOMAIN}}:3001",
+      WEB_TERMS_URL: preserve(),
+      WEB_PRIVACY_URL: preserve(),
       VITE_CLOUDFLARE_ANALYTICS_TOKEN: preserve(),
       VITE_UMAMI_WEBSITE_ID: "2cd5f281-2351-4e31-b2ef-623552e62cb5",
     },

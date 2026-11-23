@@ -6,9 +6,13 @@ import {
   createStartHandler,
   defaultStreamHandler,
 } from "@tanstack/react-start/server";
+import { createEnv } from "@kipivo/env";
 import { config as configureZod } from "zod";
+import { resolvePolicyLinks, webEnv } from "./env.server";
 
 configureZod({ jitless: true });
+
+const policyLinks = resolvePolicyLinks(createEnv(webEnv));
 
 const handle = createStartHandler((context) => {
   const { router, responseHeaders } = context;
@@ -38,7 +42,7 @@ export default createServerEntry<Register>({
   fetch(request, options) {
     return handle(request, {
       ...options,
-      context: { ...options?.context, nonce: randomBytes(16).toString("base64") },
+      context: { ...options?.context, nonce: randomBytes(16).toString("base64"), policyLinks },
     });
   },
 });

@@ -9,6 +9,7 @@ import { CredentialsForm } from "@/features/account/credentials-form";
 import { useAccountSession } from "@/features/account/session";
 import { SocialSignIn } from "@/features/account/social-sign-in";
 import { useEmailMethods } from "@/features/account/use-email-methods";
+import { PolicyLinks } from "@/features/legal/links";
 import { m } from "@kipivo/i18n/messages";
 
 const emailMethodLink = cn(
@@ -90,6 +91,7 @@ function SignInRoute() {
           ),
         })}
       </p>
+      <PolicyLinks className="mt-3 justify-center" />
     </>
   );
 }

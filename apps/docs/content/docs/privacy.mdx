@@ -1,0 +1,30 @@
+---
+title: Privacy Policy
+description: How Kipivo handles account information, device data, and optional integrations.
+---
+
+> Draft for review. The operator's identity, privacy contact, retention periods, and effective date are pending confirmation.
+
+## Scope
+
+This notice describes how Kipivo's Web, Docs, and connected apps handle data. For a self-hosted instance, the operator chooses the hosting, retention settings, and optional providers. Check the notice issued by the operator of the instance you use.
+
+## Account and connection data
+
+When you create an account, the instance stores your name, email address, password hash, account permissions, and saved preferences. It uses this information to manage your account, verify sign-in, and control access. When you use Google or GitHub to sign in, the instance also receives account information from that provider, such as your provider account ID and email address.
+
+The instance maintains session records so you can stay signed in and manage active devices. The browser uses a session cookie. If you authorize a native app, the instance creates a separate session for that app. Kipivo Desktop stores its session credential in the operating system's credential store.
+
+## Data stored on your device
+
+The workbench saves tasks in local storage in your browser or Desktop app profile. The browser also stores preferences such as language and theme. The [local runner](/docs/local-runner) saves run history and logs on your machine, under `~/.kipivo` by default. Log output comes from the scripts you run and can include paths and other information printed by those scripts.
+
+## Logs and optional providers
+
+The instance records request metadata for operation and troubleshooting, along with audit information for changes such as role assignments. Depending on the instance configuration, it can use an email provider to deliver account messages, Cloudflare Turnstile to verify registration requests, and Cloudflare Web Analytics or Umami to measure site visits.
+
+## Your settings and privacy requests
+
+In personal settings, you can update your display name, manage your password, and revoke sessions on other devices. Clearing the browser's or app's local storage can remove workbench tasks and local preferences. Contact the operator of your instance for account data requests and questions about retention. Please keep private account information out of public issues.
+
+See the [Terms of Service](/docs/terms) for account and workspace use.

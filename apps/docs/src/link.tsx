@@ -1,6 +1,12 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import type { ComponentProps } from "react";
-import { docsBase } from "../mount";
+import { docsBase, stripDocsBase } from "../mount";
+import { guidePath } from "./language";
+
+export function useGuideLocation() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  return guidePath(stripDocsBase(pathname));
+}
 
 export function DocsLink({
   href,

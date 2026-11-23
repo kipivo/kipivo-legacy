@@ -25,7 +25,12 @@ export default defineConfig({
       preset: "bun",
       prerender: {
         routes: [
-          ...locales.map((locale) => guideUrl([], locale)),
+          // Policy pages are linked from Web and stay outside the Docs sidebar.
+          ...locales.flatMap((locale) => [
+            guideUrl([], locale),
+            guideUrl(["terms"], locale),
+            guideUrl(["privacy"], locale),
+          ]),
           `${docsBase}/search.json`,
           `${docsBase}${site.sitemapPath}`,
         ],
