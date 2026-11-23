@@ -1,0 +1,14 @@
+apps/web/src/features/home/navigation.tsx
+  h_f0766e80fd3864 228-255,258,260,262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cb5a1f9dbc1f07e1bcd3fb883749aa76c9470d14",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
