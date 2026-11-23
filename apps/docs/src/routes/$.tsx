@@ -38,11 +38,8 @@ function DocsPreferences() {
   return (
     <div className="flex items-center gap-2">
       <LanguageSelect
-        value={language}
         locale={language}
-        allowAuto={false}
         onSelect={(next) => {
-          if (next === "auto") return;
           setLocalePreference(next);
           window.location.assign(guideUrl(slugs, next) + window.location.search);
         }}

@@ -1156,7 +1156,7 @@ test.describe("password authentication language", () => {
   }
 
   test("isolates concurrent SSR languages without JavaScript", async ({ browser }) => {
-    const [automatic, explicit] = await Promise.all(
+    const [browserDefault, explicit] = await Promise.all(
       [0, 1].map(() => browser.newContext({ locale: "zh-CN", javaScriptEnabled: false })),
     );
     try {
@@ -1164,7 +1164,7 @@ test.describe("password authentication language", () => {
       await Promise.all(
         (
           [
-            [automatic, "zh-CN", "登录 Kipivo", "邮箱", "登录 | Kipivo"],
+            [browserDefault, "zh-CN", "登录 Kipivo", "邮箱", "登录 | Kipivo"],
             [explicit, "en", "Sign in to Kipivo", "Email", "Sign in | Kipivo"],
           ] as const
         ).map(async ([context, lang, heading, label, title]) => {
@@ -1178,7 +1178,7 @@ test.describe("password authentication language", () => {
         }),
       );
     } finally {
-      await Promise.all([automatic.close(), explicit.close()]);
+      await Promise.all([browserDefault.close(), explicit.close()]);
     }
   });
 
@@ -1208,18 +1208,15 @@ test.describe("password authentication language", () => {
     await page.reload();
     await expect(page.getByRole("combobox", { name: "Language" })).toContainText("English");
     await page.getByRole("combobox", { name: "Language" }).click();
-    await page.getByRole("option", { name: "Use browser language" }).click();
+    await page.getByRole("option", { name: "简体中文", exact: true }).click();
     await expect(page).toHaveTitle("登录 | Kipivo");
-    // Wait for hydration so the client can drop the resolved-locale write.
-    await expect(page.getByRole("combobox", { name: "语言" })).toContainText("跟随浏览器");
-    const automatic = await context.cookies(origin);
-    expect(automatic.find((c) => c.name === "locale")).toBeUndefined();
-    expect(automatic.find((c) => c.name === "locale-auto")?.value).toBe("1");
+    await expect(page.getByRole("combobox", { name: "语言" })).toContainText("简体中文");
+    expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("zh-CN");
     await page.getByRole("link", { name: "创建账号" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(page).toHaveTitle("创建账号 | Kipivo");
     await expect(page.getByRole("heading", { name: "创建你的账号" })).toBeVisible();
-    await expect(page.getByRole("combobox", { name: "语言" })).toContainText("跟随浏览器");
+    await expect(page.getByRole("combobox", { name: "语言" })).toContainText("简体中文");
     await page.goBack();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(page).toHaveURL(url);
@@ -1294,6 +1291,7 @@ test.describe("password authentication language", () => {
     await input.fill("reader@example.com");
     const language = page.getByRole("combobox", { name: "语言" });
     await language.press("Enter");
+    await expect(page.getByRole("option")).toHaveCount(2);
     await expect(page.getByRole("option", { name: "简体中文", selected: true })).toBeVisible();
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Enter");
@@ -1304,27 +1302,21 @@ test.describe("password authentication language", () => {
     await expect(page.getByRole("combobox", { name: "Language" })).toContainText("English");
     const cookies = await context.cookies(origin);
     expect(cookies.find((value) => value.name === "locale")?.value).toBe("en");
-    expect(cookies.find((value) => value.name === "locale-auto")).toBeUndefined();
   });
 
-  test("keeps following the browser while automatic mode is active", async ({ browser }) => {
-    const context = await browser.newContext({ locale: "zh-CN" });
-    try {
-      await context.addCookies([
-        { name: "locale", value: "en", url: origin },
-        { name: "locale-auto", value: "1", url: origin },
-      ]);
-      const page = await context.newPage();
-      await page.goto(`${origin}/sign-in`);
-      await expect(page).toHaveTitle("登录 | Kipivo");
-      await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-      await expect(page.getByRole("combobox", { name: "语言" })).toContainText("跟随浏览器");
-      const cookies = await context.cookies(origin);
-      expect(cookies.find((c) => c.name === "locale")).toBeUndefined();
-      expect(cookies.find((c) => c.name === "locale-auto")?.value).toBe("1");
-    } finally {
-      await context.close();
-    }
+  test("honors the saved language with a legacy browser-language marker", async ({
+    page,
+    context,
+  }) => {
+    await context.addCookies([
+      { name: "locale", value: "en", url: origin },
+      { name: "locale-auto", value: "1", url: origin },
+    ]);
+    await page.goto(`${origin}/sign-in`);
+    await expect(page).toHaveTitle("Sign in | Kipivo");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("combobox", { name: "Language" })).toContainText("English");
+    expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("en");
   });
 
   test("keeps the device authorization request on language changes", async ({ page }) => {
@@ -1481,12 +1473,12 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   page,
   context,
 }) => {
-  await context.addCookies([{ name: "locale-auto", value: "1", url: origin }]);
+  await context.addCookies([{ name: "locale", value: "en", url: origin }]);
   await page.goto(`${origin}/docs/zh-CN/quickstart`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("快速开始");
   await page.getByRole("link", { name: "返回 Kipivo" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
-  expect((await context.cookies(origin)).find((c) => c.name === "locale-auto")?.value).toBe("1");
+  expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("en");
 
   await page.goto(`${origin}/docs/quickstart`);
   await page.getByRole("combobox", { name: "Language" }).click();
@@ -1496,7 +1488,6 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
   const cookies = await context.cookies(origin);
   expect(cookies.find((c) => c.name === "locale")?.value).toBe("zh-CN");
-  expect(cookies.find((c) => c.name === "locale-auto")).toBeUndefined();
 });
 
 test("sign-in keeps keyboard focus while a rejected request is pending and after it fails", async ({
