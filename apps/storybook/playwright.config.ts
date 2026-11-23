@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: process.env.CI ? 4 : undefined,
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4384",
@@ -17,7 +17,10 @@ export default defineConfig({
     { name: "dark", use: { browserName: "chromium" } },
   ],
   webServer: {
-    command: "bun run --cwd ../.. build:storybook && bun run preview --port 4384",
+    command:
+      process.env.STORYBOOK_SKIP_BUILD === "1"
+        ? "bun run preview --port 4384"
+        : "bun run --cwd ../.. build:storybook && bun run preview --port 4384",
     url: "http://127.0.0.1:4384",
     reuseExistingServer: false,
     timeout: 60_000,

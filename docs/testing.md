@@ -94,7 +94,7 @@ bun run kpdev test e2e
 bun run kpdev test e2e ui
 ```
 
-Playwright starts a built API for HTTP checks and shares one Web development server across the Chromium tests. The runner tests use the built CLI and give each test a fresh SQLite database, temporary checkout, and controlled check script. The suite uses loopback ports 4380 and 4381 and assigns each runner an ephemeral port. CI retains traces when tests fail.
+Playwright starts a built API for HTTP checks and shares one Web development server across the Chromium tests. The runner tests use the built CLI and give each test a fresh SQLite database, temporary checkout, and controlled check script. The suite uses loopback port 4381 for the API and assigns the Web development server and each runner ephemeral ports. CI retains traces when tests fail.
 
 Assert user-visible outcomes with accessible locators. Use viewport sizes to set up layout scenarios and measure overflow against the layout width available after the browser reserves scrollbar space. Use a JavaScript-disabled browser context to check server-rendered fallbacks.
 

@@ -7,8 +7,8 @@
     "ci:auth": "playwright test --project=auth-api --project=auth",
     "ci:auth-ui": "playwright test --project=auth-ui",
     "ci:integration": "playwright test --project=api --project=resources",
-    "ci:web-e2e": "playwright test --project=web-journeys",
-    "ci:web-ui": "playwright test --project=web-ui",
+    "ci:web-e2e": "bun fixtures/with-local-web.ts --project=web-journeys --workers=2",
+    "ci:web-ui": "bun fixtures/with-local-web.ts --project=web-ui --workers=4",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

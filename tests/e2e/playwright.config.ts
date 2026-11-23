@@ -39,6 +39,7 @@ export default defineConfig({
         "ui/workspace-nav.spec.ts",
         "ui/workbench-recovery.spec.ts",
       ],
+      fullyParallel: true,
       use: { browserName: "chromium" },
     },
   ],

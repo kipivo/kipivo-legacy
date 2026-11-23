@@ -9,7 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 6006 --strictPort",
     "test:stories": "bun run compile && vitest run",
     "test:ui": "playwright test",
-    "ci:ui": "bun run test:stories && bun run test:ui",
+    "ci:ui": "vitest run && STORYBOOK_SKIP_BUILD=1 playwright test",
     "test:ui:install": "playwright install chromium --only-shell",
     "typecheck": "tsc --noEmit"
   },

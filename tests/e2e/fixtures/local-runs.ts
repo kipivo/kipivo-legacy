@@ -4,11 +4,12 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { healthy, launch, repoRoot } from "./process";
+import { availablePort, healthy, launch, repoRoot } from "./process";
 
 const exec = promisify(execFile);
 const cliFile = join(repoRoot, "apps/cli/dist/kipivo.js");
-const webOrigin = "http://127.0.0.1:4380";
+const sharedWebOrigin = process.env.E2E_LOCAL_WEB_ORIGIN;
+const sharedRunnerHome = process.env.E2E_LOCAL_WEB_HOME;
 
 interface LocalWebFixture {
   origin: string;
@@ -31,16 +32,22 @@ export const test = base.extend<{ runs: RunsFixture }, { localWeb: LocalWebFixtu
   localWeb: [
     // eslint-disable-next-line no-empty-pattern -- Playwright parses fixture dependencies from this parameter.
     async ({}, use) => {
+      if (sharedWebOrigin && sharedRunnerHome) {
+        await use({ origin: sharedWebOrigin, runnerHome: sharedRunnerHome });
+        return;
+      }
       const temporary = await mkdtemp(join(tmpdir(), "kipivo-e2e-web-"));
       const runnerHome = join(temporary, "state");
+      const port = await availablePort();
+      const origin = `http://127.0.0.1:${port}`;
       const web = launch(
-        ["run", "vite", "dev", "--host", "127.0.0.1", "--port", "4380", "--strictPort"],
+        ["run", "vite", "dev", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
         join(repoRoot, "apps/web"),
         { KIPIVO_HOME: runnerHome },
       );
       try {
-        await web.waitFor(() => healthy(webOrigin));
-        await use({ origin: webOrigin, runnerHome });
+        await web.waitFor(() => healthy(origin));
+        await use({ origin, runnerHome });
       } finally {
         await web.stop();
         await rm(temporary, { recursive: true, force: true });

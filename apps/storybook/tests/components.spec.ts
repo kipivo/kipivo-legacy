@@ -1,42 +1,58 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { openStory } from "./stories";
 
-test("the story catalog renders with unique IDs", async ({ page, request }, testInfo) => {
-  test.slow();
+const requiredStoryIds = [
+  "foundations-theme--palette",
+  "foundations-wordmark--default",
+  "components-badge--passed",
+  "components-button--primary",
+  "components-card--default",
+  "components-dialog--default",
+  "components-dropdown-menu--default",
+  "components-input--default",
+  "components-label--default",
+  "components-textarea--default",
+  "components-theme-selector--default",
+  "components-tooltip--default",
+  "patterns-action-card--destination",
+  "patterns-action-card--action",
+  "patterns-run-configuration--default",
+  "patterns-run-history--default",
+];
+
+const catalogShards = 4;
+
+async function storyIds(request: APIRequestContext) {
   const response = await request.get("/index.json");
   expect(response.ok()).toBe(true);
   const { entries } = (await response.json()) as {
     entries: Record<string, { id: string; type: string }>;
   };
-  const stories = Object.values(entries).filter((entry) => entry.type === "story");
-  const ids = stories.map((story) => story.id);
-  expect(ids).toEqual(
-    expect.arrayContaining([
-      "foundations-theme--palette",
-      "foundations-wordmark--default",
-      "components-badge--passed",
-      "components-button--primary",
-      "components-card--default",
-      "components-dialog--default",
-      "components-dropdown-menu--default",
-      "components-input--default",
-      "components-label--default",
-      "components-textarea--default",
-      "components-theme-selector--default",
-      "components-tooltip--default",
-      "patterns-action-card--destination",
-      "patterns-action-card--action",
-      "patterns-run-configuration--default",
-      "patterns-run-history--default",
-    ]),
-  );
+  return Object.values(entries)
+    .filter((entry) => entry.type === "story")
+    .map((story) => story.id);
+}
+
+test("the story catalog exposes unique required IDs", async ({ request }) => {
+  const ids = await storyIds(request);
+  expect(ids).toEqual(expect.arrayContaining(requiredStoryIds));
   expect(new Set(ids).size).toBe(ids.length);
-  for (const id of ids) {
-    await openStory(page, id, testInfo.project.name);
-    await expect(page.locator("#storybook-root")).toBeVisible();
-    await expect(page.locator(".sb-errordisplay")).not.toBeVisible();
-  }
 });
+
+for (let shard = 0; shard < catalogShards; shard += 1) {
+  test(`the story catalog renders cleanly (part ${shard + 1}/${catalogShards})`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    const ids = (await storyIds(request)).filter((_, index) => index % catalogShards === shard);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) {
+      await openStory(page, id, testInfo.project.name);
+      await expect(page.locator("#storybook-root")).toBeVisible();
+      await expect(page.locator(".sb-errordisplay")).not.toBeVisible();
+    }
+  });
+}
 
 test("disabled and loading stories keep their native action semantics", async ({
   page,
