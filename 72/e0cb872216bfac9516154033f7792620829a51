@@ -1,0 +1,68 @@
+tests/e2e/fixtures/auth-preload.mjs
+  s_2e9157861bd4ee::t_5b153e42a14843 29-35,37-40
+  s_2e9157861bd4ee::t_3af0d3c0866caa 36
+apps/web/src/features/account/credentials-form.tsx
+  s_2e9157861bd4ee::t_3af0d3c0866caa 131-134,163,185-191
+  s_2e9157861bd4ee::t_5c7aaf1ac02686 20-23
+  s_2e9157861bd4ee::t_eac3606506142c 200-203
+  s_2e9157861bd4ee::t_cc02148c8ae70f 17,49,126-129,138,149-152,199,204
+  s_2e9157861bd4ee::t_bf4bbc2be05c2d 130
+.railway/railway.ts
+  s_2e9157861bd4ee::t_175a8452c746e7 76-77
+apps/web/src/server.ts
+  s_2e9157861bd4ee::t_175a8452c746e7 23,26
+tests/e2e/fixtures/process.ts
+  s_2e9157861bd4ee::t_5b153e42a14843 99-100
+tests/e2e/specs/auth.spec.ts
+  s_2e9157861bd4ee::t_eac3606506142c 1702-1705
+  s_2e9157861bd4ee::t_5b153e42a14843 1608-1620,1622-1645,1653-1654,1660,1662-1663,1669-1682,1684,1686-1692,1695-1701,1706-1711
+  s_2e9157861bd4ee::t_5c7aaf1ac02686 1647-1650,1661
+  s_2e9157861bd4ee::t_556b45fcaaf796 1621,1655-1659
+  s_2e9157861bd4ee::t_873f1e46c905a4 1664-1668,1683,1685,1693-1694
+  s_2e9157861bd4ee::t_d0006da83301f0 1646,1651-1652
+packages/auth/src/env.ts
+  s_2e9157861bd4ee::t_175a8452c746e7 16-17,39-46,49-55,64-65,118
+docs/auth.md
+  s_2e9157861bd4ee::t_cc02148c8ae70f 89-94
+apps/web/src/features/account/auth-client.test.ts
+  s_2e9157861bd4ee::t_5b153e42a14843 17
+  s_2e9157861bd4ee::t_5c7aaf1ac02686 13-15
+apps/web/src/features/account/auth-client.ts
+  s_2e9157861bd4ee::t_5c7aaf1ac02686 3-8,12,44-45,48
+  s_2e9157861bd4ee::t_175a8452c746e7 34-36,39
+  s_2e9157861bd4ee::t_eac3606506142c 28-32
+  s_2e9157861bd4ee::t_9fd56bf27f1788 47
+packages/auth/src/env.test.ts
+  s_2e9157861bd4ee::t_5b153e42a14843 9-17
+packages/i18n/messages/en.json
+  s_2e9157861bd4ee::t_cc02148c8ae70f 61-63
+apps/web/src/features/account/turnstile.tsx
+  s_2e9157861bd4ee::t_e062537d10b8df 51
+  s_2e9157861bd4ee::t_cc02148c8ae70f 1-31,33-34,36-42,44-50,52-59,70,73-91,93-95,97,99-105,107-113
+  s_2e9157861bd4ee::t_3af0d3c0866caa 32,35,98,106
+  s_2e9157861bd4ee::t_d0006da83301f0 43,60-69,71-72,92,96
+packages/auth/src/factory.ts
+  s_2e9157861bd4ee::t_5c7aaf1ac02686 7,14,60-70
+  s_2e9157861bd4ee::t_175a8452c746e7 36,80-84,88-89
+  s_2e9157861bd4ee::t_eac3606506142c 85-87
+apps/web/src/api-proxy.server.ts
+  s_2e9157861bd4ee::t_175a8452c746e7 11
+packages/i18n/messages/zh-CN.json
+  s_2e9157861bd4ee::t_cc02148c8ae70f 61-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "72e0cb872216bfac9516154033f7792620829a51",
+  "prompts": {},
+  "sessions": {
+    "s_2e9157861bd4ee": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2073d-03cc-7902-8319-5d882db5e1bc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
