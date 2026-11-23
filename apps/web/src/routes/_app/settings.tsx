@@ -1,12 +1,8 @@
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
-import { GitHubAuthorizationNotice } from "@/features/settings/github-authorization";
-import {
-  EmailSettingsForm,
-  DirectorySettingsForm,
-  PersonalSettingsForm,
-} from "@/features/settings/forms";
+import { DirectorySettingsForm, EmailSettingsForm } from "@/features/settings/forms";
+import { PersonalSettings } from "@/features/settings/personal-settings";
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({ meta: [{ title: "Settings | Kipivo" }] }),
   component: SettingsRoute,
@@ -26,14 +22,21 @@ function SettingsRoute() {
         }
       />
       {session.status === "signed-in" ? (
-        <div key={session.account.id} className="divide-y divide-border">
-          <GitHubAuthorizationNotice />
-          <PersonalSettingsForm account={session.account} />
+        <div key={session.account.id} className="flex flex-col gap-8">
+          <section
+            aria-label="Personal settings"
+            className="overflow-hidden rounded-xl border bg-card"
+          >
+            <PersonalSettings account={session.account} sessionId={session.sessionId} />
+          </section>
           {session.account.permissions.includes("settings.manage") && (
-            <>
+            <section aria-labelledby="instance-settings" className="divide-y divide-border">
+              <h2 id="instance-settings" className="pb-3 text-lg font-semibold tracking-tight">
+                Instance settings
+              </h2>
               <DirectorySettingsForm />
               <EmailSettingsForm />
-            </>
+            </section>
           )}
         </div>
       ) : (

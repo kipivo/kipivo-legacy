@@ -13,7 +13,7 @@ type AccountSession =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "unavailable" }
-  | { status: "signed-in"; account: CurrentAccount };
+  | { status: "signed-in"; account: CurrentAccount; sessionId: string };
 
 const SessionContext = createContext<{
   session: AccountSession;
@@ -40,7 +40,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         next = { status: "signed-out" };
       } else {
         next = current.account
-          ? { status: "signed-in", account: current.account }
+          ? { status: "signed-in", account: current.account, sessionId: current.session.id }
           : { status: "unavailable" };
       }
     } catch (error) {

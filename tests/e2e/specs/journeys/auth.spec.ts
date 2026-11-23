@@ -263,7 +263,9 @@ test("account management recovers from sign-in and permission changes in the bro
     await register(target, targetName);
 
     await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
-    const menuLabel = page.getByRole("combobox", { name: "Show in account menu" });
+    const settings = page.getByRole("dialog", { name: "Personal settings" });
+    await settings.getByRole("tab", { name: "Preferences" }).click();
+    const menuLabel = settings.getByRole("combobox", { name: "Show in account menu" });
     await expect(menuLabel).toHaveJSProperty("tagName", "BUTTON");
     await menuLabel.click();
     const options = page.getByRole("listbox");
@@ -274,10 +276,14 @@ test("account management recovers from sign-in and permission changes in the bro
       expect(list!.y).toBeGreaterThanOrEqual(trigger!.y + trigger!.height);
     }).toPass();
     await options.getByRole("option", { name: "Email address" }).click();
-    await page.getByRole("button", { name: "Save changes" }).first().click();
-    await expect(page.getByRole("status").filter({ hasText: "Changes saved." })).toBeVisible();
+    await settings.getByRole("button", { name: "Save preferences" }).click();
+    await expect(settings.getByRole("status")).toHaveText("Changes saved.");
+    await page.goto(`${stack.origin}/settings`);
     await page.reload();
-    await expect(menuLabel).toHaveText("Email address");
+    await page.getByRole("tab", { name: "Preferences" }).click();
+    await expect(page.getByRole("combobox", { name: "Show in account menu" })).toHaveText(
+      "Email address",
+    );
     await expect(page.getByLabel("Accounts per page")).toHaveValue("25");
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
@@ -455,6 +461,92 @@ test("native authorization requires Web consent and exchanges a client-bound pro
   ).toBe(200);
   expect((await request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(401);
   expect((await page.request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(200);
+});
+
+test("personal settings update the profile, password, and active devices in place", async ({
+  page,
+  playwright,
+}) => {
+  const credentials = {
+    name: "Settings Test",
+    email: `settings-${randomUUID()}@example.com`,
+    password: randomUUID(),
+  };
+  const newPassword = randomUUID();
+  const otherDevice = await playwright.request.newContext({
+    baseURL: stack.origin,
+    extraHTTPHeaders: { Origin: stack.origin, "X-Forwarded-For": "198.51.100.60" },
+    userAgent: "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
+  });
+  try {
+    const register = await page.request.post(`${stack.origin}/api/auth/sign-up/email`, {
+      data: credentials,
+      headers: { Origin: stack.origin, "X-Forwarded-For": "198.51.100.61" },
+    });
+    expect(register.status()).toBe(200);
+    expect(
+      (await otherDevice.post("/api/auth/sign-in/email", { data: credentials })).status(),
+    ).toBe(200);
+
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.goto(`${stack.origin}/workbench`);
+    const accountMenu = page.getByRole("button", { name: "Account menu" });
+    await accountMenu.click();
+    await page.getByRole("menuitem", { name: "Settings" }).click();
+    const dialog = page.getByRole("dialog", { name: "Personal settings" });
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(`${stack.origin}/workbench`);
+    expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+
+    await dialog.getByLabel("Display name").fill("Updated Settings Profile");
+    await dialog.getByRole("tab", { name: "Preferences" }).click();
+    await expect(dialog.getByRole("radio", { name: "System" })).toBeVisible();
+    await dialog.getByRole("tab", { name: "Profile" }).click();
+    await expect(dialog.getByLabel("Display name")).toHaveValue("Updated Settings Profile");
+    await dialog.getByRole("button", { name: "Save profile" }).click();
+    await expect(dialog.getByText("Updated Settings Profile")).toBeVisible();
+
+    await dialog.getByRole("tab", { name: "Security" }).click();
+    await expect(dialog.getByRole("list", { name: "Linked sign-in methods" })).toHaveText(
+      "Password",
+    );
+    await dialog.getByLabel("Current password", { exact: true }).fill(credentials.password);
+    await dialog.getByLabel("New password", { exact: true }).fill(newPassword);
+    await dialog.getByLabel("Confirm new password", { exact: true }).fill(newPassword);
+    await dialog.getByRole("button", { name: "Update password" }).click();
+    await expect(dialog.getByRole("status")).toHaveText("Password updated.");
+    expect(
+      (
+        await otherDevice.post("/api/auth/sign-in/email", {
+          data: { ...credentials, password: newPassword },
+        })
+      ).status(),
+    ).toBe(200);
+
+    await dialog.getByRole("tab", { name: "Devices" }).click();
+    await expect(dialog.getByText("This device")).toBeVisible();
+    await dialog.getByRole("button", { name: "Sign out Firefox · Linux" }).first().click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog.getByRole("button", { name: "Sign out Firefox · Linux" })).toHaveCount(2);
+    await dialog.getByRole("button", { name: "Sign out Firefox · Linux" }).first().click();
+    await dialog.getByRole("button", { name: "Confirm sign out" }).click();
+    await expect(dialog.getByRole("status")).toHaveText("Device signed out.");
+    await expect(dialog.getByRole("button", { name: "Sign out Firefox · Linux" })).toHaveCount(1);
+    expect((await otherDevice.get("/api/v1/accounts/me")).status()).toBe(401);
+    await dialog.getByRole("button", { name: "Sign out all other devices" }).click();
+    await dialog.getByRole("button", { name: "Confirm sign out" }).click();
+    await expect(dialog.getByRole("status")).toHaveText("Other devices signed out.");
+    await expect(dialog.getByRole("listitem")).toHaveCount(1);
+    expect((await page.request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(200);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(accountMenu).toBeFocused();
+  } finally {
+    await otherDevice.dispose();
+  }
 });
 
 test("email code, sign-in link, and password recovery work through their Web pages", async ({

@@ -22,7 +22,11 @@ const config: StorybookConfig = {
     return mergeConfig(config, {
       plugins: [tailwindcss()],
       optimizeDeps: {
-        include: ["@kipivo/ui > @base-ui/react/select", "@kipivo/ui > @base-ui/react/separator"],
+        include: [
+          "@kipivo/ui > @base-ui/react/select",
+          "@kipivo/ui > @base-ui/react/separator",
+          "@kipivo/ui > @base-ui/react/tabs",
+        ],
         // Serve individual ESM glyphs directly so adding one doesn't reload running stories.
         exclude: ["@hugeicons/core-free-icons"],
       },

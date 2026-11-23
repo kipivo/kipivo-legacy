@@ -18,7 +18,7 @@ export function GitHubAuthorizationNotice() {
 
   if (!needsReauthorization) return null;
   return (
-    <div role="status" className="py-4 text-sm">
+    <div role="status" className="shrink-0 border-b bg-muted/35 px-4 py-3 text-sm sm:px-6">
       <p className="font-medium">{m.githubReauthorizationTitle()}</p>
       <p className="text-muted-foreground">{m.githubReauthorizationDescription()}</p>
     </div>

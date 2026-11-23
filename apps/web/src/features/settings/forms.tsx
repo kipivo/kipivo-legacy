@@ -2,16 +2,8 @@ import type { ApiClient } from "@kipivo/contract";
 import { Button } from "@kipivo/ui/components/button";
 import { Input } from "@kipivo/ui/components/input";
 import { Field, FieldLabel, FieldSet } from "@kipivo/ui/components/field";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@kipivo/ui/components/select";
 import { useRef, useEffect, useState, type ReactNode, type SubmitEvent } from "react";
-import { accountClient, errorStatus, type CurrentAccount } from "@/features/account/client";
+import { accountClient, errorStatus } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 
 function SettingsForm({
@@ -23,7 +15,7 @@ function SettingsForm({
   title: string;
   description: string;
   save(data: FormData): Promise<void>;
-  children: ReactNode | ((markChanged: () => void) => ReactNode);
+  children: ReactNode;
 }) {
   const { refresh } = useAccountSession();
   const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
@@ -52,9 +44,7 @@ function SettingsForm({
         </p>
       </div>
       <div className="grid min-w-0 gap-4">
-        <FieldSet disabled={state === "saving"}>
-          {typeof children === "function" ? children(() => setState("idle")) : children}
-        </FieldSet>
+        <FieldSet disabled={state === "saving"}>{children}</FieldSet>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={state === "saving"}>
             {state === "saving" ? "Saving…" : "Save changes"}
@@ -121,53 +111,6 @@ export function DirectorySettingsForm() {
           defaultValue={size}
         />
       </Field>
-    </SettingsForm>
-  );
-}
-
-const menuLabels = [
-  { value: "name", label: "Name" },
-  { value: "email", label: "Email address" },
-];
-
-export function PersonalSettingsForm({ account }: { account: CurrentAccount }) {
-  const { refresh } = useAccountSession();
-  return (
-    <SettingsForm
-      title="Personal settings"
-      description="These preferences follow your account across devices."
-      save={async (data) => {
-        const api = await accountClient();
-        await api.accounts.me.settings.update({
-          menuLabel: data.get("label") === "email" ? "email" : "name",
-        });
-        await refresh();
-      }}
-    >
-      {(markChanged) => (
-        <Field className="max-w-fit">
-          <FieldLabel htmlFor="menu-label">Show in account menu</FieldLabel>
-          <Select
-            name="label"
-            items={menuLabels}
-            defaultValue={account.settings.menuLabel}
-            onValueChange={markChanged}
-          >
-            <SelectTrigger id="menu-label" className="min-w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              <SelectGroup>
-                {menuLabels.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </Field>
-      )}
     </SettingsForm>
   );
 }
