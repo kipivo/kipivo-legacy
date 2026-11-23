@@ -1,0 +1,62 @@
+apps/docs/src/routes/sitemap[.]xml/route.ts
+  s_8fb31bd7f745ca::t_073f7047ec2b34 1,17
+packages/shared/src/site.ts
+  s_8fb31bd7f745ca::t_073f7047ec2b34 1-10
+apps/docs/package.json
+  s_8fb31bd7f745ca::t_073f7047ec2b34 16
+apps/docs/vite.config.ts
+  s_8fb31bd7f745ca::t_ae593d82d6ca3b 10
+  s_8fb31bd7f745ca::t_073f7047ec2b34 2,29
+apps/web/src/routes/robots[.]txt/route.ts
+  s_8fb31bd7f745ca::t_ae593d82d6ca3b 2-7,9-13
+  s_8fb31bd7f745ca::t_073f7047ec2b34 1,8
+scripts/ci/plan.ts
+  s_8fb31bd7f745ca::t_073f7047ec2b34 66
+apps/web/package.json
+  s_8fb31bd7f745ca::t_073f7047ec2b34 24
+scripts/smoke/docs.ts
+  s_8fb31bd7f745ca::t_073f7047ec2b34 2,89,93-94,143,148,153,158-159,161
+  s_8fb31bd7f745ca::t_bb347189223460 160
+scripts/ci/plan.test.ts
+  s_8fb31bd7f745ca::t_e182f5f4198e6d 272-279
+scripts/smoke/web.ts
+  s_8fb31bd7f745ca::t_073f7047ec2b34 2,20,57,73-74,76
+scripts/package.json
+  s_8fb31bd7f745ca::t_073f7047ec2b34 17
+apps/web/src/routes/index.tsx
+  s_8fb31bd7f745ca::t_073f7047ec2b34 2,25
+.railway/gateway/Dockerfile
+  s_8fb31bd7f745ca::t_ae593d82d6ca3b 1-2,5,8,11
+  s_8fb31bd7f745ca::t_073f7047ec2b34 3-4
+packages/shared/package.json
+  s_8fb31bd7f745ca::t_073f7047ec2b34 1-9
+.railway/gateway/Caddyfile
+  s_8fb31bd7f745ca::t_ae593d82d6ca3b 49,52
+apps/docs/src/routes/$.tsx
+  s_8fb31bd7f745ca::t_073f7047ec2b34 3,33,37,74
+apps/web/vite.config.ts
+  s_8fb31bd7f745ca::t_ae593d82d6ca3b 9,33
+  s_8fb31bd7f745ca::t_073f7047ec2b34 5,31,37-40
+.railway/topology/compose.yml
+  s_8fb31bd7f745ca::t_073f7047ec2b34 106
+.railway/railway.ts
+  s_8fb31bd7f745ca::t_073f7047ec2b34 25,109,138
+bun.lock
+  s_8fb31bd7f745ca::t_a1ddb610ace0a8 86,167,410-412,479,950-951
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "69ee8f88e44d8088c7d996befa9414edf6902050",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
