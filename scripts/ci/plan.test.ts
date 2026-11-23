@@ -714,6 +714,9 @@ describe("CI result", () => {
     const webUi = workflow.jobs["web-ui"];
     expect(webUi["continue-on-error"]).toBe(true);
     expect(webUi.if).toBe("needs.changes.outputs.web-ui == 'true'");
+    const authUi = workflow.jobs["auth-ui"];
+    expect(authUi["continue-on-error"]).toBe(true);
+    expect(authUi.if).toBe("needs.changes.outputs.auth == 'true'");
     expect(workflow.jobs.ui["continue-on-error"]).toBeUndefined();
     expect(smokeCommands.cli).toContain(ciTasks.cli);
     for (const [job, task] of Object.entries(ciTasks)) {
@@ -726,6 +729,7 @@ describe("CI result", () => {
     expect(workflow.jobs.result.needs).toContain("e2e");
     expect(workflow.jobs.result.needs).toContain("web-e2e");
     expect(workflow.jobs.result.needs).not.toContain("web-ui");
+    expect(workflow.jobs.result.needs).not.toContain("auth-ui");
   });
   test("invalid plan and unexpected unselected executions fail", () => {
     const plan = planFromArgs(["--base", "HEAD", "--head", "HEAD"]);

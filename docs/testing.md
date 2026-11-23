@@ -44,7 +44,7 @@ Pushes to `next` compare against the most recent ancestor with a successful `nex
 
 A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the `next` baseline when available and explains which jobs were selected.
 
-Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth` gates CI on core database/API and browser authentication journeys (with edge auth UI checks running as an advisory step), and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). `Web UI E2E (advisory)` runs boundary Web UI regressions (`specs/ui/`) and uploads failure traces to `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
+Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth` gates CI on core database/API and browser authentication journeys, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
 
 Reproduce and test the plan locally:
 

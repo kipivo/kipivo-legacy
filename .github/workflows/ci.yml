@@ -202,13 +202,52 @@ jobs:
         with:
           workspace: tests/e2e
       - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }}
-      - name: Auth edge UI E2E (advisory)
-        continue-on-error: true
-        run: bun run turbo run '@kipivo/e2e#ci:auth-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
           name: auth-test-results
+          path: tests/e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+  auth-ui:
+    name: Auth UI E2E (advisory)
+    needs: changes
+    if: needs.changes.outputs.auth == 'true'
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: kipivo
+          POSTGRES_PASSWORD: kipivo_test
+          POSTGRES_DB: kipivo_auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid
+          --health-cmd "pg_isready -U kipivo -d kipivo_auth_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: auth-ui
+      - uses: ./.github/actions/setup-playwright
+        with:
+          workspace: tests/e2e
+      - run: bun run turbo run '@kipivo/e2e#ci:auth-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: auth-ui-test-results
           path: tests/e2e/test-results/
           if-no-files-found: ignore
           retention-days: 7
