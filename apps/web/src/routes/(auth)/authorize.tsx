@@ -15,8 +15,10 @@ import { useAccountSession } from "@/features/account/session";
 export const Route = createFileRoute("/(auth)/authorize")({
   staticData: { lang: "en" },
   beforeLoad: requireInstallation,
-  validateSearch: (input: Record<string, unknown>) =>
-    nativeAuthorization.safeParse(input).data ?? {},
+  // Keep the raw query for strict validation in the lazy route component.
+  validateSearch: (
+    input: Record<string, unknown>,
+  ): Partial<Record<keyof NativeAuthorization, unknown>> => input,
   head: () => ({
     meta: [{ title: "Authorize an app | Kipivo" }, { name: "referrer", content: "no-referrer" }],
   }),

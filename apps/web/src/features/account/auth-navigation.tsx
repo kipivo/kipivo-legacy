@@ -1,20 +1,34 @@
-import { nativeAuthorization, type NativeAuthorization } from "@kipivo/auth/native";
+import type { NativeAuthorization } from "@kipivo/auth/native";
 import { m } from "@kipivo/i18n/messages";
 import { Link } from "@tanstack/react-router";
+import { requireInstallation } from "./install-status";
 
 export type AuthSearch = {
   next?: "/admin" | "/admin/accounts" | "/settings" | "/workbench";
   authorize?: NativeAuthorization;
 };
-export function authSearch({ next, authorize }: Record<string, unknown>): AuthSearch {
-  const native = nativeAuthorization.safeParse(authorize);
-  if (native.success) return { authorize: native.data };
-  return next === "/admin" ||
-    next === "/admin/accounts" ||
-    next === "/settings" ||
-    next === "/workbench"
-    ? { next }
-    : {};
+type AuthQuery = Omit<AuthSearch, "authorize"> & { authorize?: unknown };
+
+export function authSearch({ next, authorize }: Record<string, unknown>): AuthQuery {
+  const destination =
+    next === "/admin" || next === "/admin/accounts" || next === "/settings" || next === "/workbench"
+      ? next
+      : undefined;
+  return { next: destination, authorize };
+}
+
+export async function loadAuthSearch({ search }: { search: AuthQuery }): Promise<{
+  authSearch: AuthSearch;
+}> {
+  await requireInstallation();
+  const { next, authorize } = search;
+  // validateSearch is synchronous. Parse device requests when the auth route loads.
+  if (authorize !== undefined) {
+    const { nativeAuthorization } = await import("@kipivo/auth/native");
+    const request = nativeAuthorization.safeParse(authorize);
+    if (request.success) return { authSearch: { authorize: request.data } };
+  }
+  return { authSearch: next ? { next } : {} };
 }
 
 type SocialCallbackError =
@@ -25,7 +39,7 @@ type SocialCallbackError =
 
 export function socialAuthSearch(
   input: Record<string, unknown>,
-): AuthSearch & { error?: SocialCallbackError } {
+): AuthQuery & { error?: SocialCallbackError } {
   const { error } = input;
   const search = authSearch(input);
   switch (error) {

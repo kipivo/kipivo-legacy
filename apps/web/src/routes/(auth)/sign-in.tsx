@@ -3,9 +3,8 @@ import { renderMarkup } from "@kipivo/i18n";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import { cn } from "@kipivo/ui/lib/utils";
-import { requireInstallation } from "@/features/account/install-status";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { afterSignIn, socialAuthSearch } from "@/features/account/auth-navigation";
+import { afterSignIn, loadAuthSearch, socialAuthSearch } from "@/features/account/auth-navigation";
 import { CredentialsForm } from "@/features/account/credentials-form";
 import { useAccountSession } from "@/features/account/session";
 import { SocialSignIn } from "@/features/account/social-sign-in";
@@ -18,7 +17,7 @@ const emailMethodLink = cn(
 );
 
 export const Route = createFileRoute("/(auth)/sign-in")({
-  beforeLoad: requireInstallation,
+  beforeLoad: loadAuthSearch,
   staticData: { branded: true, langSwitch: true },
   validateSearch: socialAuthSearch,
   head: () => ({ meta: [{ title: m.signInDocumentTitle() }] }),
@@ -26,7 +25,8 @@ export const Route = createFileRoute("/(auth)/sign-in")({
 });
 
 function SignInRoute() {
-  const { error, ...search } = Route.useSearch();
+  const error = Route.useSearch({ select: (query) => query.error });
+  const search = Route.useRouteContext({ select: (context) => context.authSearch });
   const { session } = useAccountSession();
   const emailMethods = useEmailMethods();
   if (session.status === "signed-in") return <Navigate {...afterSignIn(search)} replace />;

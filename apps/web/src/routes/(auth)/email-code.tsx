@@ -1,18 +1,17 @@
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
-import { authSearch, SignInLink } from "@/features/account/auth-navigation";
+import { authSearch, loadAuthSearch, SignInLink } from "@/features/account/auth-navigation";
 import { EmailForm } from "@/features/account/email-form";
-import { requireInstallation } from "@/features/account/install-status";
 
 export const Route = createFileRoute("/(auth)/email-code")({
   staticData: { lang: "en" },
-  beforeLoad: requireInstallation,
+  beforeLoad: loadAuthSearch,
   validateSearch: authSearch,
   head: () => ({ meta: [{ title: "Sign in with a code | Kipivo" }] }),
   component: Screen,
 });
 function Screen() {
-  const search = Route.useSearch();
+  const search = Route.useRouteContext({ select: (context) => context.authSearch });
   return (
     <>
       <PageTitle>Sign in with a code</PageTitle>

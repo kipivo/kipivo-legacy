@@ -1,18 +1,18 @@
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
-import { authSearch, SignInLink } from "@/features/account/auth-navigation";
+import { authSearch, loadAuthSearch, SignInLink } from "@/features/account/auth-navigation";
 import { EmailForm } from "@/features/account/email-form";
-import { requireInstallation } from "@/features/account/install-status";
 
 export const Route = createFileRoute("/(auth)/magic-link")({
   staticData: { lang: "en" },
-  beforeLoad: requireInstallation,
+  beforeLoad: loadAuthSearch,
   validateSearch: (input) => ({ ...authSearch(input), ...(input.error ? { failed: true } : {}) }),
   head: () => ({ meta: [{ title: "Sign in by email link | Kipivo" }] }),
   component: Screen,
 });
 function Screen() {
-  const { failed, ...search } = Route.useSearch();
+  const failed = Route.useSearch({ select: (query) => query.failed });
+  const search = Route.useRouteContext({ select: (context) => context.authSearch });
   return (
     <>
       <PageTitle>Sign in by email link</PageTitle>

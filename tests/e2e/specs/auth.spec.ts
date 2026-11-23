@@ -1368,6 +1368,37 @@ function observeCatalogTraffic(page: Page) {
   };
 }
 
+test("loads native authorization code only when a device requests authorization", async ({
+  page,
+}) => {
+  const { records, settle } = observeCatalogTraffic(page);
+  const loadedNativeAuthorization = () =>
+    records.some(
+      ({ type, body }) => type === "script" && body.includes("kipivo-desktop://auth/callback"),
+    );
+
+  await page.goto(origin);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
+  await settle();
+  expect(loadedNativeAuthorization()).toBe(false);
+
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to Kipivo");
+  await settle();
+  expect(loadedNativeAuthorization()).toBe(false);
+
+  const query = new URLSearchParams({
+    client_id: "expo",
+    state: randomUUID(),
+    code_challenge: nativeProof().challenge,
+    code_challenge_method: "S256",
+  });
+  await page.goto(`${origin}/authorize?${query}`);
+  await expect(page.getByText("Sign in to continue authorizing your device.")).toBeVisible();
+  await settle();
+  expect(loadedNativeAuthorization()).toBe(true);
+});
+
 for (const locale of ["en", "zh-CN"] as const) {
   test(`production sign-in renders ${locale} without loading other screens`, async ({
     browser,
@@ -1399,6 +1430,8 @@ for (const locale of ["en", "zh-CN"] as const) {
       await page.getByRole("combobox").click();
       await page.getByRole("option", { name: locale === "en" ? "简体中文" : "English" }).click();
       await expect(page.locator("html")).toHaveAttribute("lang", locale === "en" ? "zh-CN" : "en");
+      // The route title updates after the language change reruns beforeLoad.
+      await expect(page).toHaveTitle(locale === "en" ? "登录 | Kipivo" : "Sign in | Kipivo");
       await settle();
       expect(records.slice(offset).filter((record) => record.url.includes("/_serverFn/"))).toEqual(
         [],

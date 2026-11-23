@@ -2,15 +2,14 @@ import { useLocale } from "@/features/i18n/locale";
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import { renderMarkup } from "@kipivo/i18n";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { afterSignIn, socialAuthSearch } from "@/features/account/auth-navigation";
+import { afterSignIn, loadAuthSearch, socialAuthSearch } from "@/features/account/auth-navigation";
 import { CredentialsForm } from "@/features/account/credentials-form";
-import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
 import { SocialSignIn } from "@/features/account/social-sign-in";
 import { m } from "@kipivo/i18n/messages";
 
 export const Route = createFileRoute("/(auth)/sign-up")({
-  beforeLoad: requireInstallation,
+  beforeLoad: loadAuthSearch,
   staticData: { branded: true, langSwitch: true },
   validateSearch: socialAuthSearch,
   head: () => ({ meta: [{ title: m.signUpDocumentTitle() }] }),
@@ -19,7 +18,8 @@ export const Route = createFileRoute("/(auth)/sign-up")({
 
 function SignUp() {
   useLocale();
-  const { error, ...search } = Route.useSearch();
+  const error = Route.useSearch({ select: (query) => query.error });
+  const search = Route.useRouteContext({ select: (context) => context.authSearch });
   const { session } = useAccountSession();
   if (session.status === "signed-in") return <Navigate {...afterSignIn(search)} replace />;
   return (
