@@ -1474,17 +1474,32 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   context,
 }) => {
   await context.addCookies([{ name: "locale", value: "en", url: origin }]);
-  await page.goto(`${origin}/docs/zh-CN/quickstart`);
+  await page.goto(`${origin}/docs/zh-CN/quickstart?from=preview`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("快速开始");
-  await page.getByRole("link", { name: "返回 Kipivo" }).click();
+  await expect(page.getByRole("link", { name: "快速开始", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const overview = page.getByRole("link", { name: "概览", exact: true });
+  await expect(overview).toHaveAttribute("href", "/docs/zh-CN");
+  await expect(overview).not.toHaveAttribute("aria-current", "page");
+  await overview.click();
+  await expect(page).toHaveURL(`${origin}/docs/zh-CN`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("概览");
+  await expect(overview).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Kipivo", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
   expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("en");
 
   await page.goto(`${origin}/docs/quickstart`);
+  await expect(page.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute(
+    "href",
+    "/docs",
+  );
   await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "简体中文" }).click();
   await expect(page).toHaveTitle("快速开始 | Kipivo Docs");
-  await page.getByRole("link", { name: "返回 Kipivo" }).click();
+  await page.getByRole("link", { name: "Kipivo", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
   const cookies = await context.cookies(origin);
   expect(cookies.find((c) => c.name === "locale")?.value).toBe("zh-CN");

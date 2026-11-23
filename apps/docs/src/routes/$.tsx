@@ -1,12 +1,15 @@
 import { setLocalePreference } from "@kipivo/i18n/preference";
 import { Wordmark } from "@kipivo/ui";
+import { buttonVariants } from "@kipivo/ui/components/button";
 import { LanguageSelect } from "@kipivo/ui/components/language-select";
 import { ThemeSwitch } from "@kipivo/ui/components/theme-provider";
+import { cn } from "@kipivo/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { DocsLayout } from "fumadocs-ui/layouts/notebook";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/notebook/page";
+import { LinkItem } from "fumadocs-ui/layouts/shared";
+import { DocsLayout, useSpaciousLayout } from "fumadocs-ui/layouts/spacious";
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/spacious/page";
 import mdxComponents from "fumadocs-ui/mdx";
-import { use } from "react";
+import { use, type ComponentProps } from "react";
 import logo from "@assets/logo.svg?no-inline";
 import { guidePath, guideUrl } from "../language";
 import { documents, source } from "../content";
@@ -49,6 +52,28 @@ function DocsPreferences() {
   );
 }
 
+function DocsActions({ className, ...props }: ComponentProps<"div">) {
+  const { menuItems } = useSpaciousLayout();
+  return (
+    <div {...props} className={cn("flex items-center gap-2", className)}>
+      <DocsPreferences />
+      {menuItems.map(
+        (item) =>
+          item.type === "icon" && (
+            <LinkItem
+              key={item.url}
+              item={item}
+              aria-label={item.label}
+              className={buttonVariants({ variant: "ghost", size: "icon" })}
+            >
+              {item.icon}
+            </LinkItem>
+          ),
+      )}
+    </div>
+  );
+}
+
 function Guide() {
   const { path, language, title, description } = Route.useLoaderData();
   const document = documents.getPage(path);
@@ -58,17 +83,12 @@ function Guide() {
   return (
     <DocsLayout
       tree={source.getPageTree(language)}
-      containerProps={{ className: "[--fd-layout-width:84rem]" }}
       nav={{
-        mode: "top",
-        url: guideUrl([], language),
-        title: <Wordmark logo={logo} name="Kipivo Docs" variant="framed" />,
+        url: "/",
+        title: <Wordmark logo={logo} name="Kipivo" variant="framed" />,
       }}
-      links={[
-        { text: language === "en" ? "Back to Kipivo" : "返回 Kipivo", url: "/", active: "none" },
-      ]}
       githubUrl="https://github.com/kipivo/kipivo"
-      slots={{ themeSwitch: DocsPreferences }}
+      slots={{ actions: DocsActions, themeSwitch: DocsPreferences }}
     >
       <DocsPage toc={toc}>
         <DocsTitle className="font-heading text-3xl font-[650] tracking-tight sm:text-4xl">

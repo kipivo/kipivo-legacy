@@ -21,6 +21,7 @@ export function DocsLink({
       to={path.slice(docsBase.length) || "/"}
       search={search ? router.options.parseSearch(search) : undefined}
       hash={hash}
+      activeOptions={{ exact: true, includeSearch: Boolean(search) }}
       preload={prefetch === false ? false : "intent"}
     />
   );

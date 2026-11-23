@@ -94,9 +94,10 @@ export async function verifyDocs(origin: URL | string) {
   }
 
   const home = pages.get("/docs")!.html;
-  assert.match(home, /<h1\b[^>]*>Kipivo documentation<\/h1>/);
+  assert.match(home, /<h1\b[^>]*>Overview<\/h1>/);
   assert.match(home, /href="\/docs"/);
   assert.doesNotMatch(home, /href="\/docs\/"/);
+  assert.match(pages.get("/docs/zh-CN")!.html, /<h1\b[^>]*>概览<\/h1>/);
 
   const stylesheet = home.match(/href="(\/docs\/assets\/[^"\s]+\.css)"/)?.[1];
   assert.ok(stylesheet, "The docs home references its stylesheet under /docs");

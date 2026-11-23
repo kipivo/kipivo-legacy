@@ -1,3 +1,4 @@
+@import "fumadocs-ui/css/generated/spacious.css";
 @import "fumadocs-ui/css/lib/default-colors.css";
 @import "fumadocs-ui/css/preset.css";
 @import "@kipivo/ui/globals.css";
@@ -24,30 +25,7 @@
   --color-fd-ring: var(--ring);
 }
 
-#nd-notebook-layout:has(> #nd-subnav) {
-  --fd-header-height: 4rem;
-}
-
-#nd-subnav [data-header-body] {
-  height: var(--fd-header-height);
-}
-
 /* TanStack marks the current mounted Docs link with aria-current. */
 a[data-active][aria-current="page"] {
   @apply bg-fd-primary/10 text-fd-primary;
-}
-
-@media (width < 48rem) {
-  #nd-notebook-layout {
-    --docs-gutter: clamp(1.5rem, 8vw, 6rem);
-  }
-
-  #nd-subnav [data-header-body],
-  #nd-page {
-    padding-inline: var(--docs-gutter);
-  }
-
-  #nd-subnav [data-slot="wordmark-name"] {
-    white-space: nowrap;
-  }
 }
