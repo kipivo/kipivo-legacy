@@ -1,6 +1,12 @@
 import { defaultTheme, ThemeHead, ThemeProvider } from "@kipivo/ui/components/theme-provider";
 import { TooltipProvider } from "@kipivo/ui/components/tooltip";
-import { createRootRoute, HeadContent, Scripts, useMatches } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useMatches,
+  useRouter,
+} from "@tanstack/react-router";
 import { getLocale, type Locale } from "@kipivo/i18n/runtime";
 import { useLayoutEffect, type ReactNode } from "react";
 import { CloudflareAnalytics } from "@/cloudflare-analytics";
@@ -20,6 +26,8 @@ export const Route = createRootRoute({
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
     ],
+    // Dependencies can load schemas while the client entry is still evaluating.
+    scripts: [{ children: "(globalThis.__zod_globalConfig ??= {}).jitless = true;" }],
   }),
   shellComponent: Document,
   notFoundComponent: NotFound,
@@ -45,6 +53,7 @@ function LangSync() {
 function Document({ children }: { children: ReactNode }) {
   const locale = getLocale();
   const lang = useLang(locale);
+  const nonce = useRouter().options.ssr?.nonce;
   return (
     <html
       lang={lang}
@@ -53,7 +62,7 @@ function Document({ children }: { children: ReactNode }) {
     >
       <head>
         <HeadContent />
-        <ThemeHead />
+        <ThemeHead nonce={nonce} />
       </head>
       <body className="min-h-svh">
         <ThemeProvider>

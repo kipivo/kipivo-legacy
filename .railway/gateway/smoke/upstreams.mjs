@@ -25,6 +25,7 @@ for (const [name, port] of [
             ...headers,
             "Content-Type": "text/html",
             "Content-Security-Policy": "frame-ancestors 'none'",
+            "Content-Security-Policy-Report-Only": "script-src 'self' 'nonce-upstream'",
             "Cache-Control": "no-store",
           },
         });

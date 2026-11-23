@@ -1,0 +1,43 @@
+import "@tanstack/react-start/server-only";
+import { randomBytes } from "node:crypto";
+import type { Register } from "@tanstack/react-router";
+import {
+  createServerEntry,
+  createStartHandler,
+  defaultStreamHandler,
+} from "@tanstack/react-start/server";
+import { config as configureZod } from "zod";
+
+configureZod({ jitless: true });
+
+const handle = createStartHandler((context) => {
+  const { router, responseHeaders } = context;
+  const nonce = router.options.ssr?.nonce;
+  if (nonce) {
+    responseHeaders.set(
+      "Content-Security-Policy-Report-Only",
+      [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "frame-src 'none'",
+        "form-action 'self'",
+        `script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is",
+      ].join("; "),
+    );
+    responseHeaders.set("Cache-Control", "no-store");
+  }
+  return defaultStreamHandler(context);
+});
+
+export default createServerEntry<Register>({
+  fetch(request, options) {
+    return handle(request, {
+      ...options,
+      context: { ...options?.context, nonce: randomBytes(16).toString("base64") },
+    });
+  },
+});

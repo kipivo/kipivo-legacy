@@ -101,11 +101,16 @@ for (const [path, upstream] of [
   assert.equal(response.headers.get("x-upstream"), upstream, path);
   assert.equal(response.headers.get("strict-transport-security"), "max-age=86400", path);
   assert.equal(response.headers.get("x-frame-options"), "DENY", path);
-  assert.match(
-    response.headers.get("content-security-policy-report-only") ?? "",
-    /(?:^|;)\s*script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/cloud\.umami\.is\/script\.js;/,
-    path,
-  );
+  const policy = response.headers.get("content-security-policy-report-only");
+  if (path === "/authorize") {
+    assert.equal(policy, "script-src 'self' 'nonce-upstream'", path);
+  } else {
+    assert.match(
+      policy ?? "",
+      /(?:^|;)\s*script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/cloud\.umami\.is\/script\.js;/,
+      path,
+    );
+  }
   assert.equal(
     response.headers.get("content-security-policy"),
     path === "/authorize" ? "frame-ancestors 'none'" : null,

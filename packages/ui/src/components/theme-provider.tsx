@@ -40,8 +40,8 @@ const themeScript = `(() => {
   document.head.append(meta);
 })();`;
 
-export function ThemeHead() {
-  return <script dangerouslySetInnerHTML={{ __html: themeScript }} />;
+export function ThemeHead({ nonce }: { nonce?: string }) {
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />;
 }
 
 function revealOrigin(trigger: HTMLElement, activation?: Event) {
