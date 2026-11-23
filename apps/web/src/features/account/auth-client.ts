@@ -1,9 +1,12 @@
 import { installationRequired } from "@kipivo/auth/errors";
 
+export const emailAlreadyRegistered = "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL";
+
 const errorCodes: Partial<Record<number, string>> = {
   400: "MISSING_RESPONSE",
   403: "VERIFICATION_FAILED",
   409: installationRequired,
+  422: emailAlreadyRegistered,
 };
 
 class AuthRequestError extends Error {

@@ -11,7 +11,7 @@ import {
 } from "@kipivo/ui/components/field";
 import { useState, type ReactNode, type SubmitEvent } from "react";
 import { m } from "@kipivo/i18n/messages";
-import { authErrorCode, authErrorStatus, authRequest } from "./auth-client";
+import { authErrorCode, authErrorStatus, authRequest, emailAlreadyRegistered } from "./auth-client";
 import { useAccountSession } from "./session";
 import { SetupRequired } from "./setup-required";
 import { RegistrationVerification } from "./turnstile";
@@ -19,6 +19,7 @@ import { RegistrationVerification } from "./turnstile";
 function authErrorKey(error: unknown, creating: boolean) {
   const code = authErrorCode(error);
   if (creating && code === installationRequired) return "setup";
+  if (creating && code === emailAlreadyRegistered) return "emailAlreadyRegistered";
   if (creating && (code === "MISSING_RESPONSE" || code === "VERIFICATION_FAILED"))
     return "verification";
   switch (authErrorStatus(error)) {
@@ -43,6 +44,7 @@ const errorMessages = {
   blocked: m.credentialBlocked,
   rateLimited: m.credentialRateLimited,
   cannotCreate: m.credentialCannotCreate,
+  emailAlreadyRegistered: m.credentialEmailAlreadyRegistered,
   checkDetails: m.credentialCheckDetails,
   unavailable: m.credentialUnavailable,
   session: m.credentialSession,
@@ -52,8 +54,19 @@ const errorMessages = {
 type CredentialError = keyof typeof errorMessages;
 type CredentialOptions = { creating: boolean; passwordAction?: ReactNode };
 
-export function CredentialFields({ creating, passwordAction }: CredentialOptions) {
+function inputError({ validity }: HTMLInputElement) {
+  if (validity.valid) return;
+  return validity.valueMissing ? "required" : "invalid";
+}
+
+export function CredentialFields({
+  creating,
+  passwordAction,
+  inlineErrors,
+}: CredentialOptions & { inlineErrors?: boolean }) {
   const [nameInvalid, setNameInvalid] = useState(false);
+  const [emailError, setEmailError] = useState<ReturnType<typeof inputError>>();
+  const [passwordError, setPasswordError] = useState<ReturnType<typeof inputError>>();
   return (
     <FieldGroup>
       {creating && (
@@ -91,8 +104,21 @@ export function CredentialFields({ creating, passwordAction }: CredentialOptions
           autoComplete="email"
           maxLength={254}
           required
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={emailError ? "account-email-error" : undefined}
+          onInvalid={(event) => {
+            if (inlineErrors) setEmailError(inputError(event.currentTarget));
+          }}
+          onChange={(event) => {
+            if (emailError) setEmailError(inputError(event.currentTarget));
+          }}
           className="h-10"
         />
+        {emailError && (
+          <FieldError id="account-email-error">
+            {emailError === "required" ? m.credentialEmailRequired() : m.credentialInvalidEmail()}
+          </FieldError>
+        )}
       </Field>
       <Field>
         <div className="flex items-baseline justify-between gap-2">
@@ -106,14 +132,28 @@ export function CredentialFields({ creating, passwordAction }: CredentialOptions
           autoComplete={creating ? "new-password" : "current-password"}
           minLength={creating ? 12 : undefined}
           required
+          aria-invalid={passwordError ? true : undefined}
           aria-describedby={creating ? "password-requirement" : undefined}
+          onInvalid={(event) => {
+            if (inlineErrors) setPasswordError(inputError(event.currentTarget));
+          }}
+          onChange={(event) => {
+            if (passwordError) setPasswordError(inputError(event.currentTarget));
+          }}
           className="h-10"
         />
-        {creating && (
-          <FieldDescription id="password-requirement">
-            {m.credentialPasswordRequirement()}
-          </FieldDescription>
-        )}
+        {creating &&
+          (passwordError ? (
+            <FieldError id="password-requirement">
+              {passwordError === "required"
+                ? m.credentialPasswordRequired()
+                : m.credentialPasswordRequirement()}
+            </FieldError>
+          ) : (
+            <FieldDescription id="password-requirement">
+              {m.credentialPasswordRequirement()}
+            </FieldDescription>
+          ))}
       </Field>
     </FieldGroup>
   );
@@ -136,14 +176,19 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || awaitingVerification) return;
-    const form = new FormData(event.currentTarget);
+    setError(undefined);
+    const formElement = event.currentTarget;
+    if (creating && !formElement.checkValidity()) {
+      formElement.querySelector<HTMLInputElement>("input:invalid")?.focus();
+      return;
+    }
+    const form = new FormData(formElement);
     const name = String(form.get("name") ?? "").trim();
     const credentials = {
       email: String(form.get("email")).trim(),
       password: String(form.get("password")),
     };
     setBusy(true);
-    setError(undefined);
     try {
       if (creating) {
         await authRequest("/sign-up/email", {
@@ -158,7 +203,13 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
         setError("session");
       }
     } catch (cause) {
-      setError(authErrorKey(cause, creating));
+      const key = authErrorKey(cause, creating);
+      if (
+        key !== "emailAlreadyRegistered" ||
+        String(new FormData(formElement).get("email") ?? "").trim() === credentials.email
+      ) {
+        setError(key);
+      }
     } finally {
       if (creating && captchaToken) resetVerification();
       setBusy(false);
@@ -176,12 +227,22 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
   return (
     <form
       method="post"
+      noValidate={creating}
       key={String(creating)}
       className="mt-7 grid gap-4 [&_input]:h-11 [&_input]:ps-3.5"
       onSubmit={(event) => void submit(event)}
+      onChange={({ target }) => {
+        if (creating && target instanceof HTMLInputElement && target.name === "email") {
+          setError((current) => (current === "emailAlreadyRegistered" ? undefined : current));
+        }
+      }}
       aria-busy={busy}
     >
-      <CredentialFields creating={creating} passwordAction={passwordAction} />
+      <CredentialFields
+        creating={creating}
+        passwordAction={passwordAction}
+        inlineErrors={creating}
+      />
       {creating && (
         <RegistrationVerification
           key={verificationAttempt}

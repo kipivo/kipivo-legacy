@@ -1,6 +1,6 @@
 import { installationRequired } from "@kipivo/auth/errors";
 import { afterEach, expect, test, vi } from "vitest";
-import { authErrorCode, authErrorStatus, authRequest } from "./auth-client";
+import { authErrorCode, authErrorStatus, authRequest, emailAlreadyRegistered } from "./auth-client";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -13,6 +13,8 @@ test.each([
   [400, JSON.stringify({ code: "MISSING_RESPONSE" }), "MISSING_RESPONSE"],
   [403, JSON.stringify({ code: "VERIFICATION_FAILED" }), "VERIFICATION_FAILED"],
   [409, JSON.stringify({ code: "VERIFICATION_FAILED" }), undefined],
+  [422, JSON.stringify({ code: emailAlreadyRegistered }), emailAlreadyRegistered],
+  [422, JSON.stringify({ code: "OTHER_VALIDATION_ERROR" }), undefined],
 ])(
   "auth errors retain status %s and recognize the expected codes (%s)",
   async (status, body, code) => {

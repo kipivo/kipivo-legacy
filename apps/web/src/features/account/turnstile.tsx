@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { FieldError } from "@kipivo/ui/components/field";
+import { useLocale } from "@/features/i18n/locale";
 import { authRequest } from "./auth-client";
+
+const widgetLanguages = { en: "en", "zh-CN": "zh-cn" } as const;
+
+type TurnstileConfig = { siteKey: string; action: string };
 
 type Turnstile = {
   render(
@@ -10,6 +15,7 @@ type Turnstile = {
     options: {
       sitekey: string;
       action: string;
+      language: "en" | "zh-cn";
       size: "compact" | "flexible";
       callback(token: string): void;
       "expired-callback"(): void;
@@ -35,9 +41,12 @@ export function RegistrationVerification({
   onRetry(): void;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const config = useRef<TurnstileConfig>(undefined);
   const [failed, setFailed] = useState(false);
+  const language = widgetLanguages[useLocale()];
 
   useEffect(() => {
+    onToken(undefined);
     const abort = new AbortController();
     const mount = container.current;
     let script: HTMLScriptElement | undefined;
@@ -48,15 +57,23 @@ export function RegistrationVerification({
       setFailed(true);
     };
     async function render() {
-      const response = await authRequest("/registration-methods", { signal: abort.signal });
-      const { turnstile } = await response.json();
-      if (abort.signal.aborted || !mount) return;
-      if (turnstile === null) {
-        onToken(null);
-        return;
+      if (!mount) return;
+      let settings = config.current;
+      if (!settings) {
+        const response = await authRequest("/registration-methods", { signal: abort.signal });
+        const { turnstile } = await response.json();
+        if (abort.signal.aborted) return;
+        if (turnstile === null) {
+          setFailed(false);
+          onToken(null);
+          return;
+        }
+        const { siteKey, action } = turnstile;
+        if (typeof siteKey !== "string" || typeof action !== "string") return fail();
+        settings = { siteKey, action };
+        config.current = settings;
       }
-      const { siteKey, action } = turnstile;
-      if (typeof siteKey !== "string" || typeof action !== "string") return fail();
+      setFailed(false);
       if (!window.turnstile) {
         await new Promise<void>((resolve, reject) => {
           script = document.createElement("script");
@@ -71,8 +88,9 @@ export function RegistrationVerification({
       const api = window.turnstile;
       if (!api) return fail();
       const id = api.render(mount, {
-        sitekey: siteKey,
-        action,
+        sitekey: settings.siteKey,
+        action: settings.action,
+        language,
         size: (mount.parentElement?.clientWidth ?? 300) < 300 ? "compact" : "flexible",
         callback(token) {
           if (abort.signal.aborted) return;
@@ -95,7 +113,7 @@ export function RegistrationVerification({
       removeWidget?.();
       script?.remove();
     };
-  }, [onToken]);
+  }, [language, onToken]);
 
   return (
     <>

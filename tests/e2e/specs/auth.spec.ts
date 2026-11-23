@@ -138,13 +138,14 @@ test("email authentication persists and revokes sessions through Web", async ({ 
   const url = `${origin}/api/auth`;
   const email = `e2e-${randomUUID()}@example.com`;
   const password = "kipivo-test-password-123";
+  const signUpData = { name: "Kipivo E2E", email, password };
   const headers = { Origin: origin, "X-Forwarded-For": "198.51.100.10" };
   const requestId = `auth-${randomUUID()}`;
 
   expect(await (await request.get(`${url}/get-session`)).json()).toBeNull();
   const signUp = await request.post(`${url}/sign-up/email`, {
     headers: { ...headers, "X-Request-Id": requestId },
-    data: { name: "Kipivo E2E", email, password },
+    data: signUpData,
   });
   expect(signUp.status(), await signUp.text()).toBe(200);
   expect(signUp.headers()["x-request-id"]).toBe(requestId);
@@ -153,6 +154,11 @@ test("email authentication persists and revokes sessions through Web", async ({ 
       .headersArray()
       .some(({ name, value }) => name.toLowerCase() === "set-cookie" && value.includes("HttpOnly")),
   ).toBe(true);
+  const duplicate = await request.post(`${url}/sign-up/email`, { headers, data: signUpData });
+  expect(duplicate.status(), await duplicate.text()).toBe(422);
+  expect(await duplicate.json()).toMatchObject({
+    code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL",
+  });
   const signedIn = await (await request.get(`${url}/get-session`)).json();
   expect(signedIn.user.email).toBe(email);
   expect(signedIn.session.ipAddress).toBe("198.51.100.10");
@@ -1258,11 +1264,47 @@ test.describe("password authentication language", () => {
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue(email);
     await expect(page.getByLabel("Password", { exact: true })).toHaveValue(password);
     await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
-    await page.getByRole("link", { name: "Sign in", exact: true }).click();
+
+    let pendingDuplicate: Promise<void> | undefined;
+    await page.route("**/api/auth/sign-up/email", async (route) => {
+      await pendingDuplicate;
+      await route.fulfill({
+        status: 422,
+        json: { code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" },
+      });
+    });
+    await page.getByLabel("Name", { exact: true }).fill("Registration User");
+    await page.getByRole("button", { name: "Create account", exact: true }).click();
+    const error = page.getByRole("alert");
+    await expect(error).toHaveText(
+      "This email is already registered. Sign in or use a different email.",
+    );
+    await page.getByRole("combobox", { name: "Language" }).click();
+    await page.getByRole("option", { name: "简体中文", exact: true }).click();
+    await expect(error).toHaveText("此邮箱已注册，请登录或使用其他邮箱。");
+    const emailField = page.getByLabel("邮箱", { exact: true });
+    await emailField.fill("updated@example.com");
+    await expect(error).toHaveCount(0);
+
+    let releaseDuplicate!: () => void;
+    pendingDuplicate = new Promise<void>((resolve) => {
+      releaseDuplicate = resolve;
+    });
+    const submit = page.getByRole("button", { name: "创建账号", exact: true });
+    try {
+      await Promise.all([page.waitForRequest("**/api/auth/sign-up/email"), submit.click()]);
+      await emailField.fill("latest@example.com");
+    } finally {
+      releaseDuplicate();
+    }
+    await expect(submit).toBeEnabled();
+    await expect(error).toHaveCount(0);
+
+    await page.getByRole("link", { name: "登录", exact: true }).click();
     await expect(page).toHaveURL(
       (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
     );
-    await expect(page).toHaveTitle("Sign in | Kipivo");
+    await expect(page).toHaveTitle("登录 | Kipivo");
   });
 
   test("localizes a missing reset link and keeps a recovery error across languages", async ({
@@ -1590,12 +1632,16 @@ test("sign-in keeps keyboard focus while a rejected request is pending and after
   expect(attempts).toBe(1);
 });
 
-test("sign-up focuses a blank name and clears its error when corrected", async ({ page }) => {
+test("sign-up focuses the first invalid field and localizes validation errors", async ({
+  page,
+}) => {
   await page.goto(`${origin}/sign-up`);
   const name = page.getByLabel("Name", { exact: true });
+  const email = page.locator('input[name="email"]');
+  const password = page.locator('input[name="password"]');
   await name.fill("   ");
-  await page.getByLabel("Email", { exact: true }).fill("keyboard@example.test");
-  await page.getByLabel("Password", { exact: true }).fill("keyboard-password");
+  await email.fill("keyboard@example.test");
+  await password.fill("keyboard-password");
   const submit = page.getByRole("button", { name: "Create account", exact: true });
   await expect(submit).toBeEnabled();
   await submit.press("Enter");
@@ -1604,6 +1650,28 @@ test("sign-up focuses a blank name and clears its error when corrected", async (
   await name.fill("Keyboard User");
   await expect(name).not.toHaveAttribute("aria-invalid");
   await expect(page.getByText("Enter your name.")).toHaveCount(0);
+
+  await email.clear();
+  await password.clear();
+  await submit.press("Enter");
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription("Enter your email address.");
+  await expect(password).toHaveAccessibleDescription("Enter your password.");
+
+  await email.fill("invalid");
+  await password.fill("short");
+  await expect(email).toHaveAccessibleDescription("Enter a valid email address.");
+  await expect(password).toHaveAttribute("aria-invalid", "true");
+  await expect(password).toHaveAccessibleDescription("Use at least 12 characters.");
+
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "简体中文", exact: true }).click();
+  await expect(email).toHaveAccessibleDescription("请输入有效的邮箱地址。");
+  await expect(password).toHaveAccessibleDescription("至少使用 12 个字符。");
+  await email.fill("keyboard@example.test");
+  await password.fill("keyboard-password");
+  await expect(email).not.toHaveAttribute("aria-invalid");
+  await expect(password).not.toHaveAttribute("aria-invalid");
 });
 
 test("email registration requires server-verified Turnstile and refreshes a rejected widget", async ({
@@ -1672,6 +1740,7 @@ test("email registration requires server-verified Turnstile and refreshes a reje
               const widget = document.createElement("button");
               widget.id = "test-turnstile";
               widget.type = "button";
+              widget.lang = options.language;
               widget.textContent = "Complete security check";
               widget.onclick = () => options.callback(attempt++ === 0 ? "rejected-token" : "valid-token");
               container.append(widget);
@@ -1683,19 +1752,32 @@ test("email registration requires server-verified Turnstile and refreshes a reje
       }),
     );
     await page.route(turnstileScript, (route) => route.abort(), { times: 1 });
+    let configRequests = 0;
+    page.on("request", (request) => {
+      if (request.url() === `${webOrigin}/api/auth/registration-methods`) configRequests++;
+    });
     await page.goto(`${webOrigin}/sign-up`);
     await page.getByLabel("Name", { exact: true }).fill(data.name);
     await page.getByLabel("Email", { exact: true }).fill(data.email);
     await page.getByLabel("Password", { exact: true }).fill(data.password);
-    const submit = page.getByRole("button", { name: "Create account", exact: true });
+    const submit = page.locator('form button[type="submit"]');
     const widget = page.getByRole("button", { name: "Complete security check" });
     await expect(submit).toBeDisabled();
     await expect(page.getByRole("alert")).toHaveText("Could not load the security check.");
     await page.getByRole("button", { name: "Retry security check" }).click();
+    await expect(widget).toHaveAttribute("lang", "en");
     await widget.click();
     await submit.click();
     await expect(page.getByRole("alert")).toContainText("Security verification failed.");
     await expect(submit).toBeDisabled();
+    await widget.click();
+    await expect(submit).toBeEnabled();
+    const requestsBeforeLanguageChange = configRequests;
+    await page.getByRole("combobox", { name: "Language" }).click();
+    await page.getByRole("option", { name: "简体中文", exact: true }).click();
+    await expect(widget).toHaveAttribute("lang", "zh-cn");
+    await expect(submit).toBeDisabled();
+    expect(configRequests).toBe(requestsBeforeLanguageChange);
     await widget.click();
     await submit.click();
     await expect
