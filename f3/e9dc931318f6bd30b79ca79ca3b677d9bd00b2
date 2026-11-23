@@ -1,0 +1,83 @@
+apps/docs/content/docs/terms.zh-CN.mdx
+  s_0e398b62ebac89::t_1bfdf961d68569 1-30
+apps/web/src/routes/(auth)/sign-up.tsx
+  s_0e398b62ebac89::t_37d41cab65ce70 9,46
+apps/web/src/routes/__root.tsx
+  s_0e398b62ebac89::t_86b5fab8f243f9 4,13,19
+docs/auth.md
+  s_0e398b62ebac89::t_29554b58cb7934 82-83,85-90,92
+  s_0e398b62ebac89::t_1bfdf961d68569 84,91
+apps/docs/src/guide.ts
+  s_0e398b62ebac89::t_58fb56e02d6130 1-69
+apps/docs/src/routes/(legal)/{-$language}/privacy.tsx
+  s_0e398b62ebac89::t_b9965f62b97c86 1-14
+apps/docs/vite.config.ts
+  s_0e398b62ebac89::t_d61750c1545b80 28-33
+apps/docs/src/routes/(legal)/route.tsx
+  s_0e398b62ebac89::t_b9965f62b97c86 1-12,14-25
+  s_0e398b62ebac89::t_a1e067d8169fb2 13
+apps/docs/content/docs/terms.mdx
+  s_0e398b62ebac89::t_1bfdf961d68569 1-30
+packages/i18n/messages/zh-CN.json
+  s_0e398b62ebac89::t_37d41cab65ce70 104-106
+apps/web/src/env.server.ts
+  s_0e398b62ebac89::t_86b5fab8f243f9 31-32
+  s_0e398b62ebac89::t_37d41cab65ce70 6-10,16-30
+apps/web/src/server.ts
+  s_0e398b62ebac89::t_86b5fab8f243f9 9,11,15-16,45
+apps/docs/src/policy.tsx
+  s_0e398b62ebac89::t_b9965f62b97c86 1-28
+apps/docs/src/routes/__root.tsx
+  s_0e398b62ebac89::t_58fb56e02d6130 2,7-8,24,56
+apps/web/src/env.server.test.ts
+  s_0e398b62ebac89::t_5f41bf38eccf7a 3,22-38
+  s_0e398b62ebac89::t_571de8bbc3dbcb 39-52
+  s_0e398b62ebac89::t_b774c953ccca29 53
+apps/docs/src/link.tsx
+  s_0e398b62ebac89::t_58fb56e02d6130 1,3-9
+apps/docs/src/preferences.tsx
+  s_0e398b62ebac89::t_58fb56e02d6130 1-21
+apps/web/src/router.tsx
+  s_0e398b62ebac89::t_86b5fab8f243f9 4,8-19,31
+apps/web/src/features/legal/links.tsx
+  s_0e398b62ebac89::t_1bfdf961d68569 2,17,27-36
+  s_0e398b62ebac89::t_86b5fab8f243f9 4
+  s_0e398b62ebac89::t_37d41cab65ce70 1,3,5-10,15-16,18-26,37-40
+  s_0e398b62ebac89::t_fbdc471ca8a9d1 11-14
+.railway/railway.ts
+  s_0e398b62ebac89::t_5f41bf38eccf7a 123-124
+apps/docs/content/docs/privacy.mdx
+  s_0e398b62ebac89::t_1bfdf961d68569 1-30
+apps/web/src/routes/(auth)/sign-in.tsx
+  s_0e398b62ebac89::t_37d41cab65ce70 12,94
+apps/docs/src/routes/(docs)/route.tsx
+  s_0e398b62ebac89::t_b9965f62b97c86 1-52
+apps/docs/src/routes/(legal)/{-$language}/terms.tsx
+  s_0e398b62ebac89::t_b9965f62b97c86 1-14
+apps/docs/content/docs/privacy.zh-CN.mdx
+  s_0e398b62ebac89::t_1bfdf961d68569 1-30
+packages/i18n/messages/en.json
+  s_0e398b62ebac89::t_37d41cab65ce70 112-114
+apps/web/src/features/home/navigation.tsx
+  s_0e398b62ebac89::t_37d41cab65ce70 18,257-267
+apps/docs/src/routes/(docs)/$.tsx
+  s_0e398b62ebac89::t_b9965f62b97c86 6-14,42,48-51,53-60
+apps/docs/src/routeTree.gen.ts
+  s_0e398b62ebac89::t_4ab475aeede853 12-13,17-19,21-26,45-61,64,68-70,73,77-79,83-84,88-90,94-101,103-120,124-125,133-144,168-188,192-218,220-221
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f3e9dc931318f6bd30b79ca79ca3b677d9bd00b2",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
