@@ -1,0 +1,31 @@
+apps/docs/mount.ts
+  s_8fb31bd7f745ca::t_21b338ebd7f34e 3-10
+scripts/smoke/docs.ts
+  s_8fb31bd7f745ca::t_21b338ebd7f34e 86-89,91,94,128-129,133
+  s_8fb31bd7f745ca::t_56a5838d5177c1 90,92-93,130-132,134
+  s_8fb31bd7f745ca::t_b628285157b5d1 135
+apps/web/vite.config.ts
+  s_8fb31bd7f745ca::t_34b83540c7ed71 44-46
+  s_8fb31bd7f745ca::t_56a5838d5177c1 43
+apps/docs/src/server.ts
+  s_8fb31bd7f745ca::t_7e2d16ebce0c5b 1-6,9-12,17-18
+  s_8fb31bd7f745ca::t_21b338ebd7f34e 7-8,13-16
+apps/docs/src/router.tsx
+  s_8fb31bd7f745ca::t_21b338ebd7f34e 2,11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ddd8be71b8117546b945b6c12e993e695982732e",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
