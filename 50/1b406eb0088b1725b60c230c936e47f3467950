@@ -1,0 +1,37 @@
+apps/web/src/routes/(auth)/forgot-password.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 5,9,17
+apps/web/src/routes/(auth)/sign-in.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 7,20,28-29
+apps/web/src/routes/(auth)/sign-up.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 5,12,21-22
+apps/web/src/routes/(auth)/magic-link.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 3,8,14-15
+apps/web/src/features/account/auth-navigation.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 1,4,10-12,17-31,42
+  s_8fb31bd7f745ca::t_639ecd5e92e79f 13-16
+tests/e2e/specs/auth.spec.ts
+  s_8fb31bd7f745ca::t_639ecd5e92e79f 1371-1373
+  s_8fb31bd7f745ca::t_3046827a9991af 1374-1401
+  s_8fb31bd7f745ca::t_6d2238ae80e27c 1433-1434
+apps/web/src/routes/(auth)/email-code.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 3,8,14
+apps/web/src/routes/(auth)/authorize.tsx
+  s_8fb31bd7f745ca::t_f1d8ab42670bd8 18
+  s_8fb31bd7f745ca::t_639ecd5e92e79f 19-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "501b406eb0088b1725b60c230c936e47f3467950",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
