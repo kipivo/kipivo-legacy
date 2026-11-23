@@ -19,6 +19,7 @@ export default defineConfig({
     tanstackStart({
       // The router rewrite owns the public mount path and its slashless home URL.
       router: { basepath: "/" },
+      server: { build: { inlineCss: true } },
     }),
     nitro({
       preset: "bun",

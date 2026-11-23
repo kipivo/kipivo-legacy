@@ -78,6 +78,8 @@ export async function verifyDocs(origin: URL | string) {
       [...guides].map(async ([path, locale]) => {
         const html = await (await request(path)).text();
         assert.match(html, new RegExp(`<html\\b[^>]*lang="${locale}"`), `${path} page language`);
+        assert.match(html, /<style\b[^>]*\bdata-tsr-inline-css/, `${path} inlines route CSS`);
+        assert.doesNotMatch(html, /<link\b[^>]*\brel="stylesheet"/, `${path} stylesheet links`);
         return [path, { html, ...(await pageLinks(html)) }] as const;
       }),
     ),
@@ -123,9 +125,14 @@ export async function verifyDocs(origin: URL | string) {
   assert.doesNotMatch(home, /href="\/docs\/"/);
   assert.match(pages.get("/docs/zh-CN")!.html, /<h1\b[^>]*>概览<\/h1>/);
 
-  const stylesheet = home.match(/href="(\/docs\/assets\/[^"\s]+\.css)"/)?.[1];
-  assert.ok(stylesheet, "The docs home references its stylesheet under /docs");
-  assert.match((await request(stylesheet)).headers.get("content-type") ?? "", /^text\/css\b/);
+  const inlineStyles = home.match(
+    /<style\b[^>]*\bdata-tsr-inline-css[^>]*>([\s\S]*?)<\/style>/,
+  )?.[1];
+  const font = inlineStyles?.match(
+    /url\(["']?(\/docs\/assets\/[^\s"')]*geist-latin-wght-normal[^\s"')]*\.woff2)/,
+  )?.[1];
+  assert.ok(font, "Inline styles reference the self-hosted font under /docs");
+  assert.match((await request(font)).headers.get("content-type") ?? "", /^font\/woff2\b/);
 
   const quickstart = pages.get("/docs/quickstart")!.html;
   assert.match(quickstart, /<h1\b[^>]*>Quickstart<\/h1>/);
