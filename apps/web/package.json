@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "bun run paraglide:compile && vite dev --port 3000 --strictPort",
-    "build": "bun run paraglide:compile && vite build",
+    "build": "vite build",
     "start": "bun run ./.output/server/index.mjs",
     "paraglide:compile": "bun run --cwd ../../packages/i18n compile",
-    "typecheck": "bun run paraglide:compile && bun scripts/generate-routes.mjs && tsc --noEmit",
-    "test": "bun run paraglide:compile && vitest run"
+    "typecheck": "bun scripts/generate-routes.mjs && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@kipivo/admin": "workspace:*",

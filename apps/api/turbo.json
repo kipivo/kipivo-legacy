@@ -2,6 +2,18 @@
   "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
-    "transit": { "dependsOn": ["$TURBO_EXTENDS$", "@kipivo/auth#server", "@kipivo/orpc#server"] }
+    "transit": {
+      "dependsOn": ["$TURBO_EXTENDS$", "@kipivo/auth#server", "@kipivo/orpc#server"],
+      "inputs": ["$TURBO_EXTENDS$", "!Dockerfile"]
+    },
+    "build": {
+      "inputs": ["$TURBO_EXTENDS$", "!Dockerfile"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "!Dockerfile"]
+    },
+    "test": {
+      "inputs": ["$TURBO_EXTENDS$", "!Dockerfile"]
+    }
   }
 }

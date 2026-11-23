@@ -3,8 +3,11 @@
   "extends": ["//"],
   "tasks": {
     "compile": {
-      "inputs": ["$TURBO_DEFAULT$", "messages/**", "project.inlang/**"],
+      "inputs": ["$TURBO_DEFAULT$", "messages/**", "project.inlang/**", "!README.md", "!AGENTS.md"],
       "outputs": ["generated/**"]
+    },
+    "transit": {
+      "dependsOn": ["$TURBO_EXTENDS$", "compile"]
     }
   }
 }

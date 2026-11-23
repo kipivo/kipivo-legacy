@@ -9,7 +9,7 @@
     "build": { "dependsOn": ["transit"], "inputs": ["package.json"] },
     "server": {
       "dependsOn": ["^build", "^transit", "@kipivo/auth#server"],
-      "inputs": ["$TURBO_DEFAULT$", "!README.md"]
+      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md"]
     },
     "typecheck": { "dependsOn": ["$TURBO_EXTENDS$", "server"] }
   }

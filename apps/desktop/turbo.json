@@ -3,11 +3,19 @@
   "extends": ["//"],
   "tasks": {
     "transit": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/assets/logo.svg", "!src-tauri/**"]
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/assets/logo.svg",
+        "!src-tauri/**",
+        "!src/routeTree.gen.ts"
+      ]
     },
     "build": {
-      "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**"],
+      "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**", "!src/routeTree.gen.ts"],
       "outputs": ["dist/**", "src/routeTree.gen.ts"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**", "!src/routeTree.gen.ts"]
     }
   }
 }

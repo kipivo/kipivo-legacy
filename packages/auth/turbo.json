@@ -13,7 +13,10 @@
       ]
     },
     "build": { "dependsOn": ["transit"], "inputs": ["package.json"] },
-    "server": { "dependsOn": ["^build", "^transit"], "inputs": ["$TURBO_DEFAULT$", "!README.md"] },
+    "server": {
+      "dependsOn": ["^build", "^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!README.md", "!AGENTS.md"]
+    },
     "test": { "dependsOn": ["server"] },
     "typecheck": { "dependsOn": ["$TURBO_EXTENDS$", "server"] }
   }

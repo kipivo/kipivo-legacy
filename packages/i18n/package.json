@@ -14,8 +14,8 @@
   },
   "scripts": {
     "compile": "paraglide-js compile --project ./project.inlang --outdir ./generated --silent",
-    "typecheck": "bun run compile && tsc --noEmit",
-    "test": "bun run compile && vitest run"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@inlang/paraglide-js": "^3.2.2"
