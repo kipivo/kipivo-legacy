@@ -1,0 +1,48 @@
+packages/i18n/messages/en.json
+  s_2e9157861bd4ee::t_62fc1fc9be9aa9 75
+  s_2e9157861bd4ee::t_ab8756b0ab31fd 71-73
+apps/web/src/features/account/credentials-form.tsx
+  s_2e9157861bd4ee::t_ab8756b0ab31fd 57-66,68-69,107-114,117-121,135,137-142,147-155,183-184,230
+  s_2e9157861bd4ee::t_8a15ff19ac534b 145-146,156,241-245
+  s_2e9157861bd4ee::t_855c9453d1bde5 179-182,185,206-212,234-238
+  s_2e9157861bd4ee::t_62fc1fc9be9aa9 22,47
+  s_2e9157861bd4ee::t_9df7a02e2e55c8 14
+tests/e2e/specs/auth.spec.ts
+  s_2e9157861bd4ee::t_6bbb48bc52dfce 1268-1271,1274-1275,1285-1302,1755-1758,1775,1780
+  s_2e9157861bd4ee::t_d6ac9cc9175a01 1267,1272-1273,1276-1278,1282-1284,1303,1307
+  s_2e9157861bd4ee::t_9992c6432945c2 1279-1281
+  s_2e9157861bd4ee::t_8a15ff19ac534b 1635-1637
+  s_2e9157861bd4ee::t_9df7a02e2e55c8 141,148,157-161
+  s_2e9157861bd4ee::t_761288a94bf144 1640-1641,1643-1644,1653-1674,1743,1763,1768,1774,1776-1778
+  s_2e9157861bd4ee::t_012b1ce3ac2018 1779
+  s_2e9157861bd4ee::t_8cc58b7093bdd2 1781
+packages/i18n/messages/zh-CN.json
+  s_2e9157861bd4ee::t_ab8756b0ab31fd 71-73
+  s_2e9157861bd4ee::t_62fc1fc9be9aa9 75
+apps/web/src/features/account/auth-client.ts
+  s_2e9157861bd4ee::t_62fc1fc9be9aa9 4,9
+  s_2e9157861bd4ee::t_9df7a02e2e55c8 3
+apps/web/src/features/account/auth-client.test.ts
+  s_2e9157861bd4ee::t_62fc1fc9be9aa9 16-17
+  s_2e9157861bd4ee::t_9df7a02e2e55c8 3
+apps/web/src/features/account/turnstile.tsx
+  s_2e9157861bd4ee::t_ab8756b0ab31fd 5,8-9,18,46,49,93,116
+  s_2e9157861bd4ee::t_855c9453d1bde5 10-11,44,60-72,76,91-92
+  s_2e9157861bd4ee::t_6bbb48bc52dfce 73-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "22057fa7aa177334ae20c9c04000b39d044c2e38",
+  "prompts": {},
+  "sessions": {
+    "s_2e9157861bd4ee": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2073d-03cc-7902-8319-5d882db5e1bc",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
