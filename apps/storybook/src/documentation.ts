@@ -1,20 +1,24 @@
 const documentation = {
   sidebarMenu: {
-    description: "A list of workspace destinations with a visible current-page state.",
-    code: `import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@kipivo/ui/components/sidebar";
+    description:
+      "A sidebar with scrollable navigation, a current destination, and space for account actions.",
+    code: `import { Sidebar, SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@kipivo/ui/components/sidebar";
 
-<nav aria-label="Workspace">
-  <SidebarMenu>
-    <SidebarMenuItem>
-      <SidebarMenuButton render={<a href="/runs" />} isActive aria-current="page">
-        Local runs
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  </SidebarMenu>
-</nav>`,
+<Sidebar>
+  <SidebarContent aria-label="Workspace">
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton render={<a href="/runs" />} isActive aria-current="page">
+          Local runs
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  </SidebarContent>
+</Sidebar>`,
     notes: [
       "Pass an anchor or router link to render so the destination supports native link navigation.",
-      "Use the current route to set the active style and aria-current. Give icon-only links an accessible name.",
+      "Use a button for in-page actions. Give icon-only controls an accessible name.",
+      "Put user actions in SidebarFooter and compose menu triggers through the render prop.",
     ],
   },
   backToTopButton: {

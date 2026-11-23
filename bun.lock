@@ -63,6 +63,7 @@
       "name": "desktop",
       "dependencies": {
         "@kipivo/i18n": "workspace:*",
+        "@kipivo/icons": "workspace:*",
         "@kipivo/ui": "workspace:*",
         "@kipivo/workbench": "workspace:*",
         "@tanstack/react-router": "1.170.46",

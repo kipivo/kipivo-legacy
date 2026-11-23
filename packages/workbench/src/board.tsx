@@ -4,7 +4,7 @@ import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
-import { useRef, useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import { sectionHeader } from "@kipivo/ui/lib/workspace-styles";
 import { QuickAdd } from "./quick-add";
 import { laneCopy } from "./lane-copy";
@@ -13,6 +13,8 @@ import { TaskEditor, type Draft } from "./task-editor";
 import { lanes, type Stage, type Task } from "./tasks";
 import { useBoard } from "./use-board";
 import assembly from "./assembly.webp";
+
+export type { Stage } from "./tasks";
 
 const focusPanel =
   "relative isolate flex items-stretch overflow-hidden rounded-panel bg-plate text-on-plate dark:inset-ring dark:inset-ring-border before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(circle,#ffffff21_0.7px,transparent_1px)] before:bg-size-[12px_12px] before:mask-[linear-gradient(90deg,transparent_24%,black_72%,transparent)]";
@@ -25,10 +27,12 @@ export function Board({
   scope,
   description,
   locale = "en",
+  laneRefs,
 }: {
   scope: string;
   description: string;
   locale?: Locale;
+  laneRefs?: Readonly<Record<Stage, Ref<HTMLElement>>>;
 }) {
   const options = { locale };
   const { tasks, ready, warning, invalid, change, retry, download, reset } = useBoard(
@@ -218,6 +222,8 @@ export function Board({
               <section
                 className={`flex min-w-0 flex-col rounded-panel border bg-workspace-lane px-2.5 pb-2.5 ${tasks.length === 0 ? "not-has-[form]:pb-0" : ""}`}
                 key={lane.id}
+                ref={laneRefs?.[lane.id]}
+                tabIndex={laneRefs ? -1 : undefined}
                 aria-labelledby={"console-" + lane.id}
               >
                 <QuickAdd

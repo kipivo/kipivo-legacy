@@ -16,7 +16,9 @@ import { Label } from "@kipivo/ui/components/label";
 </div>;
 ```
 
-Available components include Button, BackToTopButton, Input, PasswordInput, InitialsAvatar, Textarea, Label, Field, Select, NativeSelect, Separator, Card, Badge, Dialog, DropdownMenu, SidebarMenu, Tooltip, and ThemeSelector. The root export retains Wordmark. Import components through their individual subpaths.
+Available components include Button, BackToTopButton, Input, PasswordInput, InitialsAvatar, Textarea, Label, Field, Select, NativeSelect, Separator, Card, Badge, Dialog, DropdownMenu, Sidebar, Tooltip, and ThemeSelector. The root export retains Wordmark. Import components through their individual subpaths.
+
+Use `Sidebar` with `SidebarHeader`, `SidebarContent`, and `SidebarFooter` for a full sidebar. Give the navigation in `SidebarContent` a label, and use `SidebarMenu` with `SidebarMenuItem` for navigation and footer actions. The app controls `compact` and provides accessible names for icon-only menu buttons.
 
 ### Component ownership
 

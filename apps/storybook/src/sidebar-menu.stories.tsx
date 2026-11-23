@@ -1,8 +1,25 @@
-import { DashboardIcon, TerminalIcon } from "@kipivo/icons";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@kipivo/ui/components/sidebar";
+import { DashboardIcon, SettingsIcon, TerminalIcon } from "@kipivo/icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@kipivo/ui/components/dropdown-menu";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@kipivo/ui/components/sidebar";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { expect } from "storybook/test";
+import { expect, screen, waitFor } from "storybook/test";
 import { docsFor } from "./documentation";
 
 const items = [
@@ -13,30 +30,55 @@ const items = [
 function Example() {
   const [current, setCurrent] = useState("#workbench");
   return (
-    <nav aria-label="Workspace" className="max-w-56">
-      <SidebarMenu>
-        {items.map(({ label, href, icon: Icon }) => (
-          <SidebarMenuItem key={href}>
-            <SidebarMenuButton
-              render={
-                <a
-                  href={href}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setCurrent(href);
-                  }}
-                />
-              }
-              isActive={current === href}
-              aria-current={current === href ? "page" : undefined}
-            >
-              <Icon aria-hidden="true" />
-              <span>{label}</span>
-            </SidebarMenuButton>
+    <Sidebar className="h-64">
+      <SidebarHeader>
+        <span className="px-3 text-sm font-semibold">Kipivo</span>
+      </SidebarHeader>
+      <SidebarContent aria-label="Workspace">
+        <SidebarGroup>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+          <SidebarMenu>
+            {items.map(({ label, href, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton
+                  render={
+                    <a
+                      href={href}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setCurrent(href);
+                      }}
+                    />
+                  }
+                  isActive={current === href}
+                  aria-current={current === href ? "page" : undefined}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<SidebarMenuButton />}>
+                <SettingsIcon aria-hidden="true" />
+                <span>Account</span>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem>Sign out</DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
-        ))}
-      </SidebarMenu>
-    </nav>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
   );
 }
 
@@ -62,5 +104,13 @@ export const Default: Story = {
     await expect(runs).toHaveAttribute("aria-current", "page");
     await expect(runs).toHaveAttribute("data-active");
     await expect(workbench).not.toHaveAttribute("data-active");
+    const account = canvas.getByRole("button", { name: "Account" });
+    await userEvent.tab();
+    await expect(account).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(await screen.findByRole("menuitem", { name: "Sign out" })).toBeInTheDocument();
+    await expect(account).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(account).toHaveFocus());
   },
 };
