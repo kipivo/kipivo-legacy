@@ -36,17 +36,20 @@ describe("CI selection", () => {
     ["packages/db", "@kipivo/db", []],
     ["packages/env", "@kipivo/env", []],
     ["packages/i18n", "@kipivo/i18n", []],
+    ["packages/workbench", "@kipivo/workbench", []],
     ["packages/cache", "@kipivo/cache", []],
     ["packages/storage", "@kipivo/storage", []],
     ["packages/runtime", "@kipivo/runtime", []],
     ["apps/storybook", "storybook", ["@kipivo/ui"]],
     ["apps/docs", "docs", ["@kipivo/ui"]],
+    ["apps/desktop", "desktop", ["@kipivo/i18n", "@kipivo/ui", "@kipivo/workbench"]],
     [
       "apps/web",
       "web",
       [
         "@kipivo/ui",
         "@kipivo/i18n",
+        "@kipivo/workbench",
         "@kipivo/admin",
         "@kipivo/auth",
         "@kipivo/contract",
@@ -134,7 +137,13 @@ describe("CI selection", () => {
   test("documentation is check only, including mixed workspace README and AGENTS changes", () => {
     expect(
       selected(
-        planFor(["README.md", "docs/testing.md", "apps/web/README.md", "apps/web/AGENTS.md"]),
+        planFor([
+          "README.md",
+          "docs/testing.md",
+          "apps/web/README.md",
+          "apps/web/AGENTS.md",
+          "apps/desktop/AGENTS.md",
+        ]),
       ),
     ).toEqual(["check"]);
     expect(
@@ -143,6 +152,7 @@ describe("CI selection", () => {
     expect(selected(planFor(["apps/mobile/README.md", "packages/shared/input.ts"]))).toEqual([
       "check",
       "ui",
+      "desktop",
       "auth",
       "web-e2e",
       "web-ui",
@@ -166,10 +176,11 @@ describe("CI selection", () => {
     "packages/ui/src/button.tsx",
     "packages/icons/src/index.tsx",
     "packages/shared/input.ts",
-  ])("Turbo follows %s to its transitive UI, Web, and Docs consumers", (path) => {
+  ])("Turbo follows %s to its transitive UI, Desktop, Web, and Docs consumers", (path) => {
     expect(selected(planFor([path]))).toEqual([
       "check",
       "ui",
+      "desktop",
       "auth",
       "web-e2e",
       "web-ui",
@@ -216,6 +227,7 @@ describe("CI selection", () => {
     expect(selected(planFor(["packages/i18n/messages/zh-CN.json"]))).toEqual([
       "check",
       "ui",
+      "desktop",
       "auth",
       "web-e2e",
       "web-ui",
@@ -245,6 +257,7 @@ describe("CI selection", () => {
       "check",
       "ui",
       "cli",
+      "desktop",
       "auth",
       "web-e2e",
       "web-ui",
@@ -428,6 +441,24 @@ describe("CI selection", () => {
     ]);
     expect(selected(planFor(["apps/cli/src/index.ts"]))).toEqual(["check", "cli", "web-e2e"]);
     expect(selected(planFor(["apps/mobile/src/app/index.tsx"]))).toEqual(["check", "mobile"]);
+    for (const path of [
+      "apps/desktop/src/routes/index.tsx",
+      "apps/desktop/src-tauri/src/auth.rs",
+      "Cargo.toml",
+      "Cargo.lock",
+      "crates/runner/src/lib.rs",
+    ]) {
+      expect(selected(planFor([path]))).toEqual(["check", "desktop"]);
+    }
+    expect(selected(planFor(["packages/workbench/src/store.ts"]))).toEqual([
+      "check",
+      "ui",
+      "desktop",
+      "auth",
+      "web-e2e",
+      "web-ui",
+      "web-image",
+    ]);
   });
   test("shared and unmapped inputs conservatively select the full suite", () => {
     for (const path of [
@@ -475,10 +506,19 @@ describe("CI selection", () => {
     try {
       process.chdir(directory);
       const args = ["--base", base, "--head", head];
-      const expected = ["check", "ui", "auth", "web-e2e", "web-ui", "web-image", "docs-image"];
+      const expected = [
+        "check",
+        "ui",
+        "desktop",
+        "auth",
+        "web-e2e",
+        "web-ui",
+        "web-image",
+        "docs-image",
+      ];
       expect(selected(planFromArgs(args))).toEqual(expected);
       const nextPlan = planFromArgs(args, { useRailwayBuilds: true });
-      expect(selected(nextPlan)).toEqual(["check", "ui", "auth", "web-e2e", "web-ui"]);
+      expect(selected(nextPlan)).toEqual(["check", "ui", "desktop", "auth", "web-e2e", "web-ui"]);
       expect(nextPlan.base).toBe(base);
       expect(nextPlan.images).toEqual([]);
 
@@ -608,6 +648,7 @@ describe("next push baseline", () => {
         "ui",
         "cli",
         "mobile",
+        "desktop",
         "auth",
         "e2e",
         "web-e2e",
@@ -661,6 +702,7 @@ describe("CI result", () => {
     "ui",
     "cli",
     "mobile",
+    "desktop",
     "auth",
     "e2e",
     "web-e2e",
@@ -726,6 +768,7 @@ describe("CI result", () => {
       expect(run?.run).toContain("--affected");
     }
     expect(workflow.jobs.result.needs).toContain("ui");
+    expect(workflow.jobs.result.needs).toContain("desktop");
     expect(workflow.jobs.result.needs).toContain("e2e");
     expect(workflow.jobs.result.needs).toContain("web-e2e");
     expect(workflow.jobs.result.needs).not.toContain("web-ui");

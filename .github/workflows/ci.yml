@@ -27,6 +27,7 @@ jobs:
       ui: ${{ steps.plan.outputs.ui }}
       cli: ${{ steps.plan.outputs.cli }}
       mobile: ${{ steps.plan.outputs.mobile }}
+      desktop: ${{ steps.plan.outputs.desktop }}
       auth: ${{ steps.plan.outputs.auth }}
       e2e: ${{ steps.plan.outputs.e2e }}
       web-e2e: ${{ steps.plan.outputs.web-e2e }}
@@ -120,6 +121,34 @@ jobs:
         with:
           cache-scope: mobile
       - run: bun run turbo run 'mobile#build' ${{ needs.changes.outputs.base && '--affected' || '' }}
+  desktop:
+    needs: changes
+    if: needs.changes.outputs.desktop == 'true'
+    runs-on: ubuntu-26.04
+    env:
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: desktop
+      - name: Install Tauri Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libxdo-dev \
+            libssl-dev \
+            pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: bun run turbo run 'desktop#ci:desktop' ${{ needs.changes.outputs.base && '--affected' || '' }}
   images:
     needs: changes
     if: needs.changes.outputs.has-images == 'true'
@@ -326,7 +355,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, check, ui, cli, mobile, auth, e2e, web-e2e, images]
+    needs: [changes, check, ui, cli, mobile, desktop, auth, e2e, web-e2e, images]
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v6

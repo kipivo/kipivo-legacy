@@ -16,6 +16,7 @@ export const ciTasks = {
   ui: "storybook#ci:ui",
   cli: "kipivo#ci:cli",
   mobile: "mobile#build",
+  desktop: "desktop#ci:desktop",
   auth: "@kipivo/e2e#ci:auth",
   e2e: "@kipivo/e2e#ci:integration",
   "web-e2e": "@kipivo/e2e#ci:web-e2e",
@@ -155,6 +156,10 @@ function isTopologyInput(path: string) {
   );
 }
 
+function isRustWorkspaceInput(path: string) {
+  return path === "Cargo.toml" || path === "Cargo.lock" || path.startsWith("crates/");
+}
+
 function fullRunReason(paths: string[], head: string | undefined) {
   const workspaces = new Set<string>();
   for (const path of paths) {
@@ -162,6 +167,7 @@ function fullRunReason(paths: string[], head: string | undefined) {
     if (
       path.startsWith("scripts/cmds/") ||
       knownRootInputs.has(path) ||
+      isRustWorkspaceInput(path) ||
       imageInputJobs(path).length
     )
       continue;

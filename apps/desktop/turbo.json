@@ -16,6 +16,17 @@
     },
     "typecheck": {
       "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**", "!src/routeTree.gen.ts"]
+    },
+    "ci:desktop": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "src-tauri/**",
+        "!src-tauri/target/**",
+        "$TURBO_ROOT$/Cargo.toml",
+        "$TURBO_ROOT$/Cargo.lock",
+        "$TURBO_ROOT$/crates/**"
+      ],
+      "cache": false
     }
   }
 }

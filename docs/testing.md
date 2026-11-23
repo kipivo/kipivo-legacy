@@ -28,6 +28,7 @@ Every pull request runs `check` in parallel with a lightweight `changes` job. Th
 | Affected consumer | Additional jobs                                                |
 | ----------------- | -------------------------------------------------------------- |
 | Mobile            | `mobile` (iOS and Android Expo exports)                        |
+| Desktop / Rust    | `desktop` (SPA build, `cargo fmt`, `clippy`, and `cargo test`) |
 | Storybook         | `ui`                                                           |
 | Web               | `ui`, `auth`, `web-e2e`, `web-ui`, Web image                   |
 | API               | `auth`, `e2e`, API image                                       |
