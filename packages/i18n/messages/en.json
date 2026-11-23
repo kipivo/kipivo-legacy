@@ -84,7 +84,7 @@
   "setupFailed": "Could not confirm installation. Check your details and try again.",
   "setupUnavailable": "Installation status is unavailable.",
   "setupCheckAgain": "Check again",
-  "homeDocumentTitle": "Kipivo — Task Board and Local Check Runner",
+  "homeDocumentTitle": "Kipivo — From spark to done.",
   "homeWorkspace": "Developer workspace",
   "homeIntro": "Plan tasks on your board, run checks in your local checkout, and read the logs when something fails.",
   "skipToContent": "Skip to content",

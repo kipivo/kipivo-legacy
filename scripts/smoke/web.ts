@@ -15,10 +15,10 @@ assert.equal(await (await get("/healthz")).text(), "ok\n");
 const home = await get("/");
 const html = await home.text();
 assert.match(html, /<h1\b[^>]*>From spark to done\.<\/h1>/);
-assert.match(html, /<title>Kipivo — Task Board and Local Check Runner<\/title>/);
+assert.match(html, /<title>Kipivo — From spark to done\.<\/title>/);
 assert.match(html, /<link rel="canonical" href="https:\/\/kipivo\.com\/"/);
 const chineseHome = await get("/", { "Accept-Language": "zh-CN" });
-assert.match(await chineseHome.text(), /<title>Kipivo — 任务看板与本地检查运行器<\/title>/);
+assert.match(await chineseHome.text(), /<title>Kipivo — 从灵感到完成。<\/title>/);
 
 const stylesheet = html.match(/<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"]+)"/)?.[1];
 const inlineStyles = html.match(/<style\b[^>]*\bdata-tsr-inline-css[^>]*>([\s\S]*?)<\/style>/)?.[1];

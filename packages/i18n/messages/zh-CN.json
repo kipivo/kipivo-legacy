@@ -76,7 +76,7 @@
   "socialEmailNotFound": "登录服务未提供邮箱地址，请检查该服务的设置。",
   "socialSignInFailed": "登录失败。请重试或使用邮箱登录。",
   "setupRequired": "请先完成管理员设置。<link>前往设置</link>",
-  "homeDocumentTitle": "Kipivo — 任务看板与本地检查运行器",
+  "homeDocumentTitle": "Kipivo — 从灵感到完成。",
   "homeWorkspace": "开发者工作区",
   "homeIntro": "在看板上规划任务，在本地代码库中运行检查，遇到问题时通过日志查找原因。",
   "skipToContent": "跳到正文",
