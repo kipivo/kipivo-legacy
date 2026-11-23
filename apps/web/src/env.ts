@@ -1,12 +1,10 @@
-import { defineEnv, z } from "@kipivo/env";
+function optionalEnvValue(value: string | undefined) {
+  return value?.trim() || undefined;
+}
 
-export const env = defineEnv({
-  schema: z.object({
-    VITE_CLOUDFLARE_ANALYTICS_TOKEN: z.string().trim().optional(),
-    VITE_UMAMI_WEBSITE_ID: z.string().trim().optional(),
-  }),
-  runtimeEnv: {
-    VITE_CLOUDFLARE_ANALYTICS_TOKEN: import.meta.env.VITE_CLOUDFLARE_ANALYTICS_TOKEN,
-    VITE_UMAMI_WEBSITE_ID: import.meta.env.VITE_UMAMI_WEBSITE_ID,
-  },
-});
+export const env = {
+  VITE_CLOUDFLARE_ANALYTICS_TOKEN: optionalEnvValue(
+    import.meta.env.VITE_CLOUDFLARE_ANALYTICS_TOKEN,
+  ),
+  VITE_UMAMI_WEBSITE_ID: optionalEnvValue(import.meta.env.VITE_UMAMI_WEBSITE_ID),
+};
