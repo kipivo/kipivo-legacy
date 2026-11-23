@@ -1,15 +1,4 @@
-import {
-  BookBookmarkIcon,
-  BookOpenIcon,
-  CheckIcon,
-  DashboardIcon,
-  HomeIcon,
-  MoreHorizontalIcon,
-  SettingsIcon,
-  ShieldUserIcon,
-  TerminalIcon,
-  type IconComponent,
-} from "@kipivo/icons";
+import { CheckIcon, MoreHorizontalIcon } from "@kipivo/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,9 +7,19 @@ import {
 } from "@kipivo/ui/components/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@kipivo/ui/components/sidebar";
 import { cn } from "@kipivo/ui/lib/utils";
-import { Link, useHydrated, useMatch } from "@tanstack/react-router";
+import { Link, useHydrated, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useAccountSession } from "@/features/account/session";
+import {
+  destinationLink,
+  isCurrentDestination,
+  referenceDestinations,
+  visibleDestinations,
+  workspaceDestinations,
+  type Destination,
+} from "./destinations";
+
+const mobileLinkLimit = 4;
 
 function WorkspaceMenuGroup({
   label,
@@ -51,33 +50,21 @@ function WorkspaceMenuGroup({
 const menuButtonClass =
   "max-md:min-h-12 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:p-1 max-md:text-[11px] sidebar-collapsed:px-3.5 motion-safe:[transition:background-color_140ms_ease-out,color_140ms_ease-out,padding_var(--sidebar-slide,0s)]";
 
-function Destination({
-  to,
-  label,
-  icon: Icon,
-  hash,
-  compactLabel,
+function WorkspaceLink({
+  destination,
+  className,
 }: {
-  compactLabel?: string;
-  hash?: string;
-  to: "/" | "/workbench" | "/runs" | "/settings" | "/admin" | "/design-guide";
-  label: string;
-  icon: IconComponent;
+  destination: Destination;
+  className?: string;
 }) {
+  const { label, compactLabel, icon: Icon } = destination;
   return (
-    <SidebarMenuItem>
+    <SidebarMenuItem className={className}>
       <SidebarMenuButton
         className={menuButtonClass}
         aria-label={label}
         title={label}
-        render={
-          <Link
-            to={to}
-            hash={hash}
-            activeOptions={{ exact: to !== "/admin", includeHash: !!hash }}
-            activeProps={{ "data-active": "" }}
-          />
-        }
+        render={<Link {...destinationLink(destination)} activeProps={{ "data-active": "" }} />}
       >
         <Icon strokeWidth={1.7} aria-hidden="true" />
         {compactLabel && <span className="md:hidden">{compactLabel}</span>}
@@ -87,14 +74,52 @@ function Destination({
   );
 }
 
-export function WorkspaceNav() {
+function MoreDestinations({ destinations }: { destinations: readonly Destination[] }) {
   const hydrated = useHydrated();
-  const { session } = useAccountSession();
-  const inDesignGuide = useMatch({
-    from: "/_app/design-guide",
-    shouldThrow: false,
-    select: () => true,
+  const [pathname, hash] = useLocation({
+    select: (location) => [location.pathname, location.hash] as const,
+    structuralSharing: true,
   });
+  const current = destinations.find((item) => isCurrentDestination(item, pathname, hash));
+  return (
+    <SidebarMenuItem className="md:hidden">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          disabled={!hydrated}
+          render={<SidebarMenuButton className={menuButtonClass} isActive={!!current} />}
+          aria-label={
+            current ? `More destinations, current page: ${current.label}` : "More destinations"
+          }
+        >
+          <MoreHorizontalIcon size={19} aria-hidden="true" />
+          <span>More</span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          side="top"
+          align="end"
+          className="w-48 pointer-coarse:[&_[data-slot=dropdown-menu-item]]:min-h-11"
+        >
+          {destinations.map((destination) => (
+            <DropdownMenuItem
+              key={`${destination.to}#${destination.hash ?? ""}`}
+              render={<Link {...destinationLink(destination)} />}
+            >
+              <destination.icon aria-hidden="true" />
+              {destination.label}
+              {current === destination && <CheckIcon className="ms-auto" aria-hidden="true" />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </SidebarMenuItem>
+  );
+}
+
+export function WorkspaceNav() {
+  const { session } = useAccountSession();
+  const permissions = session.status === "signed-in" ? session.account.permissions : undefined;
+  const workspace = visibleDestinations(workspaceDestinations, permissions);
+  const reference = visibleDestinations(referenceDestinations, permissions);
   return (
     <nav
       aria-label="Workspace"
@@ -103,63 +128,25 @@ export function WorkspaceNav() {
         md:bg-transparent md:p-0 sidebar-collapsed:mt-5 motion-safe:[transition:margin-top_var(--sidebar-slide,0s)]"
     >
       <WorkspaceMenuGroup label="Workspace">
-        <Destination to="/workbench" label="Workbench" icon={DashboardIcon} />
-        {import.meta.env.DEV && <Destination to="/runs" label="Local runs" icon={TerminalIcon} />}
-        {session.status === "signed-in" && (
-          <Destination to="/settings" label="Settings" icon={SettingsIcon} />
-        )}
-        {session.status === "signed-in" &&
-          session.account.permissions.includes("accounts.read") && (
-            <Destination
-              to="/admin"
-              label="Administration"
-              compactLabel="Admin"
-              icon={ShieldUserIcon}
-            />
-          )}
-        <SidebarMenuItem className="md:hidden">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={!hydrated}
-              render={<SidebarMenuButton className={menuButtonClass} isActive={inDesignGuide} />}
-              aria-label={
-                inDesignGuide
-                  ? "More destinations, current page: Design guide"
-                  : "More destinations"
-              }
-            >
-              <MoreHorizontalIcon size={19} aria-hidden="true" />
-              <span>More</span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              side="top"
-              align="end"
-              className="w-44 pointer-coarse:[&_[data-slot=dropdown-menu-item]]:min-h-11"
-            >
-              <DropdownMenuItem render={<Link to="/design-guide" />}>
-                Design guide
-                {inDesignGuide && <CheckIcon className="ms-auto" aria-hidden="true" />}
-              </DropdownMenuItem>
-              <DropdownMenuItem render={<Link to="/" hash="workspace-guide" />}>
-                Workspace guide
-              </DropdownMenuItem>
-              <DropdownMenuItem render={<Link to="/" />}>Home</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </SidebarMenuItem>
+        {workspace.map((destination, index) => (
+          <WorkspaceLink
+            key={destination.to}
+            destination={destination}
+            className={index >= mobileLinkLimit ? "max-md:hidden" : undefined}
+          />
+        ))}
+        <MoreDestinations destinations={[...workspace.slice(mobileLinkLimit), ...reference]} />
       </WorkspaceMenuGroup>
       <WorkspaceMenuGroup
         label="Reference"
         className="max-md:hidden md:mt-8 sidebar-collapsed:mt-3 sidebar-collapsed:border-t sidebar-collapsed:pt-3 motion-safe:[transition:margin-top_var(--sidebar-slide,0s),padding-top_var(--sidebar-slide,0s)]"
       >
-        <Destination to="/design-guide" label="Design guide" icon={BookOpenIcon} />
-        <Destination
-          to="/"
-          hash="workspace-guide"
-          label="Workspace guide"
-          icon={BookBookmarkIcon}
-        />
-        <Destination to="/" label="Home" icon={HomeIcon} />
+        {reference.map((destination) => (
+          <WorkspaceLink
+            key={`${destination.to}#${destination.hash ?? ""}`}
+            destination={destination}
+          />
+        ))}
       </WorkspaceMenuGroup>
     </nav>
   );

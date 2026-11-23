@@ -45,6 +45,9 @@ test("the design guide has a shareable URL and returns to the live workbench", a
   await expect(page).toHaveURL(`${localWeb.origin}/design-guide`);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Design guide" })).toBeVisible();
+  const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText("Design guide");
+  await expect(page.getByRole("main")).toHaveCount(1);
   await expect(workspace(page).getByRole("link", { name: "Design guide" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -65,6 +68,15 @@ test("the design guide has a shareable URL and returns to the live workbench", a
   await expect(more).not.toHaveAttribute("data-active", "");
   await expect(page.getByRole("heading", { name: "Add your first task" })).toBeVisible();
   await expect(page.getByRole("progressbar")).toHaveCount(0);
+});
+
+test("the skip link moves keyboard focus to workspace content", async ({ page, localWeb }) => {
+  await page.goto(`${localWeb.origin}/design-guide`);
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
 });
 
 test("desktop sidebar preference persists across routes, reloads and mobile layouts", async ({

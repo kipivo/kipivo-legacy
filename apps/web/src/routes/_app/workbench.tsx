@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
 import { useAccountSession } from "@/features/account/session";
-import { pageHeader } from "@kipivo/ui/lib/workspace-styles";
 import { Board } from "@kipivo/workbench";
 
 export const Route = createFileRoute("/_app/workbench")({
@@ -12,12 +12,10 @@ function Workbench() {
   const { session, refresh } = useAccountSession();
   const scope = session.status === "signed-in" ? `account:${session.account.id}` : "guest";
   return (
-    <main>
+    <>
       {session.status === "loading" || session.status === "unavailable" ? (
         <>
-          <header className={pageHeader}>
-            <h1 className="text-workspace-title">Workbench</h1>
-          </header>
+          <WorkspacePageHeader title="Workbench" />
           <p
             role={session.status === "unavailable" ? "alert" : "status"}
             className="text-sm text-muted-foreground"
@@ -43,6 +41,6 @@ function Workbench() {
           }
         />
       )}
-    </main>
+    </>
   );
 }

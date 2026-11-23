@@ -1,5 +1,4 @@
 export const workspacePanel = "min-w-0 rounded-panel border bg-card p-panel";
-export const pageHeader = "mb-4 flex flex-wrap items-center justify-between gap-4 md:mb-6";
 export const sectionHeader =
   "mb-4 flex items-center justify-between gap-4 workspace-compact:mb-2.5";
 export const guideLink =

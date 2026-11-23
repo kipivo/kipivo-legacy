@@ -19,6 +19,7 @@ import homeGlyph from "@hugeicons/core-free-icons/Home01Icon";
 import menuGlyph from "@hugeicons/core-free-icons/Menu01Icon";
 import languagesGlyph from "@hugeicons/core-free-icons/LanguagesIcon";
 import loginGlyph from "@hugeicons/core-free-icons/Login01Icon";
+import logoutGlyph from "@hugeicons/core-free-icons/Logout01Icon";
 import monitorGlyph from "@hugeicons/core-free-icons/MonitorIcon";
 import moonGlyph from "@hugeicons/core-free-icons/Moon02Icon";
 import moreHorizontalGlyph from "@hugeicons/core-free-icons/MoreHorizontalIcon";
@@ -69,6 +70,7 @@ export const LanguagesIcon = (props: IconProps) => (
   <HugeiconsIcon {...props} icon={languagesGlyph} />
 );
 export const LoginIcon = (props: IconProps) => <HugeiconsIcon {...props} icon={loginGlyph} />;
+export const LogoutIcon = (props: IconProps) => <HugeiconsIcon {...props} icon={logoutGlyph} />;
 export const PanelLeftCloseIcon = (props: IconProps) => (
   <HugeiconsIcon {...props} icon={panelLeftCloseGlyph} />
 );

@@ -1,4 +1,4 @@
-import { OperationPage } from "@kipivo/ui/blocks/operation-page";
+import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
 import { GitHubAuthorizationNotice } from "@/features/settings/github-authorization";
@@ -16,14 +16,15 @@ function SettingsRoute() {
   if (session.status === "signed-out")
     return <Navigate to="/sign-in" search={{ next: "/settings" }} replace />;
   return (
-    <OperationPage
-      title="Settings"
-      description={
-        session.status === "signed-in" && session.account.permissions.includes("settings.manage")
-          ? "Manage your personal preferences and instance configuration."
-          : "Manage preferences for your account."
-      }
-    >
+    <>
+      <WorkspacePageHeader
+        title="Settings"
+        description={
+          session.status === "signed-in" && session.account.permissions.includes("settings.manage")
+            ? "Manage your personal preferences and instance configuration."
+            : "Manage preferences for your account."
+        }
+      />
       {session.status === "signed-in" ? (
         <div key={session.account.id} className="divide-y divide-border">
           <GitHubAuthorizationNotice />
@@ -42,6 +43,6 @@ function SettingsRoute() {
             : "Loading settings…"}
         </p>
       )}
-    </OperationPage>
+    </>
   );
 }

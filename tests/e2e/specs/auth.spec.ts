@@ -717,6 +717,14 @@ test("account management recovers from sign-in and permission changes in the bro
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(`${origin}/`);
     await page.getByRole("button", { name: "Account menu" }).click();
+    const userMenu = page.getByRole("menu");
+    for (const label of ["Workbench", "Settings", "Administration", "Sign out"]) {
+      await expect(
+        userMenu
+          .getByRole("menuitem", { name: label, exact: true })
+          .locator('svg[aria-hidden="true"]'),
+      ).toBeVisible();
+    }
     await page.getByRole("menuitem", { name: "Administration" }).click();
     await expect(page).toHaveURL(landingUrl);
     await expect(page.getByRole("heading", { name: "Administration", exact: true })).toBeVisible();
@@ -724,6 +732,12 @@ test("account management recovers from sign-in and permission changes in the bro
     await page.getByRole("link", { name: "Manage accounts" }).click();
     await expect(page).toHaveURL(adminUrl);
     await expect(page.getByRole("heading", { name: "Accounts" })).toBeVisible();
+    const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(breadcrumb.getByRole("link", { name: "Administration" })).toHaveAttribute(
+      "href",
+      "/admin",
+    );
+    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText("Accounts");
 
     const ownRow = page.getByRole("listitem").filter({ hasText: email });
     await expect(ownRow.getByText("You", { exact: true })).toBeVisible();

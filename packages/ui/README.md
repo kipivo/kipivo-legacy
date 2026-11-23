@@ -49,9 +49,9 @@ The existing `kipivo-*` color aliases map to these same tokens. Put product-spec
 
 ### Page blocks and focus
 
-Use `Page` and `PageTitle` from `@kipivo/ui/blocks/page` for Web screens. `Page` renders the single `main` landmark; use the `page-gutter` utility on a separate header to line up its contents. Keep a form or other narrow reading measure **inside** that grid rather than centering a second container. `PageTitle` renders an `h1`; use its default scale for work screens and `scale="display"` for the landing headline. Route guards, actions and feature-specific content stay in the app. See **Patterns / Page** in Storybook.
+Use `Page` and `PageTitle` from `@kipivo/ui/blocks/page` for standalone Web screens. `Page` renders the `main` landmark. Use `page-gutter` on a separate header to align it with the content, and set `--page-max-width` or `--page-gutter` on their common parent when the layout needs a different measure. Keep forms and other narrow content inside that grid. `PageTitle` renders an `h1` and offers `scale="display"` for the landing headline. See **Patterns / Page** in Storybook.
 
-Use `OperationPage` from `@kipivo/ui/blocks/operation-page` for settings, administration, directories and run tools. It owns the `main` landmark, compact heading, short description, optional page action and spacing before content. Place it directly in the route (do not wrap it in `Page`). The app shell owns navigation and permissions. Keep form-level actions next to the fields they save. See **Patterns / Operation Page** in Storybook.
+Use `WorkspacePageHeader` from `@kipivo/ui/blocks/page` inside a work area that already supplies `main`. It provides the heading, short description, optional page action, and spacing before content. `OperationPage` uses the same header and provides `main` for standalone screens. Keep form-level actions next to the fields they save. See **Patterns / Operation Page** in Storybook.
 
 Use `ActionCard` for a management destination or a single in-place action. It renders a level-two heading and description below the page title. The card itself is not clickable; pass a named link for navigation or a `Button` for an in-place action. See **Patterns / Action Card** in Storybook.
 

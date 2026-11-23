@@ -3,6 +3,7 @@ import { cn } from "@kipivo/ui/lib/utils";
 import type { ReactNode } from "react";
 import { HeaderActions } from "./header-actions";
 import { HomeLink } from "./home-link";
+import { SkipLink } from "./skip-link";
 
 export function AppFrame({
   children,
@@ -17,12 +18,7 @@ export function AppFrame({
 }) {
   return (
     <div data-public-frame="" className="flex min-h-svh flex-col [--page-max-width:84rem]">
-      <a
-        href="#main-content"
-        className="control-focus fixed top-2 left-2 z-10 -translate-y-[180%] rounded-sm bg-card p-2 focus:translate-y-0 pointer-coarse:min-h-11"
-      >
-        {m.skipToContent()}
-      </a>
+      <SkipLink target="main-content" label={m.skipToContent()} />
       <header id="top" tabIndex={-1} className="page-gutter">
         <div
           className={cn(

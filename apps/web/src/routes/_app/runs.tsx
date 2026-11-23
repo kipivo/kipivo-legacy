@@ -1,7 +1,8 @@
 import { TerminalIcon } from "@kipivo/icons";
+import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { guideLink, pageHeader, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
+import { guideLink, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
 import { RunCommand } from "@/features/runs/command";
 import { RunDetails } from "@/features/runs/details";
 import { RunHistory } from "@/features/runs/history";
@@ -39,16 +40,12 @@ function RunsRoute() {
   );
   const hasRuns = runs.length > 0;
   return (
-    <main>
-      <header className={pageHeader}>
-        <div>
-          <h1 className="text-workspace-title">Local runs</h1>
-          <p className="mt-2 text-sm/normal text-muted-foreground">
-            Check history and logs from your local checkout.
-          </p>
-        </div>
-        {hasRuns && runButton}
-      </header>
+    <>
+      <WorkspacePageHeader
+        title="Local runs"
+        description="Check history and logs from your local checkout."
+        action={hasRuns ? runButton : undefined}
+      />
       {submitError && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           {submitError}
@@ -116,6 +113,6 @@ function RunsRoute() {
           )}
         </section>
       )}
-    </main>
+    </>
   );
 }

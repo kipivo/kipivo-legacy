@@ -20,7 +20,7 @@
   width: 100%;
   max-width: var(--page-max-width, 68rem);
   margin-inline: auto;
-  padding-inline: clamp(1.5rem, 8vw, 6rem);
+  padding-inline: var(--page-gutter, clamp(1.5rem, 8vw, 6rem));
 }
 
 @utility control-focus {
@@ -48,6 +48,10 @@
 }
 
 @theme {
+  --text-workspace-title: clamp(1.75rem, 2.5vw, 2.25rem);
+  --text-workspace-title--line-height: 1.07;
+  --text-workspace-title--font-weight: 650;
+  --text-workspace-title--letter-spacing: -0.057em;
   --color-brand-coral: #ff6b4a;
   --color-brand-amber: #ffb02e;
   --animate-rocket-launch: rocket-launch 640ms ease-in both;

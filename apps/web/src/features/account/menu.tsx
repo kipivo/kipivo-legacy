@@ -1,7 +1,5 @@
-import { ChevronDownIcon } from "@kipivo/icons";
+import { LogoutIcon } from "@kipivo/icons";
 import { Badge } from "@kipivo/ui/components/badge";
-import { InitialsAvatar } from "@kipivo/ui/components/initials-avatar";
-import { Button } from "@kipivo/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,23 +9,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@kipivo/ui/components/dropdown-menu";
-import { cn } from "@kipivo/ui/lib/utils";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ComponentProps, type ReactElement } from "react";
+import { accountDestinations, destinationLink, visibleDestinations } from "@/layout/destinations";
 import type { CurrentAccount } from "./client";
 import { authRequest } from "./auth-client";
 import { roleLabel } from "./access-labels";
 import { useAccountSession } from "./session";
 
-export default function AccountMenu({
+export default function UserMenu({
   account,
-  className,
+  trigger,
   side,
+  align,
 }: {
   account: CurrentAccount;
-  className?: string;
-  side?: "top" | "bottom";
-}) {
+  trigger: ReactElement;
+} & Pick<ComponentProps<typeof DropdownMenuContent>, "side" | "align">) {
   const { clearSession, refresh } = useAccountSession();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
@@ -58,43 +56,8 @@ export default function AccountMenu({
         }
       }}
     >
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant={side ? "ghost" : "outline"}
-            className={cn(
-              side === "top"
-                ? "min-h-12 min-w-0 cursor-pointer justify-start gap-2 overflow-hidden rounded-control px-2 py-[5px] whitespace-nowrap hover:bg-workspace-selected aria-expanded:bg-workspace-selected [&>:not(:first-child)]:sidebar-label"
-                : side === "bottom"
-                  ? "size-11 min-h-11 cursor-pointer rounded-full p-0 hover:bg-workspace-selected aria-expanded:bg-workspace-selected"
-                  : "h-9 max-w-36 gap-2 pr-2 pl-1",
-              className,
-            )}
-          />
-        }
-        aria-label="Account menu"
-      >
-        <InitialsAvatar name={account.name} />
-        {side === "top" ? (
-          <>
-            <span className="min-w-0 text-start">
-              <span className="block truncate font-medium">{account[label]}</span>
-              <span className="block text-xs text-muted-foreground">{roleLabel[account.role]}</span>
-            </span>
-            <ChevronDownIcon
-              aria-hidden="true"
-              className="ms-auto size-4 rotate-180 text-muted-foreground"
-            />
-          </>
-        ) : (
-          !side && <span className="hidden truncate sm:inline">{account[label]}</span>
-        )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side={side}
-        align={side === "top" ? "start" : "end"}
-        className="w-64 max-w-(--available-width)"
-      >
+      <DropdownMenuTrigger render={trigger} aria-label="Account menu" />
+      <DropdownMenuContent side={side} align={align} className="w-64 max-w-(--available-width)">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="grid gap-1 px-2 py-2">
             <span className="truncate text-sm font-semibold text-foreground">{account[label]}</span>
@@ -104,23 +67,24 @@ export default function AccountMenu({
             </Badge>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link to="/workbench" />} className="cursor-pointer px-2">
-            Workbench
-          </DropdownMenuItem>
-          <DropdownMenuItem render={<Link to="/settings" />} className="cursor-pointer px-2">
-            Settings
-          </DropdownMenuItem>
-          {account.permissions.includes("accounts.read") && (
-            <DropdownMenuItem render={<Link to="/admin" />} className="cursor-pointer px-2">
-              Administration
+          {visibleDestinations(accountDestinations, account.permissions).map((destination) => (
+            <DropdownMenuItem
+              key={destination.to}
+              render={<Link {...destinationLink(destination)} />}
+              className="cursor-pointer px-2"
+            >
+              <destination.icon strokeWidth={2} aria-hidden="true" />
+              {destination.label}
             </DropdownMenuItem>
-          )}
+          ))}
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             closeOnClick={false}
             disabled={signingOut}
             onClick={() => void signOut()}
             className="cursor-pointer px-2"
           >
+            <LogoutIcon strokeWidth={2} aria-hidden="true" />
             {signingOut ? "Signing out…" : "Sign out"}
           </DropdownMenuItem>
           {error && (
