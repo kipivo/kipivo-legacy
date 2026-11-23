@@ -1,0 +1,90 @@
+packages/icons/src/index.tsx
+  s_c8619e8785ec46::t_44cbea82c0f20c 22,73
+apps/web/src/layout/workspace-breadcrumb.tsx
+  s_c8619e8785ec46::t_f562c73215dc6c 1-13,15-43
+  s_c8619e8785ec46::t_71cad7c49818b0 14
+packages/ui/src/styles/globals.css
+  s_c8619e8785ec46::t_3461d8403a2b25 23
+  s_c8619e8785ec46::t_f562c73215dc6c 51-54
+apps/web/src/routes/_app/admin/accounts.tsx
+  s_c8619e8785ec46::t_5af25e0a6be260 14-17
+  s_c8619e8785ec46::t_71cad7c49818b0 1,13,23
+packages/ui/src/blocks/operation-page.tsx
+  s_c8619e8785ec46::t_71cad7c49818b0 2,17-18
+apps/web/src/layout/workspace-nav.tsx
+  s_c8619e8785ec46::t_403573788d91c1 104,133
+  s_c8619e8785ec46::t_6c0e4ca89b40b8 1,10,13-22,60,62,77,79-81,83-89,93-103,105-122,131-132,134-138,144,149
+  s_c8619e8785ec46::t_5af25e0a6be260 53-55,57-58,67,90-92,145-148
+apps/web/src/features/account/user-button.tsx
+  s_c8619e8785ec46::t_4aeb2ff9ef4b70 68,81,85
+  s_c8619e8785ec46::t_44cbea82c0f20c 1-67,69-80,82-84,86-119
+apps/web/src/routes/_app/admin/index.tsx
+  s_c8619e8785ec46::t_71cad7c49818b0 2,14-18,43
+apps/web/src/layout/skip-link.tsx
+  s_c8619e8785ec46::t_f562c73215dc6c 1-10
+apps/web/src/layout/workspace-frame.tsx
+  s_c8619e8785ec46::t_de541e1abd8247 52
+  s_c8619e8785ec46::t_3461d8403a2b25 11,17-18,20,67
+  s_c8619e8785ec46::t_44cbea82c0f20c 6,47,60
+  s_c8619e8785ec46::t_f562c73215dc6c 9-10,19,27,51,53-59,61,64,70
+tests/e2e/specs/workspace-nav.spec.ts
+  s_c8619e8785ec46::t_403573788d91c1 48-50,73-79
+  s_9d627bc422ac15::t_7d06981f8bf2d6 80-81
+apps/web/AGENTS.md
+  s_c8619e8785ec46::t_3461d8403a2b25 9
+apps/web/src/features/account/menu.tsx
+  s_c8619e8785ec46::t_44cbea82c0f20c 1,13,20,22,24,27-28,59,76,80,87
+  s_c8619e8785ec46::t_6c0e4ca89b40b8 14,70-75,77,79
+  s_c8619e8785ec46::t_d5af023ac6f4b1 60
+apps/web/src/routes/_app/runs.tsx
+  s_c8619e8785ec46::t_71cad7c49818b0 2,5,43-48,116
+apps/web/src/layout/destinations.ts
+  s_c8619e8785ec46::t_6c0e4ca89b40b8 28,50-51
+  s_c8619e8785ec46::t_403573788d91c1 94-102
+  s_c8619e8785ec46::t_5af25e0a6be260 66-69,84,87-90
+  s_c8619e8785ec46::t_6f7f6ca7ac7fda 1-27,29-49,52-65,70-83,85-86,91-93,103
+apps/web/src/layout/frame.tsx
+  s_c8619e8785ec46::t_f562c73215dc6c 6,21
+apps/web/src/routes/_app/design-guide.tsx
+  s_c8619e8785ec46::t_71cad7c49818b0 2,54-59,207-208
+  s_c8619e8785ec46::t_5af25e0a6be260 60-63,65-66,69-82,84-85,87-91,93-106,108,110-168,170-171,174-175,178-206
+apps/web/src/routes/_app/settings.tsx
+  s_c8619e8785ec46::t_71cad7c49818b0 1,19-27,46
+apps/web/src/styles/globals.css
+  s_c8619e8785ec46::t_f562c73215dc6c 71
+tests/e2e/specs/auth.spec.ts
+  s_c8619e8785ec46::t_d5af023ac6f4b1 723-725
+  s_c8619e8785ec46::t_4aeb2ff9ef4b70 720-722,726-727
+  s_c8619e8785ec46::t_403573788d91c1 735-740
+apps/web/src/layout/header-actions.tsx
+  s_c8619e8785ec46::t_44cbea82c0f20c 2,9
+packages/ui/README.md
+  s_c8619e8785ec46::t_403573788d91c1 54
+  s_c8619e8785ec46::t_0781b54bf2a94f 52
+apps/web/src/routes/_app/workbench.tsx
+  s_c8619e8785ec46::t_71cad7c49818b0 2,15,18,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "63d81406c70d0ca20a9e01a471610781ad508e53",
+  "prompts": {},
+  "sessions": {
+    "s_9d627bc422ac15": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2080d-8cdd-7b40-976f-4107397ec973",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    },
+    "s_c8619e8785ec46": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a207a4-f699-7b82-a6ea-468c6c8b4837",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
