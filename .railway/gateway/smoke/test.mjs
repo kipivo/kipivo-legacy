@@ -52,6 +52,9 @@ for (const path of [
   assert.equal(response.status, 200, path);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(response.headers.get("strict-transport-security"), null, path);
+  assert.equal(response.headers.get("x-frame-options"), null, path);
+  assert.equal(response.headers.get("content-security-policy-report-only"), null, path);
   assert.equal(
     response.headers.get("set-cookie"),
     "session=returned; Secure; HttpOnly; SameSite=Lax",
@@ -82,16 +85,44 @@ const compressed = await fetch(`${base}/compression`, { headers: { "Accept-Encod
 assert.equal(compressed.headers.get("content-encoding"), "gzip", "SSR HTML is compressed");
 assert.match(compressed.headers.get("vary") ?? "", /accept-encoding/i);
 assert.equal(compressed.headers.get("x-upstream"), "web");
+assert.equal(compressed.headers.get("strict-transport-security"), null);
 assert.equal(
   await compressed.text(),
   "<!doctype html><html><body>" + "Kipivo SSR content. ".repeat(100) + "</body></html>",
 );
+const httpsHeaders = { "X-Forwarded-Proto": "https" };
+for (const [path, upstream] of [
+  ["/compression", "web"],
+  ["/docs/compression", "docs"],
+  ["/authorize", "web"],
+]) {
+  const response = await fetch(`${base}${path}`, { headers: httpsHeaders });
+  assert.equal(response.status, 200, path);
+  assert.equal(response.headers.get("x-upstream"), upstream, path);
+  assert.equal(response.headers.get("strict-transport-security"), "max-age=86400", path);
+  assert.equal(response.headers.get("x-frame-options"), "DENY", path);
+  assert.match(
+    response.headers.get("content-security-policy-report-only") ?? "",
+    /(?:^|;)\s*script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/cloud\.umami\.is\/script\.js;/,
+    path,
+  );
+  assert.equal(
+    response.headers.get("content-security-policy"),
+    path === "/authorize" ? "frame-ancestors 'none'" : null,
+    path,
+  );
+  await response.text();
+}
 for (const host of ["app.example.test", "api.example.test"]) {
   const response = await fetch(`${base}/healthz`, { headers: { Host: host } });
   assert.equal(response.headers.get("x-upstream"), "web");
   assert.equal(await response.text(), "ok\n");
 }
-const aliasHeaders = { Host: "alias.example.test", "X-Forwarded-Host": "untrusted.example.test" };
+const aliasHeaders = {
+  ...httpsHeaders,
+  Host: "alias.example.test",
+  "X-Forwarded-Host": "untrusted.example.test",
+};
 const aliasHealth = await fetch(`${base}/gateway-healthz`, { headers: aliasHeaders });
 assert.equal(aliasHealth.status, 200);
 assert.equal(await aliasHealth.text(), "ok");
@@ -106,6 +137,8 @@ for (const method of ["GET", "HEAD"]) {
     const location = response.headers.get("location");
     assert.ok(location);
     assert.equal(new URL(location).href, `https://xn--bcher-kva.example.test:8443${path}`);
+    assert.equal(response.headers.get("strict-transport-security"), "max-age=86400");
+    assert.equal(response.headers.get("content-security-policy-report-only"), null);
     assert.equal(response.headers.get("x-upstream"), null);
   }
 }
@@ -139,5 +172,5 @@ assert.equal(missing.status, 404);
 assert.equal(missing.headers.get("x-upstream"), "web");
 assert.equal(missing.headers.get("x-content-type-options"), "nosniff");
 console.log(
-  "Gateway smoke passed: routing, alias isolation, HTTPS forwarding, HTML compression, and request and response preservation.",
+  "Gateway smoke passed: routing, alias isolation, HTTPS forwarding, HTML compression, security headers, and request and response preservation.",
 );

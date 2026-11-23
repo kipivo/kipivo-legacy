@@ -14,11 +14,20 @@ for (const [name, port] of [
         "Referrer-Policy": "no-referrer",
         "Set-Cookie": "session=returned; Secure; HttpOnly; SameSite=Lax",
       };
-      if (url.pathname === "/compression")
+      if (url.pathname === "/compression" || url.pathname === "/docs/compression")
         return new Response(
           "<!doctype html><html><body>" + "Kipivo SSR content. ".repeat(100) + "</body></html>",
           { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } },
         );
+      if (url.pathname === "/authorize")
+        return new Response("<!doctype html><title>Authorize</title>", {
+          headers: {
+            ...headers,
+            "Content-Type": "text/html",
+            "Content-Security-Policy": "frame-ancestors 'none'",
+            "Cache-Control": "no-store",
+          },
+        });
       if (url.pathname === "/healthz")
         return new Response(name === "web" ? "ok\n" : "ok", { headers });
       if (url.pathname === "/missing")

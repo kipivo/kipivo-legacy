@@ -9,6 +9,21 @@
 	# Route CSS is inlined into SSR HTML, so compress dynamic responses too.
 	encode zstd gzip
 
+	# Railway sets X-Forwarded-Proto on requests from its public HTTPS edge.
+	@forwardedHTTPS header X-Forwarded-Proto https
+	header @forwardedHTTPS ?Strict-Transport-Security "max-age=86400"
+
+	# Prevent framing of HTML documents. Inspect CSP violations in DevTools
+	# while TanStack Start and the theme initializer still emit inline scripts.
+	header {
+		match {
+			header Content-Type text/html
+			header Content-Type text/html;*
+		}
+		X-Frame-Options DENY
+		Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is"
+	}
+
 	@gatewayHealth path /gateway-healthz
 	handle @gatewayHealth {
 		respond "ok" 200
