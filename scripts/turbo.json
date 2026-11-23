@@ -1,0 +1,56 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "ci:smoke:shared": {
+      "inputs": [
+        "$TURBO_ROOT$/scripts/kpdev.ts",
+        "$TURBO_ROOT$/scripts/cmds/smoke.ts",
+        "$TURBO_ROOT$/scripts/internal/execute.ts",
+        "$TURBO_ROOT$/scripts/internal/repository-scripts.ts",
+        "$TURBO_ROOT$/scripts/internal/root.ts",
+        "$TURBO_ROOT$/scripts/internal/smoke-process.ts",
+        "$TURBO_ROOT$/scripts/smoke/targets.ts"
+      ]
+    },
+    "ci:image:shared": {
+      "dependsOn": ["ci:smoke:shared"],
+      "inputs": ["$TURBO_ROOT$/.dockerignore", "$TURBO_ROOT$/scripts/smoke/image-files.sh"]
+    },
+    "ci:image:api-tests": {
+      "inputs": [
+        "$TURBO_ROOT$/tests/e2e/specs/integration/api.spec.ts",
+        "$TURBO_ROOT$/tests/e2e/fixtures/process.ts",
+        "$TURBO_ROOT$/tests/e2e/playwright.config.ts",
+        "$TURBO_ROOT$/tests/e2e/package.json"
+      ]
+    },
+    "ci:image:web": {
+      "dependsOn": ["ci:image:shared", "web#build"],
+      "inputs": [
+        "$TURBO_ROOT$/apps/web/Dockerfile",
+        "$TURBO_ROOT$/scripts/smoke/http-image.ts",
+        "$TURBO_ROOT$/scripts/smoke/web.ts",
+        "$TURBO_ROOT$/scripts/smoke/docs.ts",
+        "$TURBO_ROOT$/packages/shared/src/site.ts"
+      ]
+    },
+    "ci:image:api": {
+      "dependsOn": ["ci:image:shared", "ci:image:api-tests", "api#build"],
+      "inputs": ["$TURBO_ROOT$/apps/api/Dockerfile", "$TURBO_ROOT$/scripts/smoke/api-image.ts"]
+    },
+    "ci:image:gateway": {
+      "dependsOn": ["ci:image:shared"],
+      "inputs": ["$TURBO_ROOT$/.railway/gateway/**", "$TURBO_ROOT$/scripts/smoke/compose.ts"]
+    },
+    "ci:image:docs": {
+      "dependsOn": ["ci:image:shared", "docs#build"],
+      "inputs": [
+        "$TURBO_ROOT$/apps/docs/Dockerfile",
+        "$TURBO_ROOT$/scripts/smoke/http-image.ts",
+        "$TURBO_ROOT$/scripts/smoke/docs.ts",
+        "$TURBO_ROOT$/packages/shared/src/site.ts"
+      ]
+    }
+  }
+}

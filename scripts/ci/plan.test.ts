@@ -66,6 +66,7 @@ describe("CI selection", () => {
     ["apps/cli", "kipivo", ["@kipivo/runtime"]],
     ["apps/mobile", "mobile", []],
     ["tests/e2e", "@kipivo/e2e", ["@kipivo/cache", "@kipivo/orpc", "@kipivo/storage"]],
+    ["scripts", "kpdev", []],
   ];
   let directory: string;
   let base: string;
@@ -81,7 +82,7 @@ describe("CI selection", () => {
       writeFileSync(join(directory, path), JSON.stringify(value));
     writeJson("package.json", {
       name: "fixture",
-      workspaces: ["apps/*", "packages/*", "tests/*"],
+      workspaces: ["apps/*", "packages/*", "tests/*", "scripts"],
       packageManager,
       devDependencies: { turbo: devDependencies.turbo },
     });
@@ -117,7 +118,7 @@ describe("CI selection", () => {
   });
   afterAll(() => rmSync(directory, { recursive: true, force: true }));
 
-  function planFor(paths: string[]) {
+  function planFor(paths: string[], options?: Parameters<typeof planFromArgs>[1]) {
     git("checkout", "--quiet", "--detach", base);
     for (const path of paths) {
       mkdirSync(dirname(join(directory, path)), { recursive: true });
@@ -128,7 +129,7 @@ describe("CI selection", () => {
     const previous = process.cwd();
     try {
       process.chdir(directory);
-      return planFromArgs(["--base", base, "--head", "HEAD"]);
+      return planFromArgs(["--base", base, "--head", "HEAD"], options);
     } finally {
       process.chdir(previous);
     }
@@ -389,6 +390,20 @@ describe("CI selection", () => {
       "gateway-image",
     ]);
     expect(selected(planFor([".railway/railway.ts"]))).toEqual(["check", ...jobs]);
+  });
+  test("next adds hosted images only when a deployment input changes", () => {
+    const options = { useRailwayBuilds: true };
+    const apiSpec = "tests/e2e/specs/integration/api.spec.ts";
+    const apiOnly = planFor([apiSpec], options);
+    expect(selected(apiOnly)).toEqual(["check", "e2e"]);
+    expect(apiOnly.topology).toBe(false);
+
+    const webDockerfile = "apps/web/Dockerfile";
+    const mixed = planFor([apiSpec, webDockerfile], options);
+    expect(selected(mixed)).toEqual(["check", "e2e", "web-image", "api-image"]);
+    expect(mixed.reasons["api-image"]).toEqual([apiSpec]);
+    expect(mixed.reasons["web-image"]).toEqual([webDockerfile]);
+    expect(mixed.reasons.topology).toEqual(["Image checks selected"]);
   });
   test("Turbo selects the Web and CLI consumers of runtime", () => {
     const plan = planFor(["packages/runtime/src/local/connection.ts"]);

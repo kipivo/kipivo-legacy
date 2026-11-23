@@ -39,7 +39,7 @@ Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"e
 
 Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/auth/errors` and `@kipivo/auth/native`. The API also tracks the Auth implementation through `@kipivo/auth#server` and the oRPC procedures through `@kipivo/orpc#server`. Changes to the shared public contract select both applications.
 
-Git paths also select the hosted image checks for Dockerfiles, image smoke scripts, and gateway configuration. `.dockerignore` selects all three images. When hosted image checks are enabled, Turbo also selects the Web and API images through their affected build tasks.
+The `ci:image:*` tasks in [scripts/turbo.json](../scripts/turbo.json) declare Dockerfiles, image smoke scripts, and gateway configuration as inputs. `.dockerignore` selects all four images. The Web, API, and Docs image tasks also follow their corresponding build tasks. These tasks are used for selection. GitHub Actions and the local smoke runner build and test the selected images.
 
 Pushes to `next` compare against the most recent ancestor with a successful `next` push CI run so that changes from failed or cancelled runs are included in the comparison. For ordinary changes, CI runs the selected tests and Railway builds the deployment images after CI succeeds. Changes to deployment Dockerfiles, `.dockerignore`, `.railway/`, or image smoke scripts also run the selected GitHub image checks. `next` runs the full suite when the workflow history is unavailable or no successful ancestor is found. Pushes to `main` and manual `workflow_dispatch` runs also run the full suite.
 

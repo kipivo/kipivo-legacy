@@ -46,6 +46,7 @@ beforeAll(() => {
     "ci/plan.ts",
     "smoke/targets.ts",
     "smoke/turbo.ts",
+    "turbo.json",
   ]) {
     const destination = join(root, "scripts", file);
     mkdirSync(dirname(destination), { recursive: true });

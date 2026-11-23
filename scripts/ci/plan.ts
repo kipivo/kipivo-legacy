@@ -11,6 +11,7 @@ import { spawnSync, type SpawnSyncOptions } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT } from "../internal/root";
+import { tasks as smokeTasks } from "../turbo.json";
 
 export const ciTasks = {
   ui: "storybook#ci:ui",
@@ -47,28 +48,25 @@ type RunAffected = (tasks: string[]) => Set<string>;
 const CI_JOBS = Object.keys(ciTasks) as CiJob[];
 const IMAGE_JOBS = Object.keys(imageDefinitions) as ImageJob[];
 export const jobs = [...CI_JOBS, ...IMAGE_JOBS];
-const sharedSmokeInputs = new Set([
-  "scripts/kpdev.ts",
-  "scripts/cmds/smoke.ts",
-  "scripts/internal/execute.ts",
-  "scripts/internal/repository-scripts.ts",
-  "scripts/internal/root.ts",
-  "scripts/internal/smoke-process.ts",
-  "scripts/smoke/targets.ts",
-]);
-const imageInputs = new Map<string, ImageJob[]>([
-  ["apps/web/Dockerfile", ["web-image"]],
-  ["apps/api/Dockerfile", ["api-image"]],
-  ["apps/docs/Dockerfile", ["docs-image"]],
-  ["scripts/smoke/http-image.ts", ["web-image", "docs-image"]],
-  ["scripts/smoke/web.ts", ["web-image"]],
-  ["scripts/smoke/api-image.ts", ["api-image"]],
-  ["scripts/smoke/compose.ts", ["gateway-image"]],
-  ["scripts/smoke/docs.ts", ["web-image", "docs-image"]],
-  ["packages/shared/src/site.ts", ["web-image", "docs-image"]],
-  ["scripts/smoke/image-files.sh", IMAGE_JOBS],
-  [".dockerignore", IMAGE_JOBS],
-]);
+const imageTask = (job: ImageJob) => `ci:image:${imageDefinitions[job].app}` as const;
+const imageTaskId = (job: ImageJob) => `kpdev#${imageTask(job)}`;
+const imageTaskIds = new Set(IMAGE_JOBS.map(imageTaskId));
+const imageBuildTask = (job: ImageJob) =>
+  smokeTasks[imageTask(job)].dependsOn.find((task) => task.endsWith("#build"));
+const smokeTaskConfig = "scripts/turbo.json";
+
+function matchInputs(task: keyof typeof smokeTasks) {
+  const globs = smokeTasks[task].inputs.map(
+    (input) => new Bun.Glob(input.replace(/^\$TURBO_ROOT\$\//, "")),
+  );
+  return (path: string) => globs.some((glob) => glob.match(path));
+}
+
+// Actions policy and summaries use the paths declared in the same Turbo tasks.
+const matchesSharedSmoke = matchInputs("ci:smoke:shared");
+const matchesSharedImage = matchInputs("ci:image:shared");
+const matchesApiImageTests = matchInputs("ci:image:api-tests");
+const matchesImage = new Map(IMAGE_JOBS.map((job) => [job, matchInputs(imageTask(job))]));
 const knownRootInputs = new Set([
   "assets/logo.svg",
   "scripts/kpdev.test.ts",
@@ -76,12 +74,6 @@ const knownRootInputs = new Set([
   "scripts/smoke/turbo.ts",
   "scripts/check/workspace-lint.ts",
   "scripts/check/workspace-lint.test.ts",
-]);
-const apiImageE2eInputs = new Set([
-  "tests/e2e/specs/integration/api.spec.ts",
-  "tests/e2e/fixtures/process.ts",
-  "tests/e2e/playwright.config.ts",
-  "tests/e2e/package.json",
 ]);
 const TURBO_BIN = join(ROOT, "node_modules", ".bin", "turbo");
 
@@ -138,9 +130,12 @@ function changedPaths(base: string, head: string | undefined) {
   return [...new Set([...tracked, ...untracked.split("\0").filter(Boolean)])];
 }
 
-function imageInputJobs(path: string): ImageJob[] {
-  if (sharedSmokeInputs.has(path)) return IMAGE_JOBS;
-  return imageInputs.get(path) ?? (path.startsWith(".railway/gateway/") ? ["gateway-image"] : []);
+function isSharedImageInput(path: string) {
+  return matchesSharedSmoke(path) || matchesSharedImage(path);
+}
+
+function isHostedImageInput(path: string) {
+  return isSharedImageInput(path) || IMAGE_JOBS.some((job) => matchesImage.get(job)?.(path));
 }
 
 function isRootDocumentation(path: string) {
@@ -150,7 +145,7 @@ function isRootDocumentation(path: string) {
 function isTopologyInput(path: string) {
   return (
     path.startsWith(".railway/topology/") ||
-    sharedSmokeInputs.has(path) ||
+    matchesSharedSmoke(path) ||
     path === "scripts/smoke/compose.ts" ||
     path === ".github/workflows/topology-smoke.yml"
   );
@@ -168,7 +163,7 @@ function fullRunReason(paths: string[], head: string | undefined) {
       path.startsWith("scripts/cmds/") ||
       knownRootInputs.has(path) ||
       isRustWorkspaceInput(path) ||
-      imageInputJobs(path).length
+      isHostedImageInput(path)
     )
       continue;
     const workspace = /^(?:apps|packages|tests)\/[^/]+(?=\/)/.exec(path)?.[0];
@@ -260,7 +255,9 @@ function affectedTasks(
   ) as { turboVersion: string; tasks: { command: string; taskId: string }[] };
   if (summary.turboVersion !== version) throw new Error("Expected the pinned Turbo version");
   return new Set(
-    summary.tasks.filter(({ command }) => command !== "<NONEXISTENT>").map(({ taskId }) => taskId),
+    summary.tasks
+      .filter(({ command, taskId }) => command !== "<NONEXISTENT>" || imageTaskIds.has(taskId))
+      .map(({ taskId }) => taskId),
   );
 }
 
@@ -272,50 +269,75 @@ function selectPlan(
 ) {
   const paths = changedPaths(base, head);
   const topologyInputs = paths.filter(isTopologyInput);
+  const hostedImageInput = paths.some(isHostedImageInput);
   const includeImages =
     !useRailwayBuilds ||
-    paths.some(
-      (path) =>
-        imageInputJobs(path).length || (!isTopologyInput(path) && path.startsWith(".railway/")),
-    );
+    hostedImageInput ||
+    paths.some((path) => !isTopologyInput(path) && path.startsWith(".railway/"));
   const full = fullRunReason(paths, head);
   if (full) return fullPlan(full, includeImages, includeImages || topologyInputs.length > 0);
 
   const reasons: Reasons = { topology: topologyInputs };
-  if (includeImages) {
-    for (const path of paths) {
-      for (const job of imageInputJobs(path)) (reasons[job] ??= []).push(path);
-      if (apiImageE2eInputs.has(path)) {
-        (reasons["api-image"] ??= []).push(path);
-      }
-    }
-  }
-  if (
-    paths.some(
-      (path) =>
-        path === "apps/api/Dockerfile" ||
-        sharedSmokeInputs.has(path) ||
-        (!isRootDocumentation(path) && !isTopologyInput(path) && !imageInputJobs(path).length),
-    )
-  ) {
+  const inspectCi = paths.some(
+    (path) =>
+      path === imageDefinitions["api-image"].dockerfile ||
+      matchesSharedSmoke(path) ||
+      (!isRootDocumentation(path) && !isTopologyInput(path) && !isHostedImageInput(path)),
+  );
+  const directImageInputs = new Map(
+    IMAGE_JOBS.map((job) => [
+      job,
+      paths.filter(
+        (path) =>
+          isSharedImageInput(path) ||
+          matchesImage.get(job)?.(path) ||
+          (job === "api-image" && matchesApiImageTests(path)),
+      ),
+    ]),
+  );
+  // Image-only changes keep their explicit scope even if Turbo sees a root dependency change.
+  const imageJobs = includeImages
+    ? IMAGE_JOBS.filter(
+        (job) => directImageInputs.get(job)?.length || (inspectCi && imageBuildTask(job)),
+      )
+    : [];
+  // Replaying older commits still uses the build tasks present at that revision.
+  const hasImageTasks =
+    imageJobs.length > 0 &&
+    (head
+      ? Boolean(run("git", ["ls-tree", "--name-only", head, "--", smokeTaskConfig]).trim())
+      : existsSync(smokeTaskConfig));
+  const tasks = [
+    ...(inspectCi ? Object.values(ciTasks) : []),
+    ...(hasImageTasks ? imageJobs.map(imageTaskId) : []),
+  ];
+  if (tasks.length) {
     inspectTasks((runAffected) => {
-      const selected = runAffected(Object.values(ciTasks));
+      const selected = runAffected(tasks);
       for (const job of CI_JOBS) {
         const task = ciTasks[job];
-        if (selected.has(task)) reasons[job] = [task];
+        if (inspectCi && selected.has(task)) reasons[job] = [task];
       }
-      if (includeImages) {
+      if (hasImageTasks) {
+        for (const job of imageJobs) {
+          const task = imageTaskId(job);
+          if (selected.has(task)) reasons[job] = [task];
+        }
+      } else if (imageJobs.length) {
         const builds = runAffected(["build"]);
-        for (const job of IMAGE_JOBS) {
-          const { app } = imageDefinitions[job];
-          const task = `${app}#build`;
-          if (!builds.has(task)) continue;
+        for (const job of imageJobs) {
+          const task = imageBuildTask(job);
+          if (!task || !builds.has(task)) continue;
           // Web includes Docs as a prerequisite even when only Web changed.
-          if (app === "docs" && !runAffected([task]).has(task)) continue;
+          if (job === "docs-image" && !runAffected([task]).has(task)) continue;
           (reasons[job] ??= []).push(task);
         }
       }
     });
+  }
+  for (const job of imageJobs) {
+    const directInputs = directImageInputs.get(job);
+    if (directInputs?.length && (!hasImageTasks || reasons[job])) reasons[job] = directInputs;
   }
   if (useRailwayBuilds && IMAGE_JOBS.some((job) => reasons[job]?.length)) {
     topologyInputs.push("Image checks selected");
