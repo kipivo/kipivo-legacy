@@ -61,14 +61,14 @@ Startup migrations are off by default. Set `DB_MIGRATE_ON_START=true` to apply p
 
 ## Web origins and shared sessions
 
-By default, Web authentication uses host-only cookies for the hostname in `AUTH_URL`. For a page alias, set `WEB_ALIAS_HOST=www.kipivo.com` on the gateway and `AUTH_URL=https://kipivo.com` on the API. Railway supplies the API's `AUTH_URL` to the gateway. For a standalone gateway, set the same `AUTH_URL` there. Use different hostnames for the alias and primary. Page GET and HEAD requests redirect with their path and query. Send authentication and RPC requests directly to the primary origin. If the same hostname serves the application on multiple ports, list the additional exact HTTP(S) origins, including non-default ports, in the API's comma-separated `AUTH_TRUSTED_ORIGINS`. Kipivo and Better Auth trust these origins for Web authentication and protected writes. OAuth callbacks and email links use `AUTH_URL`.
+By default, Web authentication uses host-only cookies for the hostname in `AUTH_URL`. For a page alias, set `WEB_ALIAS_HOST` on the gateway. The official deployment defaults to `www.kipivo.com` when `AUTH_URL=https://kipivo.com`. Railway supplies the API's `AUTH_URL` to the gateway. For a standalone gateway, set the same `AUTH_URL` there. Use different hostnames for the alias and primary. Page GET and HEAD requests redirect with their path and query. Send authentication and RPC requests directly to the primary origin. If the same hostname serves the application on multiple ports, list the additional exact HTTP(S) origins, including non-default ports, in the API's comma-separated `AUTH_TRUSTED_ORIGINS`. Kipivo and Better Auth trust these origins for Web authentication and protected writes. OAuth callbacks and email links use `AUTH_URL`.
 
-When both hosts serve the app, leave `WEB_ALIAS_HOST` unset and set `AUTH_COOKIE_DOMAIN` to their common parent hostname. For example, these API variables allow sign-in from both `kipivo.com` and `www.kipivo.com` and share the session between them.
+For a self-hosted instance where both hosts serve the app, leave `WEB_ALIAS_HOST` unset and set `AUTH_COOKIE_DOMAIN` to their common parent hostname. For example, these API variables allow sign-in from both `kipivo.example` and `www.kipivo.example` and share the session between them.
 
 ```sh
-AUTH_URL=https://kipivo.com
-AUTH_TRUSTED_ORIGINS=https://www.kipivo.com
-AUTH_COOKIE_DOMAIN=kipivo.com
+AUTH_URL=https://kipivo.example
+AUTH_TRUSTED_ORIGINS=https://www.kipivo.example
+AUTH_COOKIE_DOMAIN=kipivo.example
 ```
 
 Each trusted origin must use the same scheme as `AUTH_URL`. In shared mode the cookie domain must be below a public suffix and cover every interactive hostname. Use HTTPS for deployments and matching HTTP origins for local development. Enable the shared cookie only when you control the subdomains covered by that domain. Browsers send it to all matching subdomains. Enabling it switches to a separate cookie name, so existing browser users sign in again once.

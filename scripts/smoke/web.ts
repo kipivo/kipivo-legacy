@@ -15,6 +15,10 @@ assert.equal(await (await get("/healthz")).text(), "ok\n");
 const home = await get("/");
 const html = await home.text();
 assert.match(html, /<h1\b[^>]*>From spark to done\.<\/h1>/);
+assert.match(html, /<title>Kipivo — Task Board and Local Check Runner<\/title>/);
+assert.match(html, /<link rel="canonical" href="https:\/\/kipivo\.com\/"/);
+const chineseHome = await get("/", { "Accept-Language": "zh-CN" });
+assert.match(await chineseHome.text(), /<title>Kipivo — 任务看板与本地检查运行器<\/title>/);
 
 const stylesheet = html.match(/<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"]+)"/)?.[1];
 const inlineStyles = html.match(/<style\b[^>]*\bdata-tsr-inline-css[^>]*>([\s\S]*?)<\/style>/)?.[1];
@@ -40,6 +44,17 @@ if (process.argv.includes("--production")) {
   const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
   assert.ok(nonce, "Production Web enforces a nonce-based CSP");
   assert.ok(html.includes(`nonce="${nonce}"`), "SSR scripts use the response nonce");
+  const website = html.match(
+    /<script type="application\/ld\+json" nonce="([^"]+)"[^>]*>(.*?)<\/script>/,
+  );
+  assert.ok(website, "The homepage includes WebSite markup");
+  assert.equal(website[1], nonce);
+  assert.deepEqual(JSON.parse(website[2]!), {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Kipivo",
+    url: "https://kipivo.com/",
+  });
   assert.match(policy, /\bframe-ancestors 'none'/);
 
   assert.ok(inlineStyles, "Production SSR inlines route CSS");
@@ -52,6 +67,12 @@ if (process.argv.includes("--production")) {
   assert.match(fontResponse.headers.get("content-type") ?? "", /^font\/woff2\b/);
 
   await verifyDocs(base);
+  const robots = await get("/robots.txt");
+  assert.match(robots.headers.get("content-type") ?? "", /^text\/plain\b/);
+  assert.match(await robots.text(), /^Sitemap: https:\/\/kipivo\.com\/sitemap\.xml$/m);
+  const sitemap = await get("/sitemap.xml");
+  assert.match(sitemap.headers.get("content-type") ?? "", /^(?:application|text)\/xml\b/);
+  assert.equal(await sitemap.text(), await (await get("/docs/sitemap.xml")).text());
   const llms = await get("/llms.txt");
   assert.match(llms.headers.get("content-type") ?? "", /^text\/plain\b/);
   const index = await llms.text();

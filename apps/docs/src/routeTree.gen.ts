@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as SearchDotjsonRouteRouteImport } from './routes/search[.]json/route'
+import { Route as SitemapDotxmlRouteRouteImport } from './routes/sitemap[.]xml/route'
 import { Route as Char123Char125DotmdRouteRouteImport } from './routes/{$}[.]md/route'
 
 const SplatRoute = SplatRouteImport.update({
@@ -23,6 +24,11 @@ const SearchDotjsonRouteRoute = SearchDotjsonRouteRouteImport.update({
   path: '/search.json',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRouteRoute = SitemapDotxmlRouteRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123Char125DotmdRouteRoute =
   Char123Char125DotmdRouteRouteImport.update({
     id: '/{$}.md',
@@ -32,30 +38,34 @@ const Char123Char125DotmdRouteRoute =
 
 export interface FileRoutesByFullPath {
   '/search.json': typeof SearchDotjsonRouteRoute
+  '/sitemap.xml': typeof SitemapDotxmlRouteRoute
   '/{$}.md': typeof Char123Char125DotmdRouteRoute
   '/$': typeof SplatRoute
 }
 export interface FileRoutesByTo {
   '/search.json': typeof SearchDotjsonRouteRoute
+  '/sitemap.xml': typeof SitemapDotxmlRouteRoute
   '/{$}.md': typeof Char123Char125DotmdRouteRoute
   '/$': typeof SplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/search.json': typeof SearchDotjsonRouteRoute
+  '/sitemap.xml': typeof SitemapDotxmlRouteRoute
   '/{$}.md': typeof Char123Char125DotmdRouteRoute
   '/$': typeof SplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/search.json' | '/{$}.md' | '/$'
+  fullPaths: '/search.json' | '/sitemap.xml' | '/{$}.md' | '/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/search.json' | '/{$}.md' | '/$'
-  id: '__root__' | '/search.json' | '/{$}.md' | '/$'
+  to: '/search.json' | '/sitemap.xml' | '/{$}.md' | '/$'
+  id: '__root__' | '/search.json' | '/sitemap.xml' | '/{$}.md' | '/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   SearchDotjsonRouteRoute: typeof SearchDotjsonRouteRoute
+  SitemapDotxmlRouteRoute: typeof SitemapDotxmlRouteRoute
   Char123Char125DotmdRouteRoute: typeof Char123Char125DotmdRouteRoute
   SplatRoute: typeof SplatRoute
 }
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchDotjsonRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{$}.md': {
       id: '/{$}.md'
       path: '/{$}.md'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   SearchDotjsonRouteRoute: SearchDotjsonRouteRoute,
+  SitemapDotxmlRouteRoute: SitemapDotxmlRouteRoute,
   Char123Char125DotmdRouteRoute: Char123Char125DotmdRouteRoute,
   SplatRoute: SplatRoute,
 }

@@ -1,19 +1,22 @@
+import { copyFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { paraglide } from "@kipivo/i18n/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
-import { docsBase, docsPort } from "docs/mount";
+import { docsBase, docsPort, sitemapPath } from "docs/mount";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 const docsAssets = fileURLToPath(new URL("../docs/.output/public", import.meta.url));
+const docsDev = `http://127.0.0.1:${docsPort}`;
 
 export default defineConfig({
   resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom"] },
   server: {
     proxy: {
-      [`^${docsBase}(?:/|$)`]: { target: `http://127.0.0.1:${docsPort}`, ws: true },
+      [`^${docsBase}(?:/|$)`]: { target: docsDev, ws: true },
     },
   },
   // Bundle the lazy workspace's store with React before the first workspace route loads.
@@ -24,7 +27,13 @@ export default defineConfig({
     tanstackStart({ server: { build: { inlineCss: true } } }),
     nitro({
       preset: "bun",
+      devProxy: { [sitemapPath]: `${docsDev}${docsBase}` },
       publicAssets: [{ baseURL: docsBase, dir: docsAssets }],
+      hooks: {
+        // Publish the sitemap at the site root so it can cover both Web and Docs.
+        "vite:compile:before": ({ options }) =>
+          copyFile(join(docsAssets, sitemapPath), join(options.output.publicDir, sitemapPath)),
+      },
       routeRules: {
         // Every auth screen embeds the resolved locale, so never cache the HTML.
         "/": { headers: { "cache-control": "no-store" } },

@@ -1,3 +1,4 @@
+import { baseLocale } from "@kipivo/i18n/runtime";
 import { loader } from "fumadocs-core/source";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { docsBase } from "../mount";
@@ -17,3 +18,10 @@ export const source = loader({
   baseUrl: docsBase,
   source: documents.toFumadocsSource(),
 });
+
+export function getTranslatedGuide(slugs: string[], language: string) {
+  const page = source.getPage(slugs, language);
+  // Fumadocs can serve the original file at an untranslated URL.
+  if (language !== baseLocale && page?.path === source.getPage(slugs, baseLocale)?.path) return;
+  return page;
+}

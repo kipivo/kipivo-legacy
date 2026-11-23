@@ -3,6 +3,7 @@ import { Page, PageTitle } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { cn } from "@kipivo/ui/lib/utils";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { siteOrigin } from "docs/mount";
 import { useRef } from "react";
 import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
@@ -21,9 +22,23 @@ import { WorkspaceGuide } from "@/features/home/workspace-guide";
 import { useLocale } from "@/features/i18n/locale";
 import { AppFrame } from "@/layout/frame";
 
+const canonicalUrl = `${siteOrigin}/`;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [{ title: m.homeDocumentTitle() }, { name: "description", content: m.homeIntro() }],
+    links: [{ rel: "canonical", href: canonicalUrl }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Kipivo",
+          url: canonicalUrl,
+        }),
+      },
+    ],
   }),
   beforeLoad: requireInstallation,
   component: Home,

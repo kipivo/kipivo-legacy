@@ -6,7 +6,7 @@ import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { guideUrl } from "./src/language";
-import { docsBase, docsPort } from "./mount.ts";
+import { docsBase, docsPort, sitemapPath } from "./mount.ts";
 
 export default defineConfig({
   base: `${docsBase}/`,
@@ -22,7 +22,11 @@ export default defineConfig({
     nitro({
       preset: "bun",
       prerender: {
-        routes: [...locales.map((locale) => guideUrl([], locale)), `${docsBase}/search.json`],
+        routes: [
+          ...locales.map((locale) => guideUrl([], locale)),
+          `${docsBase}/search.json`,
+          `${docsBase}${sitemapPath}`,
+        ],
         crawlLinks: true,
         failOnError: true,
         // These links belong to the main site. The Docs home is seeded above.

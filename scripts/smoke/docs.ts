@@ -4,6 +4,7 @@ import { ROOT } from "../internal/root";
 
 const docsBase = "/docs";
 const chineseLocale = "zh-CN";
+const siteOrigin = "https://kipivo.com";
 const chineseSuffix = `.${chineseLocale}`;
 
 export function readGuidePaths(directory = join(ROOT, "apps/docs/content/docs")) {
@@ -33,6 +34,8 @@ export function readGuidePaths(directory = join(ROOT, "apps/docs/content/docs"))
 async function pageLinks(html: string) {
   const hrefs = new Set<string>();
   const ids = new Set<string>();
+  const canonicals: string[] = [];
+  const alternates = new Map<string, string>();
   await new HTMLRewriter()
     .on("a[href]", {
       element(element) {
@@ -44,9 +47,19 @@ async function pageLinks(html: string) {
         ids.add(element.getAttribute("id")!);
       },
     })
+    .on('link[rel="canonical"][href]', {
+      element(element) {
+        canonicals.push(element.getAttribute("href")!);
+      },
+    })
+    .on('link[rel="alternate"][hreflang][href]', {
+      element(element) {
+        alternates.set(element.getAttribute("hreflang")!, element.getAttribute("href")!);
+      },
+    })
     .transform(new Response(html))
     .text();
-  return { hrefs, ids };
+  return { hrefs, ids, canonicals, alternates };
 }
 
 export async function verifyDocs(origin: URL | string) {
@@ -70,7 +83,18 @@ export async function verifyDocs(origin: URL | string) {
     ),
   );
 
-  for (const [path, { hrefs }] of pages) {
+  for (const [path, { hrefs, canonicals, alternates }] of pages) {
+    const englishPath = path.replace(new RegExp(`^${docsBase}/${chineseLocale}(?=/|$)`), docsBase);
+    const chinesePath = `${docsBase}/${chineseLocale}${englishPath.slice(docsBase.length)}`;
+    assert.deepEqual(canonicals, [siteOrigin + path], `${path} canonical`);
+    assert.deepEqual(
+      alternates,
+      new Map([
+        ["en", siteOrigin + englishPath],
+        [chineseLocale, siteOrigin + chinesePath],
+      ]),
+      `${path} reciprocal hreflang`,
+    );
     const page = new URL(path, origin);
     for (const href of hrefs) {
       const target = new URL(href, page);
@@ -108,6 +132,31 @@ export async function verifyDocs(origin: URL | string) {
   const chinese = pages.get("/docs/zh-CN/quickstart")!.html;
   assert.match(chinese, /<h1\b[^>]*>快速开始<\/h1>/);
   assert.match(chinese, /href="\/docs\/zh-CN\/local-runner"/);
+  const breadcrumb = chinese.match(
+    /<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/,
+  )?.[1];
+  assert.ok(breadcrumb, "The Chinese guide includes breadcrumb markup");
+  assert.deepEqual(JSON.parse(breadcrumb), {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "概览", item: `${siteOrigin}/docs/zh-CN` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "快速开始",
+        item: `${siteOrigin}/docs/zh-CN/quickstart`,
+      },
+    ],
+  });
+
+  const sitemap = await request("/docs/sitemap.xml");
+  assert.match(sitemap.headers.get("content-type") ?? "", /^(?:application|text)\/xml\b/);
+  const entries = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(entries.sort(), ["/", ...guides.keys()].map((path) => siteOrigin + path).sort());
+
   const searchIndex = await (await request("/docs/search.json")).json();
   assert.ok(searchIndex && typeof searchIndex === "object" && "type" in searchIndex);
   assert.equal(searchIndex.type, "advanced");
