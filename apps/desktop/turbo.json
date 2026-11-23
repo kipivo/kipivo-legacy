@@ -19,6 +19,7 @@
     },
     "ci:desktop": {
       "dependsOn": ["build"],
+      "env": ["CARGO_PROFILE_DEV_DEBUG", "CARGO_PROFILE_TEST_DEBUG"],
       "inputs": [
         "src-tauri/**",
         "!src-tauri/target/**",

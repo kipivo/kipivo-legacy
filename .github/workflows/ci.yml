@@ -127,6 +127,8 @@ jobs:
     runs-on: ubuntu-26.04
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
       TAURI_APT_PACKAGES: >-
         libwebkit2gtk-4.1-dev
         libayatana-appindicator3-dev
