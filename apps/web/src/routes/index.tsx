@@ -22,7 +22,9 @@ import { useLocale } from "@/features/i18n/locale";
 import { AppFrame } from "@/layout/frame";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: m.homeDocumentTitle() }] }),
+  head: () => ({
+    meta: [{ title: m.homeDocumentTitle() }, { name: "description", content: m.homeIntro() }],
+  }),
   beforeLoad: requireInstallation,
   component: Home,
 });

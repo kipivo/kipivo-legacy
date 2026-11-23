@@ -1138,7 +1138,12 @@ test.describe("password authentication language", () => {
     test(`home language switch shares the sign-in preference at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(origin);
+      const description = page.locator('meta[name="description"]');
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
+      await expect(description).toHaveAttribute(
+        "content",
+        "在看板上规划任务，在本地代码库中运行检查，遇到问题时通过日志查找原因。",
+      );
       await page.getByRole("button", { name: "失败的检查" }).click();
       if (width < 1024) await page.getByRole("button", { name: "打开导航" }).click();
       await page.getByRole("combobox", { name: "语言" }).click();
@@ -1146,6 +1151,10 @@ test.describe("password authentication language", () => {
       if (width < 1024) await page.getByRole("button", { name: "Close navigation" }).click();
       await expect(page).toHaveTitle("Kipivo — From spark to done.");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
+      await expect(description).toHaveAttribute(
+        "content",
+        "Plan tasks on your board, run checks in your local checkout, and read the logs when something fails.",
+      );
       await expect(page.getByRole("button", { name: "Failing check" })).toHaveAttribute(
         "aria-pressed",
         "true",
