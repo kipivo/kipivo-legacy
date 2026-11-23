@@ -1,0 +1,103 @@
+apps/web/src/routes/_app/admin/audit.tsx
+  s_0e398b62ebac89::t_9456300d760c0b 1-23
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_0e398b62ebac89::t_6142ddfd591b65 165,199,228-235,271,297-302,310-320,324-336,395-398,403-405
+  s_0e398b62ebac89::t_3ffd9f893e479c 285-291,303-309,321-323,391-394,399-402,406-408
+apps/api/src/routes/access.test.ts
+  s_0e398b62ebac89::t_bd945b40173f82 114
+apps/web/src/features/account/auth-navigation.tsx
+  s_0e398b62ebac89::t_ddb9bdbb846194 6-14,16,22
+packages/orpc/src/procedures/admin.ts
+  s_0e398b62ebac89::t_bd945b40173f82 1,11,18-23
+apps/web/src/routes/_app/admin/index.tsx
+  s_0e398b62ebac89::t_ddb9bdbb846194 21,32,35-46
+docs/admin.md
+  s_0e398b62ebac89::t_37226a52d15814 1,3-15,19
+docs/architecture.md
+  s_0e398b62ebac89::t_37226a52d15814 91-92
+apps/web/src/features/admin/access-gate.tsx
+  s_0e398b62ebac89::t_ddb9bdbb846194 1,5,10-11,15-19,58,67
+packages/db/src/factory.ts
+  s_0e398b62ebac89::t_3ffd9f893e479c 6-12
+  s_0e398b62ebac89::t_82b1cacd58048b 5,13,15,34,52
+packages/core/src/access.test.ts
+  s_0e398b62ebac89::t_3ffd9f893e479c 26-32
+packages/core/src/access.ts
+  s_0e398b62ebac89::t_bd945b40173f82 2,62-67
+  s_0e398b62ebac89::t_90d8ed7b304512 68
+packages/orpc/src/services.ts
+  s_0e398b62ebac89::t_bd945b40173f82 1,8
+apps/web/src/features/account/access-labels.ts
+  s_0e398b62ebac89::t_bd945b40173f82 13
+packages/db/src/schema.ts
+  s_0e398b62ebac89::t_82b1cacd58048b 1,5,41-50
+  s_0e398b62ebac89::t_848733055f19dc 51
+apps/web/src/routes/_app/admin/config.tsx
+  s_0e398b62ebac89::t_ddb9bdbb846194 1-28
+packages/orpc/src/procedures/router.ts
+  s_0e398b62ebac89::t_3ffd9f893e479c 15-20
+apps/web/src/features/admin/audit-log.tsx
+  s_0e398b62ebac89::t_9456300d760c0b 1-91,95-100,113-148,151-161
+  s_0e398b62ebac89::t_3ffd9f893e479c 92-94,101-112,149-150
+docs/api.md
+  s_0e398b62ebac89::t_3ffd9f893e479c 27
+packages/db/src/access.ts
+  s_0e398b62ebac89::t_82b1cacd58048b 6,69-74
+apps/web/src/routes/_app/settings.tsx
+  s_0e398b62ebac89::t_3ffd9f893e479c 17
+  s_0e398b62ebac89::t_ddb9bdbb846194 1,3-4,27-34
+apps/web/src/features/settings/forms.tsx
+  s_0e398b62ebac89::t_2281afffcae9ae 8,14,21,32,69,80-83,87,100,122,134-137,140,151
+  s_0e398b62ebac89::t_cb3427a303222e 7
+apps/web/src/layout/destinations.ts
+  s_0e398b62ebac89::t_9456300d760c0b 57
+  s_0e398b62ebac89::t_ddb9bdbb846194 47-56,58-60
+docs/telemetry.md
+  s_0e398b62ebac89::t_37226a52d15814 38-39
+tests/e2e/specs/journeys/auth.spec.ts
+  s_0e398b62ebac89::t_3ffd9f893e479c 290-292,345-348
+  s_0e398b62ebac89::t_f64236d04e28b1 587
+  s_0e398b62ebac89::t_6142ddfd591b65 287-288,293-294,338-344
+packages/db/src/config.ts
+  s_0e398b62ebac89::t_82b1cacd58048b 9,133-136,176-182
+packages/db/src/audit.ts
+  s_0e398b62ebac89::t_2281afffcae9ae 4,8-9,35,41
+  s_0e398b62ebac89::t_82b1cacd58048b 1-3,5-7,10-34,36-40,42-64
+packages/admin/src/audit.ts
+  s_0e398b62ebac89::t_82b1cacd58048b 1-44,46-55
+  s_0e398b62ebac89::t_2281afffcae9ae 45
+packages/db/drizzle/0006_admin-audit-log.sql
+  s_0e398b62ebac89::t_b54225e9349925 1-8
+packages/rbac/src/index.ts
+  s_0e398b62ebac89::t_82b1cacd58048b 10
+apps/api/src/runtime/resources.ts
+  s_0e398b62ebac89::t_bd945b40173f82 65
+packages/admin/package.json
+  s_0e398b62ebac89::t_82b1cacd58048b 6,14
+packages/contract/src/admin.ts
+  s_0e398b62ebac89::t_bd945b40173f82 2,11-23
+packages/rbac/src/index.test.ts
+  s_0e398b62ebac89::t_3ffd9f893e479c 7-13
+bun.lock
+  s_0e398b62ebac89::t_8899db8df633a1 207
+packages/db/drizzle/meta/0006_snapshot.json
+  s_0e398b62ebac89::t_fbf96459c61a62 1-710
+packages/db/drizzle/meta/_journal.json
+  s_0e398b62ebac89::t_bb6705c7f213d6 46-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4790b29a9dca5fc5998179db58a0e2b546e4daf7",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
