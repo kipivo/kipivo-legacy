@@ -5,5 +5,11 @@
   "sideEffects": false,
   "exports": {
     "./site": "./src/site.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@kipivo/tsconfig": "workspace:*"
   }
 }

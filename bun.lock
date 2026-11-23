@@ -409,6 +409,9 @@
     },
     "packages/shared": {
       "name": "@kipivo/shared",
+      "devDependencies": {
+        "@kipivo/tsconfig": "workspace:*",
+      },
     },
     "packages/storage": {
       "name": "@kipivo/storage",
