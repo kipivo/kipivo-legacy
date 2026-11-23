@@ -1,0 +1,19 @@
+tests/e2e/specs/auth.spec.ts
+  s_8fb31bd7f745ca::t_8d466121319ef6 1528,1532,1536,1548
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "febab6909fc21e610674ec81b98254a20fee27b2",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
