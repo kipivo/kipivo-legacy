@@ -1,0 +1,40 @@
+apps/web/package.json
+  s_cf8be9d5342bee::t_4ec686131a3f06 30
+.railway/gateway/Caddyfile
+  s_cf8be9d5342bee::t_04189727eeface 16,23-31
+.railway/gateway/smoke/test.mjs
+  s_cf8be9d5342bee::t_4ec686131a3f06 104-113
+apps/web/src/server.ts
+  s_cf8be9d5342bee::t_933a9ad75120c1 9-11
+  s_cf8be9d5342bee::t_4ec686131a3f06 1-2,12-35,37-43
+  s_cf8be9d5342bee::t_04189727eeface 3-8,36
+apps/web/src/routes/__root.tsx
+  s_cf8be9d5342bee::t_d603e80f04d9f4 30
+  s_cf8be9d5342bee::t_62d3ae6ca7564b 3-9
+  s_cf8be9d5342bee::t_933a9ad75120c1 29
+  s_cf8be9d5342bee::t_4ec686131a3f06 56,65
+apps/web/src/router.tsx
+  s_cf8be9d5342bee::t_4ec686131a3f06 2,7-8,20
+packages/ui/src/components/theme-provider.tsx
+  s_cf8be9d5342bee::t_4ec686131a3f06 43-44
+.railway/gateway/smoke/upstreams.mjs
+  s_cf8be9d5342bee::t_4ec686131a3f06 28
+bun.lock
+  s_cf8be9d5342bee::t_b1680685a7018c 172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5e1153e531f90049ce72cf41d2a12da572e1144c",
+  "prompts": {},
+  "sessions": {
+    "s_cf8be9d5342bee": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1f364-a2e9-7c70-bcf3-6987d3211732",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
