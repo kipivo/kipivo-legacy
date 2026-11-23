@@ -44,12 +44,7 @@
 		default ""
 	}
 
-	# Use the first-party alias when the gateway serves the official Web origin.
-	map {env.WEB_ALIAS_HOST} {aliasHost} {
-		"" {env.KIPIVO_SITE_ALIAS_HOST}
-		default {env.WEB_ALIAS_HOST}
-	}
-	@webAlias expression `{aliasHost} != "" && {http.request.host}.lowerAscii() == {aliasHost}.lowerAscii() && ({env.WEB_ALIAS_HOST} != "" || {canonicalOrigin}.lowerAscii() == {env.KIPIVO_SITE_ORIGIN})`
+	@webAlias expression `{env.WEB_ALIAS_HOST} != "" && {http.request.host}.lowerAscii() == {env.WEB_ALIAS_HOST}.lowerAscii()`
 	handle @webAlias {
 		@aliasPage {
 			method GET HEAD

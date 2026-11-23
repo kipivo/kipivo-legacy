@@ -63,7 +63,7 @@ const imageInputs = new Map<string, ImageJob[]>([
   ["scripts/smoke/api-image.ts", ["api-image"]],
   ["scripts/smoke/compose.ts", ["gateway-image"]],
   ["scripts/smoke/docs.ts", ["web-image", "docs-image"]],
-  ["packages/shared/src/site.ts", ["web-image", "docs-image", "gateway-image"]],
+  ["packages/shared/src/site.ts", ["web-image", "docs-image"]],
   ["scripts/smoke/image-files.sh", IMAGE_JOBS],
   [".dockerignore", IMAGE_JOBS],
 ]);

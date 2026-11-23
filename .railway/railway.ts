@@ -22,7 +22,6 @@ export default defineRailway(() => {
       watchPatterns: [
         "/.railway/gateway/Caddyfile",
         "/.railway/gateway/Dockerfile",
-        "/packages/shared/src/site.ts",
         "/.dockerignore",
       ],
     },
