@@ -42,7 +42,7 @@
     },
     "apps/cli": {
       "name": "kipivo",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "bin": {
         "kipivo": "./src/index.ts",
         "kpvo": "./src/index.ts",
@@ -106,7 +106,7 @@
     },
     "apps/mobile": {
       "name": "mobile",
-      "version": "0.1.0",
+      "version": "0.0.1",
       "dependencies": {
         "expo": "58.0.26",
         "expo-constants": "58.0.16",
@@ -368,6 +368,7 @@
     },
     "packages/orpc": {
       "name": "@kipivo/orpc",
+      "version": "0.0.1",
       "dependencies": {
         "@kipivo/auth": "workspace:*",
         "@kipivo/contract": "workspace:*",

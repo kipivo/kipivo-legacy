@@ -5,6 +5,7 @@ import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { COMMON_ERROR_STATUS_MAP } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import { ZodToJsonSchemaConverter } from "@orpc/zod";
+import { version } from "../package.json";
 import { createProcedureRouter } from "./procedures/router";
 import type { ProcedureServices } from "./services";
 
@@ -39,7 +40,7 @@ export function createProcedureHandlers(cookiePrefix: string, services?: Procedu
         errorStatusMap,
         filter: isRestProcedure,
         base: {
-          info: { title: "Kipivo API", version: "1.0.0" },
+          info: { title: "Kipivo API", version },
           servers: [{ url: restPrefix }],
           components: {
             securitySchemes: {

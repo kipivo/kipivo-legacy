@@ -63,8 +63,7 @@ test("OpenAPI describes the cookie and Origin requirements without a session", a
 }) => {
   const response = await request.get(`${origin}/api/openapi.json`);
   expect(response.status()).toBe(200);
-  const { info, paths, servers } = await response.json();
-  expect(info.version).toBe("1.0.0");
+  const { paths, servers } = await response.json();
   expect(servers).toEqual([{ url: "/api/v1" }]);
   const cookie = [{ sessionCookie: [] }, { secureSessionCookie: [] }];
   const originHeader = expect.objectContaining({ in: "header", name: "Origin", required: true });

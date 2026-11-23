@@ -1641,8 +1641,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "kipivo"
+version = "0.0.1"
+
+[[package]]
 name = "kipivo-desktop"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "tauri",
  "tauri-build",
@@ -1650,7 +1654,7 @@ dependencies = [
 
 [[package]]
 name = "kipivo-runner"
-version = "0.1.0"
+version = "0.0.1"
 
 [[package]]
 name = "libappindicator"
