@@ -1,0 +1,23 @@
+.github/workflows/ci.yml
+  s_0e398b62ebac89::t_761c5e6b853e33 130-131
+apps/desktop/turbo.json
+  s_0e398b62ebac89::t_761c5e6b853e33 22
+docs/testing.md
+  s_0e398b62ebac89::t_761c5e6b853e33 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b1228418198d9df5cb611ecb0ebb45be538270a8",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
