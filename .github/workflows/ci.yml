@@ -127,6 +127,13 @@ jobs:
     runs-on: ubuntu-26.04
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+      TAURI_APT_PACKAGES: >-
+        libwebkit2gtk-4.1-dev
+        libayatana-appindicator3-dev
+        librsvg2-dev
+        libxdo-dev
+        libssl-dev
+        pkg-config
     steps:
       - uses: actions/checkout@v6
         with:
@@ -134,16 +141,43 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: desktop
-      - name: Install Tauri Linux prerequisites
+      - name: Resolve Tauri Linux packages
+        id: tauri-apt
+        shell: bash
         run: |
           sudo apt-get update
+          mkdir -p "$RUNNER_TEMP/tauri-apt"
+          read -r -a packages <<< "$TAURI_APT_PACKAGES"
+          manifest="$RUNNER_TEMP/tauri-apt.sha256"
+          sudo apt-get install --print-uris -y --no-install-recommends \
+            -o Acquire::ForceHash=SHA256 \
+            -o "Dir::Cache::Archives=$RUNNER_TEMP/tauri-apt" "${packages[@]}" |
+            awk '$2 ~ /\.deb$/ { sub(/^SHA256:/, "", $4); print $4 "  " $2 }' |
+            LC_ALL=C sort > "$manifest"
+          if [[ -s "$manifest" ]] && ! grep -qvE '^[[:xdigit:]]{64}  ' "$manifest"; then
+            key=$(sha256sum < "$manifest")
+            printf 'key=%s\n' "${key%% *}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Cache Tauri Linux packages
+        if: steps.tauri-apt.outputs.key != ''
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/tauri-apt/*.deb
+          key: tauri-apt-v1-ubuntu-26.04-${{ runner.arch }}-${{ steps.tauri-apt.outputs.key }}
+      - name: Install Tauri Linux prerequisites
+        shell: bash
+        run: |
+          # Verify restored archives against the checksums from APT's refreshed indexes.
+          (
+            cd "$RUNNER_TEMP/tauri-apt"
+            if compgen -G '*.deb' >/dev/null &&
+              ! sha256sum --check --status --strict --ignore-missing "$RUNNER_TEMP/tauri-apt.sha256"; then
+              rm -f -- ./*.deb
+            fi
+          )
+          read -r -a packages <<< "$TAURI_APT_PACKAGES"
           sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            libxdo-dev \
-            libssl-dev \
-            pkg-config
+            -o "Dir::Cache::Archives=$RUNNER_TEMP/tauri-apt" "${packages[@]}"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
