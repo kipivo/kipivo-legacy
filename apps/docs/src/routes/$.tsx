@@ -1,5 +1,6 @@
 import { setLocalePreference } from "@kipivo/i18n/preference";
 import { baseLocale, locales } from "@kipivo/i18n/runtime";
+import { site } from "@kipivo/shared/site";
 import { Wordmark } from "@kipivo/ui";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { LanguageSelect } from "@kipivo/ui/components/language-select";
@@ -12,7 +13,6 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import mdxComponents from "fumadocs-ui/mdx";
 import { use, type ComponentProps } from "react";
 import logo from "@assets/logo.svg?no-inline";
-import { siteOrigin } from "../../mount";
 import { guideMarkdownUrl, guidePath, guideUrl } from "../language";
 import { documents, getTranslatedGuide, source } from "../content";
 import { DocsLink } from "../link";
@@ -30,11 +30,11 @@ export const Route = createFileRoute("/$")({
     const { title, description } = page.data;
     const variants = locales.flatMap((locale) => {
       const translated = getTranslatedGuide(slugs, locale);
-      return translated ? [{ locale, href: new URL(translated.url, siteOrigin).href }] : [];
+      return translated ? [{ locale, href: new URL(translated.url, site.origin).href }] : [];
     });
     const canonical =
       variants.find((variant) => variant.locale === language)?.href ??
-      new URL(guideUrl(slugs, baseLocale), siteOrigin).href;
+      new URL(guideUrl(slugs, baseLocale), site.origin).href;
     const overview = slugs.length > 0 ? source.getPage([], language) : undefined;
     const breadcrumb = overview ? { title: overview.data.title, url: overview.url } : undefined;
 
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/$")({
                     "@type": "ListItem",
                     position: 1,
                     name: breadcrumb.title,
-                    item: new URL(breadcrumb.url, siteOrigin).href,
+                    item: new URL(breadcrumb.url, site.origin).href,
                   },
                   { "@type": "ListItem", position: 2, name: title, item: canonical },
                 ],

@@ -83,6 +83,7 @@
       "name": "docs",
       "dependencies": {
         "@kipivo/i18n": "workspace:*",
+        "@kipivo/shared": "workspace:*",
         "@kipivo/ui": "workspace:*",
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.169.5",
@@ -163,6 +164,7 @@
         "@kipivo/orpc": "workspace:*",
         "@kipivo/rbac": "workspace:*",
         "@kipivo/runtime": "workspace:*",
+        "@kipivo/shared": "workspace:*",
         "@kipivo/ui": "workspace:*",
         "@kipivo/workbench": "workspace:*",
         "@tanstack/react-router": "1.170.46",
@@ -405,6 +407,9 @@
         "@types/node": "22.20.5",
       },
     },
+    "packages/shared": {
+      "name": "@kipivo/shared",
+    },
     "packages/storage": {
       "name": "@kipivo/storage",
       "dependencies": {
@@ -471,6 +476,7 @@
         "citty": "catalog:",
       },
       "devDependencies": {
+        "@kipivo/shared": "workspace:*",
         "@kipivo/tsconfig": "workspace:*",
         "@types/bun": "1.4.4",
         "@types/node": "22.20.5",
@@ -940,6 +946,8 @@
     "@kipivo/rbac": ["@kipivo/rbac@workspace:packages/rbac"],
 
     "@kipivo/runtime": ["@kipivo/runtime@workspace:packages/runtime"],
+
+    "@kipivo/shared": ["@kipivo/shared@workspace:packages/shared"],
 
     "@kipivo/storage": ["@kipivo/storage@workspace:packages/storage"],
 

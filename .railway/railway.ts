@@ -22,6 +22,7 @@ export default defineRailway(() => {
       watchPatterns: [
         "/.railway/gateway/Caddyfile",
         "/.railway/gateway/Dockerfile",
+        "/packages/shared/src/site.ts",
         "/.dockerignore",
       ],
     },
@@ -105,6 +106,7 @@ export default defineRailway(() => {
         "/packages/orpc/turbo.json",
         "/packages/orpc/src/client/**",
         "/packages/rbac/**",
+        "/packages/shared/**",
         "/packages/ui/**",
         "/packages/workbench/**",
         "/packages/i18n/**",
@@ -133,6 +135,7 @@ export default defineRailway(() => {
         "/bunfig.toml",
         "/.dockerignore",
         "/packages/tsconfig/**",
+        "/packages/shared/**",
         "/packages/ui/**",
         "/packages/i18n/**",
         "/packages/icons/**",

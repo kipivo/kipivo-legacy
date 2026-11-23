@@ -1,5 +1,5 @@
+import { site } from "@kipivo/shared/site";
 import { createFileRoute } from "@tanstack/react-router";
-import { siteOrigin } from "../../../mount";
 import { getTranslatedGuide, source } from "../../content";
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/sitemap.xml")({
               .map((page) => page.url),
           );
         const entries = ["/", ...guides].map((path) => {
-          const loc = new URL(path, siteOrigin).href
+          const loc = new URL(path, site.origin).href
             .replaceAll("&", "&amp;")
             .replaceAll("'", "&apos;");
           return `  <url><loc>${loc}</loc></url>`;

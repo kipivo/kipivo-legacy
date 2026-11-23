@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { site } from "@kipivo/shared/site";
 import { verifyDocs } from "./docs";
 
 const base = new URL(process.argv[2] ?? "http://localhost:3000");
@@ -16,7 +17,7 @@ const home = await get("/");
 const html = await home.text();
 assert.match(html, /<h1\b[^>]*>From spark to done\.<\/h1>/);
 assert.match(html, /<title>Kipivo — From spark to done\.<\/title>/);
-assert.match(html, /<link rel="canonical" href="https:\/\/kipivo\.com\/"/);
+assert.ok(html.includes(`<link rel="canonical" href="${site.origin}/"`));
 const chineseHome = await get("/", { "Accept-Language": "zh-CN" });
 assert.match(await chineseHome.text(), /<title>Kipivo — 从灵感到完成。<\/title>/);
 
@@ -53,7 +54,7 @@ if (process.argv.includes("--production")) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Kipivo",
-    url: "https://kipivo.com/",
+    url: `${site.origin}/`,
   });
   assert.match(policy, /\bframe-ancestors 'none'/);
 
@@ -69,10 +70,10 @@ if (process.argv.includes("--production")) {
   await verifyDocs(base);
   const robots = await get("/robots.txt");
   assert.match(robots.headers.get("content-type") ?? "", /^text\/plain\b/);
-  assert.match(await robots.text(), /^Sitemap: https:\/\/kipivo\.com\/sitemap\.xml$/m);
-  const sitemap = await get("/sitemap.xml");
+  assert.ok((await robots.text()).split("\n").includes(`Sitemap: ${site.sitemapUrl}`));
+  const sitemap = await get(site.sitemapPath);
   assert.match(sitemap.headers.get("content-type") ?? "", /^(?:application|text)\/xml\b/);
-  assert.equal(await sitemap.text(), await (await get("/docs/sitemap.xml")).text());
+  assert.equal(await sitemap.text(), await (await get(`/docs${site.sitemapPath}`)).text());
   const llms = await get("/llms.txt");
   assert.match(llms.headers.get("content-type") ?? "", /^text\/plain\b/);
   const index = await llms.text();

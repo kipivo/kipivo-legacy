@@ -103,6 +103,7 @@ services:
       - ./smoke.mjs:/smoke/topology.mjs:ro
       - ../../scripts/smoke:/repo/scripts/smoke:ro
       - ../../scripts/internal/root.ts:/repo/scripts/internal/root.ts:ro
+      - ../../packages/shared:/repo/node_modules/@kipivo/shared:ro
       - ../../apps/docs/content/docs:/repo/apps/docs/content/docs:ro
 networks:
   default:

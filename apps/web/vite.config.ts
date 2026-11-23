@@ -2,10 +2,11 @@ import { copyFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { paraglide } from "@kipivo/i18n/vite";
+import { site } from "@kipivo/shared/site";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
-import { docsBase, docsPort, sitemapPath } from "docs/mount";
+import { docsBase, docsPort } from "docs/mount";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
@@ -27,12 +28,16 @@ export default defineConfig({
     tanstackStart({ server: { build: { inlineCss: true } } }),
     nitro({
       preset: "bun",
-      devProxy: { [sitemapPath]: `${docsDev}${docsBase}` },
+      devProxy: { [site.sitemapPath]: `${docsDev}${docsBase}` },
       publicAssets: [{ baseURL: docsBase, dir: docsAssets }],
+      prerender: { routes: ["/robots.txt"], failOnError: true },
       hooks: {
         // Publish the sitemap at the site root so it can cover both Web and Docs.
         "vite:compile:before": ({ options }) =>
-          copyFile(join(docsAssets, sitemapPath), join(options.output.publicDir, sitemapPath)),
+          copyFile(
+            join(docsAssets, site.sitemapPath),
+            join(options.output.publicDir, site.sitemapPath),
+          ),
       },
       routeRules: {
         // Every auth screen embeds the resolved locale, so never cache the HTML.

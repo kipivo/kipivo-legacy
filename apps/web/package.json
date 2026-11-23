@@ -21,6 +21,7 @@
     "@kipivo/orpc": "workspace:*",
     "@kipivo/rbac": "workspace:*",
     "@kipivo/runtime": "workspace:*",
+    "@kipivo/shared": "workspace:*",
     "@kipivo/ui": "workspace:*",
     "@kipivo/workbench": "workspace:*",
     "@tanstack/react-router": "1.170.46",

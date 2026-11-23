@@ -269,6 +269,14 @@ describe("CI selection", () => {
       expect(selected(planFor([path]))).toEqual(["check", "web-image", "docs-image"]);
     }
   });
+  test("public site configuration selects Web, Docs, and gateway images", () => {
+    expect(selected(planFor(["packages/shared/src/site.ts"]))).toEqual([
+      "check",
+      "web-image",
+      "gateway-image",
+      "docs-image",
+    ]);
+  });
   test.each([
     "scripts/kpdev.ts",
     "scripts/cmds/smoke.ts",

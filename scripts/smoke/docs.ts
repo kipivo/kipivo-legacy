@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
+import { site } from "@kipivo/shared/site";
 import { extname, join } from "node:path";
 import { ROOT } from "../internal/root";
 
 const docsBase = "/docs";
 const chineseLocale = "zh-CN";
-const siteOrigin = "https://kipivo.com";
 const chineseSuffix = `.${chineseLocale}`;
 
 export function readGuidePaths(directory = join(ROOT, "apps/docs/content/docs")) {
@@ -86,12 +86,12 @@ export async function verifyDocs(origin: URL | string) {
   for (const [path, { hrefs, canonicals, alternates }] of pages) {
     const englishPath = path.replace(new RegExp(`^${docsBase}/${chineseLocale}(?=/|$)`), docsBase);
     const chinesePath = `${docsBase}/${chineseLocale}${englishPath.slice(docsBase.length)}`;
-    assert.deepEqual(canonicals, [siteOrigin + path], `${path} canonical`);
+    assert.deepEqual(canonicals, [site.origin + path], `${path} canonical`);
     assert.deepEqual(
       alternates,
       new Map([
-        ["en", siteOrigin + englishPath],
-        [chineseLocale, siteOrigin + chinesePath],
+        ["en", site.origin + englishPath],
+        [chineseLocale, site.origin + chinesePath],
       ]),
       `${path} reciprocal hreflang`,
     );
@@ -140,22 +140,25 @@ export async function verifyDocs(origin: URL | string) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "概览", item: `${siteOrigin}/docs/zh-CN` },
+      { "@type": "ListItem", position: 1, name: "概览", item: `${site.origin}/docs/zh-CN` },
       {
         "@type": "ListItem",
         position: 2,
         name: "快速开始",
-        item: `${siteOrigin}/docs/zh-CN/quickstart`,
+        item: `${site.origin}/docs/zh-CN/quickstart`,
       },
     ],
   });
 
-  const sitemap = await request("/docs/sitemap.xml");
+  const sitemap = await request(`${docsBase}${site.sitemapPath}`);
   assert.match(sitemap.headers.get("content-type") ?? "", /^(?:application|text)\/xml\b/);
   const entries = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (match) => match[1],
   );
-  assert.deepEqual(entries.sort(), ["/", ...guides.keys()].map((path) => siteOrigin + path).sort());
+  assert.deepEqual(
+    entries.sort(),
+    ["/", ...guides.keys()].map((path) => site.origin + path).sort(),
+  );
 
   const searchIndex = await (await request("/docs/search.json")).json();
   assert.ok(searchIndex && typeof searchIndex === "object" && "type" in searchIndex);

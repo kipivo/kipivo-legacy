@@ -1,0 +1,9 @@
+{
+  "name": "@kipivo/shared",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./site": "./src/site.ts"
+  }
+}

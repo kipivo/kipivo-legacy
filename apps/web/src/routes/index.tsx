@@ -1,9 +1,9 @@
 import { m } from "@kipivo/i18n/messages";
+import { site } from "@kipivo/shared/site";
 import { Page, PageTitle } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { cn } from "@kipivo/ui/lib/utils";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { siteOrigin } from "docs/mount";
 import { useRef } from "react";
 import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
@@ -22,7 +22,7 @@ import { WorkspaceGuide } from "@/features/home/workspace-guide";
 import { useLocale } from "@/features/i18n/locale";
 import { AppFrame } from "@/layout/frame";
 
-const canonicalUrl = `${siteOrigin}/`;
+const canonicalUrl = `${site.origin}/`;
 
 export const Route = createFileRoute("/")({
   head: () => ({

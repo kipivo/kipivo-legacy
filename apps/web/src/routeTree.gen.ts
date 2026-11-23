@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as HealthzRouteRouteImport } from './routes/healthz/route'
+import { Route as RobotsDottxtRouteRouteImport } from './routes/robots[.]txt/route'
 import { Route as authAuthorizeRouteImport } from './routes/(auth)/authorize'
 import { Route as authEmailCodeRouteImport } from './routes/(auth)/email-code'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
@@ -50,6 +51,11 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const HealthzRouteRoute = HealthzRouteRouteImport.update({
   id: '/healthz',
   path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRouteRoute = RobotsDottxtRouteRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authAuthorizeRoute = authAuthorizeRouteImport.update({
@@ -156,6 +162,7 @@ const ApiLocalRunsIdRouteRoute = ApiLocalRunsIdRouteRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRouteRoute
+  '/robots.txt': typeof RobotsDottxtRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/authorize': typeof authAuthorizeRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRouteRoute
+  '/robots.txt': typeof RobotsDottxtRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/authorize': typeof authAuthorizeRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/(auth)': typeof authRouteRouteWithChildren
   '/_app': typeof AppRouteRouteWithChildren
   '/healthz': typeof HealthzRouteRoute
+  '/robots.txt': typeof RobotsDottxtRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/(auth)/authorize': typeof authAuthorizeRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/healthz'
+    | '/robots.txt'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/authorize'
@@ -257,6 +267,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/healthz'
+    | '/robots.txt'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/authorize'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/(auth)'
     | '/_app'
     | '/healthz'
+    | '/robots.txt'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/(auth)/authorize'
@@ -310,6 +322,7 @@ export interface RootRouteChildren {
   authRouteRoute: typeof authRouteRouteWithChildren
   AppRouteRoute: typeof AppRouteRouteWithChildren
   HealthzRouteRoute: typeof HealthzRouteRoute
+  RobotsDottxtRouteRoute: typeof RobotsDottxtRouteRoute
   ApiOpenapiDotjsonRouteRoute: typeof ApiOpenapiDotjsonRouteRoute
   RpcSplatRouteRoute: typeof RpcSplatRouteRoute
   ApiAuthSplatRouteRoute: typeof ApiAuthSplatRouteRoute
@@ -346,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/healthz'
       fullPath: '/healthz'
       preLoaderRoute: typeof HealthzRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/authorize': {
@@ -544,6 +564,7 @@ const rootRouteChildren: RootRouteChildren = {
   authRouteRoute: authRouteRouteWithChildren,
   AppRouteRoute: AppRouteRouteWithChildren,
   HealthzRouteRoute: HealthzRouteRoute,
+  RobotsDottxtRouteRoute: RobotsDottxtRouteRoute,
   ApiOpenapiDotjsonRouteRoute: ApiOpenapiDotjsonRouteRoute,
   RpcSplatRouteRoute: RpcSplatRouteRoute,
   ApiAuthSplatRouteRoute: ApiAuthSplatRouteRoute,
