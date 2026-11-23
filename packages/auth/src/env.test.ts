@@ -6,6 +6,15 @@ const env = {
   AUTH_SECRET: "testing-secret-at-least-32-characters",
 };
 
+it.each(["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"])(
+  "rejects a Turnstile configuration with only %s",
+  (key) => {
+    expect(() => resolveAuthSettings({ ...env, [key]: "test-key" }, true)).toThrow(
+      /Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together/,
+    );
+  },
+);
+
 it.each([
   ["HTTPS://xn--bcher-kva.example:8443/", "https://xn--bcher-kva.example:8443"],
   ["http://[::1]:8080/", "http://[::1]:8080"],

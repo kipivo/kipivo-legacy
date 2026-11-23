@@ -4,12 +4,14 @@ import * as schema from "@kipivo/db/schema";
 import type { EmailMessage } from "@kipivo/email/factory";
 import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
+import { captcha } from "better-auth/plugins/captcha";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
 
+const registrationAction = "sign_up";
 const mailPaths = new Set([
   "/sign-in/magic-link",
   "/magic-link/verify",
@@ -31,6 +33,7 @@ export function createAuth(
 ) {
   validateAuthSecret(options.secret);
   const trustedOrigins = options.trustedOrigins ?? [new URL(options.baseURL).origin];
+  const { turnstile } = options;
   // Auth responses must not wait for delivery to a particular mailbox.
   const deliver = (to: string, subject: string, text: string) => {
     options.enqueue({ to, subject, text });
@@ -54,6 +57,17 @@ export function createAuth(
     database: drizzleAdapter(options.database, { provider: "pg", schema, transaction: true }),
     plugins: [
       nativeLogin(trustedOrigins),
+      ...(turnstile
+        ? [
+            captcha({
+              provider: "cloudflare-turnstile",
+              secretKey: turnstile.secretKey,
+              endpoints: ["/sign-up/email"],
+              expectedAction: registrationAction,
+              allowedHostnames: trustedOrigins.map((origin) => new URL(origin).hostname),
+            }),
+          ]
+        : []),
       {
         id: "kipivo-auth-methods",
         endpoints: {
@@ -62,6 +76,16 @@ export function createAuth(
           ),
           socialMethods: createAuthEndpoint("/social-methods", { method: "GET" }, async (ctx) =>
             ctx.json({ providers: Object.keys(options.socialProviders ?? {}) }),
+          ),
+          registrationMethods: createAuthEndpoint(
+            "/registration-methods",
+            { method: "GET" },
+            async (ctx) =>
+              ctx.json({
+                turnstile: turnstile
+                  ? { siteKey: turnstile.siteKey, action: registrationAction }
+                  : null,
+              }),
           ),
         },
       },

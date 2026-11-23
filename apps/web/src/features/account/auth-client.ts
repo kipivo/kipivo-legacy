@@ -1,9 +1,15 @@
 import { installationRequired } from "@kipivo/auth/errors";
 
+const errorCodes: Partial<Record<number, string>> = {
+  400: "MISSING_RESPONSE",
+  403: "VERIFICATION_FAILED",
+  409: installationRequired,
+};
+
 class AuthRequestError extends Error {
   constructor(
     readonly status: number,
-    readonly code?: typeof installationRequired,
+    readonly code?: string,
   ) {
     super(`Authentication request failed (${status}).`);
   }
@@ -19,24 +25,27 @@ export function authErrorCode(error: unknown) {
 
 export async function authRequest(
   path: `/${string}`,
-  { body, signal }: { body?: object; signal?: AbortSignal } = {},
+  {
+    body,
+    signal,
+    captchaToken,
+  }: { body?: object; signal?: AbortSignal; captchaToken?: string } = {},
 ) {
+  const headers = new Headers();
+  if (body) headers.set("Content-Type", "application/json");
+  if (captchaToken) headers.set("X-Captcha-Response", captchaToken);
   const response = await fetch(`/api/auth${path}`, {
     method: body ? "POST" : "GET",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
     signal,
   });
   if (response.ok) return response;
-  if (response.status === 409) {
+  const code = errorCodes[response.status];
+  if (code) {
     const details: unknown = await response.json().catch(() => undefined);
-    if (
-      details &&
-      typeof details === "object" &&
-      "code" in details &&
-      details.code === installationRequired
-    ) {
-      throw new AuthRequestError(response.status, installationRequired);
+    if (details && typeof details === "object" && "code" in details && details.code === code) {
+      throw new AuthRequestError(response.status, code);
     }
   }
   throw new AuthRequestError(response.status);

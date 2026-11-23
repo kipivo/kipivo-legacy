@@ -10,8 +10,11 @@ test.each([
   [409, "<html>Server error</html>", undefined],
   [409, "null", undefined],
   [403, JSON.stringify({ code: installationRequired }), undefined],
+  [400, JSON.stringify({ code: "MISSING_RESPONSE" }), "MISSING_RESPONSE"],
+  [403, JSON.stringify({ code: "VERIFICATION_FAILED" }), "VERIFICATION_FAILED"],
+  [409, JSON.stringify({ code: "VERIFICATION_FAILED" }), undefined],
 ])(
-  "auth errors retain status %s and recognize only the setup conflict (%s)",
+  "auth errors retain status %s and recognize the expected codes (%s)",
   async (status, body, code) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, { status })));
 

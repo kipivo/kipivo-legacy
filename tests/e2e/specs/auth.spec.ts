@@ -1605,3 +1605,107 @@ test("sign-up focuses a blank name and clears its error when corrected", async (
   await expect(name).not.toHaveAttribute("aria-invalid");
   await expect(page.getByText("Enter your name.")).toHaveCount(0);
 });
+
+test("email registration requires server-verified Turnstile and refreshes a rejected widget", async ({
+  page,
+  request,
+}) => {
+  const webOrigin = "http://127.0.0.1:4394";
+  const upstream = "http://127.0.0.1:4393";
+  const server = launchBuiltApi(
+    4393,
+    {
+      DATABASE_URL: database.url,
+      AUTH_URL: webOrigin,
+      AUTH_SECRET: authSecret,
+      API_TRUST_PROXY: "true",
+      TURNSTILE_SITE_KEY: "site-key-for-e2e",
+      TURNSTILE_SECRET_KEY: "secret-key-for-e2e",
+    },
+    authPreload,
+  );
+  let frontend: ReturnType<typeof launch> | undefined;
+  try {
+    await server.waitFor(async () => (await fetch(`${upstream}/readyz`)).ok);
+    frontend = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
+      PORT: "4394",
+      HOST: "127.0.0.1",
+      API_ORIGIN: upstream,
+    });
+    await frontend.waitFor(() => healthy(webOrigin));
+
+    const methods = await request.get(`${webOrigin}/api/auth/registration-methods`);
+    expect(await methods.json()).toEqual({
+      turnstile: { siteKey: "site-key-for-e2e", action: "sign_up" },
+    });
+    const data = {
+      name: "Turnstile E2E",
+      email: `turnstile-${randomUUID()}@example.com`,
+      password: "kipivo-test-password-123",
+    };
+    const rejectedTokens = [
+      ["", 400],
+      ["wrong-action", 403],
+      ["wrong-host", 403],
+      ["service-error", 500],
+    ] as const;
+    for (const [index, [token, status]] of rejectedTokens.entries()) {
+      const response = await request.post(`${upstream}/api/auth/sign-up/email`, {
+        data,
+        headers: {
+          Origin: webOrigin,
+          "X-Forwarded-For": `198.51.100.${index + 10}`,
+          ...(token ? { "X-Captcha-Response": token } : {}),
+        },
+      });
+      expect(response.status()).toBe(status);
+    }
+
+    const turnstileScript = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    await page.route(turnstileScript, (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: `
+          let attempt = 0;
+          window.turnstile = {
+            render(container, options) {
+              const widget = document.createElement("button");
+              widget.id = "test-turnstile";
+              widget.type = "button";
+              widget.textContent = "Complete security check";
+              widget.onclick = () => options.callback(attempt++ === 0 ? "rejected-token" : "valid-token");
+              container.append(widget);
+              return widget.id;
+            },
+            remove(id) { document.getElementById(id)?.remove(); },
+          };
+        `,
+      }),
+    );
+    await page.route(turnstileScript, (route) => route.abort(), { times: 1 });
+    await page.goto(`${webOrigin}/sign-up`);
+    await page.getByLabel("Name", { exact: true }).fill(data.name);
+    await page.getByLabel("Email", { exact: true }).fill(data.email);
+    await page.getByLabel("Password", { exact: true }).fill(data.password);
+    const submit = page.getByRole("button", { name: "Create account", exact: true });
+    const widget = page.getByRole("button", { name: "Complete security check" });
+    await expect(submit).toBeDisabled();
+    await expect(page.getByRole("alert")).toHaveText("Could not load the security check.");
+    await page.getByRole("button", { name: "Retry security check" }).click();
+    await widget.click();
+    await submit.click();
+    await expect(page.getByRole("alert")).toContainText("Security verification failed.");
+    await expect(submit).toBeDisabled();
+    await widget.click();
+    await submit.click();
+    await expect
+      .poll(
+        async () =>
+          (await (await page.request.get(`${webOrigin}/api/auth/get-session`)).json())?.user.email,
+      )
+      .toBe(data.email);
+  } finally {
+    await frontend?.stop();
+    await server.stop();
+  }
+});

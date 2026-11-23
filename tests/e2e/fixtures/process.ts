@@ -96,6 +96,8 @@ export function launchBuiltApi(port: number, env: NodeJS.ProcessEnv = {}, preloa
       GOOGLE_CLIENT_SECRET: "",
       GITHUB_CLIENT_ID: "",
       GITHUB_CLIENT_SECRET: "",
+      TURNSTILE_SITE_KEY: "",
+      TURNSTILE_SECRET_KEY: "",
       REDIS_URL: "",
       S3_ENDPOINT: "",
       S3_BUCKET: "",

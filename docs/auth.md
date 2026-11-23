@@ -86,6 +86,12 @@ Kipivo forms and integrations can call Better Auth under `/api/auth/*` on the sa
 
 Use browser `fetch` with JSON content headers and the default same-origin credentials. The session endpoint returns the current user and session, or `null` for a signed-out browser. Server-side API handlers use the request identity from `@kipivo/auth/session`. Explicit session reads can refresh cookies. Actor lookups for protected operations skip refresh.
 
+### Cloudflare Turnstile
+
+To protect email registration, create a Managed widget in [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/). Add the hostname from `AUTH_URL` and any additional interactive hostnames from `AUTH_TRUSTED_ORIGINS` to the widget. Set both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the API service and redeploy it. On Railway, the infrastructure configuration preserves both variables. Keep the secret key in the API's secret store. Leaving both variables unset disables the check.
+
+`GET /api/auth/registration-methods` returns the public widget configuration as `{ "turnstile": { "siteKey": "...", "action": "sign_up" } }`, or `{ "turnstile": null }` when disabled. The Web registration form sends a fresh token in the `X-Captcha-Response` header of `POST /api/auth/sign-up/email`. The API checks the token with Cloudflare and validates its action and hostname before creating an account. Google and GitHub continue to use their OAuth flows.
+
 ## Google and GitHub sign-in
 
 Create a [Google Web OAuth client](https://better-auth.com/docs/authentication/google) or [GitHub OAuth App](https://better-auth.com/docs/authentication/github) for each deployment. Use the Web origin from `AUTH_URL` when registering the callback URL. On Railway, set the matching variables on the API service and redeploy it.

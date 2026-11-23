@@ -8,6 +8,7 @@ const requestHeaders = [
   "cookie",
   "origin",
   "referer",
+  "x-captcha-response",
   "x-forwarded-for",
   "x-real-ip",
   "x-request-id",

@@ -73,6 +73,8 @@ export default defineRailway(() => {
       GOOGLE_CLIENT_SECRET: preserve(),
       GITHUB_CLIENT_ID: preserve(),
       GITHUB_CLIENT_SECRET: preserve(),
+      TURNSTILE_SITE_KEY: preserve(),
+      TURNSTILE_SECRET_KEY: preserve(),
       REDIS_URL: cache.env.REDIS_URL,
       S3_ENDPOINT: preserve(),
       S3_BUCKET: preserve(),

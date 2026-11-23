@@ -14,9 +14,13 @@ import { m } from "@kipivo/i18n/messages";
 import { authErrorCode, authErrorStatus, authRequest } from "./auth-client";
 import { useAccountSession } from "./session";
 import { SetupRequired } from "./setup-required";
+import { RegistrationVerification } from "./turnstile";
 
 function authErrorKey(error: unknown, creating: boolean) {
-  if (creating && authErrorCode(error) === installationRequired) return "setup";
+  const code = authErrorCode(error);
+  if (creating && code === installationRequired) return "setup";
+  if (creating && (code === "MISSING_RESPONSE" || code === "VERIFICATION_FAILED"))
+    return "verification";
   switch (authErrorStatus(error)) {
     case 401:
       return "invalid";
@@ -42,6 +46,7 @@ const errorMessages = {
   checkDetails: m.credentialCheckDetails,
   unavailable: m.credentialUnavailable,
   session: m.credentialSession,
+  verification: m.registrationVerificationFailed,
 } as const;
 
 type CredentialError = keyof typeof errorMessages;
@@ -118,10 +123,19 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
   const { session, refresh } = useAccountSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<CredentialError | "setup">();
+  // An absent token means verification is pending. Null means it is disabled.
+  const [captchaToken, setCaptchaToken] = useState<string | null>();
+  const [verificationAttempt, setVerificationAttempt] = useState(0);
+  const awaitingVerification = creating && captchaToken === undefined;
+
+  function resetVerification() {
+    setCaptchaToken(undefined);
+    setVerificationAttempt((value) => value + 1);
+  }
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || awaitingVerification) return;
     const form = new FormData(event.currentTarget);
     const name = String(form.get("name") ?? "").trim();
     const credentials = {
@@ -132,7 +146,10 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
     setError(undefined);
     try {
       if (creating) {
-        await authRequest("/sign-up/email", { body: { ...credentials, name } });
+        await authRequest("/sign-up/email", {
+          body: { ...credentials, name },
+          captchaToken: captchaToken ?? undefined,
+        });
       } else {
         await authRequest("/sign-in/email", { body: credentials });
       }
@@ -143,6 +160,7 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
     } catch (cause) {
       setError(authErrorKey(cause, creating));
     } finally {
+      if (creating && captchaToken) resetVerification();
       setBusy(false);
     }
   }
@@ -164,6 +182,13 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
       aria-busy={busy}
     >
       <CredentialFields creating={creating} passwordAction={passwordAction} />
+      {creating && (
+        <RegistrationVerification
+          key={verificationAttempt}
+          onToken={setCaptchaToken}
+          onRetry={resetVerification}
+        />
+      )}
       <FieldError>
         {error === "setup" ? SetupRequired() : error ? errorMessages[error]() : null}
       </FieldError>
@@ -171,7 +196,12 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
         type="submit"
         className="mt-1 h-11 w-full aria-disabled:opacity-50"
         focusableWhenDisabled={busy}
-        disabled={busy || session.status === "loading" || session.status === "signed-in"}
+        disabled={
+          busy ||
+          awaitingVerification ||
+          session.status === "loading" ||
+          session.status === "signed-in"
+        }
       >
         {label}
       </Button>

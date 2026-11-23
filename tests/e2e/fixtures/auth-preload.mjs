@@ -26,6 +26,18 @@ const fetchOriginal = globalThis.fetch;
 globalThis.fetch = Object.assign(async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   switch (url) {
+    case "https://challenges.cloudflare.com/turnstile/v0/siteverify": {
+      const { secret, response } = JSON.parse(init.body);
+      if (secret !== process.env.TURNSTILE_SECRET_KEY || !response) {
+        return Response.json({ success: false });
+      }
+      if (response === "service-error") return new Response(null, { status: 503 });
+      return Response.json({
+        success: ["valid-token", "wrong-action", "wrong-host"].includes(response),
+        action: response === "wrong-action" ? "sign_in" : "sign_up",
+        hostname: response === "wrong-host" ? "wrong.example" : "127.0.0.1",
+      });
+    }
     case "https://api.resend.com/emails":
       writeFileSync(process.env.E2E_MAIL_FILE, init.body, { mode: 0o600 });
       return Response.json({ id: "local-delivery" });

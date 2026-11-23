@@ -13,6 +13,8 @@ export const authEnv = {
     GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
     GITHUB_CLIENT_ID: z.string().trim().optional(),
     GITHUB_CLIENT_SECRET: z.string().trim().optional(),
+    TURNSTILE_SITE_KEY: z.string().trim().optional(),
+    TURNSTILE_SECRET_KEY: z.string().trim().optional(),
   },
 } as const satisfies Preset;
 
@@ -34,9 +36,23 @@ function readOAuthCredentials(env: AuthEnv, provider: "GOOGLE" | "GITHUB") {
 }
 
 export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
-  const { AUTH_URL, AUTH_SECRET, AUTH_TRUSTED_ORIGINS, AUTH_COOKIE_DOMAIN } = env;
+  const {
+    AUTH_URL,
+    AUTH_SECRET,
+    AUTH_TRUSTED_ORIGINS,
+    AUTH_COOKIE_DOMAIN,
+    TURNSTILE_SITE_KEY,
+    TURNSTILE_SECRET_KEY,
+  } = env;
   const google = readOAuthCredentials(env, "GOOGLE");
   const github = readOAuthCredentials(env, "GITHUB");
+  if (Boolean(TURNSTILE_SITE_KEY) !== Boolean(TURNSTILE_SECRET_KEY)) {
+    throw new EnvError("Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together.");
+  }
+  const turnstile =
+    TURNSTILE_SITE_KEY && TURNSTILE_SECRET_KEY
+      ? { siteKey: TURNSTILE_SITE_KEY, secretKey: TURNSTILE_SECRET_KEY }
+      : undefined;
 
   if (
     !hasDatabase &&
@@ -45,7 +61,8 @@ export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
     !AUTH_TRUSTED_ORIGINS &&
     !AUTH_COOKIE_DOMAIN &&
     !google &&
-    !github
+    !github &&
+    !turnstile
   )
     return null;
   if (!hasDatabase || !AUTH_URL || !AUTH_SECRET) {
@@ -98,6 +115,7 @@ export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
     secret: AUTH_SECRET,
     trustedOrigins,
     ...(cookieDomain ? { cookieDomain } : {}),
+    ...(turnstile ? { turnstile } : {}),
     socialProviders: { ...(google && { google }), ...(github && { github }) },
   };
 }
