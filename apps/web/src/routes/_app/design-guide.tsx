@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { guideLink, sectionHeader, workspacePanel } from "@/layout/workspace-styles";
+import { guideLink, sectionHeader, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
 import { Assembly } from "@/features/brand/assembly";
 
 export const Route = createFileRoute("/_app/design-guide")({

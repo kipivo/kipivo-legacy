@@ -1,0 +1,51 @@
+@source ".";
+
+@theme {
+  --color-plate: #151516;
+  --color-on-plate: #fffaf4;
+  --color-plate-border: #38383b;
+  --radius-control: 0.5rem;
+  --radius-panel: 1rem;
+  --spacing-panel: clamp(1rem, 2.1vw, 1.5rem);
+  --container-workspace: 91rem;
+  --text-workspace-title: clamp(1.75rem, 2.5vw, 2.25rem);
+  --text-workspace-title--line-height: 1.07;
+  --text-workspace-title--font-weight: 650;
+  --text-workspace-title--letter-spacing: -0.057em;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.625rem;
+  --text-section-title--font-weight: 620;
+  --text-section-title--letter-spacing: -0.035em;
+}
+
+@theme inline {
+  --color-workspace-selected: var(--sidebar-accent);
+  --color-workspace-lane: color-mix(in oklab, var(--muted) 55%, var(--background));
+  --color-workspace-success: var(--workspace-success);
+}
+
+/* Dialogs and menus opened in the workspace are portaled to the document body. */
+:root:has(.workspace-shell) {
+  --primary: #343a36;
+  --primary-foreground: #faf9f5;
+  --primary-hover: #282e2a;
+  --workspace-success: #236649;
+  --sidebar-accent: color-mix(in oklab, var(--primary) 9%, var(--card));
+}
+:root.dark:has(.workspace-shell) {
+  --primary: #d6d1c7;
+  --primary-foreground: #242722;
+  --primary-hover: #e5e0d6;
+  --workspace-success: #89d1ad;
+}
+
+@custom-variant workspace-stacked {
+  @container workspace (max-width: 44rem) {
+    @slot;
+  }
+}
+@custom-variant workspace-compact {
+  @container workspace (max-width: 34rem) {
+    @slot;
+  }
+}

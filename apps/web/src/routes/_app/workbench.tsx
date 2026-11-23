@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "@kipivo/ui/components/button";
 import { useAccountSession } from "@/features/account/session";
-import { pageHeader } from "@/layout/workspace-styles";
-import { Board } from "@/features/workbench/board";
+import { pageHeader } from "@kipivo/ui/lib/workspace-styles";
+import { Board } from "@kipivo/workbench";
 
 export const Route = createFileRoute("/_app/workbench")({
   head: () => ({ meta: [{ title: "Workbench | Kipivo" }] }),

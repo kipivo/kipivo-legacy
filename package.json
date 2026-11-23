@@ -23,6 +23,8 @@
   "scripts": {
     "dev": "turbo run dev --filter=!storybook",
     "dev:api": "bun run --cwd apps/api serve",
+    "dev:desktop": "bun run --cwd apps/desktop start",
+    "desktop:bundle": "bun run --cwd apps/desktop bundle",
     "dev:docs": "bun run --cwd apps/docs dev",
     "dev:mobile": "bun run --cwd apps/mobile start",
     "dev:storybook": "bun run --cwd apps/storybook dev",

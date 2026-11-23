@@ -1,0 +1,27 @@
+{
+  "name": "@kipivo/workbench",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/board.tsx",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kipivo/icons": "workspace:*",
+    "@kipivo/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@kipivo/tsconfig": "workspace:*",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

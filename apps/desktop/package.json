@@ -1,0 +1,29 @@
+{
+  "name": "desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tauri dev",
+    "serve": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "build": "vite build",
+    "bundle": "tauri build -- --locked",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kipivo/ui": "workspace:*",
+    "@kipivo/workbench": "workspace:*",
+    "@tanstack/react-router": "1.170.46",
+    "@tanstack/react-start": "1.169.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@kipivo/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@tauri-apps/cli": "2.12.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "vite": "catalog:"
+  }
+}

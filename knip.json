@@ -16,6 +16,9 @@
     "apps/api": {
       "entry": ["src/server.ts", "src/plugins/*.ts"]
     },
+    "apps/desktop": {
+      "entry": ["src/router.tsx", "src/routes/**/*.{ts,tsx}"]
+    },
     "apps/docs": {
       "entry": ["src/routes/**/*.{ts,tsx}", "scripts/search.test.ts"]
     },

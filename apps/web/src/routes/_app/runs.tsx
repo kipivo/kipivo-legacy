@@ -1,7 +1,7 @@
 import { TerminalIcon } from "@kipivo/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { guideLink, pageHeader, workspacePanel } from "@/layout/workspace-styles";
+import { guideLink, pageHeader, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
 import { RunCommand } from "@/features/runs/command";
 import { RunDetails } from "@/features/runs/details";
 import { RunHistory } from "@/features/runs/history";

@@ -27,6 +27,8 @@ bun run kpdev runner --help
 
 Use `bun run kpdev run --list` to list available scripts. Run a script by its `package.json` name, as in `bun run kpdev run format:check`.
 
+Run `bun run kpdev dev desktop` to open the offline task board in a Tauri window. See the [desktop guide](apps/desktop/AGENTS.md) for native prerequisites and packaging.
+
 The [full end-to-end suite](docs/testing.md#end-to-end-tests) requires Docker. Prefix commands with `mise exec --` to use the pinned toolchain. Use `kpdev turbo` to pass arguments to the repository's Turbo executable, for example `bun run kpdev turbo run build --filter=web`. When Turbo is on your `PATH`, you can also run `turbo run build --filter=web` directly.
 
 Pass the smoke target and its arguments directly, as in `bun run kpdev smoke web kipivo-web:ci`. Run `bun run kpdev smoke --help` for usage and options.

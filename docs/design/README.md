@@ -11,7 +11,7 @@ Below the logs, a diagram traces the path of a run. Selecting a run sends a dot 
 ## Brand and theme
 
 - Use the K mark from the repository. Preserve the proportions of the coral strokes and the amber dot in the upper right. When the mark appears beside the Kipivo name, use `Wordmark` so the text provides the accessible name.
-- Use at most one prominent brand illustration per page. The homepage places it in the introduction and the workbench uses it in the focus card. The focus card echoes the assembly illustration with matte surfaces, a dark background, and an amber dot. Give logs, tables, and editing forms a solid background. [Focus card artwork](../../apps/web/src/features/workbench/assembly.webp)
+- Use at most one prominent brand illustration per page. The homepage places it in the introduction and the workbench uses it in the focus card. The focus card echoes the assembly illustration with matte surfaces, a dark background, and an amber dot. Give logs, tables, and editing forms a solid background. [Focus card artwork](../../packages/workbench/src/assembly.webp)
 - Calculate progress as completed tasks divided by total tasks. On desktop, show the percentage in 40 px type alongside the completed count. On mobile, put the count and progress bar on one line. An empty board prompts the user to create a task. Show progress once the first task exists. Give decorative images empty alt text.
 
 ### Color by role

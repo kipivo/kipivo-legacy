@@ -1,7 +1,7 @@
 import { PlusIcon } from "@kipivo/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { useRef, useState } from "react";
-import { pageHeader, sectionHeader } from "@/layout/workspace-styles";
+import { pageHeader, sectionHeader } from "@kipivo/ui/lib/workspace-styles";
 import { QuickAdd } from "./quick-add";
 import { Recovery } from "./recovery";
 import { TaskEditor, type Draft } from "./task-editor";
