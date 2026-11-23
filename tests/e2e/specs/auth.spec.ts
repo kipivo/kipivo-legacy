@@ -1525,14 +1525,15 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   page,
   context,
 }) => {
+  const sidebar = page.locator("#nd-sidebar");
   await context.addCookies([{ name: "locale", value: "en", url: origin }]);
   await page.goto(`${origin}/docs/zh-CN/quickstart?from=preview`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("快速开始");
-  await expect(page.getByRole("link", { name: "快速开始", exact: true })).toHaveAttribute(
+  await expect(sidebar.getByRole("link", { name: "快速开始", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  const overview = page.getByRole("link", { name: "概览", exact: true });
+  const overview = sidebar.getByRole("link", { name: "概览", exact: true });
   await expect(overview).toHaveAttribute("href", "/docs/zh-CN");
   await expect(overview).not.toHaveAttribute("aria-current", "page");
   await overview.click();
@@ -1544,7 +1545,7 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("en");
 
   await page.goto(`${origin}/docs/quickstart`);
-  await expect(page.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute(
+  await expect(sidebar.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute(
     "href",
     "/docs",
   );
