@@ -1,0 +1,25 @@
+.railway/gateway/Caddyfile
+  s_8fb31bd7f745ca::t_72c1103c067a99 19-22
+  s_8fb31bd7f745ca::t_2ce08a8265d951 12-18,25-26
+  s_8fb31bd7f745ca::t_9bdaa54ca4e6da 23-24
+.railway/gateway/smoke/upstreams.mjs
+  s_8fb31bd7f745ca::t_2ce08a8265d951 17,22-30
+.railway/gateway/smoke/test.mjs
+  s_8fb31bd7f745ca::t_2ce08a8265d951 55-57,88,93-115,121-125,140-141,175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "3a0bad5d8c61ce00cb8994d6b545ac32b1c807bf",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
