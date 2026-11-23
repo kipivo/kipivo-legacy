@@ -2,7 +2,7 @@ import { isNotNull } from "drizzle-orm";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres, { type Sql } from "postgres";
 import { createSettingsRepository } from "./config";
-import { user, session, account, verification, configUser } from "./schema";
+import { user, session, account, oauthWebhookDelivery, verification, configUser } from "./schema";
 import { createAccountRepository } from "./access";
 import { createSetupRepository } from "./setup";
 
@@ -36,6 +36,7 @@ export function createDatabase(connectionString: string) {
           .where(isNotNull(user.role))
           .unionAll(db.select({ id: session.id }).from(session))
           .unionAll(db.select({ id: account.id }).from(account))
+          .unionAll(db.select({ id: oauthWebhookDelivery.deliveryId }).from(oauthWebhookDelivery))
           .unionAll(db.select({ id: verification.id }).from(verification))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
           .limit(0),

@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +11,7 @@ import { healthy, launch, launchBuiltApi, repoRoot } from "../fixtures/process";
 const origin = "http://127.0.0.1:4383";
 const apiOrigin = "http://127.0.0.1:4382";
 const authSecret = "kipivo-auth-e2e-disposable-database-secret";
+const githubWebhookSecret = "kipivo-github-e2e-webhook-signing-secret";
 const authPreload = join(repoRoot, "tests/e2e/fixtures/auth-preload.mjs");
 let api: ReturnType<typeof launch> | undefined;
 let web: ReturnType<typeof launch> | undefined;
@@ -34,6 +35,8 @@ test.beforeAll(async ({ playwright }) => {
       GOOGLE_CLIENT_SECRET: "test-google-secret",
       GITHUB_CLIENT_ID: "test-github",
       GITHUB_CLIENT_SECRET: "test-github-secret",
+      GITHUB_AUTH_MODE: "github-app",
+      GITHUB_WEBHOOK_SECRET: githubWebhookSecret,
       E2E_MAIL_FILE: join(inbox, "last.json"),
     },
     authPreload,
@@ -1137,6 +1140,84 @@ for (const [provider, name, authorizeURL, authPage] of [
     });
   });
 }
+test("GitHub revocation keeps the account and clears after reauthorization", async ({
+  page,
+  request,
+}) => {
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.77" });
+  let code = "revoked-github-code";
+  await page.route("https://github.com/login/oauth/authorize?**", async (route) => {
+    const { searchParams } = new URL(route.request().url());
+    expect(searchParams.get("scope")).toBeFalsy();
+    const callback = new URL(searchParams.get("redirect_uri")!);
+    callback.searchParams.set("state", searchParams.get("state")!);
+    callback.searchParams.set("code", code);
+    await route.fulfill({ status: 302, headers: { location: callback.href } });
+  });
+
+  const webhook = `${origin}/api/auth/webhooks/github`;
+  const status = `${origin}/api/auth/github-authorization`;
+  const payload = '{\n  "action": "revoked", "sender": { "id": 12345, "login": "测试" }\n}';
+  const signature = `sha256=${createHmac("sha256", githubWebhookSecret).update(payload).digest("hex")}`;
+  const headers = {
+    "Content-Type": "application/json",
+    "X-GitHub-Event": "github_app_authorization",
+    "X-GitHub-Delivery": randomUUID(),
+    "X-Hub-Signature-256": signature,
+  };
+  expect((await request.get(status)).status()).toBe(401);
+  expect((await request.post(webhook, { headers, data: payload.trimEnd() + " " })).status()).toBe(
+    401,
+  );
+  expect(
+    (
+      await request.post(webhook, {
+        headers: { ...headers, "X-GitHub-Event": "ping" },
+        data: payload,
+      })
+    ).status(),
+  ).toBe(204);
+
+  const signIn = async () => {
+    await page.goto(`${origin}/sign-in?next=/settings`);
+    await page.getByRole("button", { name: "Continue with GitHub" }).click();
+    await expect(page).toHaveURL(`${origin}/settings`);
+  };
+  await signIn();
+  const original = await (await page.request.get(`${origin}/api/v1/accounts/me`)).json();
+  expect(await (await page.request.get(status)).json()).toEqual({ needsReauthorization: false });
+
+  const firstDelivery = await request.post(webhook, { headers, data: payload });
+  expect(firstDelivery.status(), await firstDelivery.text()).toBe(503);
+  expect(await (await page.request.get(status)).json()).toEqual({ needsReauthorization: false });
+  const retry = await request.post(webhook, { headers, data: payload });
+  expect(retry.status(), await retry.text()).toBe(204);
+  await page.reload();
+  await expect(page.getByText("GitHub authorization was revoked")).toBeVisible();
+  expect(await (await page.request.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({
+    id: original.id,
+  });
+
+  const signedOut = await page.request.post(`${origin}/api/auth/sign-out`, {
+    headers: { Origin: origin },
+    data: {},
+  });
+  expect(signedOut.ok()).toBe(true);
+  code = "reauthorized-github-code";
+  await signIn();
+  expect(await (await page.request.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({
+    id: original.id,
+  });
+  for (const delivery of [headers["X-GitHub-Delivery"], randomUUID()]) {
+    const response = await request.post(webhook, {
+      headers: { ...headers, "X-GitHub-Delivery": delivery },
+      data: payload,
+    });
+    expect(response.status(), await response.text()).toBe(204);
+  }
+  expect(await (await page.request.get(status)).json()).toEqual({ needsReauthorization: false });
+});
+
 test.describe("password authentication language", () => {
   test.use({ locale: "zh-CN" });
 

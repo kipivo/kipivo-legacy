@@ -82,6 +82,8 @@
   "socialAccountNotLinked": "An account already uses this email. Sign in with your original method.",
   "socialEmailNotFound": "Your provider did not return an email address. Check your provider settings.",
   "socialSignInFailed": "Could not complete sign-in. Try again or use your email.",
+  "githubReauthorizationTitle": "GitHub authorization was revoked",
+  "githubReauthorizationDescription": "Sign in again with the same GitHub account to restore authorization.",
   "setupRequired": "Complete administrator setup to continue. <link>Open setup</link>",
   "setupDocumentTitle": "Administrator setup | Kipivo",
   "setupHeading": "Administrator setup",

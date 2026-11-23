@@ -13,6 +13,8 @@ export const authEnv = {
     GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
     GITHUB_CLIENT_ID: z.string().trim().optional(),
     GITHUB_CLIENT_SECRET: z.string().trim().optional(),
+    GITHUB_AUTH_MODE: z.enum(["oauth-app", "github-app"]).optional(),
+    GITHUB_WEBHOOK_SECRET: z.string().trim().min(32).optional(),
     TURNSTILE_SITE_KEY: z.string().trim().optional(),
     TURNSTILE_SECRET_KEY: z.string().trim().optional(),
   },
@@ -41,11 +43,18 @@ export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
     AUTH_SECRET,
     AUTH_TRUSTED_ORIGINS,
     AUTH_COOKIE_DOMAIN,
+    GITHUB_AUTH_MODE,
+    GITHUB_WEBHOOK_SECRET,
     TURNSTILE_SITE_KEY,
     TURNSTILE_SECRET_KEY,
   } = env;
   const google = readOAuthCredentials(env, "GOOGLE");
   const github = readOAuthCredentials(env, "GITHUB");
+  const githubApp = GITHUB_AUTH_MODE === "github-app";
+  if (githubApp && !github)
+    throw new EnvError("Set GitHub client credentials when GITHUB_AUTH_MODE=github-app.");
+  if (GITHUB_WEBHOOK_SECRET && !githubApp)
+    throw new EnvError("Set GITHUB_AUTH_MODE=github-app to enable the GitHub webhook.");
   if (Boolean(TURNSTILE_SITE_KEY) !== Boolean(TURNSTILE_SECRET_KEY)) {
     throw new EnvError("Set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together.");
   }
@@ -116,7 +125,11 @@ export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
     trustedOrigins,
     ...(cookieDomain ? { cookieDomain } : {}),
     ...(turnstile ? { turnstile } : {}),
-    socialProviders: { ...(google && { google }), ...(github && { github }) },
+    ...(GITHUB_WEBHOOK_SECRET ? { githubWebhookSecret: GITHUB_WEBHOOK_SECRET } : {}),
+    socialProviders: {
+      ...(google && { google }),
+      ...(github && { github: githubApp ? { ...github, disableDefaultScope: true } : github }),
+    },
   };
 }
 

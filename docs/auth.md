@@ -105,6 +105,12 @@ Each configured provider appears on `/sign-in` and `/sign-up`. GitHub requests `
 
 After administrator setup, the first successful social sign-in creates a member account. An existing account can be linked automatically only when both the Kipivo email and the returned provider email are verified and match. If an email is already in use and cannot be linked, sign in with the original method. Keep client secrets in the API's secret store.
 
+### GitHub App authorization revocation
+
+Register a [GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app) with the same callback URL and read-only **Email addresses** account permission. Set `GITHUB_AUTH_MODE=github-app` and use the app's client credentials for `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Existing users authorize the new app on their next GitHub sign-in. Kipivo matches them by GitHub user ID.
+
+To enable revocation events, set `GITHUB_WEBHOOK_SECRET` on the API and configure the same signing secret, HTTPS verification and webhook URL `<AUTH_URL>/api/auth/webhooks/github` in the GitHub App. Use JSON deliveries. GitHub sends `github_app_authorization` by default. After confirming revocation, Kipivo clears the binding's GitHub tokens and shows a notice in personal settings. Signing in again with the same GitHub account clears the notice. Existing Kipivo sessions remain active.
+
 ## Email sign-in and password recovery
 
 `/sign-in` and `/sign-up` are separate password flows. To offer `/magic-link`, `/email-code` and `/forgot-password`, open **Settings → Email delivery** as an administrator, enter a verified Resend sender address and sending API key, enable delivery and save. Changes apply across API instances without a restart. New installations default to password-only. When upgrading, re-enter any previously deployed mail environment variables here; the API no longer reads them. The credential is write-only and encrypted in PostgreSQL with a key derived from `AUTH_SECRET`. Keep that secret stable and backed up separately from the database. If it changes, replace the Resend key in Settings. Disabling preserves the key unless you explicitly remove it. `/api/auth/email-methods` reports availability, not credentials or provider health. Keep `AUTH_URL` set to the public Web origin used in emails.

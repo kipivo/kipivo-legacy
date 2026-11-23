@@ -82,6 +82,8 @@
   "socialAccountNotLinked": "此邮箱已关联其他登录方式，请使用原方式登录。",
   "socialEmailNotFound": "登录服务未提供邮箱地址，请检查该服务的设置。",
   "socialSignInFailed": "登录失败。请重试或使用邮箱登录。",
+  "githubReauthorizationTitle": "GitHub 授权已撤销",
+  "githubReauthorizationDescription": "请使用同一个 GitHub 账号重新登录以恢复授权。",
   "setupRequired": "请先完成管理员设置。<link>前往设置</link>",
   "homeDocumentTitle": "Kipivo — 从灵感到完成。",
   "homeWorkspace": "开发者工作区",

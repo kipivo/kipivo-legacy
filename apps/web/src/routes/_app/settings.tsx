@@ -1,6 +1,7 @@
 import { OperationPage } from "@kipivo/ui/blocks/operation-page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
+import { GitHubAuthorizationNotice } from "@/features/settings/github-authorization";
 import {
   EmailSettingsForm,
   DirectorySettingsForm,
@@ -25,6 +26,7 @@ function SettingsRoute() {
     >
       {session.status === "signed-in" ? (
         <div key={session.account.id} className="divide-y divide-border">
+          <GitHubAuthorizationNotice />
           <PersonalSettingsForm account={session.account} />
           {session.account.permissions.includes("settings.manage") && (
             <>

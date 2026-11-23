@@ -10,6 +10,7 @@ import { emailOTP } from "better-auth/plugins/email-otp";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
+import { githubAuthorization } from "./oauth/github/plugin";
 
 const registrationAction = "sign_up";
 const mailPaths = new Set([
@@ -34,6 +35,7 @@ export function createAuth(
   validateAuthSecret(options.secret);
   const trustedOrigins = options.trustedOrigins ?? [new URL(options.baseURL).origin];
   const { turnstile } = options;
+  const github = options.socialProviders?.github;
   // Auth responses must not wait for delivery to a particular mailbox.
   const deliver = (to: string, subject: string, text: string) => {
     options.enqueue({ to, subject, text });
@@ -57,6 +59,12 @@ export function createAuth(
     database: drizzleAdapter(options.database, { provider: "pg", schema, transaction: true }),
     plugins: [
       nativeLogin(trustedOrigins),
+      githubAuthorization(
+        options.database,
+        github && options.githubWebhookSecret
+          ? { ...github, secret: options.githubWebhookSecret }
+          : undefined,
+      ),
       ...(turnstile
         ? [
             captcha({

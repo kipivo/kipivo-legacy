@@ -141,6 +141,21 @@ export const account = pgTable(
   ],
 );
 
+export const oauthWebhookDelivery = pgTable(
+  "oauth_webhook_delivery",
+  {
+    providerId: text("provider_id").notNull(),
+    deliveryId: text("delivery_id").notNull(),
+    revokedAccountId: text("revoked_account_id").references(() => account.id, {
+      onDelete: "set null",
+    }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.providerId, table.deliveryId] }),
+    index("oauth_webhook_delivery_account_idx").on(table.revokedAccountId),
+  ],
+);
+
 export const verification = pgTable(
   "auth_verification",
   {

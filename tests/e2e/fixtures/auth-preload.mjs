@@ -23,6 +23,7 @@ function googleIdToken() {
 }
 
 const fetchOriginal = globalThis.fetch;
+let unavailableGitHubCheck = true;
 globalThis.fetch = Object.assign(async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   switch (url) {
@@ -45,8 +46,22 @@ globalThis.fetch = Object.assign(async (input, init) => {
       return Response.json({ access_token: "google-test-token", id_token: googleIdToken() });
     case "https://www.googleapis.com/oauth2/v3/certs":
       return Response.json({ keys: [{ ...publicKey.export({ format: "jwk" }), kid: keyId }] });
-    case "https://github.com/login/oauth/access_token":
-      return Response.json({ access_token: "github-test-token", scope: "read:user,user:email" });
+    case "https://github.com/login/oauth/access_token": {
+      const { code } = Object.fromEntries(new URLSearchParams(init.body));
+      return Response.json({
+        access_token: code === "revoked-github-code" ? "github-revoked-token" : "github-test-token",
+        scope: "",
+      });
+    }
+    case "https://api.github.com/applications/test-github/token": {
+      const { access_token: token } = JSON.parse(init.body);
+      if (token === "github-test-token") return Response.json({ id: 1 });
+      if (unavailableGitHubCheck) {
+        unavailableGitHubCheck = false;
+        return new Response(null, { status: 503 });
+      }
+      return new Response(null, { status: 404 });
+    }
     case "https://api.github.com/user":
       return Response.json({ id: 12345, login: "github-e2e", name: "GitHub Test Account" });
     case "https://api.github.com/user/emails":

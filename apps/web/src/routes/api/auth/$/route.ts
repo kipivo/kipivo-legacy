@@ -1,8 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { proxyApi } from "@/api-proxy.server";
 
+const githubWebhookHeaders = ["x-hub-signature-256", "x-github-event", "x-github-delivery"];
+
 const proxyAuth = ({ request }: { request: Request }) =>
-  proxyApi(request, "Authentication unavailable.");
+  proxyApi(request, {
+    unavailableMessage: "Authentication unavailable.",
+    additionalRequestHeaders:
+      request.method === "POST" && new URL(request.url).pathname === "/api/auth/webhooks/github"
+        ? githubWebhookHeaders
+        : undefined,
+  });
 
 export const Route = createFileRoute("/api/auth/$")({
   server: {

@@ -24,7 +24,13 @@ const responseHeaders = [
   "x-request-id",
 ];
 
-export async function proxyApi(request: Request, unavailableMessage = "API unavailable.") {
+export async function proxyApi(
+  request: Request,
+  {
+    unavailableMessage = "API unavailable.",
+    additionalRequestHeaders,
+  }: { unavailableMessage?: string; additionalRequestHeaders?: readonly string[] } = {},
+) {
   const unavailable = () =>
     Response.json(
       { error: unavailableMessage },
@@ -39,7 +45,10 @@ export async function proxyApi(request: Request, unavailableMessage = "API unava
   destination.pathname = source.pathname;
   destination.search = source.search;
   const headers = new Headers();
-  for (const name of requestHeaders) {
+  const allowedHeaders = additionalRequestHeaders
+    ? [...requestHeaders, ...additionalRequestHeaders]
+    : requestHeaders;
+  for (const name of allowedHeaders) {
     const value = request.headers.get(name);
     if (value !== null) headers.set(name, value);
   }

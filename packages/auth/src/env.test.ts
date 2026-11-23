@@ -6,6 +6,21 @@ const env = {
   AUTH_SECRET: "testing-secret-at-least-32-characters",
 };
 
+it("uses the normal GitHub OAuth scopes unless GitHub App mode is enabled", () => {
+  const credentials = { ...env, GITHUB_CLIENT_ID: "test-github", GITHUB_CLIENT_SECRET: "secret" };
+  expect(resolveAuthSettings(credentials, true)?.socialProviders.github).toEqual({
+    clientId: "test-github",
+    clientSecret: "secret",
+  });
+  expect(
+    resolveAuthSettings({ ...credentials, GITHUB_AUTH_MODE: "github-app" }, true)?.socialProviders
+      .github,
+  ).toMatchObject({ disableDefaultScope: true });
+  expect(() =>
+    resolveAuthSettings({ ...credentials, GITHUB_WEBHOOK_SECRET: env.AUTH_SECRET }, true),
+  ).toThrow(/Set GITHUB_AUTH_MODE=github-app/);
+});
+
 it.each(["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"])(
   "rejects a Turnstile configuration with only %s",
   (key) => {
