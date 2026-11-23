@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { createTestDatabase } from "../../fixtures/database";
-import { healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
+import { availablePorts, healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
 
 test("only one anonymous installer can create the first administrator", async ({
   page,
@@ -11,7 +11,8 @@ test("only one anonymous installer can create the first administrator", async ({
 }) => {
   const database = await createTestDatabase();
   const db = postgres(database.url);
-  const origin = "http://127.0.0.1:4386";
+  const [apiPort, webPort, replicaPort, upgradedPort] = await availablePorts(4);
+  const origin = `http://127.0.0.1:${webPort}`;
   const headers = { Origin: origin };
   const processes: ReturnType<typeof launch>[] = [];
   async function start(port: number) {
@@ -31,11 +32,11 @@ test("only one anonymous installer can create the first administrator", async ({
   const install = (port: number) =>
     request.post(`http://127.0.0.1:${port}/api/v1/setup`, { data, headers });
   try {
-    const [api] = await Promise.all([start(4385), start(4387)]);
+    const [api] = await Promise.all([start(apiPort), start(replicaPort)]);
     const web = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
-      PORT: "4386",
+      PORT: String(webPort),
       HOST: "127.0.0.1",
-      API_ORIGIN: "http://127.0.0.1:4385",
+      API_ORIGIN: `http://127.0.0.1:${apiPort}`,
     });
     processes.push(web);
     await web.waitFor(() => healthy(origin));
@@ -120,7 +121,7 @@ test("only one anonymous installer can create the first administrator", async ({
     // Race the browser's actual RPC against a REST submission on a different API replica.
     let status: number | undefined;
     await page.route("**/rpc/setup/create", async (route) => {
-      const [rpc, rest] = await Promise.all([route.fetch(), install(4387)]);
+      const [rpc, rest] = await Promise.all([route.fetch(), install(replicaPort)]);
       status = rest.status();
       await route.fulfill({ response: rpc });
     });
@@ -138,21 +139,21 @@ test("only one anonymous installer can create the first administrator", async ({
     ).toBe(200);
     await db`delete from auth_user`;
     await api.stop();
-    await start(4385);
+    await start(apiPort);
     const closed = await request.get(origin + "/setup", { maxRedirects: 0 });
     expect(closed.status()).toBe(307);
     expect(new URL(closed.headers().location!, origin).pathname).toBe("/");
     await page.goto(origin + "/setup");
     await expect(page).toHaveURL(origin + "/");
-    expect((await install(4385)).status()).toBe(409);
+    expect((await install(apiPort)).status()).toBe(409);
     // A pre-existing member must not open the installer or get promoted on upgrade.
     await db`insert into auth_user(id,name,email) values ('member','Member','member@example.com')`;
     await db`update config_app set value='{"status":"pending"}' where key='admin_setup'`;
-    const upgraded = await start(4388);
-    expect((await install(4388)).status()).toBe(409);
+    const upgraded = await start(upgradedPort);
+    expect((await install(upgradedPort)).status()).toBe(409);
     expect(await db`select role from auth_user`).toMatchObject([{ role: "member" }]);
     await db`delete from config_app where key='admin_setup'`;
-    expect((await request.get("http://127.0.0.1:4388/readyz")).status()).toBe(503);
+    expect((await request.get(`http://127.0.0.1:${upgradedPort}/readyz`)).status()).toBe(503);
     await upgraded.stop();
   } finally {
     await Promise.all(processes.map((p) => p.stop()));

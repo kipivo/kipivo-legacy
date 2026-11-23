@@ -11,6 +11,7 @@ export async function createTestDatabase() {
   isolated.pathname = `/${name}`;
   try {
     await sql`CREATE DATABASE ${sql(name)}`;
+    await sql`ALTER DATABASE ${sql(name)} SET synchronous_commit = off`;
   } catch (error) {
     await sql.end();
     throw error;
@@ -19,7 +20,7 @@ export async function createTestDatabase() {
     url: isolated.href,
     async drop() {
       try {
-        await sql`DROP DATABASE ${sql(name)}`;
+        await sql`DROP DATABASE ${sql(name)} WITH (FORCE)`;
       } finally {
         await sql.end();
       }

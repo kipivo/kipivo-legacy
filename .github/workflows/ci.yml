@@ -183,10 +183,11 @@ jobs:
         ports:
           - 5432:5432
         options: >-
+          --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid
           --health-cmd "pg_isready -U kipivo -d kipivo_auth_test"
-          --health-interval 5s
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 10
+          --health-retries 15
     env:
       TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}

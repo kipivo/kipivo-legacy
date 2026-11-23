@@ -1,32 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
-import { createServer } from "node:net";
 import { join } from "node:path";
 import { createApiClient } from "@kipivo/orpc/client";
 import { createCache } from "@kipivo/cache/factory";
 import { createObjectStorage } from "@kipivo/storage/factory";
 import type { APIRequestContext } from "@playwright/test";
-import { healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
+import { availablePort, healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
 import { expect, test } from "../../fixtures/resources";
-
-async function availablePort() {
-  const server = createServer();
-  const port = await new Promise<number>((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      if (!address || typeof address === "string") {
-        reject(new Error("Could not reserve an API test port"));
-        return;
-      }
-      resolve(address.port);
-    });
-  });
-  await new Promise<void>((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
-  });
-  return port;
-}
 
 type StorageSettings = Parameters<typeof createObjectStorage>[0];
 

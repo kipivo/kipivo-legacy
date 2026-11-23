@@ -110,7 +110,7 @@ This command uses the Docker CLI to start temporary `redis:8-alpine` and `rustfs
 
 ## Database and authentication tests
 
-Install Chromium with `bun run kpdev test e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ports 4383 and 4382 with API startup migrations enabled. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. Both auth specs create and drop their own databases on the same server (the test role needs `CREATEDB`). The setup race test also uses ports 4385–4387. CI starts a PostgreSQL service for this job. See the [database setup](auth.md).
+Install Chromium with `bun run kpdev test e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. Both auth specs create and drop their own databases on the same server (the test role needs `CREATEDB`). CI starts a tmpfs-backed PostgreSQL service for this job. See the [database setup](auth.md).
 
 ## Smoke tests for changed targets
 

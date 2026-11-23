@@ -2,11 +2,11 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { authSecret, nativeProof, origin, registerAuthStack } from "../../fixtures/auth-stack";
+import { authSecret, nativeProof, registerAuthStack } from "../../fixtures/auth-stack";
 import { createTestDatabase } from "../../fixtures/database";
-import { healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
+import { availablePorts, healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
 
-registerAuthStack();
+const stack = registerAuthStack();
 
 test.describe("password authentication language", () => {
   test.use({ locale: "zh-CN" });
@@ -14,7 +14,7 @@ test.describe("password authentication language", () => {
   for (const width of [390, 1280]) {
     test(`home language switch shares the sign-in preference at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(origin);
+      await page.goto(stack.origin);
       const description = page.locator('meta[name="description"]');
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
       await expect(description).toHaveAttribute(
@@ -46,7 +46,7 @@ test.describe("password authentication language", () => {
       [0, 1].map(() => browser.newContext({ locale: "zh-CN", javaScriptEnabled: false })),
     );
     try {
-      await explicit.addCookies([{ name: "locale", value: "en", url: origin }]);
+      await explicit.addCookies([{ name: "locale", value: "en", url: stack.origin }]);
       await Promise.all(
         (
           [
@@ -55,7 +55,7 @@ test.describe("password authentication language", () => {
           ] as const
         ).map(async ([context, lang, heading, label, title]) => {
           const page = await context.newPage();
-          const response = await page.goto(`${origin}/sign-in`);
+          const response = await page.goto(`${stack.origin}/sign-in`);
           expect(response?.headers()["cache-control"]).toContain("no-store");
           await expect(page.locator("html")).toHaveAttribute("lang", lang);
           await expect(page).toHaveTitle(title);
@@ -73,7 +73,7 @@ test.describe("password authentication language", () => {
     context,
   }) => {
     await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.216" });
-    const url = `${origin}/sign-in?next=/workbench`;
+    const url = `${stack.origin}/sign-in?next=/workbench`;
     const email = `locale-${randomUUID()}@example.com`;
     await page.goto(url);
     await page.getByLabel("邮箱", { exact: true }).fill(email);
@@ -97,7 +97,9 @@ test.describe("password authentication language", () => {
     await page.getByRole("option", { name: "简体中文", exact: true }).click();
     await expect(page).toHaveTitle("登录 | Kipivo");
     await expect(page.getByRole("combobox", { name: "语言" })).toContainText("简体中文");
-    expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("zh-CN");
+    expect((await context.cookies(stack.origin)).find((c) => c.name === "locale")?.value).toBe(
+      "zh-CN",
+    );
     await page.getByRole("link", { name: "创建账号" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
     await expect(page).toHaveTitle("创建账号 | Kipivo");
@@ -113,7 +115,7 @@ test.describe("password authentication language", () => {
   }) => {
     const email = "registration@example.com";
     const password = randomUUID();
-    await page.goto(`${origin}/sign-up?next=/workbench`);
+    await page.goto(`${stack.origin}/sign-up?next=/workbench`);
     await page.getByLabel("姓名", { exact: true }).fill("   ");
     await page.getByLabel("邮箱", { exact: true }).fill(email);
     await page.getByLabel("密码", { exact: true }).fill(password);
@@ -187,7 +189,7 @@ test.describe("password authentication language", () => {
     await page.route("**/api/auth/request-password-reset", (route) =>
       route.fulfill({ status: 429 }),
     );
-    await page.goto(`${origin}/reset-password`);
+    await page.goto(`${stack.origin}/reset-password`);
     await expect(page).toHaveTitle("重设密码 | Kipivo");
     await expect(page.getByRole("alert")).toHaveText("请打开邮件中的密码重设链接，或申请新链接。");
     await page.getByRole("link", { name: "申请新的重设链接" }).click();
@@ -208,7 +210,7 @@ test.describe("password authentication language", () => {
   });
 
   test("switches language in place without a server round-trip", async ({ page, context }) => {
-    await page.goto(`${origin}/sign-in`);
+    await page.goto(`${stack.origin}/sign-in`);
     const input = page.getByLabel("邮箱", { exact: true });
     await input.fill("reader@example.com");
     const language = page.getByRole("combobox", { name: "语言" });
@@ -220,9 +222,9 @@ test.describe("password authentication language", () => {
     await expect(page).toHaveTitle("Sign in | Kipivo");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue("reader@example.com");
-    await expect(page).toHaveURL(`${origin}/sign-in`);
+    await expect(page).toHaveURL(`${stack.origin}/sign-in`);
     await expect(page.getByRole("combobox", { name: "Language" })).toContainText("English");
-    const cookies = await context.cookies(origin);
+    const cookies = await context.cookies(stack.origin);
     expect(cookies.find((value) => value.name === "locale")?.value).toBe("en");
   });
 
@@ -231,14 +233,16 @@ test.describe("password authentication language", () => {
     context,
   }) => {
     await context.addCookies([
-      { name: "locale", value: "en", url: origin },
-      { name: "locale-auto", value: "1", url: origin },
+      { name: "locale", value: "en", url: stack.origin },
+      { name: "locale-auto", value: "1", url: stack.origin },
     ]);
-    await page.goto(`${origin}/sign-in`);
+    await page.goto(`${stack.origin}/sign-in`);
     await expect(page).toHaveTitle("Sign in | Kipivo");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("combobox", { name: "Language" })).toContainText("English");
-    expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("en");
+    expect((await context.cookies(stack.origin)).find((c) => c.name === "locale")?.value).toBe(
+      "en",
+    );
   });
 
   test("keeps the device authorization request on language changes", async ({ page }) => {
@@ -248,7 +252,7 @@ test.describe("password authentication language", () => {
       code_challenge: nativeProof().challenge,
       code_challenge_method: "S256",
     };
-    await page.goto(`${origin}/authorize?${new URLSearchParams(flow)}`);
+    await page.goto(`${stack.origin}/authorize?${new URLSearchParams(flow)}`);
     await expect(page.getByText("登录以继续授权你的设备。")).toBeVisible();
     const url = page.url();
     await page.getByRole("combobox", { name: "语言" }).click();
@@ -299,10 +303,10 @@ test("loads native authorization code only when a device requests authorization"
   const requested = new Set<string>();
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin === origin && nativeScripts.has(url.pathname)) requested.add(url.pathname);
+    if (url.origin === stack.origin && nativeScripts.has(url.pathname)) requested.add(url.pathname);
   });
 
-  await page.goto(origin);
+  await page.goto(stack.origin);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
   await page.waitForLoadState("networkidle");
   expect(requested.size).toBe(0);
@@ -317,7 +321,7 @@ test("loads native authorization code only when a device requests authorization"
     code_challenge: nativeProof().challenge,
     code_challenge_method: "S256",
   });
-  await page.goto(`${origin}/authorize?${query}`);
+  await page.goto(`${stack.origin}/authorize?${query}`);
   await expect(page.getByText("Sign in to continue authorizing your device.")).toBeVisible();
   await expect.poll(() => requested.size).toBeGreaterThan(0);
 });
@@ -330,7 +334,7 @@ for (const locale of ["en", "zh-CN"] as const) {
     const page = await context.newPage();
     const { records, settle } = observeCatalogTraffic(page);
     try {
-      await page.goto(`${origin}/sign-in`);
+      await page.goto(`${stack.origin}/sign-in`);
       await expect(
         page.getByRole("heading", { name: locale === "en" ? "Sign in to Kipivo" : "登录 Kipivo" }),
       ).toBeVisible();
@@ -360,7 +364,7 @@ for (const locale of ["en", "zh-CN"] as const) {
         [],
       );
       const registrationOffset = records.length;
-      const registrationResponse = await page.goto(`${origin}/sign-up`);
+      const registrationResponse = await page.goto(`${stack.origin}/sign-up`);
       const registrationHeading = locale === "en" ? "创建你的账号" : "Create your account";
       await expect(page.getByRole("heading", { name: registrationHeading })).toBeVisible();
       // Registration follows the saved locale, so the HTML must not be cached.
@@ -388,8 +392,10 @@ test("production setup ships only field messages without hydration refetch", asy
   browser,
 }) => {
   const isolated = await createTestDatabase();
-  const setupOrigin = "http://127.0.0.1:4392";
-  const server = launchBuiltApi(4391, {
+  const [apiPort, setupPort] = await availablePorts(2);
+  const apiOrigin = `http://127.0.0.1:${apiPort}`;
+  const setupOrigin = `http://127.0.0.1:${setupPort}`;
+  const server = launchBuiltApi(apiPort, {
     DATABASE_URL: isolated.url,
     DB_MIGRATE_ON_START: "true",
     AUTH_URL: setupOrigin,
@@ -399,13 +405,12 @@ test("production setup ships only field messages without hydration refetch", asy
   const context = await browser.newContext({ locale: "zh-CN" });
   try {
     await server.waitFor(
-      async () =>
-        (await fetch("http://127.0.0.1:4391/readyz", { signal: AbortSignal.timeout(2000) })).ok,
+      async () => (await fetch(`${apiOrigin}/readyz`, { signal: AbortSignal.timeout(2000) })).ok,
     );
     frontend = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
-      PORT: "4392",
+      PORT: String(setupPort),
       HOST: "127.0.0.1",
-      API_ORIGIN: "http://127.0.0.1:4391",
+      API_ORIGIN: apiOrigin,
     });
     await frontend.waitFor(() => healthy(setupOrigin));
     const page = await context.newPage();
@@ -439,8 +444,8 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   context,
 }) => {
   const sidebar = page.locator("#nd-sidebar");
-  await context.addCookies([{ name: "locale", value: "en", url: origin }]);
-  await page.goto(`${origin}/docs/zh-CN/quickstart?from=preview`);
+  await context.addCookies([{ name: "locale", value: "en", url: stack.origin }]);
+  await page.goto(`${stack.origin}/docs/zh-CN/quickstart?from=preview`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("快速开始");
   await expect(sidebar.getByRole("link", { name: "快速开始", exact: true })).toHaveAttribute(
     "aria-current",
@@ -450,14 +455,14 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   await expect(overview).toHaveAttribute("href", "/docs/zh-CN");
   await expect(overview).not.toHaveAttribute("aria-current", "page");
   await overview.click();
-  await expect(page).toHaveURL(`${origin}/docs/zh-CN`);
+  await expect(page).toHaveURL(`${stack.origin}/docs/zh-CN`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("概览");
   await expect(overview).toHaveAttribute("aria-current", "page");
   await page.getByRole("link", { name: "Kipivo", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
-  expect((await context.cookies(origin)).find((c) => c.name === "locale")?.value).toBe("en");
+  expect((await context.cookies(stack.origin)).find((c) => c.name === "locale")?.value).toBe("en");
 
-  await page.goto(`${origin}/docs/quickstart`);
+  await page.goto(`${stack.origin}/docs/quickstart`);
   await expect(sidebar.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute(
     "href",
     "/docs",
@@ -467,7 +472,7 @@ test("shared Docs links preserve the Web preference and choosing a language upda
   await expect(page).toHaveTitle("快速开始 | Kipivo Docs");
   await page.getByRole("link", { name: "Kipivo", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
-  const cookies = await context.cookies(origin);
+  const cookies = await context.cookies(stack.origin);
   expect(cookies.find((c) => c.name === "locale")?.value).toBe("zh-CN");
 });
 
@@ -484,7 +489,7 @@ test("sign-in keeps keyboard focus while a rejected request is pending and after
     await pending;
     await route.fulfill({ status: 401, json: { message: "Invalid credentials" } });
   });
-  await page.goto(`${origin}/sign-in`);
+  await page.goto(`${stack.origin}/sign-in`);
   await page.getByLabel("Email", { exact: true }).fill("keyboard@example.test");
   await page.getByLabel("Password", { exact: true }).fill("keyboard-password");
   const submit = page.locator('form button[type="submit"]');
@@ -506,7 +511,7 @@ test("sign-in keeps keyboard focus while a rejected request is pending and after
 test("sign-up focuses the first invalid field and localizes validation errors", async ({
   page,
 }) => {
-  await page.goto(`${origin}/sign-up`);
+  await page.goto(`${stack.origin}/sign-up`);
   const name = page.getByLabel("Name", { exact: true });
   const email = page.locator('input[name="email"]');
   const password = page.locator('input[name="password"]');

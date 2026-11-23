@@ -8,10 +8,9 @@ import {
   authSecret,
   githubWebhookSecret,
   nativeProof,
-  origin,
   registerAuthStack,
 } from "../../fixtures/auth-stack";
-import { healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
+import { availablePorts, healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
 
 const stack = registerAuthStack();
 
@@ -19,14 +18,15 @@ test("trusted Web subdomains share sessions from password and OAuth sign-in", as
   page,
   request,
 }) => {
-  const primary = "http://kipivo.localhost:4389";
-  const alternate = "http://www.kipivo.localhost:4389";
-  const upstream = "http://127.0.0.1:4390";
+  const [webPort, upstreamPort] = await availablePorts(2);
+  const primary = `http://kipivo.localhost:${webPort}`;
+  const alternate = `http://www.kipivo.localhost:${webPort}`;
+  const upstream = `http://127.0.0.1:${upstreamPort}`;
   const name = "Subdomain Account";
   const email = `subdomain-${randomUUID()}@example.com`;
   const password = randomUUID();
   const api = launchBuiltApi(
-    4390,
+    upstreamPort,
     {
       DATABASE_URL: stack.database.url,
       AUTH_URL: primary,
@@ -39,13 +39,13 @@ test("trusted Web subdomains share sessions from password and OAuth sign-in", as
     authPreload,
   );
   const web = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
-    PORT: "4389",
+    PORT: String(webPort),
     HOST: "127.0.0.1",
     API_ORIGIN: upstream,
   });
   try {
     await api.waitFor(async () => (await fetch(`${upstream}/readyz`)).ok);
-    await web.waitFor(() => healthy("http://127.0.0.1:4389"));
+    await web.waitFor(() => healthy(`http://127.0.0.1:${webPort}`));
     expect(
       (
         await request.post(`${upstream}/api/auth/sign-up/email`, {
@@ -58,7 +58,7 @@ test("trusted Web subdomains share sessions from password and OAuth sign-in", as
       (
         await request.post(`${upstream}/api/auth/sign-in/email`, {
           data: { email, password },
-          headers: { Origin: "http://unlisted.kipivo.localhost:4389" },
+          headers: { Origin: `http://unlisted.kipivo.localhost:${webPort}` },
         })
       ).status(),
     ).toBe(403);
@@ -138,12 +138,12 @@ test("administration can retry an unavailable account without exposing its links
 }) => {
   await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
   await page.route("**/rpc/auth/session/get", (route) => route.abort(), { times: 1 });
-  await page.goto(`${origin}/admin`);
+  await page.goto(`${stack.origin}/admin`);
   await expect(page.getByRole("alert")).toHaveText("Unable to load your account.");
   await expect(page.getByRole("link", { name: "Manage accounts" })).toHaveCount(0);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("link", { name: "Manage accounts" })).toBeVisible();
-  await expect(page).toHaveURL(`${origin}/admin`);
+  await expect(page).toHaveURL(`${stack.origin}/admin`);
   const nav = page.getByRole("navigation", { name: "Workspace" });
   await expect(nav.getByRole("link", { name: "Administration" })).toHaveAttribute(
     "aria-current",
@@ -170,7 +170,7 @@ test("the browser resolves guest and signed-in sessions without a separate accou
   });
   const [sessionResponse] = await Promise.all([
     page.waitForResponse("**/rpc/auth/session/get"),
-    page.goto(`${origin}/sign-in`),
+    page.goto(`${stack.origin}/sign-in`),
   ]);
   expect(sessionResponse.status()).toBe(200);
   expect(await sessionResponse.json()).toEqual({ json: null });
@@ -199,7 +199,7 @@ test("the browser resolves guest and signed-in sessions without a separate accou
     },
     { times: 1 },
   );
-  await page.goto(`${origin}/admin`);
+  await page.goto(`${stack.origin}/admin`);
   await expect(page.getByRole("alert")).toHaveText("Unable to load your account.");
   expect(accountRequests).toEqual([]);
 });
@@ -209,8 +209,8 @@ test("account management recovers from sign-in and permission changes in the bro
   request: backupAdmin,
   playwright,
 }) => {
-  const headers = { Origin: origin };
-  const adminUrl = `${origin}/admin/accounts`;
+  const headers = { Origin: stack.origin };
+  const adminUrl = `${stack.origin}/admin/accounts`;
   const email = `browser-${randomUUID()}@example.com`;
   const name = "Browser Administrator";
   const targetName = "Browser Member";
@@ -218,7 +218,7 @@ test("account management recovers from sign-in and permission changes in the bro
   const target = await playwright.request.newContext();
 
   async function register(request: APIRequestContext, name: string) {
-    const response = await request.post(`${origin}/api/auth/sign-up/email`, {
+    const response = await request.post(`${stack.origin}/api/auth/sign-up/email`, {
       headers: { ...headers, "X-Forwarded-For": "198.51.100.20" },
       data: { name, email: `seed-${randomUUID()}@example.com`, password },
     });
@@ -229,7 +229,7 @@ test("account management recovers from sign-in and permission changes in the bro
 
   try {
     await page.setViewportSize({ width: 390, height: 844 });
-    const landingUrl = `${origin}/admin`;
+    const landingUrl = `${stack.origin}/admin`;
     await page.goto(landingUrl);
     await expect(page).toHaveURL(
       (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/admin",
@@ -255,7 +255,7 @@ test("account management recovers from sign-in and permission changes in the bro
     await expect(page.getByRole("menu").getByText("Member", { exact: true })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Administration" })).toHaveCount(0);
 
-    const me = await page.request.get(`${origin}/api/v1/accounts/me`);
+    const me = await page.request.get(`${stack.origin}/api/v1/accounts/me`);
     expect(me.status()).toBe(200);
     const { id } = (await me.json()) as { id: string };
     await stack.assignAdminRole(id);
@@ -281,7 +281,7 @@ test("account management recovers from sign-in and permission changes in the bro
     await expect(page.getByLabel("Accounts per page")).toHaveValue("25");
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(`${origin}/`);
+    await expect(page).toHaveURL(`${stack.origin}/`);
     await page.getByRole("link", { name: "Sign in" }).click();
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
@@ -291,7 +291,7 @@ test("account management recovers from sign-in and permission changes in the bro
         const response = await route.fetch({
           headers: {
             ...route.request().headers(),
-            origin: "http://localhost:4383",
+            origin: stack.origin.replace("127.0.0.1", "localhost"),
             "x-forwarded-for": "198.51.100.74",
           },
         });
@@ -309,7 +309,7 @@ test("account management recovers from sign-in and permission changes in the bro
     await expect(page.getByRole("alert")).toHaveText("The email or password is incorrect.");
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page).toHaveURL(`${origin}/`);
+    await expect(page).toHaveURL(`${stack.origin}/`);
     await page.getByRole("button", { name: "Account menu" }).click();
     const userMenu = page.getByRole("menu");
     for (const label of ["Workbench", "Settings", "Administration", "Sign out"]) {
@@ -366,7 +366,9 @@ test("account management recovers from sign-in and permission changes in the bro
 
     await edit.click();
     expect(
-      (await page.request.post(`${origin}/api/auth/sign-out`, { headers, data: {} })).status(),
+      (
+        await page.request.post(`${stack.origin}/api/auth/sign-out`, { headers, data: {} })
+      ).status(),
     ).toBe(200);
     await dialog.getByRole("button", { name: "Make member" }).click();
     await expect(page).toHaveURL(/\/sign-in\?next=/);
@@ -378,7 +380,7 @@ test("account management recovers from sign-in and permission changes in the bro
 
     await edit.click();
     await expect(dialog.getByText("Permissions removed")).toBeVisible();
-    const demotion = await backupAdmin.put(`${origin}/api/v1/admin/accounts/${id}/role`, {
+    const demotion = await backupAdmin.put(`${stack.origin}/api/v1/admin/accounts/${id}/role`, {
       headers,
       data: { role: "member" },
     });
@@ -388,7 +390,7 @@ test("account management recovers from sign-in and permission changes in the bro
     await expect(page.getByRole("list", { name: "Accounts" })).toHaveCount(0);
     await page.getByRole("button", { name: "Account menu" }).click();
     await expect(page.getByRole("menuitem", { name: "Administration" })).toHaveCount(0);
-    expect(await (await target.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({
+    expect(await (await target.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject({
       role: "admin",
     });
   } finally {
@@ -409,7 +411,7 @@ test("native authorization requires Web consent and exchanges a client-bound pro
   };
   const email = `mobile-${randomUUID()}@example.com`;
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.73" });
-  await page.goto(`${origin}/authorize?${new URLSearchParams(flow)}`);
+  await page.goto(`${stack.origin}/authorize?${new URLSearchParams(flow)}`);
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Mobile tester");
   await page.getByLabel("Email").fill(email);
@@ -429,25 +431,30 @@ test("native authorization requires Web consent and exchanges a client-bound pro
   expect([...callback.searchParams.keys()].sort()).toEqual(["code", "state"]);
   expect(callback.searchParams.get("state")).toBe(flow.state);
   const exchange = (data: Record<string, string>, headers?: Record<string, string>) =>
-    request.post(`${origin}/api/auth/native/exchange`, { data, headers });
+    request.post(`${stack.origin}/api/auth/native/exchange`, { data, headers });
   const body = {
     client_id: "expo",
     code: callback.searchParams.get("code")!,
     code_verifier: verifier,
   };
-  expect((await exchange(body, { Origin: origin })).status()).toBe(403);
+  expect((await exchange(body, { Origin: stack.origin })).status()).toBe(403);
   expect((await exchange({ ...body, client_id: "desktop" })).status()).toBe(400);
   expect((await exchange({ ...body, code_verifier: nativeProof().verifier })).status()).toBe(400);
   const results = await Promise.all([exchange(body), exchange(body)]);
   expect(results.map((r) => r.status()).sort()).toEqual([200, 400]);
-  expect(await (await request.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({ email });
+  expect(await (await request.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject({
+    email,
+  });
   expect(
     (
-      await request.post(`${origin}/api/auth/sign-out`, { data: {}, headers: { Origin: origin } })
+      await request.post(`${stack.origin}/api/auth/sign-out`, {
+        data: {},
+        headers: { Origin: stack.origin },
+      })
     ).status(),
   ).toBe(200);
-  expect((await request.get(`${origin}/api/v1/accounts/me`)).status()).toBe(401);
-  expect((await page.request.get(`${origin}/api/v1/accounts/me`)).status()).toBe(200);
+  expect((await request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(401);
+  expect((await page.request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(200);
 });
 
 test("email code, sign-in link, and password recovery work through their Web pages", async ({
@@ -468,7 +475,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
   ).toBe(400);
   // Manage delivery through the same form an administrator would use; no API restart.
   await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
-  await page.goto(`${origin}/settings`);
+  await page.goto(`${stack.origin}/settings`);
   const mailForm = page
     .locator("form")
     .filter({ has: page.getByRole("heading", { name: "Email delivery" }) });
@@ -492,14 +499,14 @@ test("email code, sign-in link, and password recovery work through their Web pag
     await sql.end();
   }
   await page.context().clearCookies();
-  const methods = await request.get(`${origin}/api/auth/email-methods`);
+  const methods = await request.get(`${stack.origin}/api/auth/email-methods`);
   expect(await methods.json()).toEqual({ enabled: true });
   const email = `flows-${randomUUID()}@example.com`;
-  const headers = { Origin: origin, "X-Forwarded-For": "198.51.100.86" };
+  const headers = { Origin: stack.origin, "X-Forwarded-For": "198.51.100.86" };
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.87" });
   expect(
     (
-      await request.post(`${origin}/api/auth/sign-up/email`, {
+      await request.post(`${stack.origin}/api/auth/sign-up/email`, {
         headers,
         data: { email, name: "Mail tester", password: randomUUID() },
       })
@@ -524,7 +531,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
       .toBe(true);
     return (await latest()).text;
   }
-  await page.goto(`${origin}/sign-in?next=/settings`);
+  await page.goto(`${stack.origin}/sign-in?next=/settings`);
   await page.getByRole("link", { name: "Sign in with an email code" }).click();
   await expect(page.getByRole("heading", { name: "Sign in with a code" })).toBeVisible();
   await page.getByLabel("Email", { exact: true }).fill(email);
@@ -532,18 +539,18 @@ test("email code, sign-in link, and password recovery work through their Web pag
   const otp = (await readMessage("Your Kipivo sign-in code")).match(/\b\d{6}\b/)![0];
   await page.getByLabel("Sign-in code", { exact: true }).fill(otp);
   await page.getByRole("button", { name: "Verify and sign in" }).click();
-  await expect(page).toHaveURL(`${origin}/settings`);
+  await expect(page).toHaveURL(`${stack.origin}/settings`);
   await page.context().clearCookies();
-  await page.goto(`${origin}/magic-link?next=/settings`);
+  await page.goto(`${stack.origin}/magic-link?next=/settings`);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   const magic = (await readMessage("Sign in to Kipivo")).split("\n")[1]!;
   await page.goto(magic);
-  await expect(page).toHaveURL(`${origin}/settings`);
+  await expect(page).toHaveURL(`${stack.origin}/settings`);
   const beforeReset = (await page.context().cookies())
     .map((c) => `${c.name}=${c.value}`)
     .join("; ");
-  await page.goto(`${origin}/forgot-password`);
+  await page.goto(`${stack.origin}/forgot-password`);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "简体中文", exact: true }).click();
@@ -571,7 +578,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
   await expect(page.getByLabel("新密码", { exact: true })).toHaveValue(newPassword);
   const confirm = page.getByLabel("确认新密码", { exact: true });
   await expect(confirm).toHaveValue(mismatch);
-  await expect(page).toHaveURL(`${origin}/reset-password`);
+  await expect(page).toHaveURL(`${stack.origin}/reset-password`);
   await confirm.fill(newPassword);
   await page.getByRole("button", { name: "更新密码" }).click();
   await expect(page.getByRole("heading", { name: "密码已更新" })).toBeVisible();
@@ -581,12 +588,12 @@ test("email code, sign-in link, and password recovery work through their Web pag
   await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
   expect(
     (
-      await request.get(`${origin}/api/v1/accounts/me`, { headers: { Cookie: beforeReset } })
+      await request.get(`${stack.origin}/api/v1/accounts/me`, { headers: { Cookie: beforeReset } })
     ).status(),
   ).toBe(401);
   expect(
     (
-      await request.post(`${origin}/api/auth/sign-in/email`, {
+      await request.post(`${stack.origin}/api/auth/sign-in/email`, {
         headers,
         data: { email, password: newPassword },
       })
@@ -594,28 +601,31 @@ test("email code, sign-in link, and password recovery work through their Web pag
   ).toBe(200);
   expect(
     (
-      await request.post(`${origin}/api/auth/reset-password`, {
+      await request.post(`${stack.origin}/api/auth/reset-password`, {
         headers,
         data: { token: new URL(reset).hash.slice(1), newPassword: randomUUID() },
       })
     ).ok(),
   ).toBe(false);
-  expect((await request.get(`${origin}${path}`)).status()).toBe(403);
+  expect((await request.get(`${stack.origin}${path}`)).status()).toBe(403);
   expect(
     (
-      await request.put(`${origin}${path}`, { headers, data: { from: null, enabled: false } })
+      await request.put(`${stack.origin}${path}`, { headers, data: { from: null, enabled: false } })
     ).status(),
   ).toBe(403);
   const disabled = await stack.firstAdmin.put(path, {
     data: { from: "accounts@example.com", enabled: false },
   });
   expect(await disabled.json()).toMatchObject({ enabled: false, hasApiKey: true });
-  expect(await (await request.get(`${origin}/api/auth/email-methods`)).json()).toEqual({
+  expect(await (await request.get(`${stack.origin}/api/auth/email-methods`)).json()).toEqual({
     enabled: false,
   });
   expect(
     (
-      await request.post(`${origin}/api/auth/sign-in/magic-link`, { headers, data: { email } })
+      await request.post(`${stack.origin}/api/auth/sign-in/magic-link`, {
+        headers,
+        data: { email },
+      })
     ).status(),
   ).toBe(503);
   const cleared = await stack.firstAdmin.put(path, {
@@ -625,7 +635,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
 });
 
 test("workbench sign-in returns to a separate account board", async ({ page }) => {
-  await page.goto(`${origin}/workbench`);
+  await page.goto(`${stack.origin}/workbench`);
   await page.getByRole("button", { name: "New task", exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Guest draft");
   await page.getByRole("button", { name: "Create task", exact: true }).click();
@@ -637,7 +647,7 @@ test("workbench sign-in returns to a separate account board", async ({ page }) =
   // Reuse the fixture session instead of consuming the suite's shared sign-up rate limit.
   await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
   await page.reload();
-  await expect(page).toHaveURL(`${origin}/workbench`);
+  await expect(page).toHaveURL(`${stack.origin}/workbench`);
   await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
   await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Guest draft" })).toHaveCount(0);
@@ -664,7 +674,7 @@ for (const [provider, name, authorizeURL, authPage] of [
     await page.route(`${authorizeURL}?**`, async (route) => {
       const { searchParams } = new URL(route.request().url());
       const callback = new URL(searchParams.get("redirect_uri")!);
-      expect(callback.href).toBe(`${origin}/api/auth/callback/${provider}`);
+      expect(callback.href).toBe(`${stack.origin}/api/auth/callback/${provider}`);
       expect(searchParams.get("client_id")).toBe(`test-${provider}`);
       expect(searchParams.get("code_challenge_method")).toBe("S256");
       callback.searchParams.set("state", searchParams.get("state")!);
@@ -672,7 +682,7 @@ for (const [provider, name, authorizeURL, authPage] of [
       await route.fulfill({ status: 302, headers: { location: callback.href } });
     });
 
-    await page.goto(`${origin}${authPage}?next=/settings`);
+    await page.goto(`${stack.origin}${authPage}?next=/settings`);
     expect(await page.evaluate(() => typeof URL.parse)).toBe("undefined");
     const button = page.getByRole("button", { name: `Continue with ${name}` });
     await button.click();
@@ -682,8 +692,10 @@ for (const [provider, name, authorizeURL, authPage] of [
     );
     cancel = false;
     await button.click();
-    await expect(page).toHaveURL(`${origin}/settings`);
-    expect(await (await page.request.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({
+    await expect(page).toHaveURL(`${stack.origin}/settings`);
+    expect(
+      await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json(),
+    ).toMatchObject({
       email: `${provider}-oauth@example.com`,
       role: "member",
     });
@@ -704,8 +716,8 @@ test("GitHub revocation keeps the account and clears after reauthorization", asy
     await route.fulfill({ status: 302, headers: { location: callback.href } });
   });
 
-  const webhook = `${origin}/api/auth/webhooks/github`;
-  const status = `${origin}/api/auth/github-authorization`;
+  const webhook = `${stack.origin}/api/auth/webhooks/github`;
+  const status = `${stack.origin}/api/auth/github-authorization`;
   const payload = '{\n  "action": "revoked", "sender": { "id": 12345, "login": "测试" }\n}';
   const signature = `sha256=${createHmac("sha256", githubWebhookSecret).update(payload).digest("hex")}`;
   const headers = {
@@ -728,12 +740,12 @@ test("GitHub revocation keeps the account and clears after reauthorization", asy
   ).toBe(204);
 
   const signIn = async () => {
-    await page.goto(`${origin}/sign-in?next=/settings`);
+    await page.goto(`${stack.origin}/sign-in?next=/settings`);
     await page.getByRole("button", { name: "Continue with GitHub" }).click();
-    await expect(page).toHaveURL(`${origin}/settings`);
+    await expect(page).toHaveURL(`${stack.origin}/settings`);
   };
   await signIn();
-  const original = await (await page.request.get(`${origin}/api/v1/accounts/me`)).json();
+  const original = await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json();
   expect(await (await page.request.get(status)).json()).toEqual({ needsReauthorization: false });
 
   const firstDelivery = await request.post(webhook, { headers, data: payload });
@@ -743,20 +755,24 @@ test("GitHub revocation keeps the account and clears after reauthorization", asy
   expect(retry.status(), await retry.text()).toBe(204);
   await page.reload();
   await expect(page.getByText("GitHub authorization was revoked")).toBeVisible();
-  expect(await (await page.request.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({
-    id: original.id,
-  });
+  expect(await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject(
+    {
+      id: original.id,
+    },
+  );
 
-  const signedOut = await page.request.post(`${origin}/api/auth/sign-out`, {
-    headers: { Origin: origin },
+  const signedOut = await page.request.post(`${stack.origin}/api/auth/sign-out`, {
+    headers: { Origin: stack.origin },
     data: {},
   });
   expect(signedOut.ok()).toBe(true);
   code = "reauthorized-github-code";
   await signIn();
-  expect(await (await page.request.get(`${origin}/api/v1/accounts/me`)).json()).toMatchObject({
-    id: original.id,
-  });
+  expect(await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject(
+    {
+      id: original.id,
+    },
+  );
   for (const delivery of [headers["X-GitHub-Delivery"], randomUUID()]) {
     const response = await request.post(webhook, {
       headers: { ...headers, "X-GitHub-Delivery": delivery },
@@ -771,10 +787,11 @@ test("email registration requires server-verified Turnstile and refreshes a reje
   page,
   request,
 }) => {
-  const webOrigin = "http://127.0.0.1:4394";
-  const upstream = "http://127.0.0.1:4393";
+  const [upstreamPort, webPort] = await availablePorts(2);
+  const webOrigin = `http://127.0.0.1:${webPort}`;
+  const upstream = `http://127.0.0.1:${upstreamPort}`;
   const server = launchBuiltApi(
-    4393,
+    upstreamPort,
     {
       DATABASE_URL: stack.database.url,
       AUTH_URL: webOrigin,
@@ -789,7 +806,7 @@ test("email registration requires server-verified Turnstile and refreshes a reje
   try {
     await server.waitFor(async () => (await fetch(`${upstream}/readyz`)).ok);
     frontend = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
-      PORT: "4394",
+      PORT: String(webPort),
       HOST: "127.0.0.1",
       API_ORIGIN: upstream,
     });

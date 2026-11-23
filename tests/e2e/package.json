@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
-    "ci:auth": "playwright test --project=auth-api --project=auth",
+    "ci:auth": "playwright test --project=auth-api --project=auth --workers=3",
     "ci:auth-ui": "playwright test --project=auth-ui",
     "ci:integration": "playwright test --project=api --project=resources",
     "ci:web-e2e": "playwright test --project=web-journeys",

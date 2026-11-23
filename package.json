@@ -44,7 +44,7 @@
     "test:e2e:ui": "bun run --cwd tests/e2e test:e2e --project=web-ui",
     "test:e2e:all": "bash tests/e2e/run-all.sh",
     "test:e2e:install": "bun run --cwd tests/e2e playwright install chromium",
-    "test:auth": "turbo run build --filter=web --filter=api && bun run --cwd tests/e2e test:e2e --project=auth-api --project=auth --project=auth-ui",
+    "test:auth": "turbo run build --filter=web --filter=api && bun run --cwd tests/e2e test:e2e --project=auth-api --project=auth --project=auth-ui --workers=3",
     "test:resources": "turbo run build --filter=api && bun run --cwd tests/e2e test:e2e --project=resources",
     "db:generate": "bun run --cwd packages/db generate",
     "db:check": "bun run --cwd packages/db schema:check",

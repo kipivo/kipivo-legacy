@@ -4,10 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createTestDatabase } from "./database";
-import { healthy, launch, launchBuiltApi, repoRoot } from "./process";
+import { availablePorts, healthy, launch, launchBuiltApi, repoRoot } from "./process";
 
-export const origin = "http://127.0.0.1:4383";
-const apiOrigin = "http://127.0.0.1:4382";
 export const authSecret = "kipivo-auth-e2e-disposable-database-secret";
 export const githubWebhookSecret = "kipivo-github-e2e-webhook-signing-secret";
 export const authPreload = join(repoRoot, "tests/e2e/fixtures/auth-preload.mjs");
@@ -18,6 +16,7 @@ export function nativeProof() {
 }
 
 export interface AuthStackState {
+  origin: string;
   database: Awaited<ReturnType<typeof createTestDatabase>>;
   firstAdmin: APIRequestContext;
   inbox: string;
@@ -27,15 +26,19 @@ export interface AuthStackState {
 export function registerAuthStack(): AuthStackState {
   let api: ReturnType<typeof launch> | undefined;
   let web: ReturnType<typeof launch> | undefined;
+  let origin = "";
   let database!: Awaited<ReturnType<typeof createTestDatabase>>;
   let firstAdmin!: APIRequestContext;
   let inbox = "";
 
   test.beforeAll(async ({ playwright }) => {
+    const [apiPort, webPort] = await availablePorts(2);
+    const apiOrigin = `http://127.0.0.1:${apiPort}`;
+    origin = `http://127.0.0.1:${webPort}`;
     inbox = await mkdtemp(join(tmpdir(), "kipivo-email-test-"));
     database = await createTestDatabase();
     api = launchBuiltApi(
-      4382,
+      apiPort,
       {
         DATABASE_URL: database.url,
         DB_MIGRATE_ON_START: "true",
@@ -56,7 +59,7 @@ export function registerAuthStack(): AuthStackState {
       async () => (await fetch(`${apiOrigin}/readyz`, { signal: AbortSignal.timeout(2000) })).ok,
     );
     web = launch([".output/server/index.mjs"], join(repoRoot, "apps/web"), {
-      PORT: "4383",
+      PORT: String(webPort),
       HOST: "127.0.0.1",
       API_ORIGIN: apiOrigin,
     });
@@ -85,6 +88,9 @@ export function registerAuthStack(): AuthStackState {
   });
 
   return {
+    get origin() {
+      return origin;
+    },
     get database() {
       return database;
     },

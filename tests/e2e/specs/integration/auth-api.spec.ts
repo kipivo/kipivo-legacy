@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createApiClient } from "@kipivo/orpc/client";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import postgres from "postgres";
-import { authSecret, nativeProof, origin, registerAuthStack } from "../../fixtures/auth-stack";
+import { authSecret, nativeProof, registerAuthStack } from "../../fixtures/auth-stack";
 import { launch, repoRoot } from "../../fixtures/process";
 
 const stack = registerAuthStack();
@@ -53,7 +53,7 @@ try {
     {
       TEST_DATABASE_URL: stack.database.url,
       DATABASE_URL: "invalid-database-config",
-      AUTH_URL: origin,
+      AUTH_URL: stack.origin,
       AUTH_SECRET: authSecret,
     },
   );
@@ -66,11 +66,11 @@ try {
 });
 
 test("email authentication persists and revokes sessions through Web", async ({ request }) => {
-  const url = `${origin}/api/auth`;
+  const url = `${stack.origin}/api/auth`;
   const email = `e2e-${randomUUID()}@example.com`;
   const password = "kipivo-test-password-123";
   const signUpData = { name: "Kipivo E2E", email, password };
-  const headers = { Origin: origin, "X-Forwarded-For": "198.51.100.10" };
+  const headers = { Origin: stack.origin, "X-Forwarded-For": "198.51.100.10" };
   const requestId = `auth-${randomUUID()}`;
 
   expect(await (await request.get(`${url}/get-session`)).json()).toBeNull();
@@ -118,7 +118,7 @@ test("email authentication persists and revokes sessions through Web", async ({ 
   });
   expect(wrongPassword.status()).toBe(401);
   // The typed transport and the native Better Auth endpoints share the same cookie jar.
-  const rpc = `${origin}/rpc/auth`;
+  const rpc = `${stack.origin}/rpc/auth`;
   const login = await request.post(`${url}/sign-in/email`, {
     headers,
     data: { email, password },
@@ -160,15 +160,15 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
   request: admin,
   playwright,
 }) => {
-  const rest = `${origin}/api/v1`;
+  const rest = `${stack.origin}/api/v1`;
   const accounts = `${rest}/admin/accounts`;
   const roleUrl = (id: string) => `${accounts}/${id}/role`;
-  const headers = { Origin: origin };
+  const headers = { Origin: stack.origin };
   const member = await playwright.request.newContext();
 
   const directoryName = `Directory ${randomUUID()}`;
   async function signUp(request: APIRequestContext, suffix: string) {
-    const response = await request.post(`${origin}/api/auth/sign-up/email`, {
+    const response = await request.post(`${stack.origin}/api/auth/sign-up/email`, {
       headers,
       data: {
         name: `${directoryName} ${suffix}`,
@@ -185,7 +185,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
   }
 
   try {
-    const publicClient = createApiClient(origin);
+    const publicClient = createApiClient(stack.origin);
     expect(await publicClient.system.ping()).toEqual({ ok: true });
     await expect(publicClient.accounts.me.get()).rejects.toMatchObject({
       code: "UNAUTHORIZED",
@@ -196,7 +196,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(anonymous.headers()["cache-control"]).toBe("no-store");
     expect((await admin.get(`${rest}/account/me`)).status()).toBe(404);
 
-    const specification = await admin.get(`${origin}/api/openapi.json`);
+    const specification = await admin.get(`${stack.origin}/api/openapi.json`);
     expect(specification.status(), await specification.text()).toBe(200);
     expect(await specification.json()).toMatchObject({
       openapi: expect.stringMatching(/^3\.1\./),
@@ -262,7 +262,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     await stack.assignAdminRole(adminAccount.id);
 
     const { cookies } = await admin.storageState();
-    const adminClient = createApiClient(origin, {
+    const adminClient = createApiClient(stack.origin, {
       headers: {
         ...headers,
         Cookie: cookies.map(({ name, value }) => `${name}=${value}`).join("; "),
@@ -361,7 +361,12 @@ test("desktop authorization pins its callback and rejects expired grants", async
   };
   const path = "/api/auth/native/authorize";
   expect(
-    (await request.post(`${origin}${path}`, { data: body, headers: { Origin: origin } })).status(),
+    (
+      await request.post(`${stack.origin}${path}`, {
+        data: body,
+        headers: { Origin: stack.origin },
+      })
+    ).status(),
   ).toBe(401);
   expect(
     (
@@ -394,7 +399,7 @@ test("desktop authorization pins its callback and rejects expired grants", async
   }
   expect(
     (
-      await request.post(`${origin}/api/auth/native/exchange`, {
+      await request.post(`${stack.origin}/api/auth/native/exchange`, {
         data: {
           client_id: "desktop",
           code: callback.searchParams.get("code"),
@@ -403,5 +408,5 @@ test("desktop authorization pins its callback and rejects expired grants", async
       })
     ).status(),
   ).toBe(400);
-  expect((await request.get(`${origin}/api/v1/accounts/me`)).status()).toBe(401);
+  expect((await request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(401);
 });

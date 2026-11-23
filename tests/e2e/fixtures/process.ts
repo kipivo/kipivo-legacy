@@ -1,9 +1,52 @@
 import { spawn } from "node:child_process";
+import { createServer, type Server } from "node:net";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 export const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+
+export async function availablePorts(count: number): Promise<number[]> {
+  const servers: Server[] = [];
+  try {
+    const ports: number[] = [];
+    for (let index = 0; index < count; index++) {
+      const server = createServer();
+      servers.push(server);
+      const port = await new Promise<number>((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(0, "127.0.0.1", () => {
+          const address = server.address();
+          if (!address || typeof address === "string") {
+            reject(new Error("Could not reserve a test port"));
+            return;
+          }
+          resolve(address.port);
+        });
+      });
+      ports.push(port);
+    }
+    return ports;
+  } finally {
+    await Promise.all(
+      servers.map(
+        (server) =>
+          new Promise<void>((resolve) => {
+            if (!server.listening) {
+              resolve();
+              return;
+            }
+            server.close(() => resolve());
+          }),
+      ),
+    );
+  }
+}
+
+export async function availablePort() {
+  const [port] = await availablePorts(1);
+  return port;
+}
 
 export function launch(args: string[], cwd: string, env: NodeJS.ProcessEnv = {}) {
   const child = spawn("bun", args, {
