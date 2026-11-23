@@ -1,0 +1,37 @@
+packages/i18n/src/preference.ts
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 1
+tests/e2e/specs/auth.spec.ts
+  s_8fb31bd7f745ca::t_814a29766a32c6 1159,1167,1181,1211,1213-1214,1219,1294,1311-1319,1476
+  s_8fb31bd7f745ca::t_0ece83ce6383d7 1307-1310
+packages/ui/src/components/language-select.tsx
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 18,21-22,24,41-42
+apps/web/src/routes/__root.tsx
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 4,9
+apps/web/src/features/i18n/locale.ts
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 2-3
+docs/i18n.md
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 17
+apps/web/src/features/i18n/language-select.tsx
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 1,11,17
+apps/web/src/start.ts
+  s_8fb31bd7f745ca::t_97d72e00f04a9e 2,9
+apps/storybook/src/language-select.stories.tsx
+  s_8fb31bd7f745ca::t_814a29766a32c6 1,10,15-27,35,39-40
+  s_8fb31bd7f745ca::t_0ece83ce6383d7 36-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "25b9a4a8cd6ecb788d794d7b9a4e383779b97b50",
+  "prompts": {},
+  "sessions": {
+    "s_8fb31bd7f745ca": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2061b-5bb2-74d1-bd64-73805f0a2ec0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
