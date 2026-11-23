@@ -6,7 +6,7 @@ import react from "@vitejs/plugin-react";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { guideUrl } from "./src/language.ts";
+import { guideUrl } from "./src/language.js";
 import { docsBase, docsPort } from "./mount.ts";
 
 export default defineConfig({
