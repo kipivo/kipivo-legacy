@@ -36,6 +36,11 @@ if (process.argv.includes("--production")) {
     /\bno-store\b/,
     "Installation redirects must not be publicly cached",
   );
+  const policy = home.headers.get("content-security-policy") ?? "";
+  const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
+  assert.ok(nonce, "Production Web enforces a nonce-based CSP");
+  assert.ok(html.includes(`nonce="${nonce}"`), "SSR scripts use the response nonce");
+  assert.match(policy, /\bframe-ancestors 'none'/);
 
   assert.ok(inlineStyles, "Production SSR inlines route CSS");
   assert.equal(stylesheet, undefined, "Production SSR has no render-blocking stylesheet link");

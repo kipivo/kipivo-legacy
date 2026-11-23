@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApiClient } from "@kipivo/orpc/client";
@@ -1371,21 +1371,32 @@ function observeCatalogTraffic(page: Page) {
 test("loads native authorization code only when a device requests authorization", async ({
   page,
 }) => {
-  const { records, settle } = observeCatalogTraffic(page);
-  const loadedNativeAuthorization = () =>
-    records.some(
-      ({ type, body }) => type === "script" && body.includes("kipivo-desktop://auth/callback"),
-    );
+  const assets = join(repoRoot, "apps/web/.output/public/assets");
+  const scripts = (await readdir(assets)).filter((file) => file.endsWith(".js"));
+  const nativeScripts = new Set<string>();
+  await Promise.all(
+    scripts.map(async (file) => {
+      const script = await readFile(join(assets, file), "utf8");
+      if (script.includes("kipivo-desktop://auth/callback")) nativeScripts.add(`/assets/${file}`);
+    }),
+  );
+  expect(nativeScripts.size).toBeGreaterThan(0);
+
+  // Match requests to built files so navigation cannot discard response bodies under test.
+  const requested = new Set<string>();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin === origin && nativeScripts.has(url.pathname)) requested.add(url.pathname);
+  });
 
   await page.goto(origin);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
-  await settle();
-  expect(loadedNativeAuthorization()).toBe(false);
+  await page.waitForLoadState("networkidle");
+  expect(requested.size).toBe(0);
 
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to Kipivo");
-  await settle();
-  expect(loadedNativeAuthorization()).toBe(false);
+  expect(requested.size).toBe(0);
 
   const query = new URLSearchParams({
     client_id: "expo",
@@ -1395,8 +1406,7 @@ test("loads native authorization code only when a device requests authorization"
   });
   await page.goto(`${origin}/authorize?${query}`);
   await expect(page.getByText("Sign in to continue authorizing your device.")).toBeVisible();
-  await settle();
-  expect(loadedNativeAuthorization()).toBe(true);
+  await expect.poll(() => requested.size).toBeGreaterThan(0);
 });
 
 for (const locale of ["en", "zh-CN"] as const) {

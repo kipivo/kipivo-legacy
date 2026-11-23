@@ -15,12 +15,13 @@ const handle = createStartHandler((context) => {
   const nonce = router.options.ssr?.nonce;
   if (nonce) {
     responseHeaders.set(
-      "Content-Security-Policy-Report-Only",
+      import.meta.env.PROD ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
       [
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
         "frame-src 'none'",
+        "frame-ancestors 'none'",
         "form-action 'self'",
         `script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com/beacon.min.js https://cloud.umami.is/script.js`,
         "style-src 'self' 'unsafe-inline'",

@@ -103,7 +103,7 @@ for (const [path, upstream] of [
   assert.equal(response.headers.get("x-frame-options"), "DENY", path);
   const policy = response.headers.get("content-security-policy-report-only");
   if (path === "/authorize") {
-    assert.equal(policy, "script-src 'self' 'nonce-upstream'", path);
+    assert.equal(policy, null, path);
   } else {
     assert.match(
       policy ?? "",
@@ -113,7 +113,7 @@ for (const [path, upstream] of [
   }
   assert.equal(
     response.headers.get("content-security-policy"),
-    path === "/authorize" ? "frame-ancestors 'none'" : null,
+    path === "/authorize" ? "frame-ancestors 'none'; script-src 'self' 'nonce-upstream'" : null,
     path,
   );
   await response.text();
