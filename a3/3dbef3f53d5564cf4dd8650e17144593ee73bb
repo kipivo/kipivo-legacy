@@ -1,0 +1,32 @@
+apps/storybook/package.json
+  h_f0766e80fd3864 12
+apps/storybook/playwright.config.ts
+  h_f0766e80fd3864 8,20-23
+apps/storybook/tests/components.spec.ts
+  h_f0766e80fd3864 1,4-25,31-38,42-56
+apps/storybook/turbo.json
+  h_f0766e80fd3864 6-15,18-19
+docs/testing.md
+  h_f0766e80fd3864 97
+tests/e2e/fixtures/local-runs.ts
+  h_f0766e80fd3864 7,11-12,35-38,41-42,44,49-50
+tests/e2e/fixtures/with-local-web.ts
+  h_f0766e80fd3864 1-51
+tests/e2e/package.json
+  h_f0766e80fd3864 10-11
+tests/e2e/playwright.config.ts
+  h_f0766e80fd3864 42
+tests/e2e/turbo.json
+  h_f0766e80fd3864 65,82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a33dbef3f53d5564cf4dd8650e17144593ee73bb",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
