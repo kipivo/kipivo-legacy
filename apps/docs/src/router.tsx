@@ -1,5 +1,5 @@
 import { createRouter } from "@tanstack/react-router";
-import { docsBase } from "../mount";
+import { docsBase, stripDocsBase } from "../mount";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -8,10 +8,7 @@ export function getRouter() {
     scrollRestoration: true,
     rewrite: {
       input: ({ url }) => {
-        const pathname = url.pathname.toLowerCase();
-        if (pathname === docsBase || pathname.startsWith(`${docsBase}/`)) {
-          url.pathname = url.pathname.slice(docsBase.length) || "/";
-        }
+        url.pathname = stripDocsBase(url.pathname);
         return url;
       },
       output: ({ url }) => {

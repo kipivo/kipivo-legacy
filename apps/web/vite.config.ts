@@ -40,6 +40,10 @@ export default defineConfig({
           ),
       },
       routeRules: {
+        // Match the Docs server's cache policy for versioned build assets.
+        [`${docsBase}/assets/**`]: {
+          headers: { "cache-control": "public, max-age=31536000, immutable" },
+        },
         // Every auth screen embeds the resolved locale, so never cache the HTML.
         "/": { headers: { "cache-control": "no-store" } },
         "/setup": { headers: { "cache-control": "no-store" } },

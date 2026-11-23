@@ -78,14 +78,20 @@ export async function verifyDocs(origin: URL | string) {
       [...guides].map(async ([path, locale]) => {
         const html = await (await request(path)).text();
         assert.match(html, new RegExp(`<html\\b[^>]*lang="${locale}"`), `${path} page language`);
-        assert.match(html, /<style\b[^>]*\bdata-tsr-inline-css/, `${path} inlines route CSS`);
-        assert.doesNotMatch(html, /<link\b[^>]*\brel="stylesheet"/, `${path} stylesheet links`);
         return [path, { html, ...(await pageLinks(html)) }] as const;
       }),
     ),
   );
 
-  for (const [path, { hrefs, canonicals, alternates }] of pages) {
+  const stylesheets = new Set<string>();
+  for (const [path, { html, hrefs, canonicals, alternates }] of pages) {
+    const overview = path === docsBase || path === `${docsBase}/${chineseLocale}`;
+    const hasInlineCss = /<style\b[^>]*\bdata-tsr-inline-css/.test(html);
+    const cssLinks = [...html.matchAll(/<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="([^"]+)"/g)];
+    assert.equal(hasInlineCss, overview, `${path} inline route CSS`);
+    assert.equal(cssLinks.length, overview ? 0 : 1, `${path} stylesheet links`);
+    for (const [, href] of cssLinks) stylesheets.add(href!);
+
     const englishPath = path.replace(new RegExp(`^${docsBase}/${chineseLocale}(?=/|$)`), docsBase);
     const chinesePath = `${docsBase}/${chineseLocale}${englishPath.slice(docsBase.length)}`;
     assert.deepEqual(canonicals, [site.origin + path], `${path} canonical`);
@@ -118,6 +124,14 @@ export async function verifyDocs(origin: URL | string) {
       }
     }
   }
+
+  const [stylesheet] = stylesheets;
+  assert.equal(stylesheets.size, 1, "Guides share one stylesheet");
+  assert.ok(stylesheet);
+  assert.match(stylesheet, /^\/docs\/assets\/[^/]+\.css$/);
+  const css = await request(stylesheet);
+  assert.match(css.headers.get("content-type") ?? "", /^text\/css\b/);
+  assert.match(css.headers.get("cache-control") ?? "", /\bmax-age=31536000, immutable\b/);
 
   const home = pages.get("/docs")!.html;
   assert.match(home, /<h1\b[^>]*>Overview<\/h1>/);
