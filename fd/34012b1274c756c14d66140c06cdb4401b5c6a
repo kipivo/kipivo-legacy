@@ -1,0 +1,48 @@
+apps/api/src/http/rate-limit.test.ts
+  h_f0766e80fd3864 1-159
+apps/api/src/http/rate-limit.ts
+  h_f0766e80fd3864 1-100
+apps/api/src/http/session-limit.ts
+  h_f0766e80fd3864 3-5,8-14,17-19
+apps/api/src/routes/file-content.ts
+  h_f0766e80fd3864 9,52-57,60,69,73-76
+apps/api/src/routes/procedures.ts
+  h_f0766e80fd3864 10-15,20-21
+apps/api/src/runtime/auth-storage.test.ts
+  h_f0766e80fd3864 1-106
+apps/api/src/runtime/auth-storage.ts
+  h_f0766e80fd3864 1-67
+apps/api/src/runtime/resources.test.ts
+  h_f0766e80fd3864 62-75,144-153,155-165,167
+apps/api/src/runtime/resources.ts
+  h_f0766e80fd3864 13-14,55-70,78,81
+apps/api/src/runtime/services.ts
+  h_f0766e80fd3864 3,15
+packages/auth/src/factory.ts
+  h_f0766e80fd3864 26-40,47-48,173-180
+packages/auth/src/runtime.ts
+  h_f0766e80fd3864 5,10-13,17,24-25,30-52
+packages/cache/AGENTS.md
+  h_f0766e80fd3864 4
+packages/cache/src/factory.ts
+  h_f0766e80fd3864 6-51,70-73,91-107,109-110,112,121,127-156
+packages/core/src/access.test.ts
+  h_f0766e80fd3864 21,24,28,131-157
+packages/core/src/access.ts
+  h_f0766e80fd3864 26-28,47-51,86-91
+packages/db/src/access.ts
+  h_f0766e80fd3864 125-129,137-141
+tests/e2e/specs/integration/resources.spec.ts
+  h_f0766e80fd3864 50-60,64-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fd34012b1274c756c14d66140c06cdb4401b5c6a",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
