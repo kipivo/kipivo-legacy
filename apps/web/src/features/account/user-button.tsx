@@ -19,7 +19,7 @@ const appearances = {
   sidebar: {
     buttonVariant: "ghost",
     className:
-      "min-h-12 min-w-0 cursor-pointer justify-start gap-2 overflow-hidden rounded-control px-2 py-[5px] whitespace-nowrap hover:bg-workspace-selected aria-expanded:bg-workspace-selected [&>:not(:first-child)]:sidebar-label",
+      "min-h-12 min-w-0 cursor-pointer justify-start gap-1.5 overflow-hidden rounded-control px-1.5 py-1 text-[13px] whitespace-nowrap hover:bg-workspace-selected aria-expanded:bg-workspace-selected sidebar-collapsed:justify-center sidebar-collapsed:px-0 [&>:not(:first-child)]:sidebar-label sidebar-collapsed:[&>:not(:first-child)]:absolute",
     menuPosition: { side: "top", align: "start" },
   },
   avatar: {
@@ -89,7 +89,7 @@ export function UserButton({
                   </span>
                   <ChevronDownIcon
                     aria-hidden="true"
-                    className="ms-auto size-4 rotate-180 text-muted-foreground"
+                    className="ms-auto size-3 rotate-180 text-muted-foreground"
                   />
                 </>
               )}

@@ -49,14 +49,14 @@ export function QuickAdd({
 
   return (
     <>
-      <header className="flex min-h-[46px] items-center gap-2 py-[9px] pr-0.5 pl-[5px]">
+      <header className="flex min-h-10 items-center gap-2 py-1 pr-0.5 pl-1 workspace-compact:py-0.5">
         {children}
         <Button
           ref={trigger}
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="ml-auto text-muted-foreground"
+          className="ml-auto text-muted-foreground workspace-compact:size-11"
           disabled={disabled || pending}
           aria-label={toggleLabel}
           title={toggleLabel}

@@ -232,9 +232,12 @@ test("administration can retry an unavailable account without exposing its links
   await expect(nav.getByRole("link", { name: "Local runs" })).toHaveCount(0);
   await page.getByRole("link", { name: "Manage accounts" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Administration" })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: "Accounts", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
+  );
+  await expect(nav.getByRole("link", { name: "Administration" })).not.toHaveAttribute(
+    "aria-current",
   );
   await nav.getByRole("link", { name: "Settings" }).click();
   await expect(nav.getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");

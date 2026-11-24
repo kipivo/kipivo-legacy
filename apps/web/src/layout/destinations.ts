@@ -1,4 +1,5 @@
 import {
+  AuditIcon,
   BookBookmarkIcon,
   BookOpenIcon,
   DashboardIcon,
@@ -6,7 +7,9 @@ import {
   HomeIcon,
   SettingsIcon,
   ShieldUserIcon,
+  SlidersHorizontalIcon,
   TerminalIcon,
+  UserMultipleIcon,
   type IconComponent,
 } from "@kipivo/ui/icons";
 import type { Permission } from "@kipivo/rbac";
@@ -19,10 +22,8 @@ export type Destination = {
   label: string;
   icon: IconComponent;
   hash?: string;
-  compactLabel?: string;
   access?: "signed-in" | Permission;
   developmentOnly?: true;
-  matchChildren?: true;
   parent?: DestinationPath;
 };
 
@@ -34,29 +35,27 @@ const destinations = {
   administration: {
     to: "/admin",
     label: "Administration",
-    compactLabel: "Admin",
     icon: ShieldUserIcon,
     access: "accounts.read",
-    matchChildren: true,
   },
   accounts: {
     to: "/admin/accounts",
     label: "Accounts",
-    icon: ShieldUserIcon,
+    icon: UserMultipleIcon,
     access: "accounts.read",
     parent: "/admin",
   },
   adminConfig: {
     to: "/admin/config",
     label: "Configuration center",
-    icon: SettingsIcon,
+    icon: SlidersHorizontalIcon,
     access: "settings.manage",
     parent: "/admin",
   },
   audit: {
     to: "/admin/audit",
     label: "Audit log",
-    icon: BookOpenIcon,
+    icon: AuditIcon,
     access: "audit.read",
     parent: "/admin",
   },
@@ -71,7 +70,12 @@ export const workspaceDestinations = [
   destinations.files,
   destinations.runs,
   destinations.settings,
+];
+export const administrativeDestinations = [
   destinations.administration,
+  destinations.accounts,
+  destinations.adminConfig,
+  destinations.audit,
 ];
 export const referenceDestinations = [destinations.design, destinations.guide, destinations.home];
 export const accountDestinations = [
@@ -91,8 +95,8 @@ export function visibleDestinations(
   });
 }
 
-export function destinationLink({ to, hash, matchChildren }: Destination) {
-  return { to, hash, activeOptions: { exact: !matchChildren, includeHash: !!hash } };
+export function destinationLink({ to, hash }: Destination) {
+  return { to, hash, activeOptions: { exact: true, includeHash: !!hash } };
 }
 
 function trimTrailingSlash(pathname: string) {
@@ -102,10 +106,7 @@ function trimTrailingSlash(pathname: string) {
 export function isCurrentDestination(destination: Destination, pathname: string, hash: string) {
   const path = trimTrailingSlash(pathname);
   if (destination.hash && hash !== destination.hash) return false;
-  return (
-    path === destination.to ||
-    (destination.matchChildren === true && path.startsWith(`${destination.to}/`))
-  );
+  return path === destination.to;
 }
 
 export function workspaceBreadcrumbs(pathname: string) {

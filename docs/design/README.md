@@ -6,7 +6,7 @@ Run `bun run kpdev dev --filter=web` from the repository root and sign in to [Wo
 
 If you used an earlier version of the signed-in board, choose **Import into this account** to save that account's old browser tasks to the connected instance. Account tasks with matching IDs take precedence. You can download a backup before importing. If a save conflicts with another browser's changes, the board loads the latest version and keeps the current edit open.
 
-The workbench uses the Kipivo K mark, Geist, and the shared theme. The focus card shows the current task alongside board progress. The board groups tasks by stage. Moving a task to **Done** updates both the completed count and the progress bar.
+The workbench uses the Kipivo K mark, Geist, and the shared theme. The focus card shows the current task alongside board progress. The board groups tasks by stage. Use **Search tasks** to filter titles and notes across the current board. Clear the search with the × button or Escape. Moving a task to **Done** updates both the completed count and the progress bar.
 
 Below the logs, a diagram traces the path of a run. Selecting a run sends a dot from the request to the local runner. Once the check finishes, the path extends to its exit code. Select **Replay** to see the path again. The assembly illustration on the homepage, in the design guide, and on the sign-in and sign-up pages opens once. Both illustrations show a static frame when the system requests reduced motion.
 
@@ -14,7 +14,7 @@ Below the logs, a diagram traces the path of a run. Selecting a run sends a dot 
 
 - Use the K mark from the repository. Preserve the proportions of the coral strokes and the amber dot in the upper right. When the mark appears beside the Kipivo name, use `Wordmark` so the text provides the accessible name.
 - Use at most one prominent brand illustration per page. The homepage places it in the introduction and the workbench uses it in the focus card. The focus card echoes the assembly illustration with matte surfaces, a dark background, and an amber dot. Give logs, tables, and editing forms a solid background. [Focus card artwork](../../packages/workbench/src/assembly.webp)
-- Calculate progress as completed tasks divided by total tasks. On desktop, show the percentage in 40 px type alongside the completed count. On mobile, put the count and progress bar on one line. An empty board prompts the user to create a task. Show progress once the first task exists. Give decorative images empty alt text.
+- Calculate progress as completed tasks divided by total tasks. On desktop, show the percentage beside the progress heading and the completed count below the bar. Search filters the task list while progress continues to describe the entire board. On mobile, put the count and progress bar on one line. An empty board prompts the user to create a task. Show progress once the first task exists. Give decorative images empty alt text.
 
 ### Color by role
 
@@ -39,18 +39,18 @@ Target a contrast ratio of 4.5:1 for body text against its background and 3:1 fo
 
 | Role                       | Size / line height and weight                  | Usage                                                                                                                           |
 | -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Workspace page title       | 28–36 px / 1.07, weight 650                    | Use one `h1` per page. On the workbench, align the title with **New task**. The text below describes where the tasks are saved. |
-| Current task               | 22–30 px / 1.08, weight 555                    | Limit titles to two lines in the focus card and task cards. Show the full title in the editor.                                  |
+| Workspace page title       | 24–30 px / 1.15, weight 650                    | Use one `h1` per page. On the workbench, align the title with **New task**. The text below describes where the tasks are saved. |
+| Current task               | 18–20 px, weight 600                           | Limit titles to two lines in the focus card and task cards. Show the full title in the editor.                                  |
 | Section heading            | 20 / 26 px, weight 620                         | Task board, run history, and log output.                                                                                        |
-| Task names and form labels | 14 / 21 px, weight about 600                   | Name the object or action on one line. Put longer instructions in a separate paragraph.                                         |
-| Body text and task notes   | 14 / 21 px and 13 / 20 px                      | Show up to two lines of notes on a card. Show the full notes in the editor.                                                     |
+| Task names and form labels | 14 / 20 px, weight about 600                   | Name the object or action on one line. Put longer instructions in a separate paragraph.                                         |
+| Body text and task notes   | 14 / 20–21 px and 13 / 18 px                   | Show up to two lines of notes on a card. Show the full notes in the editor.                                                     |
 | Identifiers and logs       | 12–13 px monospace, 21 px line height for logs | IDs, timestamps, commands, and raw output. Use tabular numerals for percentages.                                                |
 
 Use self-hosted Geist for Latin text. For Chinese text, fall back to PingFang SC, Microsoft YaHei, and the system font. Use natural letter spacing for Chinese paragraphs. Workspace pages use compact headings. The homepage uses `PageTitle scale="display"` for its main heading.
 
-Give the header and page content the same horizontal padding. Align the left edge of the page title with the sidebar toggle on desktop and the workspace name on mobile. Leave 24 px below the page title on desktop and 16 px on mobile. Separate the workbench summary from the board by 32 px on desktop and 20 px on mobile. Panel padding scales from 16 px on mobile to 24 px on desktop. Use an 8 px corner radius for navigation items and action buttons, 10 px for task cards and run entries, and 16 px for outer panels.
+Give the header and page content the same horizontal padding. Align the left edge of the page title with the sidebar toggle on desktop and the workspace name on mobile. Leave 16 px below the workspace header. Separate the summary from the task board by 20 px on desktop and 12 px in compact layouts. Panel padding scales from 16 px on mobile to 24 px on desktop. Use an 8 px corner radius for navigation items and action buttons, 10 px for task cards and run entries, and 16 px for outer panels.
 
-Below a viewport width of 768 px, navigation moves to the bottom. On the design guide page, **More** stays selected and its menu marks the current page with a checkmark. Column layouts use the content width available after accounting for the sidebar and padding.
+Below a viewport width of 768 px, the bottom navigation has room for four primary destinations and **More**. The menu groups additional destinations by purpose and marks the current page with a checkmark. Column layouts use the content width available after accounting for the sidebar and padding.
 
 | Available content width | Workbench and local runs                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,9 +62,9 @@ When the run history list is narrower than 28 rem, show the name and status on t
 
 ## Components and interaction states
 
-On desktop, the header toggle switches between the full sidebar and a 4 rem icon rail. When the user toggles it, the sidebar width and content position transition together over 200 ms. Labels fade over 120 ms. Apply the layout immediately when restoring a preference on reload or when reduced motion is enabled. Zustand stores the preference in the current browser and carries it across workspace pages. Mobile uses bottom navigation.
+The desktop header toggle switches between a 192 px sidebar and a 56 px icon rail. Touchscreens use a 64 px rail. Each rail icon shows its destination name on hover or keyboard focus. When the user toggles it, the sidebar width and content position transition together over 200 ms. Labels fade over 120 ms. Apply the layout immediately when restoring a preference on reload or when reduced motion is enabled. Zustand stores the preference in the current browser and carries it across workspace pages. Mobile uses bottom navigation.
 
-The expanded desktop sidebar is 184–224 px wide. The workspace header shows the sidebar toggle, theme icon, and workspace name from left to right. Select the moon for dark mode or the sun for light mode. When following the system theme, the first click switches to the opposite of the current appearance and saves that choice. The account button at the bottom of the sidebar shows the avatar and display name and opens its menu upward. On mobile, place the theme icon and avatar side by side in the header with touch targets of at least 44 × 44 px. Signed-in users can open **Settings** from the account menu to display their name or email address.
+The **Manage** group gives users direct access to the administration overview, accounts, configuration, and audit log according to their permissions. The navigation list scrolls independently so the account button stays within reach on short screens. The workspace header shows the sidebar toggle, theme icon, and workspace name from left to right. Select the moon for dark mode or the sun for light mode. When following the system theme, the first click switches to the opposite of the current appearance and saves that choice. The account button at the bottom of the sidebar shows the avatar and display name and opens its menu upward. On mobile, place the theme icon and avatar side by side in the header with touch targets of at least 44 × 44 px. Signed-in users can open **Settings** from the account menu to display their name or email address.
 
 The **New task** button beside the workbench title is 36 px high on desktop, with 12 px horizontal padding and 14 px text. On touchscreens, use a minimum height of 44 px and 16 px horizontal padding. The homepage introduction gives the **Open workbench** and **Sign in to workbench** actions the same 44 px height.
 

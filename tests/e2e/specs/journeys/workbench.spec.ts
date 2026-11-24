@@ -24,6 +24,8 @@ test("workbench tasks persist, move between lanes and delete only after confirma
     "aria-current",
     "page",
   );
+  await expect(page.getByRole("heading", { name: "Add your first task" })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search tasks" })).toBeHidden();
   const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: "New task", exact: true }).click();
   await dialog.getByLabel("Title").fill("Review the new route");
@@ -104,6 +106,102 @@ for (const laneName of ["In progress", "Done"]) {
     await expect(lane.getByRole("button", { name: title, exact: true })).toBeVisible();
   });
 }
+
+test("editing and adding tasks keeps filtered results and keyboard focus usable", async ({
+  page,
+  localWeb,
+}) => {
+  await mockPersonalBoard(page, [{ id: "check", title: "Check output", note: "", stage: "todo" }]);
+  await page.goto(`${localWeb.origin}/workbench`);
+  const board = page.getByRole("region", { name: "Task board" });
+  const search = board.getByRole("searchbox", { name: "Search tasks" });
+  await search.fill("check");
+  await board.getByRole("button", { name: "Check output", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Title").fill("Document output");
+  await dialog.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeFocused();
+  await expect(search).toHaveValue("check");
+  await expect(board.getByRole("status")).toHaveText("No matching tasks");
+
+  const { lane, add, input } = quickAdd(page, "To do");
+  await add.click();
+  await input.fill("Review output");
+  await input.press("Enter");
+  await expect(search).toHaveValue("");
+  await expect(lane.getByRole("button", { name: "Review output", exact: true })).toBeVisible();
+  await expect(lane.getByRole("button", { name: "Document output", exact: true })).toBeVisible();
+});
+
+test.describe("task search on touch screens", () => {
+  test.use({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+
+  test("filters titles and notes without changing the saved board", async ({ page, localWeb }) => {
+    const tasks = [
+      {
+        id: "title-match",
+        title: "Prepare release checklist",
+        note: "Verify output",
+        stage: "todo" as const,
+      },
+      {
+        id: "note-match",
+        title: "Audit build",
+        note: "Summarize the release",
+        stage: "active" as const,
+      },
+      { id: "unmatched", title: "Archive reports", note: "Clean up", stage: "done" as const },
+    ];
+    const { state } = await mockPersonalBoard(page, tasks);
+    const writes: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/board/update")) writes.push(request.url());
+    });
+
+    await page.goto(`${localWeb.origin}/workbench`);
+    const board = page.getByRole("region", { name: "Task board" });
+    const search = board.getByRole("searchbox", { name: "Search tasks" });
+    const clear = board.getByRole("button", { name: "Clear search" });
+    const titleMatch = board.getByRole("button", { name: /^Prepare release checklist/ });
+    const noteMatch = board.getByRole("button", { name: /^Audit build/ });
+    const unmatched = board.getByRole("button", { name: /^Archive reports/ });
+    const noResults = board.getByText("No matching tasks", { exact: true });
+    await expect(search).toHaveAttribute("type", "search");
+    await expect(unmatched).toBeVisible();
+
+    await search.fill("  ReLeAsE  ");
+    await expect(titleMatch).toBeVisible();
+    await expect(noteMatch).toBeVisible();
+    await expect(unmatched).toBeHidden();
+    await noteMatch.click();
+    const editor = page.getByRole("dialog", { name: "Edit task" });
+    await expect(editor.getByLabel("Title")).toHaveValue("Audit build");
+    await expect(editor.getByLabel("Notes")).toHaveValue("Summarize the release");
+    await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+
+    await search.fill("unrelated term");
+    await expect(noResults).toBeVisible();
+    await expect(titleMatch).toBeHidden();
+    await expect(noteMatch).toBeHidden();
+    const progress = page.getByRole("progressbar", { name: "Task completion" });
+    await expect(progress).toHaveAttribute("max", "3");
+    await expect(progress).toHaveAttribute("value", "1");
+
+    await clear.tap();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(unmatched).toBeVisible();
+    await search.fill("audit");
+    await expect(unmatched).toBeHidden();
+    await search.press("Escape");
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(unmatched).toBeVisible();
+    expect(state.board).toEqual({ revision: 1, tasks });
+
+    expect(writes).toEqual([]);
+  });
+});
 
 test("local check links stay private to each account and board", async ({ page, localWeb }) => {
   const task = { id: "same-id", title: "Review build", stage: "todo", note: "" };

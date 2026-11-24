@@ -1,5 +1,6 @@
 import { createElement, type ComponentType, type SVGProps } from "react";
 import arrowUpRightGlyph from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
+import auditGlyph from "@hugeicons/core-free-icons/Audit01Icon";
 import bookOpenGlyph from "@hugeicons/core-free-icons/BookOpen01Icon";
 import bookBookmarkGlyph from "@hugeicons/core-free-icons/BookBookmark01Icon";
 import checkGlyph from "@hugeicons/core-free-icons/Tick02Icon";
@@ -27,12 +28,15 @@ import plusGlyph from "@hugeicons/core-free-icons/Add01Icon";
 import panelLeftCloseGlyph from "@hugeicons/core-free-icons/PanelLeftCloseIcon";
 import panelLeftOpenGlyph from "@hugeicons/core-free-icons/PanelLeftOpenIcon";
 import rocketGlyph from "@hugeicons/core-free-icons/Rocket01Icon";
+import searchGlyph from "@hugeicons/core-free-icons/Search01Icon";
 import settingsGlyph from "@hugeicons/core-free-icons/Settings01Icon";
 import shieldUserGlyph from "@hugeicons/core-free-icons/ShieldUserIcon";
+import slidersHorizontalGlyph from "@hugeicons/core-free-icons/SlidersHorizontalIcon";
 import stopGlyph from "@hugeicons/core-free-icons/StopIcon";
 import sunGlyph from "@hugeicons/core-free-icons/Sun01Icon";
 import terminalGlyph from "@hugeicons/core-free-icons/ComputerTerminal01Icon";
 import unfoldMoreGlyph from "@hugeicons/core-free-icons/UnfoldMoreIcon";
+import userMultipleGlyph from "@hugeicons/core-free-icons/UserMultiple02Icon";
 
 type IconGlyph = readonly (readonly [string, Readonly<Record<string, string | number>>])[];
 
@@ -83,6 +87,7 @@ function renderIcon(
 }
 
 export const ArrowUpRightIcon = (props: IconProps) => renderIcon(arrowUpRightGlyph, props);
+export const AuditIcon = (props: IconProps) => renderIcon(auditGlyph, props);
 export const BookOpenIcon = (props: IconProps) => renderIcon(bookOpenGlyph, props);
 export const CheckIcon = (props: IconProps) => renderIcon(checkGlyph, props);
 export const ChevronDownIcon = (props: IconProps) => renderIcon(chevronDownGlyph, props);
@@ -110,9 +115,13 @@ export const MoreHorizontalIcon = (props: IconProps) => renderIcon(moreHorizonta
 export const PlayIcon = (props: IconProps) => renderIcon(playGlyph, props);
 export const PlusIcon = (props: IconProps) => renderIcon(plusGlyph, props);
 export const RocketIcon = (props: IconProps) => renderIcon(rocketGlyph, props);
+export const SearchIcon = (props: IconProps) => renderIcon(searchGlyph, props);
 export const SettingsIcon = (props: IconProps) => renderIcon(settingsGlyph, props);
 export const ShieldUserIcon = (props: IconProps) => renderIcon(shieldUserGlyph, props);
+export const SlidersHorizontalIcon = (props: IconProps) =>
+  renderIcon(slidersHorizontalGlyph, props);
 export const StopIcon = (props: IconProps) => renderIcon(stopGlyph, props);
 export const SunIcon = (props: IconProps) => renderIcon(sunGlyph, props);
 export const TerminalIcon = (props: IconProps) => renderIcon(terminalGlyph, props);
 export const UnfoldMoreIcon = (props: IconProps) => renderIcon(unfoldMoreGlyph, props);
+export const UserMultipleIcon = (props: IconProps) => renderIcon(userMultipleGlyph, props);

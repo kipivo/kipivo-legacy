@@ -13,6 +13,27 @@ function runsHeading(page: Page) {
   return page.getByRole("heading", { name: "Local runs", level: 1 });
 }
 
+async function mockAdmin(
+  page: Page,
+  permissions = ["accounts.read", "settings.manage", "audit.read"],
+) {
+  const user = { id: "test-admin", name: "Administrator", email: "admin@example.test" };
+  await page.route("**/rpc/setup/get", (route) =>
+    route.fulfill({ json: { json: { open: false } } }),
+  );
+  await page.route("**/rpc/auth/session/get", (route) =>
+    route.fulfill({
+      json: {
+        json: {
+          user,
+          session: { id: "admin-session" },
+          account: { ...user, role: "admin", permissions, settings: { menuLabel: "name" } },
+        },
+      },
+    }),
+  );
+}
+
 async function expectCurrentRuns(page: Page) {
   const nav = workspace(page);
   await expect(nav).toHaveCount(1);
@@ -211,4 +232,89 @@ test("the first tab on the homepage can skip the header", async ({ page, localWe
   await expect(page).toHaveURL(
     (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
   );
+});
+
+test("the short desktop sidebar reveals the current admin page and keeps account controls visible", async ({
+  page,
+  localWeb,
+}) => {
+  await mockAdmin(page);
+  await page.setViewportSize({ width: 1024, height: 350 });
+  await page.goto(`${localWeb.origin}/admin/audit`);
+  const nav = workspace(page);
+  const audit = nav.getByRole("link", { name: "Audit log", exact: true });
+  await expect(audit).toHaveAttribute("aria-current", "page");
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(audit).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Account menu" })).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole("button", { name: "Collapse sidebar" }).press("Enter");
+  await page.getByRole("link", { name: "Kipivo workbench", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  const workbench = nav.getByRole("link", { name: "Workbench", exact: true });
+  await expect(workbench).toBeFocused();
+  await expect(workbench).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("tooltip", { name: "Workbench" })).toBeVisible();
+});
+
+test("administrative navigation uses each destination's permission", async ({ page, localWeb }) => {
+  await mockAdmin(page, ["accounts.read"]);
+  await page.setViewportSize(desktop);
+  await page.goto(`${localWeb.origin}/admin`);
+  const nav = workspace(page);
+  await expect(nav.getByRole("link", { name: "Administration", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(nav.getByRole("link", { name: "Accounts", exact: true })).toBeVisible();
+  for (const name of ["Configuration center", "Audit log"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
+
+  await page.setViewportSize(narrow);
+  await nav
+    .getByRole("button", { name: "More destinations, current page: Administration" })
+    .click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitem", { name: "Accounts", exact: true })).toBeVisible();
+  for (const name of ["Configuration center", "Audit log"]) {
+    await expect(menu.getByRole("menuitem", { name, exact: true })).toHaveCount(0);
+  }
+});
+
+test("short mobile menus scroll to administrative links and preserve the four primary destinations", async ({
+  page,
+  localWeb,
+}) => {
+  await mockAdmin(page);
+  await page.setViewportSize({ width: 360, height: 352 });
+  await page.goto(`${localWeb.origin}/design-guide`);
+  const nav = workspace(page);
+  for (const name of ["Workbench", "Files", "Local runs", "Settings"]) {
+    const link = nav.getByRole("link", { name, exact: true });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+  await expect(nav.getByRole("link")).toHaveCount(4);
+
+  const more = nav.getByRole("button", { name: /^More destinations/ });
+  await more.press("Enter");
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitem", { name: "Configuration center" })).toBeVisible();
+  await page.keyboard.press("End");
+  const home = menu.getByRole("menuitem", { name: "Home", exact: true });
+  await expect(home).toBeFocused();
+  await expect(home).toBeInViewport({ ratio: 1 });
+  expect(await menu.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  const audit = menu.getByRole("menuitem", { name: "Audit log", exact: true });
+  await expect(audit).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(`${localWeb.origin}/admin/audit`);
+  await expect(more).toHaveAccessibleName("More destinations, current page: Audit log");
+  await more.press("Enter");
+  await expect(audit).toHaveAttribute("aria-current", "page");
+  await expect(menu.locator('[aria-current="page"]')).toHaveCount(1);
 });

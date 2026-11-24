@@ -15,13 +15,13 @@ export function WorkspacePageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-5 min-w-0 border-b border-border pb-4 md:mb-6 md:pb-5">
+    <header className="mb-4 min-w-0 border-b border-border pb-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h1 className="min-w-0 font-heading text-workspace-title text-balance">{title}</h1>
         {action && <div className="flex max-w-full flex-wrap items-center gap-2">{action}</div>}
       </div>
       {description && (
-        <p className="mt-2 max-w-prose text-sm/normal text-muted-foreground">{description}</p>
+        <p className="mt-1.5 max-w-[76ch] text-sm/5 text-muted-foreground">{description}</p>
       )}
     </header>
   );

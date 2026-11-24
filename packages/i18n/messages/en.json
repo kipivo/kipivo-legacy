@@ -266,6 +266,10 @@
     }
   ],
   "workbenchBoard": "Task board",
+  "workbenchSearchTasks": "Search tasks",
+  "workbenchClearSearch": "Clear search",
+  "workbenchSearchCount": "{visible} of {total} shown",
+  "workbenchNoMatches": "No matching tasks",
   "workbenchTaskCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

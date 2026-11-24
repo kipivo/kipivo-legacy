@@ -48,10 +48,10 @@
 }
 
 @theme {
-  --text-workspace-title: clamp(1.75rem, 2.5vw, 2.25rem);
-  --text-workspace-title--line-height: 1.07;
+  --text-workspace-title: clamp(1.5rem, 2.25vw, 1.875rem);
+  --text-workspace-title--line-height: 1.15;
   --text-workspace-title--font-weight: 650;
-  --text-workspace-title--letter-spacing: -0.057em;
+  --text-workspace-title--letter-spacing: -0.04em;
   --color-brand-coral: #ff6b4a;
   --color-brand-amber: #ffb02e;
   --animate-rocket-launch: rocket-launch 640ms ease-in both;

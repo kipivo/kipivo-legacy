@@ -115,7 +115,7 @@ function DesignGuide() {
               </h2>
             </div>
             <div>
-              <span className={typeLabel}>Page title · 28–36 px · Geist 650</span>
+              <span className={typeLabel}>Page title · 24–30 px · Geist 650</span>
               <b className="text-workspace-title">Workbench</b>
             </div>
             <div className="mt-3.5">
