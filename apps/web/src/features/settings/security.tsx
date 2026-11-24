@@ -10,12 +10,15 @@ import type { CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 import { useEmailMethods } from "@/features/account/use-email-methods";
 import { readSignInMethods } from "./account-auth";
+import { PasskeySection } from "./passkeys";
+import { TwoFactorSection } from "./two-factor";
 
 export function SecuritySettings({ account }: { account: CurrentAccount }) {
   const [attempt, retry] = useState(0);
   const [providers, setProviders] = useState<string[]>();
   const [failed, setFailed] = useState(false);
-  const { refresh } = useAccountSession();
+  const { session, refresh } = useAccountSession();
+  const twoFactorEnabled = session.status === "signed-in" && session.twoFactorEnabled === true;
 
   useEffect(() => {
     const request = new AbortController();
@@ -79,6 +82,10 @@ export function SecuritySettings({ account }: { account: CurrentAccount }) {
       ) : (
         <PasswordSetup email={account.email} />
       )}
+      <Separator />
+      <TwoFactorSection hasPassword={providers.includes("credential")} enabled={twoFactorEnabled} />
+      <Separator />
+      <PasskeySection />
     </div>
   );
 }

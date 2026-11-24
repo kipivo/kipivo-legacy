@@ -36,6 +36,7 @@ export const user = pgTable("auth_user", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false).notNull(),
   image: text("image"),
   role: accountRole("role").default(defaultAccountRole).notNull(),
   createdAt: createdAt(),
@@ -242,4 +243,46 @@ export const verification = pgTable(
     updatedAt: updatedAt(),
   },
   (table) => [index("auth_verification_identifier_idx").on(table.identifier)],
+);
+
+export const twoFactor = pgTable(
+  "auth_two_factor",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    verified: boolean("verified").default(true).notNull(),
+    failedVerificationCount: integer("failed_verification_count").default(0).notNull(),
+    lockedUntil: date("locked_until"),
+  },
+  (table) => [
+    index("auth_two_factor_secret_idx").on(table.secret),
+    index("auth_two_factor_user_id_idx").on(table.userId),
+  ],
+);
+
+export const passkey = pgTable(
+  "auth_passkey",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    publicKey: text("public_key").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    credentialID: text("credential_id").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("device_type").notNull(),
+    backedUp: boolean("backed_up").notNull(),
+    transports: text("transports"),
+    createdAt: date("created_at").defaultNow(),
+    aaguid: text("aaguid"),
+  },
+  (table) => [
+    index("auth_passkey_user_id_idx").on(table.userId),
+    index("auth_passkey_credential_id_idx").on(table.credentialID),
+  ],
 );

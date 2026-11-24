@@ -18,6 +18,7 @@ type AccountSession =
       account: CurrentAccount;
       sessionId: string;
       emailVerified?: boolean;
+      twoFactorEnabled?: boolean;
     };
 
 const SessionContext = createContext<{
@@ -50,6 +51,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
               account: current.account,
               sessionId: current.session.id,
               emailVerified: current.user.emailVerified,
+              twoFactorEnabled: current.user.twoFactorEnabled,
             }
           : { status: "unavailable" };
       }

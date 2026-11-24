@@ -1,7 +1,13 @@
 import { APIError, kAPIErrorHeaderSymbol } from "better-call/error";
 
 export type SessionSnapshot = {
-  user: { id: string; name: string; email: string; emailVerified?: boolean };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified?: boolean;
+    twoFactorEnabled?: boolean;
+  };
   session: { id: string; expiresAt: Date };
 };
 
@@ -48,6 +54,9 @@ function projectSession(result: SessionSnapshot | null): SessionSnapshot | null 
       name: user.name,
       email: user.email,
       ...(typeof user.emailVerified === "boolean" ? { emailVerified: user.emailVerified } : {}),
+      ...(typeof user.twoFactorEnabled === "boolean"
+        ? { twoFactorEnabled: user.twoFactorEnabled }
+        : {}),
     },
     session: { id: session.id, expiresAt: session.expiresAt },
   };

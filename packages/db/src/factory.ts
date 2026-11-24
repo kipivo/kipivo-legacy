@@ -8,6 +8,8 @@ import {
   account,
   oauthWebhookDelivery,
   verification,
+  twoFactor,
+  passkey,
   configUser,
   adminAuditLog,
   personalApiKey,
@@ -54,10 +56,13 @@ export function createDatabase(connectionString: string) {
           .select({ id: user.id })
           .from(user)
           .where(isNotNull(user.role))
+          .unionAll(db.select({ id: user.id }).from(user).where(isNotNull(user.twoFactorEnabled)))
           .unionAll(db.select({ id: session.id }).from(session))
           .unionAll(db.select({ id: account.id }).from(account))
           .unionAll(db.select({ id: oauthWebhookDelivery.deliveryId }).from(oauthWebhookDelivery))
           .unionAll(db.select({ id: verification.id }).from(verification))
+          .unionAll(db.select({ id: twoFactor.id }).from(twoFactor))
+          .unionAll(db.select({ id: passkey.id }).from(passkey))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
           .unionAll(db.select({ id: adminAuditLog.actorId }).from(adminAuditLog))
           .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))

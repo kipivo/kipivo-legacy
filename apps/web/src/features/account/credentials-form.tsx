@@ -163,6 +163,11 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
   const { session, refresh } = useAccountSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<CredentialError | "setup">();
+  const [twoFactorPending, setTwoFactorPending] = useState(false);
+  const [useBackupCode, setUseBackupCode] = useState(false);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+  const [trustDevice, setTrustDevice] = useState(false);
+  const [twoFactorError, setTwoFactorError] = useState<string | null>(null);
   // An absent token means verification is pending. Null means it is disabled.
   const [captchaToken, setCaptchaToken] = useState<string | null>();
   const [verificationAttempt, setVerificationAttempt] = useState(0);
@@ -171,6 +176,44 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
   function resetVerification() {
     setCaptchaToken(undefined);
     setVerificationAttempt((value) => value + 1);
+  }
+
+  async function submitTwoFactor(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const cleaned = useBackupCode ? twoFactorCode.trim() : twoFactorCode.replace(/\s+/g, "");
+    if (busy || !cleaned) return;
+    setBusy(true);
+    setTwoFactorError(null);
+    try {
+      await authRequest(
+        useBackupCode ? "/two-factor/verify-backup-code" : "/two-factor/verify-totp",
+        { body: { code: cleaned, trustDevice } },
+      );
+      const current = await refresh();
+      if (current && current.status !== "signed-in") {
+        setTwoFactorError(m.credentialSession());
+      }
+    } catch (cause) {
+      const code = authErrorCode(cause);
+      const status = authErrorStatus(cause);
+      if (code === "INVALID_TWO_FACTOR_COOKIE") {
+        setTwoFactorPending(false);
+        setTwoFactorCode("");
+        setError("invalid");
+      } else if (code === "ACCOUNT_TEMPORARILY_LOCKED" || status === 429) {
+        setTwoFactorError("Too many attempts. Wait a moment and try again.");
+      } else if (code === "INVALID_CODE" || code === "INVALID_BACKUP_CODE" || status === 401) {
+        setTwoFactorError(
+          useBackupCode
+            ? "That backup code is invalid or already used."
+            : "That authenticator code is invalid. Try again.",
+        );
+      } else {
+        setTwoFactorError("Could not verify your two-factor code. Try again.");
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -196,7 +239,20 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
           captchaToken: captchaToken ?? undefined,
         });
       } else {
-        await authRequest("/sign-in/email", { body: credentials });
+        const response = await authRequest("/sign-in/email", { body: credentials });
+        const payload: unknown = await response.json().catch(() => null);
+        if (
+          payload &&
+          typeof payload === "object" &&
+          "twoFactorRedirect" in payload &&
+          payload.twoFactorRedirect === true
+        ) {
+          setTwoFactorPending(true);
+          setUseBackupCode(false);
+          setTwoFactorCode("");
+          setTwoFactorError(null);
+          return;
+        }
       }
       const current = await refresh();
       if (current && current.status !== "signed-in") {
@@ -214,6 +270,92 @@ export function CredentialsForm({ creating, passwordAction }: CredentialOptions)
       if (creating && captchaToken) resetVerification();
       setBusy(false);
     }
+  }
+
+  if (!creating && twoFactorPending) {
+    return (
+      <form
+        method="post"
+        className="mt-7 grid gap-4 [&_input]:h-11 [&_input]:ps-3.5"
+        onSubmit={(event) => void submitTwoFactor(event)}
+        aria-busy={busy}
+      >
+        <FieldGroup>
+          <Field>
+            <div className="flex items-baseline justify-between gap-2">
+              <FieldLabel htmlFor="two-factor-code">
+                {useBackupCode ? "Backup code" : "Authenticator code"}
+              </FieldLabel>
+              <button
+                type="button"
+                className="control-focus rounded-sm text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                onClick={() => {
+                  setUseBackupCode((value) => !value);
+                  setTwoFactorCode("");
+                  setTwoFactorError(null);
+                }}
+              >
+                {useBackupCode ? "Use authenticator app" : "Use a backup code"}
+              </button>
+            </div>
+            <Input
+              id="two-factor-code"
+              name="code"
+              inputMode={useBackupCode ? "text" : "numeric"}
+              autoComplete={useBackupCode ? "off" : "one-time-code"}
+              placeholder={useBackupCode ? "xxxxx-xxxxx" : "123456"}
+              value={twoFactorCode}
+              maxLength={32}
+              required
+              disabled={busy}
+              onChange={(event) => {
+                setTwoFactorCode(event.target.value);
+                setTwoFactorError(null);
+              }}
+              className="h-10"
+            />
+            <FieldDescription>
+              {useBackupCode
+                ? "Enter one of your unused one-time backup codes."
+                : "Enter the 6-digit code from your authenticator app."}
+            </FieldDescription>
+          </Field>
+          <Field orientation="horizontal">
+            <input
+              type="checkbox"
+              id="trust-device"
+              checked={trustDevice}
+              disabled={busy}
+              className="h-4! w-4!"
+              onChange={(event) => setTrustDevice(event.target.checked)}
+            />
+            <FieldLabel htmlFor="trust-device">Trust this device for 30 days</FieldLabel>
+          </Field>
+        </FieldGroup>
+        <FieldError>{twoFactorError}</FieldError>
+        <Button
+          type="submit"
+          className="mt-1 h-11 w-full aria-disabled:opacity-50"
+          focusableWhenDisabled={busy}
+          disabled={busy || !twoFactorCode.trim()}
+        >
+          {busy ? "Verifying…" : "Verify and sign in"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-10 w-full"
+          disabled={busy}
+          onClick={() => {
+            setTwoFactorPending(false);
+            setTwoFactorCode("");
+            setTwoFactorError(null);
+          }}
+        >
+          Back to password sign-in
+        </Button>
+      </form>
+    );
   }
 
   const label = busy

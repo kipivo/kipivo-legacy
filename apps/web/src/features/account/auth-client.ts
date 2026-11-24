@@ -3,10 +3,18 @@ import { installationRequired } from "@kipivo/auth/errors";
 export const emailAlreadyRegistered = "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL";
 
 const errorCodes: Partial<Record<number, readonly string[]>> = {
-  400: ["MISSING_RESPONSE", "INVALID_PASSWORD"],
+  400: [
+    "MISSING_RESPONSE",
+    "INVALID_PASSWORD",
+    "INVALID_CODE",
+    "INVALID_BACKUP_CODE",
+    "TOTP_ALREADY_ENABLED",
+  ],
+  401: ["INVALID_CODE", "INVALID_BACKUP_CODE", "INVALID_TWO_FACTOR_COOKIE"],
   403: ["VERIFICATION_FAILED", "SESSION_NOT_FRESH"],
-  409: [installationRequired],
+  409: [installationRequired, "LAST_ADMIN"],
   422: [emailAlreadyRegistered],
+  429: ["TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE", "ACCOUNT_TEMPORARILY_LOCKED"],
 };
 
 class AuthRequestError extends Error {

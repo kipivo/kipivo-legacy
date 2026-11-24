@@ -1,4 +1,5 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { passkey } from "@better-auth/passkey";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
 import type { EmailMessage } from "@kipivo/email/factory";
@@ -20,6 +21,7 @@ import { betterAuth } from "better-auth/minimal";
 import { captcha } from "better-auth/plugins/captcha";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
@@ -147,6 +149,14 @@ export function createAuth(
         allowedAttempts: 3,
         sendVerificationOTP: ({ email, otp }) => deliver(email, signInCodeEmail({ code: otp })),
       }),
+      twoFactor({
+        issuer: "Kipivo",
+      }),
+      passkey({
+        rpName: "Kipivo",
+        rpID: options.cookieDomain ?? new URL(options.baseURL).hostname,
+        origin: trustedOrigins,
+      }),
     ],
     disabledPaths: [
       "/email-otp/check-verification-otp",
@@ -156,6 +166,8 @@ export function createAuth(
       "/email-otp/reset-password",
       "/email-otp/request-email-change",
       "/email-otp/change-email",
+      "/two-factor/send-otp",
+      "/two-factor/verify-otp",
     ],
     emailAndPassword: {
       enabled: true,

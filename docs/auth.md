@@ -142,6 +142,12 @@ When email delivery is enabled, Kipivo also sends verification emails on registr
 
 Set `AUTH_COOKIE_CACHE_MAX_AGE` to an integer between `1` and `300` (seconds) to enable Better Auth's signed cookie cache for lightweight session reads (`GET /api/auth/get-session` and `auth.session.get` without account details). Leaving it unset disables cookie caching. Both `auth.session.get({ includeAccount: true })` and protected API actor lookups always bypass the cookie cache and validate against Redis/PostgreSQL so session revocation takes effect immediately.
 
+## Two-factor authentication and passkeys
+
+Accounts with a password can enable TOTP two-factor authentication (`auth_two_factor`) with encrypted secrets and one-time backup codes from **Personal settings → Security**. During email/password sign-in, accounts with 2FA enabled complete a second-factor step using either a 6-digit authenticator code or a backup code, with optional 30-day trusted-device cookies.
+
+Users can also register WebAuthn passkeys (`auth_passkey`) from **Personal settings → Security** and sign in directly with **Sign in with a passkey** on `/sign-in`. The WebAuthn relying party ID uses `AUTH_COOKIE_DOMAIN` when shared subdomain cookies are configured, or the hostname of `AUTH_URL` otherwise, and verifies assertions against the configured trusted origins.
+
 ## Roles and the first administrator
 
 Kipivo assigns the `member` role to existing accounts during migration and to new accounts at registration. Members can read their own account. Administrators can also list accounts and assign roles to other accounts. Role changes take effect on the next API call, including for existing sessions.

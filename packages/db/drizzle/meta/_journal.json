@@ -78,6 +78,13 @@
       "when": 1795499454976,
       "tag": "0010_pending_file_deletions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795506508855,
+      "tag": "0011_auth_mfa_passkey",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { cn } from "@kipivo/ui/lib/utils";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { afterSignIn, loadAuthSearch, socialAuthSearch } from "@/features/account/auth-navigation";
 import { CredentialsForm } from "@/features/account/credentials-form";
+import { PasskeySignIn } from "@/features/account/passkey-sign-in";
 import { useAccountSession } from "@/features/account/session";
 import { SocialSignIn } from "@/features/account/social-sign-in";
 import { useEmailMethods } from "@/features/account/use-email-methods";
@@ -64,6 +65,7 @@ function SignInRoute() {
           )
         }
       />
+      <PasskeySignIn />
       <SocialSignIn returnTo="/sign-in" search={search} callbackError={error} />
       {emailMethods && (
         <nav aria-label={m.signInOtherMethodsLabel()} className="mt-6 grid gap-2.5">
