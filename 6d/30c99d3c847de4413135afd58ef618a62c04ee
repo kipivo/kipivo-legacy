@@ -1,0 +1,52 @@
+apps/web/package.json
+  h_f0766e80fd3864 25,30
+apps/web/src/features/account/auth-client.ts
+  h_f0766e80fd3864 6-13,15,17
+apps/web/src/features/account/credentials-form.tsx
+  h_f0766e80fd3864 166-170,181-218,242-255,275-360
+apps/web/src/features/account/passkey-sign-in.tsx
+  h_f0766e80fd3864 1-63
+apps/web/src/features/account/session.tsx
+  h_f0766e80fd3864 21,54
+apps/web/src/features/settings/passkeys.tsx
+  h_f0766e80fd3864 1-217
+apps/web/src/features/settings/security.tsx
+  h_f0766e80fd3864 13-14,20-21,85-88
+apps/web/src/features/settings/two-factor.tsx
+  h_f0766e80fd3864 1-444
+apps/web/src/routes/(auth)/sign-in.tsx
+  h_f0766e80fd3864 9,68
+bun.lock
+  h_f0766e80fd3864 171,176,217,660-661,872-873,944-945,1206-1231,1356-1359,1676-1677,2550-2553,2614-2615,2844-2845,2900-2901,3240-3241
+docs/auth.md
+  h_f0766e80fd3864 145-150
+packages/auth/package.json
+  h_f0766e80fd3864 21
+packages/auth/src/factory.ts
+  h_f0766e80fd3864 2,24,152-159,169-170
+packages/auth/src/session.ts
+  h_f0766e80fd3864 4-10,57-59
+packages/contract/src/auth.ts
+  h_f0766e80fd3864 36-39
+packages/db/drizzle/0011_auth_mfa_passkey.sql
+  h_f0766e80fd3864 1-31
+packages/db/drizzle/meta/0011_snapshot.json
+  h_f0766e80fd3864 1-1208
+packages/db/drizzle/meta/_journal.json
+  h_f0766e80fd3864 81-87
+packages/db/src/factory.ts
+  h_f0766e80fd3864 11-12,59,64-65
+packages/db/src/schema.ts
+  h_f0766e80fd3864 39,247-288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6d30c99d3c847de4413135afd58ef618a62c04ee",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
