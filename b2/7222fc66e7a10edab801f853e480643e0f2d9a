@@ -1,0 +1,122 @@
+apps/docs/content/docs/index.mdx
+  s_200cf8fcb59d84::t_cee2de87b58769 10-12,25-27
+apps/web/src/routes/design-guide/route.ts
+  s_200cf8fcb59d84::t_cee2de87b58769 1-12
+apps/docs/scripts/search.test.ts
+  s_200cf8fcb59d84::t_e1ea445f09db30 9-16,18,29-43,47-63
+  s_200cf8fcb59d84::t_472c3d09f31084 44-46
+scripts/smoke/web.ts
+  s_200cf8fcb59d84::t_6c5c4d1554592a 70-79,91-93
+  s_200cf8fcb59d84::t_472c3d09f31084 80-83
+  s_200cf8fcb59d84::t_bd9d3389c915d8 84-90
+apps/docs/src/design-samples.tsx
+  s_200cf8fcb59d84::t_04afbe2a0b6c32 2-14,23,32-36,38-46,54-81
+  s_200cf8fcb59d84::t_d0fdca92d42abc 47-53
+  s_200cf8fcb59d84::t_5bde89704187ef 1,37
+  s_200cf8fcb59d84::t_11ce5b19299ace 15-22,24-31
+apps/docs/content/docs/design-guide.zh-CN.mdx
+  s_200cf8fcb59d84::t_d0fdca92d42abc 6-12,37-42,50-54
+  s_200cf8fcb59d84::t_04afbe2a0b6c32 1-5,13-19,28-36,43-49,55-62
+  s_200cf8fcb59d84::t_4f0b684ec3e9d8 20-27
+packages/ui/src/assets.d.ts
+  s_200cf8fcb59d84::t_5bde89704187ef 1-4
+apps/web/src/routes/_app/runs.tsx
+  s_200cf8fcb59d84::t_ec27dcff5d0918 6-7,9,27,107,109
+apps/web/src/routes/index.tsx
+  s_200cf8fcb59d84::t_5b608637ee8fe2 4
+apps/docs/content/docs/workspace-guide.zh-CN.mdx
+  s_200cf8fcb59d84::t_357e991538d7a1 1-20
+scripts/smoke/docs.ts
+  s_200cf8fcb59d84::t_472c3d09f31084 166-169,178-181,193-197,199-201,276-278
+  s_200cf8fcb59d84::t_e1ea445f09db30 9-19,165,170-177,210-211,272-275,279
+  s_200cf8fcb59d84::t_30f22aaf6011f9 50-51,73-82,85,182-192,198,202-209
+tests/e2e/specs/ui/auth-edge.spec.ts
+  s_200cf8fcb59d84::t_ccccdf74f4e200 25-29,33-35
+  s_200cf8fcb59d84::t_357e991538d7a1 14-21
+  s_200cf8fcb59d84::t_978794f8393427 22-24,30-32
+apps/docs/content/docs/design-guide.mdx
+  s_200cf8fcb59d84::t_4f0b684ec3e9d8 20-27
+  s_200cf8fcb59d84::t_04afbe2a0b6c32 1-5,13-19,28-36,43-49,55-62
+  s_200cf8fcb59d84::t_d0fdca92d42abc 6-12,37-42,50-54
+tests/e2e/specs/ui/workspace-nav.spec.ts
+  s_200cf8fcb59d84::t_5d4800e7a4e316 64-81,84-96,98-99,102-109,112,146-147,306
+  s_200cf8fcb59d84::t_5916df4a66e9ff 97
+  s_200cf8fcb59d84::t_c7812760c16c94 60-62,82-83,100-101
+  s_200cf8fcb59d84::t_d3abfd3504d6b4 63
+apps/web/package.json
+  s_200cf8fcb59d84::t_cee2de87b58769 29
+apps/web/src/layout/workspace-nav.tsx
+  s_200cf8fcb59d84::t_d4a9e616ed334b 23,31,38-43,74,87,107,136,138,155,159,163,171,219
+apps/docs/vite.config.ts
+  s_200cf8fcb59d84::t_1f5f6fd4dbf471 40
+knip.json
+  s_200cf8fcb59d84::t_5b608637ee8fe2 26,38-39
+  s_200cf8fcb59d84::t_c433032bd29a43 40
+apps/web/src/features/legal/links.tsx
+  s_200cf8fcb59d84::t_ec27dcff5d0918 4,27,32
+apps/docs/content/docs/workspace-guide.mdx
+  s_200cf8fcb59d84::t_357e991538d7a1 1-20
+tests/e2e/specs/ui/layout-and-theme.spec.ts
+  s_200cf8fcb59d84::t_30f22aaf6011f9 144
+  s_200cf8fcb59d84::t_472c3d09f31084 140-143
+apps/docs/content/docs/meta.json
+  s_200cf8fcb59d84::t_cee2de87b58769 2-11
+apps/web/src/features/home/navigation.tsx
+  s_200cf8fcb59d84::t_cc31d59f4be1dd 28
+  s_200cf8fcb59d84::t_cee2de87b58769 1,197-209,225-228
+  s_200cf8fcb59d84::t_0180e19d7dd2fd 229
+tests/e2e/specs/journeys/local-runs.spec.ts
+  s_200cf8fcb59d84::t_81267dd8198ea0 208-211
+apps/docs/content/docs/index.zh-CN.mdx
+  s_200cf8fcb59d84::t_cee2de87b58769 10-12,25-27
+tests/e2e/specs/journeys/landing.spec.ts
+  s_200cf8fcb59d84::t_357e991538d7a1 27-29,36-37,48-54,65,135-138
+apps/web/src/routes/(auth)/route.tsx
+  s_200cf8fcb59d84::t_5bde89704187ef 3
+tests/e2e/specs/journeys/workbench.spec.ts
+  s_200cf8fcb59d84::t_5d4800e7a4e316 67-70
+packages/ui/assets/motion/README.md
+  s_200cf8fcb59d84::t_5b608637ee8fe2 9
+apps/docs/package.json
+  s_200cf8fcb59d84::t_cee2de87b58769 6-7
+apps/web/src/features/home/back-to-top.tsx
+  s_200cf8fcb59d84::t_a9bb091f5f45d1 24
+apps/web/src/layout/destinations.ts
+  s_200cf8fcb59d84::t_d3abfd3504d6b4 30-32
+  s_200cf8fcb59d84::t_d4a9e616ed334b 33,89,91-92,103-104,111-112,119
+  s_200cf8fcb59d84::t_a9d207f0db0735 1,16
+  s_200cf8fcb59d84::t_c7812760c16c94 90
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_357e991538d7a1 9
+apps/docs/src/routes/(docs)/$.tsx
+  s_200cf8fcb59d84::t_523d6ba449d7bf 61
+  s_200cf8fcb59d84::t_ccccdf74f4e200 43-53,58-60
+  s_200cf8fcb59d84::t_c687d9c0fad478 5,54-57,76
+packages/ui/src/components/assembly.tsx
+  s_200cf8fcb59d84::t_5bde89704187ef 1
+  s_200cf8fcb59d84::t_5b608637ee8fe2 3
+docs/design/README.md
+  s_200cf8fcb59d84::t_357e991538d7a1 5
+apps/web/src/routeTree.gen.ts
+  s_200cf8fcb59d84::t_c51a6c5b9c7dc2 15,61-65,227,262,300,337,372,409,447,485-491,774
+bun.lock
+  s_200cf8fcb59d84::t_cbda6cd806639f 175
+packages/ui/assets/motion/.ignore
+  s_200cf8fcb59d84::t_b61bd460bbe0b4 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b27222fc66e7a10edab801f853e480643e0f2d9a",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
