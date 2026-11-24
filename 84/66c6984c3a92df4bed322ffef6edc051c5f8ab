@@ -1,0 +1,32 @@
+apps/api/src/routes/access.test.ts
+  h_f0766e80fd3864 349,432,674-675
+apps/api/src/routes/procedures.ts
+  h_f0766e80fd3864 27,29-30,33-36
+apps/api/src/runtime/resources.test.ts
+  h_f0766e80fd3864 124-129
+docs/auth.md
+  h_f0766e80fd3864 141-144
+packages/auth/src/env.ts
+  h_f0766e80fd3864 12,47,53-61,138
+packages/auth/src/factory.ts
+  h_f0766e80fd3864 231-232,234-246
+packages/auth/src/session.test.ts
+  h_f0766e80fd3864 20-21,31-33,35-41,43
+packages/auth/src/session.ts
+  h_f0766e80fd3864 9,13-14,20,42-55,62,65,87-95
+packages/orpc/src/procedures/accounts.ts
+  h_f0766e80fd3864 46-48
+packages/orpc/src/procedures/auth.ts
+  h_f0766e80fd3864 21-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8466c6984c3a92df4bed322ffef6edc051c5f8ab",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
