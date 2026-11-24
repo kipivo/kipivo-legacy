@@ -67,6 +67,124 @@ for (const failure of ["503", "network"] as const) {
   });
 }
 
+for (const changedTask of ["edited", "other"] as const) {
+  test(`account board recovers from a conflict on the ${changedTask} task`, async ({
+    page,
+    localWeb,
+  }) => {
+    const user = { id: "board-account", name: "Board Member", email: "board@example.test" };
+    let board = {
+      revision: 1,
+      tasks: [
+        { id: "edited", title: "Release checklist", note: "", stage: "todo" },
+        { id: "other", title: "Deployment notes", note: "", stage: "todo" },
+      ],
+    };
+    await page.route("**/rpc/auth/session/get", (route) =>
+      route.fulfill({
+        json: {
+          json: {
+            user,
+            session: { id: "board-session", expiresAt: "2099-01-01T00:00:00.000Z" },
+            account: { ...user, role: "member", permissions: [], settings: { menuLabel: "name" } },
+          },
+        },
+      }),
+    );
+    await page.route("**/rpc/accounts/board/get", (route) =>
+      route.fulfill({ json: { json: board } }),
+    );
+    await page.route("**/rpc/accounts/board/update", (route) => {
+      const { json } = route.request().postDataJSON() as { json: typeof board };
+      if (json.revision !== board.revision) {
+        return route.fulfill({
+          status: 409,
+          json: { json: { defined: true, code: "CONFLICT", status: 409, message: "Conflict" } },
+        });
+      }
+      board = { revision: board.revision + 1, tasks: json.tasks };
+      return route.fulfill({ json: { json: board } });
+    });
+
+    await page.goto(localWeb.origin);
+    await page.getByRole("link", { name: "Open workbench" }).click();
+    const card = page.getByRole("button", { name: /^Release checklist/ });
+    await card.click();
+    const editor = page.getByRole("dialog");
+    const title = editor.getByRole("textbox", { name: "Title", exact: true });
+    const notes = editor.getByRole("textbox", { name: /Notes/ });
+    const save = editor.getByRole("button", { name: "Save changes" });
+    await title.fill("Final release checklist");
+
+    board = {
+      revision: 2,
+      tasks: board.tasks.map((task) =>
+        task.id === changedTask ? { ...task, note: "Saved in another browser" } : task,
+      ),
+    };
+    await save.click();
+    await expect(title).toHaveValue("Final release checklist");
+
+    if (changedTask === "edited") {
+      await expect(editor.getByRole("alert")).toContainText("This task changed");
+      await expect(save).toBeDisabled();
+      await expect(editor.getByRole("button", { name: "Delete task" })).toHaveCount(0);
+      expect(board.revision).toBe(2);
+      await editor.getByRole("button", { name: "Cancel" }).click();
+      await expect(card).toBeFocused();
+      await card.click();
+      await expect(notes).toHaveValue("Saved in another browser");
+      await title.fill("Final release checklist");
+    } else {
+      await expect(editor.getByRole("alert")).toContainText(
+        "Your board changed in another browser.",
+      );
+      await expect(save).toBeEnabled();
+    }
+
+    await save.click();
+    await expect(editor).toBeHidden();
+    expect(board.tasks).toContainEqual(
+      expect.objectContaining({ id: changedTask, note: "Saved in another browser" }),
+    );
+    expect(board.tasks).toContainEqual(
+      expect.objectContaining({ id: "edited", title: "Final release checklist" }),
+    );
+  });
+}
+
+for (const action of ["Save changes", "Confirm delete"]) {
+  test(`guest board checks the latest task before ${action.toLowerCase()}`, async ({
+    page,
+    localWeb,
+  }) => {
+    const key = "kipivo.workbench.v1:guest";
+    const task = { id: "guest-task", title: "Release checklist", note: "", stage: "todo" };
+    await page.addInitScript(({ key, task }) => localStorage.setItem(key, JSON.stringify([task])), {
+      key,
+      task,
+    });
+    await page.goto(`${localWeb.origin}/workbench`);
+    await page.getByRole("button", { name: task.title, exact: true }).click();
+    const editor = page.getByRole("dialog");
+    const title = editor.getByRole("textbox", { name: "Title", exact: true });
+    await title.fill("Final release checklist");
+    if (action === "Confirm delete") {
+      await editor.getByRole("button", { name: "Delete task", exact: true }).click();
+    }
+    const latest = JSON.stringify([{ ...task, note: "Saved in another tab" }]);
+    // Simulate the write reaching storage before the browser delivers its storage event.
+    await page.evaluate(({ key, latest }) => localStorage.setItem(key, latest), { key, latest });
+    await editor.getByRole("button", { name: action, exact: true }).click();
+
+    await expect(editor.getByRole("alert")).toContainText("This task changed");
+    await expect(title).toHaveValue("Final release checklist");
+    await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    await expect(editor.getByRole("button", { name: "Confirm delete" })).toHaveCount(0);
+    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(latest);
+  });
+}
+
 for (const invalid of ["{invalid", '[{"id":"task","title":"Task","note":"","stage":"unknown"}]']) {
   test(`damaged board data (${invalid.slice(0, 8)}) can be downloaded and safely reset`, async ({
     page,

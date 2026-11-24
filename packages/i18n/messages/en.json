@@ -300,6 +300,7 @@
   "workbenchConfirmDelete": "Confirm delete",
   "workbenchConfirmDeletePrompt": "Delete this task and its notes? This cannot be undone.",
   "workbenchSaveTaskError": "Could not save the task. Check browser storage and try again.",
+  "workbenchTaskChanged": "This task changed while you were editing. Copy any changes you want to keep, then reopen the task.",
   "workbenchTaskRemoved": "This task was deleted elsewhere. Copy any changes you want to keep.",
   "workbenchDeleteTaskError": "Could not delete the task. Try again.",
   "workbenchRetry": "Try again",

@@ -15,9 +15,14 @@ import { Label } from "@kipivo/ui/components/label";
 import { Textarea } from "@kipivo/ui/components/textarea";
 import { NativeSelect, NativeSelectOption } from "@kipivo/ui/components/native-select";
 import { laneCopy } from "./lane-copy";
-import { lanes, type Stage, type Task } from "./tasks";
+import { lanes, type getDraftIssue, type Stage, type Task } from "./tasks";
 
 export type Draft = { stage: Stage; task?: Task };
+const draftIssueMessages = {
+  changed: m.workbenchTaskChanged,
+  removed: m.workbenchTaskRemoved,
+};
+
 export function TaskEditor({
   locale,
   draft,
@@ -26,7 +31,7 @@ export function TaskEditor({
   remove,
   returnFocus,
   warning,
-  removed,
+  draftIssue,
 }: {
   locale: Locale;
   draft: Draft;
@@ -35,7 +40,7 @@ export function TaskEditor({
   remove: (id: string) => boolean | Promise<boolean>;
   returnFocus: RefObject<HTMLElement | null>;
   warning?: string;
-  removed: boolean;
+  draftIssue: ReturnType<typeof getDraftIssue>;
 }) {
   const [title, setTitle] = useState(draft.task?.title ?? "");
   const [taskId] = useState(() => draft.task?.id ?? crypto.randomUUID());
@@ -73,7 +78,7 @@ export function TaskEditor({
           aria-busy={pending}
           onSubmit={async (event) => {
             event.preventDefault();
-            if (pending || removed) return;
+            if (pending || draftIssue) return;
             setPending(true);
             const saved = await save({
               id: taskId,
@@ -143,10 +148,10 @@ export function TaskEditor({
                 ))}
               </NativeSelect>
             </div>
-            {(error || removed) && (
+            {(error || draftIssue) && (
               <p role="alert" className="text-sm text-destructive">
-                {removed
-                  ? m.workbenchTaskRemoved({}, options)
+                {draftIssue
+                  ? draftIssueMessages[draftIssue]({}, options)
                   : warning ||
                     (error === "save" ? m.workbenchSaveTaskError : m.workbenchDeleteTaskError)(
                       {},
@@ -154,14 +159,14 @@ export function TaskEditor({
                     )}
               </p>
             )}
-            {confirm && (
+            {confirm && !draftIssue && (
               <p role="status" className="text-sm text-destructive">
                 {m.workbenchConfirmDeletePrompt({}, options)}
               </p>
             )}
           </div>
           <DialogFooter className="[&_button]:min-h-9 pointer-coarse:[&_button]:min-h-11 md:m-0 md:rounded-none md:px-6">
-            {draft.task && !removed && (
+            {draft.task && !draftIssue && (
               <Button
                 type="button"
                 variant="destructive"
@@ -186,7 +191,7 @@ export function TaskEditor({
             <Button type="button" variant="outline" disabled={pending} onClick={close}>
               {m.actionCancel({}, options)}
             </Button>
-            <Button type="submit" disabled={pending || removed}>
+            <Button type="submit" disabled={pending || Boolean(draftIssue)}>
               {(draft.task ? m.workbenchSaveTask : m.workbenchCreateTask)({}, options)}
             </Button>
           </DialogFooter>

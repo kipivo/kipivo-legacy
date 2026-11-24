@@ -58,7 +58,9 @@ export function useRemoteBoard({
     setSaving(true);
     setIssue(undefined);
     try {
-      setSnapshot(await save({ revision: snapshot.revision, tasks: update(snapshot.tasks) }));
+      const tasks = update(snapshot.tasks);
+      if (!tasks) return false;
+      setSnapshot(await save({ revision: snapshot.revision, tasks }));
       return true;
     } catch (cause) {
       if (errorStatus(cause) === 409) {

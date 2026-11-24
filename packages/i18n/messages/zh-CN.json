@@ -274,6 +274,7 @@
   "workbenchConfirmDelete": "确认删除",
   "workbenchConfirmDeletePrompt": "删除此任务及其备注？此操作无法撤销。",
   "workbenchSaveTaskError": "无法保存任务。请检查存储后重试。",
+  "workbenchTaskChanged": "编辑期间任务已更新。请复制想保留的内容，再重新打开任务。",
   "workbenchTaskRemoved": "此任务已在其他页面删除。请复制你想保留的内容。",
   "workbenchDeleteTaskError": "无法删除任务。请重试。",
   "workbenchRetry": "重试",

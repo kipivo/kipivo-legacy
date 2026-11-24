@@ -1,4 +1,4 @@
-import { readTasks, type Task } from "./tasks";
+import { readTasks, type Task, type UpdateTasks } from "./tasks";
 
 type BoardStorage = Pick<Storage, "getItem" | "setItem">;
 type Snapshot = { status: "ready"; tasks: Task[] } | { status: "invalid" | "unavailable" };
@@ -7,9 +7,20 @@ type Snapshot = { status: "ready"; tasks: Task[] } | { status: "invalid" | "unav
 export function createBoardStore(scope: string, storage: () => BoardStorage = () => localStorage) {
   const key = `kipivo.workbench.v1:${scope}`;
   const raw = () => storage().getItem(key);
+
+  function change(update: (current: Task[]) => Task[]): Task[];
+  function change(update: UpdateTasks): Task[] | undefined;
+  function change(update: UpdateTasks) {
+    const tasks = update(readTasks(raw()));
+    if (!tasks) return;
+    storage().setItem(key, JSON.stringify(tasks));
+    return tasks;
+  }
+
   return {
     key,
     raw,
+    change,
     download() {
       const url = URL.createObjectURL(new Blob([raw() ?? "[]"], { type: "application/json" }));
       const link = document.createElement("a");
@@ -30,11 +41,6 @@ export function createBoardStore(scope: string, storage: () => BoardStorage = ()
       } catch {
         return { status: "invalid" };
       }
-    },
-    change(update: (current: Task[]) => Task[]) {
-      const next = update(readTasks(raw()));
-      storage().setItem(key, JSON.stringify(next));
-      return next;
     },
     reset() {
       const value = raw();

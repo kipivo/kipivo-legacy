@@ -10,7 +10,7 @@ import { QuickAdd } from "./quick-add";
 import { laneCopy } from "./lane-copy";
 import { Recovery } from "./recovery";
 import { TaskEditor, type Draft } from "./task-editor";
-import { lanes, type Stage, type Task } from "./tasks";
+import { getDraftIssue, lanes, type Stage, type Task, type UpdateTasks } from "./tasks";
 import { useBoard } from "./use-board";
 import assembly from "./assembly.webp";
 
@@ -35,7 +35,7 @@ type BoardViewProps = {
 };
 
 export type BoardModel = Omit<ReturnType<typeof useBoard>, "change" | "download" | "reset"> & {
-  change(update: (current: Task[]) => Task[]): boolean | Promise<boolean>;
+  change: (update: UpdateTasks) => boolean | Promise<boolean>;
   download?: () => void;
   reset?: () => void;
   saving?: boolean;
@@ -63,11 +63,15 @@ export function BoardView({
   const focus = active ?? tasks.find((task) => task.stage === "todo");
   const done = tasks.filter((task) => task.stage === "done").length;
   const percent = tasks.length ? Math.round((100 * done) / tasks.length) : 0;
-  const draftRemoved = Boolean(draft?.task && !tasks.some(({ id }) => id === draft.task?.id));
+  const draftIssue = getDraftIssue(draft?.task, tasks);
 
   function openDraft(stage: Stage, trigger: HTMLElement, task?: Task) {
     opener.current = trigger;
     setDraft({ stage, task });
+  }
+
+  function changeDraft(update: (current: Task[]) => Task[]) {
+    return change((current) => (getDraftIssue(draft?.task, current) ? undefined : update(current)));
   }
 
   if (!ready) {
@@ -306,13 +310,15 @@ export function BoardView({
         <TaskEditor
           locale={locale}
           draft={draft}
-          close={() => setDraft(null)}
+          close={() => {
+            if (!opener.current?.isConnected) opener.current = addButton.current;
+            setDraft(null);
+          }}
           returnFocus={opener}
           warning={model.taskError}
-          removed={draftRemoved}
+          draftIssue={draftIssue}
           save={async (task) => {
-            if (draftRemoved) return false;
-            const saved = await change((current) =>
+            const saved = await changeDraft((current) =>
               draft.task
                 ? current.map((existing) => (existing.id === task.id ? task : existing))
                 : saveTask(current, task),
@@ -322,7 +328,9 @@ export function BoardView({
             return saved;
           }}
           remove={async (id) => {
-            const removed = await change((current) => current.filter((task) => task.id !== id));
+            const removed = await changeDraft((current) =>
+              current.filter((task) => task.id !== id),
+            );
             if (removed) opener.current = addButton.current;
             return removed;
           }}

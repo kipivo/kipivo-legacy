@@ -16,6 +16,18 @@ export const lanes = [
 ] as const;
 export type Stage = (typeof lanes)[number]["id"];
 export type Task = { id: string; title: string; note: string; stage: Stage };
+// Returning undefined skips the write and keeps the current tasks.
+export type UpdateTasks = (current: Task[]) => Task[] | undefined;
+
+export function getDraftIssue(task: Task | undefined, tasks: Task[]) {
+  if (!task) return;
+  const latest = tasks.find(({ id }) => id === task.id);
+  if (!latest) return "removed";
+  if (latest.title !== task.title || latest.note !== task.note || latest.stage !== task.stage) {
+    return "changed";
+  }
+}
+
 export function readTasks(value: string | null): Task[] {
   if (!value) return [];
   const data: unknown = JSON.parse(value);

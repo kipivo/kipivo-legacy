@@ -1,5 +1,16 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { createBoardStore } from "./store";
+import type { Task } from "./tasks";
+
+it("leaves saved tasks untouched when an update is declined", () => {
+  const tasks: Task[] = [{ id: "1", title: "Saved task", note: "", stage: "todo" }];
+  const storage = { getItem: () => JSON.stringify(tasks), setItem: vi.fn() };
+  const board = createBoardStore("guest", () => storage);
+  expect(board.change(() => undefined)).toBeUndefined();
+  expect(storage.setItem).not.toHaveBeenCalled();
+  expect(board.change((current) => current)).toEqual(tasks);
+  expect(storage.setItem).toHaveBeenCalledWith(board.key, JSON.stringify(tasks));
+});
 
 it("keeps a board repaired in another tab while reset confirmation was open", () => {
   const values = new Map<string, string>();

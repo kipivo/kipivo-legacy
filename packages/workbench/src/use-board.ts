@@ -1,7 +1,7 @@
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Task } from "./tasks";
+import type { UpdateTasks } from "./tasks";
 import { createBoardStore } from "./store";
 
 const storageErrors = {
@@ -44,9 +44,14 @@ export function useBoard(scope: string, locale: Locale) {
       setError("reset");
     }
   }
-  function change(update: (current: Task[]) => Task[]) {
+  function change(update: UpdateTasks) {
     try {
-      setBoard({ status: "ready", tasks: store.change(update) });
+      const tasks = store.change(update);
+      if (!tasks) {
+        load();
+        return false;
+      }
+      setBoard({ status: "ready", tasks });
       setError(undefined);
       return true;
     } catch {
