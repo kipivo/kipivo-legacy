@@ -1,20 +1,20 @@
-import { defineMeta } from "@orpc/contract";
-import { openapi, type OpenAPIMeta } from "@orpc/openapi";
+import { getOpenAPIMeta, openapi, type OpenAPIMeta } from "@orpc/openapi";
 
 type RestRoute = OpenAPIMeta & {
   method: NonNullable<OpenAPIMeta["method"]>;
   path: NonNullable<OpenAPIMeta["path"]>;
 };
 
-const [exposeOverRest, getRestExposure] = defineMeta(
-  "kipivo/exposeOverRest",
-  (enabled: true) => enabled,
-);
-
 export function restRoute(route: RestRoute) {
-  return [exposeOverRest(true), openapi(route)] as const;
+  return openapi(route);
 }
 
-export function isRestProcedure(procedure: Parameters<typeof getRestExposure>[0]) {
-  return getRestExposure(procedure) === true;
+export function isRestProcedure(procedure: Parameters<typeof getOpenAPIMeta>[0]) {
+  const meta = getOpenAPIMeta(procedure);
+  const hasMethod = Boolean(meta?.method);
+  const hasPath = Boolean(meta?.path);
+  if (hasMethod !== hasPath) {
+    throw new Error("REST procedures must declare both method and path.");
+  }
+  return hasMethod;
 }

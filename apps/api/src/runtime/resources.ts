@@ -4,6 +4,8 @@ import { createAuthRuntime } from "@kipivo/auth/runtime";
 import { createRequestIdentity } from "@kipivo/auth/session";
 import { createCache } from "@kipivo/cache/factory";
 import { createAccessService, createCurrentAccountQuery } from "@kipivo/core/access";
+import { createBoardService } from "@kipivo/core/board";
+import { createFileSpace } from "@kipivo/core/files";
 import { createDatabase } from "@kipivo/db/factory";
 import { createObjectStorage } from "@kipivo/storage/factory";
 import { createApp } from "../app";
@@ -68,6 +70,8 @@ export async function createRuntime(config: ResourceConfig) {
         accounts,
         apiKeys: createApiKeyService(repositories.apiKeys, authSettings),
         audit: repositories.audit,
+        board: createBoardService(repositories.board),
+        files: storage ? createFileSpace(repositories.files, storage) : undefined,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,
         email,

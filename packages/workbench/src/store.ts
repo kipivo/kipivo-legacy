@@ -10,6 +10,14 @@ export function createBoardStore(scope: string, storage: () => BoardStorage = ()
   return {
     key,
     raw,
+    download() {
+      const url = URL.createObjectURL(new Blob([raw() ?? "[]"], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "kipivo-board-backup.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    },
     load(): Snapshot {
       let value: string | null;
       try {

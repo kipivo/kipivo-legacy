@@ -4,6 +4,8 @@
   "type": "module",
   "exports": {
     "./access": "./src/access.ts",
+    "./board": "./src/board.ts",
+    "./files": "./src/files.ts",
     "./settings": "./src/settings.ts",
     "./setup": "./src/setup.ts"
   },
@@ -19,6 +21,7 @@
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
+    "@types/node": "22.20.5",
     "vitest": "catalog:"
   }
 }

@@ -23,6 +23,7 @@ import { Route as authSetupRouteImport } from './routes/(auth)/setup'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as AppDesignGuideRouteImport } from './routes/_app/design-guide'
+import { Route as AppFilesRouteImport } from './routes/_app/files'
 import { Route as AppRunsRouteImport } from './routes/_app/runs'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppWorkbenchRouteImport } from './routes/_app/workbench'
@@ -103,6 +104,11 @@ const authSignUpRoute = authSignUpRouteImport.update({
 const AppDesignGuideRoute = AppDesignGuideRouteImport.update({
   id: '/design-guide',
   path: '/design-guide',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppFilesRoute = AppFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppRunsRoute = AppRunsRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/design-guide': typeof AppDesignGuideRoute
+  '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
   '/settings': typeof AppSettingsRoute
   '/workbench': typeof AppWorkbenchRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
   '/design-guide': typeof AppDesignGuideRoute
+  '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
   '/settings': typeof AppSettingsRoute
   '/workbench': typeof AppWorkbenchRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
   '/_app/design-guide': typeof AppDesignGuideRoute
+  '/_app/files': typeof AppFilesRoute
   '/_app/runs': typeof AppRunsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/workbench': typeof AppWorkbenchRoute
@@ -272,6 +281,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/design-guide'
+    | '/files'
     | '/runs'
     | '/settings'
     | '/workbench'
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/design-guide'
+    | '/files'
     | '/runs'
     | '/settings'
     | '/workbench'
@@ -328,6 +339,7 @@ export interface FileRouteTypes {
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
     | '/_app/design-guide'
+    | '/_app/files'
     | '/_app/runs'
     | '/_app/settings'
     | '/_app/workbench'
@@ -455,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDesignGuideRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/_app/files': {
+      id: '/_app/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof AppFilesRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/_app/runs': {
       id: '/_app/runs'
       path: '/runs'
@@ -577,6 +596,7 @@ const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
 
 interface AppRouteRouteChildren {
   AppDesignGuideRoute: typeof AppDesignGuideRoute
+  AppFilesRoute: typeof AppFilesRoute
   AppRunsRoute: typeof AppRunsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppWorkbenchRoute: typeof AppWorkbenchRoute
@@ -588,6 +608,7 @@ interface AppRouteRouteChildren {
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppDesignGuideRoute: AppDesignGuideRoute,
+  AppFilesRoute: AppFilesRoute,
   AppRunsRoute: AppRunsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppWorkbenchRoute: AppWorkbenchRoute,

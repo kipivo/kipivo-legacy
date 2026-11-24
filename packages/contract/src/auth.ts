@@ -2,7 +2,6 @@ import { currentAccount } from "./accounts/schemas";
 import { accountProfile } from "@kipivo/account";
 import { exchangedAccessToken } from "@kipivo/account/api-keys";
 import { oc } from "@orpc/contract";
-import { openapi } from "@orpc/openapi";
 import { z } from "zod";
 import { restRoute } from "./rest";
 
@@ -21,12 +20,12 @@ export const authContract = {
   token: {
     exchange: auth
       .meta(
-        ...restRoute({
+        restRoute({
           method: "POST",
           path: "/auth/token",
           summary: "Exchange an API key for a short-lived token",
+          spec: (operation) => ({ ...operation, security: [{ apiKeyAuthorization: [] }] }),
         }),
-        openapi.spec((operation) => ({ ...operation, security: [{ apiKeyAuthorization: [] }] })),
       )
       .output(exchangedAccessToken),
   },

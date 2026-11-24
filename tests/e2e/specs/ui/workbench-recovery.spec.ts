@@ -21,7 +21,7 @@ for (const failure of ["503", "network"] as const) {
     const guestKey = "kipivo.workbench.v1:guest";
     const saved = (title: string) =>
       JSON.stringify([{ id: title, title, note: "", stage: "todo" }]);
-    const accountData = saved("Account task");
+    const accountData = saved("Local account backup");
     const guestData = saved("Guest task");
     let state: "signed-in" | "unavailable" | "signed-out" = "signed-in";
     await page.route("**/rpc/auth/session/get", (route) => {
@@ -38,6 +38,9 @@ for (const failure of ["503", "network"] as const) {
         },
       });
     });
+    await page.route("**/rpc/accounts/board/get", (route) =>
+      route.fulfill({ json: { json: { revision: 1, tasks: JSON.parse(saved("Account task")) } } }),
+    );
     await page.addInitScript(
       ({ accountKey, accountData, guestKey, guestData }) => {
         localStorage.setItem(accountKey, accountData);
@@ -50,6 +53,7 @@ for (const failure of ["503", "network"] as const) {
     state = "unavailable";
     await page.getByRole("button", { name: "Account menu" }).click();
     await expect(page.getByRole("alert")).toHaveText("Unable to load your account.");
+    await expect(page.getByRole("button", { name: "Account task", exact: true })).toHaveCount(0);
     await expect(page.getByText("Guest board", { exact: false })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "New task", exact: true })).toHaveCount(0);
     expect(await page.evaluate((key) => localStorage.getItem(key), guestKey)).toBe(guestData);

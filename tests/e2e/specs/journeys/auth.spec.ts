@@ -685,7 +685,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
       .toBe(true);
     return (await latest()).text;
   }
-  const linkPath = `/api/v1/admin/accounts/${mailAccount.id}/sign-in-link`;
+  const linkPath = `/api/v1/admin/accounts/${mailAccount.id}/sign-in-links`;
   expect((await request.post(`${stack.origin}${linkPath}`, { headers })).status()).toBe(403);
   expect(
     (
@@ -707,7 +707,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
   await expect(accountDetails.getByRole("status")).toHaveText("Sign-in link queued for delivery.");
   expect((await stack.firstAdmin.post(linkPath)).status()).toBe(429);
 
-  const audit = await stack.firstAdmin.get("/api/v1/admin/audit", {
+  const audit = await stack.firstAdmin.get("/api/v1/admin/audit-logs", {
     params: { action: "account.sign_in_link_requested" },
   });
   expect(await audit.json()).toMatchObject({
@@ -879,7 +879,10 @@ test("email code, sign-in link, and password recovery work through their Web pag
   expect(await cleared.json()).toEqual({ enabled: false, from: null, hasApiKey: false });
 });
 
-test("workbench sign-in returns to a separate account board", async ({ page }) => {
+test("workbench keeps guest tasks separate and saves account tasks across browsers", async ({
+  browser,
+  page,
+}) => {
   await page.goto(`${stack.origin}/workbench`);
   await page.getByRole("button", { name: "New task", exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Guest draft");
@@ -890,7 +893,24 @@ test("workbench sign-in returns to a separate account board", async ({ page }) =
     (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
   );
   // Reuse the fixture session instead of consuming the suite's shared sign-up rate limit.
-  await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
+  const { id } = (await (await stack.firstAdmin.get("/api/v1/accounts/me")).json()) as {
+    id: string;
+  };
+  await page.evaluate((accountId) => {
+    localStorage.setItem(
+      `kipivo.workbench.v1:account:${accountId}`,
+      JSON.stringify([
+        {
+          id: "legacy-task",
+          title: "Local account task",
+          note: "From this browser",
+          stage: "todo",
+        },
+      ]),
+    );
+  }, id);
+  const { cookies } = await stack.firstAdmin.storageState();
+  await page.context().addCookies(cookies);
   await page.reload();
   await expect(page).toHaveURL(`${stack.origin}/workbench`);
   await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
@@ -901,6 +921,53 @@ test("workbench sign-in returns to a separate account board", async ({ page }) =
       .getByRole("navigation", { name: "Workspace", exact: true })
       .getByRole("link", { name: "Administration" }),
   ).toBeVisible();
+
+  await page.getByRole("button", { name: "Import local tasks" }).click();
+  await expect(page.getByText("Local tasks imported.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Local account task/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Import local tasks" })).toHaveCount(0);
+  const second = await browser.newContext({ storageState: { cookies, origins: [] } });
+  try {
+    const other = await second.newPage();
+    await other.goto(`${stack.origin}/workbench`);
+    await expect(other.getByRole("button", { name: /Local account task/ })).toBeVisible();
+    await page.getByRole("button", { name: "New task", exact: true }).click();
+    await page.getByLabel("Title", { exact: true }).fill("From the first browser");
+    await page.getByRole("button", { name: "Create task", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "From the first browser", exact: true }),
+    ).toBeVisible();
+
+    await other.getByRole("button", { name: "New task", exact: true }).click();
+    const editor = other.getByRole("dialog");
+    const title = editor.getByLabel("Title", { exact: true });
+    const create = editor.getByRole("button", { name: "Create task", exact: true });
+    await title.fill("From the second browser");
+    await create.click();
+    await expect(editor.getByRole("alert")).toContainText("Your board changed in another browser.");
+    await expect(title).toHaveValue("From the second browser");
+    await create.click();
+    await expect(
+      other.getByRole("button", { name: "From the second browser", exact: true }),
+    ).toBeVisible();
+
+    await page.reload();
+    for (const title of [
+      "From the first browser",
+      "From the second browser",
+      "Local account task",
+    ]) {
+      await expect(page.getByRole("button", { name: new RegExp(title) })).toBeVisible();
+    }
+  } finally {
+    await second.close();
+  }
+  await page.context().clearCookies();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Guest draft", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "From the first browser", exact: true }),
+  ).toHaveCount(0);
 });
 
 for (const [provider, name, authorizeURL, authPage] of [

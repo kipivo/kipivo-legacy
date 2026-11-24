@@ -6,7 +6,7 @@ import { restRoute } from "./rest";
 export const setupContract = {
   get: oc
     .errors({ SERVICE_UNAVAILABLE: {} })
-    .meta(...restRoute({ method: "GET", path: "/setup", summary: "Check installation status" }))
+    .meta(restRoute({ method: "GET", path: "/setup", summary: "Check installation status" }))
     .output(z.object({ open: z.boolean() })),
   create: trustedOrigin
     .errors({
@@ -15,7 +15,7 @@ export const setupContract = {
       SETUP_CLOSED: { message: "Installation is closed." },
     })
     .meta(
-      ...restRoute({
+      restRoute({
         method: "POST",
         path: "/setup",
         summary: "Create the first administrator",

@@ -30,13 +30,7 @@ export function useBoard(scope: string, locale: Locale) {
 
   function download() {
     try {
-      const value = store.raw() ?? "[]";
-      const url = URL.createObjectURL(new Blob([value], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "kipivo-board-backup.json";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
+      store.download();
     } catch {
       setError("download");
     }

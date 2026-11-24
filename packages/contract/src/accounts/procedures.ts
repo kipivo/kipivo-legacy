@@ -1,4 +1,6 @@
+import { accountId } from "@kipivo/account";
 import { apiKey, apiKeyId, apiKeyInput, createdApiKey } from "@kipivo/account/api-keys";
+import { personalBoard } from "@kipivo/account/board";
 import { personalSettings } from "@kipivo/account/settings";
 import { z } from "zod";
 import { bearerRead, sessionRead, trustedWrite } from "../policies";
@@ -6,10 +8,33 @@ import { restRoute } from "../rest";
 import { currentAccount } from "./schemas";
 
 export const accountsContract = {
+  board: {
+    get: sessionRead
+      .meta(
+        restRoute({
+          method: "GET",
+          path: "/accounts/{id}/board",
+          summary: "Read your personal board",
+        }),
+      )
+      .input(z.strictObject({ id: accountId }))
+      .output(personalBoard),
+    update: trustedWrite
+      .meta(
+        restRoute({
+          method: "PUT",
+          path: "/accounts/{id}/board",
+          summary: "Save a revision of your personal board",
+        }),
+      )
+      .errors({ CONFLICT: { message: "The board has a newer revision." } })
+      .input(personalBoard.extend({ id: accountId }))
+      .output(personalBoard),
+  },
   me: {
     get: bearerRead
       .meta(
-        ...restRoute({
+        restRoute({
           method: "GET",
           path: "/accounts/me",
           summary: "Get the signed-in account and its permissions",
@@ -19,7 +44,7 @@ export const accountsContract = {
     apiKeys: {
       list: sessionRead
         .meta(
-          ...restRoute({
+          restRoute({
             method: "GET",
             path: "/accounts/me/api-keys",
             summary: "List your API keys",
@@ -28,7 +53,7 @@ export const accountsContract = {
         .output(z.array(apiKey)),
       create: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "POST",
             path: "/accounts/me/api-keys",
             summary: "Create an API key",
@@ -38,7 +63,7 @@ export const accountsContract = {
         .output(createdApiKey),
       revoke: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "DELETE",
             path: "/accounts/me/api-keys/{id}",
             summary: "Revoke an API key",
@@ -51,7 +76,7 @@ export const accountsContract = {
     settings: {
       get: sessionRead
         .meta(
-          ...restRoute({
+          restRoute({
             method: "GET",
             path: "/accounts/me/settings",
             summary: "Read your personal settings",
@@ -60,7 +85,7 @@ export const accountsContract = {
         .output(personalSettings),
       update: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "PUT",
             path: "/accounts/me/settings",
             summary: "Save your personal settings",

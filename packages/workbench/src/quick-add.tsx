@@ -16,10 +16,12 @@ export function QuickAdd({
   laneLabel: string;
   locale: Locale;
   disabled: boolean;
-  add: (title: string) => boolean;
+  add: (id: string, title: string) => boolean | Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
+  const [pending, setPending] = useState(false);
+  const id = useRef<string>(undefined);
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const restoreFocus = useRef(false);
@@ -42,6 +44,7 @@ export function QuickAdd({
     restoreFocus.current = true;
     setOpen(false);
     setTitle("");
+    id.current = undefined;
   }
 
   return (
@@ -54,7 +57,7 @@ export function QuickAdd({
           variant="ghost"
           size="icon-sm"
           className="ml-auto text-muted-foreground"
-          disabled={disabled}
+          disabled={disabled || pending}
           aria-label={toggleLabel}
           title={toggleLabel}
           aria-expanded={open}
@@ -66,12 +69,18 @@ export function QuickAdd({
       {open && (
         <form
           className="mt-auto grid min-w-0 gap-2 pt-1"
-          onSubmit={(event) => {
+          aria-busy={pending}
+          onSubmit={async (event) => {
             event.preventDefault();
-            if (!disabled && title.trim() && add(title.trim())) close();
+            if (disabled || pending || !title.trim()) return;
+            setPending(true);
+            id.current ??= crypto.randomUUID();
+            const saved = await add(id.current, title.trim());
+            setPending(false);
+            if (saved) close();
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+            if (event.key === "Escape" && !event.nativeEvent.isComposing && !pending) {
               event.preventDefault();
               close();
             }
@@ -83,14 +92,15 @@ export function QuickAdd({
             placeholder={m.workbenchTaskTitle({}, options)}
             maxLength={140}
             required
+            disabled={pending}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
           <div className="flex flex-wrap items-center gap-1">
-            <Button size="sm" type="submit" disabled={disabled || !title.trim()}>
+            <Button size="sm" type="submit" disabled={disabled || pending || !title.trim()}>
               {m.workbenchAddTask({}, options)}
             </Button>
-            <Button size="sm" type="button" variant="ghost" onClick={close}>
+            <Button size="sm" type="button" variant="ghost" disabled={pending} onClick={close}>
               {m.actionCancel({}, options)}
             </Button>
           </div>

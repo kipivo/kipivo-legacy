@@ -47,7 +47,7 @@ export function AccountDetailsDialog({
     if (!open) return;
     const controller = new AbortController();
     void accountClient()
-      .then((api) => api.admin.accounts.details({ id }, { signal: controller.signal }))
+      .then((api) => api.admin.accounts.get({ id }, { signal: controller.signal }))
       .then(
         (result) => {
           if (!controller.signal.aborted) setDetails(result);
@@ -72,7 +72,7 @@ export function AccountDetailsDialog({
     try {
       const api = await accountClient();
       if (action === "send-link") {
-        await api.admin.accounts.signInLink.send({ id });
+        await api.admin.accounts.signInLinks.create({ id });
         setNotice("Sign-in link queued for delivery.");
       } else {
         const { revoked } = await api.admin.accounts.sessions.revoke({ id });

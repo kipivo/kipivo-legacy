@@ -11,10 +11,14 @@ import {
   configUser,
   adminAuditLog,
   personalApiKey,
+  personalBoard,
+  personalFile,
 } from "./schema";
 import { createAccountRepository } from "./access";
 import { createApiKeyRepository } from "./api-keys";
 import { createAuditRepository } from "./audit";
+import { createBoardRepository } from "./board";
+import { createFileRepository } from "./files";
 import { createSetupRepository } from "./setup";
 
 export function createDatabase(connectionString: string) {
@@ -35,6 +39,8 @@ export function createDatabase(connectionString: string) {
       accounts: createAccountRepository(db),
       apiKeys: createApiKeyRepository(db),
       audit: createAuditRepository(db),
+      board: createBoardRepository(db),
+      files: createFileRepository(db),
       setup,
       settings: createSettingsRepository(db),
     },
@@ -54,6 +60,8 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
           .unionAll(db.select({ id: adminAuditLog.actorId }).from(adminAuditLog))
           .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))
+          .unionAll(db.select({ id: personalBoard.userId }).from(personalBoard))
+          .unionAll(db.select({ id: personalFile.userId }).from(personalFile))
           .limit(0),
       ]);
       return open !== undefined;

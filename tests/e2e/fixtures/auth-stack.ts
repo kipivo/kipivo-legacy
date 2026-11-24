@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createTestDatabase } from "./database";
 import { availablePorts, healthy, launch, launchBuiltApi, repoRoot } from "./process";
+import { startObjectStorage } from "./resources";
 
 export const authSecret = "kipivo-auth-e2e-disposable-database-secret";
 export const githubWebhookSecret = "kipivo-github-e2e-webhook-signing-secret";
@@ -23,15 +24,20 @@ export interface AuthStackState {
   assignAdminRole(id: string): Promise<void>;
 }
 
-export function registerAuthStack(): AuthStackState {
+export function registerAuthStack({ objectStorage = false } = {}): AuthStackState {
   let api: ReturnType<typeof launch> | undefined;
   let web: ReturnType<typeof launch> | undefined;
   let origin = "";
   let database!: Awaited<ReturnType<typeof createTestDatabase>>;
   let firstAdmin!: APIRequestContext;
   let inbox = "";
+  let storage: Awaited<ReturnType<typeof startObjectStorage>> | undefined;
 
-  test.beforeAll(async ({ playwright }) => {
+  test.beforeAll(async ({ playwright }, testInfo) => {
+    if (objectStorage) {
+      testInfo.setTimeout(390_000);
+      storage = await startObjectStorage();
+    }
     const [apiPort, webPort] = await availablePorts(2);
     const apiOrigin = `http://127.0.0.1:${apiPort}`;
     origin = `http://127.0.0.1:${webPort}`;
@@ -52,6 +58,13 @@ export function registerAuthStack(): AuthStackState {
         GITHUB_AUTH_MODE: "github-app",
         GITHUB_WEBHOOK_SECRET: githubWebhookSecret,
         E2E_MAIL_FILE: join(inbox, "last.json"),
+        ...(storage && {
+          S3_ENDPOINT: storage.settings.endpoint,
+          S3_BUCKET: storage.settings.bucket,
+          S3_REGION: storage.settings.region,
+          S3_ACCESS_KEY_ID: storage.settings.accessKeyId,
+          S3_SECRET_ACCESS_KEY: storage.settings.secretAccessKey,
+        }),
       },
       authPreload,
     );
@@ -80,11 +93,15 @@ export function registerAuthStack(): AuthStackState {
   });
 
   test.afterAll(async () => {
-    await firstAdmin?.dispose();
-    await web?.stop();
-    await api?.stop();
-    await database?.drop();
-    if (inbox) await rm(inbox, { recursive: true, force: true });
+    try {
+      await firstAdmin?.dispose();
+      await web?.stop();
+      await api?.stop();
+      await database?.drop();
+      if (inbox) await rm(inbox, { recursive: true, force: true });
+    } finally {
+      await storage?.stop();
+    }
   });
 
   return {

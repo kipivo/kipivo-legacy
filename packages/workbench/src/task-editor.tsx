@@ -25,30 +25,37 @@ export function TaskEditor({
   save,
   remove,
   returnFocus,
+  warning,
+  removed,
 }: {
   locale: Locale;
   draft: Draft;
   close: () => void;
-  save: (task: Task) => boolean;
-  remove: (id: string) => boolean;
+  save: (task: Task) => boolean | Promise<boolean>;
+  remove: (id: string) => boolean | Promise<boolean>;
   returnFocus: RefObject<HTMLElement | null>;
+  warning?: string;
+  removed: boolean;
 }) {
   const [title, setTitle] = useState(draft.task?.title ?? "");
+  const [taskId] = useState(() => draft.task?.id ?? crypto.randomUUID());
   const [titleInvalid, setTitleInvalid] = useState(false);
   const [note, setNote] = useState(draft.task?.note ?? "");
   const [stage, setStage] = useState(draft.stage);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<"save" | "remove">();
+  const [pending, setPending] = useState(false);
   const options = { locale };
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) close();
+        if (!open && !pending) close();
       }}
     >
       <DialogContent
         finalFocus={returnFocus}
+        showCloseButton={!pending}
         presentation="detail"
         closeLabel={m.actionClose({}, options)}
         className="sm:max-w-md md:grid-rows-[auto_minmax(0,1fr)] md:content-stretch md:gap-0 md:overflow-hidden md:p-0"
@@ -63,17 +70,19 @@ export function TaskEditor({
         </DialogHeader>
         <form
           className="grid gap-4 md:min-h-0 md:grid-rows-[minmax(0,1fr)_auto] md:gap-0"
-          onSubmit={(event) => {
+          aria-busy={pending}
+          onSubmit={async (event) => {
             event.preventDefault();
-            if (
-              save({
-                id: draft.task?.id ?? crypto.randomUUID(),
-                title: title.trim(),
-                note: note.trim(),
-                stage,
-              })
-            )
-              close();
+            if (pending || removed) return;
+            setPending(true);
+            const saved = await save({
+              id: taskId,
+              title: title.trim(),
+              note: note.trim(),
+              stage,
+            });
+            setPending(false);
+            if (saved) close();
             else setError("save");
           }}
         >
@@ -84,6 +93,7 @@ export function TaskEditor({
                 id="task-title"
                 required
                 maxLength={140}
+                disabled={pending}
                 value={title}
                 pattern="[\s\S]*\S[\s\S]*"
                 aria-invalid={titleInvalid || undefined}
@@ -111,6 +121,7 @@ export function TaskEditor({
               <Textarea
                 id="task-notes"
                 maxLength={2000}
+                disabled={pending}
                 rows={3}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -121,6 +132,7 @@ export function TaskEditor({
               <NativeSelect
                 id="task-stage"
                 className="w-full"
+                disabled={pending}
                 value={stage}
                 onChange={(e) => setStage(e.target.value as Stage)}
               >
@@ -131,12 +143,15 @@ export function TaskEditor({
                 ))}
               </NativeSelect>
             </div>
-            {error && (
+            {(error || removed) && (
               <p role="alert" className="text-sm text-destructive">
-                {(error === "save" ? m.workbenchSaveTaskError : m.workbenchDeleteTaskError)(
-                  {},
-                  options,
-                )}
+                {removed
+                  ? m.workbenchTaskRemoved({}, options)
+                  : warning ||
+                    (error === "save" ? m.workbenchSaveTaskError : m.workbenchDeleteTaskError)(
+                      {},
+                      options,
+                    )}
               </p>
             )}
             {confirm && (
@@ -146,27 +161,32 @@ export function TaskEditor({
             )}
           </div>
           <DialogFooter className="[&_button]:min-h-9 pointer-coarse:[&_button]:min-h-11 md:m-0 md:rounded-none md:px-6">
-            {draft.task && (
+            {draft.task && !removed && (
               <Button
                 type="button"
                 variant="destructive"
+                disabled={pending}
                 className="sm:mr-auto"
-                onClick={() => {
+                onClick={async () => {
                   if (!confirm) {
                     setConfirm(true);
                     return;
                   }
-                  if (draft.task && remove(draft.task.id)) close();
+                  if (!draft.task || pending) return;
+                  setPending(true);
+                  const removed = await remove(draft.task.id);
+                  setPending(false);
+                  if (removed) close();
                   else setError("remove");
                 }}
               >
                 {(confirm ? m.workbenchConfirmDelete : m.workbenchDeleteTask)({}, options)}
               </Button>
             )}
-            <Button type="button" variant="outline" onClick={close}>
+            <Button type="button" variant="outline" disabled={pending} onClick={close}>
               {m.actionCancel({}, options)}
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={pending || removed}>
               {(draft.task ? m.workbenchSaveTask : m.workbenchCreateTask)({}, options)}
             </Button>
           </DialogFooter>

@@ -122,6 +122,10 @@ function stubProcedures() {
     },
     accounts,
     audit: { list: vi.fn<ProcedureServices["audit"]["list"]>() },
+    board: {
+      get: vi.fn<ProcedureServices["board"]["get"]>(),
+      save: vi.fn<ProcedureServices["board"]["save"]>(),
+    },
     settings,
     email: { get: vi.fn(), save: vi.fn<ProcedureServices["email"]["save"]>() },
     setup: {
@@ -141,6 +145,7 @@ function expectNoBusinessCalls(access: ReturnType<typeof stubProcedures>) {
   for (const operation of [
     ...Object.values(access.accounts),
     ...Object.values(access.apiKeys),
+    ...Object.values(access.board),
     ...Object.values(access.setup),
     ...Object.values(access.settings),
     ...Object.values(access.email),

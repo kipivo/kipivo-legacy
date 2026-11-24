@@ -8,6 +8,7 @@ const authDestinations = [
   "/admin/accounts",
   "/admin/audit",
   "/admin/config",
+  "/files",
   "/settings",
   "/workbench",
 ] as const;

@@ -13,12 +13,12 @@ import { sessionRead, trustedWrite } from "./policies";
 import { restRoute } from "./rest";
 
 export const adminContract = {
-  audit: {
+  auditLogs: {
     list: sessionRead
       .meta(
-        ...restRoute({
+        restRoute({
           method: "GET",
-          path: "/admin/audit",
+          path: "/admin/audit-logs",
           summary: "List administrator audit records",
           description: "Requires audit.read. Pass nextCursor with the same action filter.",
         }),
@@ -29,7 +29,7 @@ export const adminContract = {
   accounts: {
     list: sessionRead
       .meta(
-        ...restRoute({
+        restRoute({
           method: "GET",
           path: "/admin/accounts",
           summary: "List accounts",
@@ -39,9 +39,9 @@ export const adminContract = {
       )
       .input(directoryListInput)
       .output(z.object({ items: z.array(account), nextCursor: accountId.nullable() })),
-    details: sessionRead
+    get: sessionRead
       .meta(
-        ...restRoute({
+        restRoute({
           method: "GET",
           path: "/admin/accounts/{id}",
           summary: "Read account details",
@@ -50,12 +50,12 @@ export const adminContract = {
       .errors({ NOT_FOUND: { message: "Account not found." } })
       .input(z.object({ id: accountId }))
       .output(accountDetails),
-    signInLink: {
-      send: trustedWrite
+    signInLinks: {
+      create: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "POST",
-            path: "/admin/accounts/{id}/sign-in-link",
+            path: "/admin/accounts/{id}/sign-in-links",
             summary: "Request a one-time login link for an existing account",
             description:
               "Requires accounts.sign_in_links.send. Uses the account's registered email and queues delivery.",
@@ -71,7 +71,7 @@ export const adminContract = {
     sessions: {
       revoke: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "DELETE",
             path: "/admin/accounts/{id}/sessions",
             summary: "Revoke another account's active sessions",
@@ -85,7 +85,7 @@ export const adminContract = {
     role: {
       update: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "PUT",
             path: "/admin/accounts/{id}/role",
             summary: "Set another account's role",
@@ -101,7 +101,7 @@ export const adminContract = {
     email: {
       get: sessionRead
         .meta(
-          ...restRoute({
+          restRoute({
             method: "GET",
             path: "/admin/settings/email",
             summary: "Read redacted email delivery settings",
@@ -113,7 +113,7 @@ export const adminContract = {
           BAD_REQUEST: { message: "An enabled sender requires an address and API key." },
         })
         .meta(
-          ...restRoute({
+          restRoute({
             method: "PUT",
             path: "/admin/settings/email",
             summary: "Configure instance email delivery",
@@ -125,7 +125,7 @@ export const adminContract = {
     directory: {
       get: sessionRead
         .meta(
-          ...restRoute({
+          restRoute({
             method: "GET",
             path: "/admin/settings/directory",
             summary: "Read instance directory settings",
@@ -134,7 +134,7 @@ export const adminContract = {
         .output(directorySettings),
       update: trustedWrite
         .meta(
-          ...restRoute({
+          restRoute({
             method: "PUT",
             path: "/admin/settings/directory",
             summary: "Save instance directory settings",

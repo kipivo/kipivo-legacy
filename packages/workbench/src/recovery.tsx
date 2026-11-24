@@ -13,19 +13,20 @@ export function Recovery({
   locale: Locale;
   invalid: boolean;
   retry(): void;
-  download(): void;
-  reset(): void;
+  download?: () => void;
+  reset?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const start = useRef<HTMLButtonElement>(null);
   const options = { locale };
+  const canReset = invalid && download && reset;
   return (
     <div className="mt-4 grid justify-items-start gap-3">
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={retry}>
           {m.workbenchRetry({}, options)}
         </Button>
-        {invalid && (
+        {canReset && (
           <>
             <Button variant="outline" onClick={download}>
               {m.workbenchDownloadSavedData({}, options)}
@@ -41,7 +42,7 @@ export function Recovery({
           </>
         )}
       </div>
-      {invalid && confirming && (
+      {canReset && confirming && (
         <div role="group" aria-label={m.workbenchStartNewBoard({}, options)} className="grid gap-3">
           <p className="text-sm text-muted-foreground">{m.workbenchConfirmNewBoard({}, options)}</p>
           <div className="flex flex-wrap gap-2">

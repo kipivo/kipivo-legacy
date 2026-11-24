@@ -109,20 +109,83 @@ try {
   }
 });
 
-test("S3 persists exact bytes and returns misses after deletion", async ({
+test("S3 reads exact bytes, streams objects, and returns metadata and misses", async ({
   objectStorageSettings,
 }) => {
   const storage = createObjectStorage(objectStorageSettings);
   const key = `e2e/${randomUUID()} 数据+%2F.bin `;
   const bytes = Uint8Array.from([0x00, 0x01, 0x7f, 0x80, 0xfe, 0xff, 0x00]);
   const buffer = Uint8Array.from([0xaa, ...bytes, 0xbb]);
+  const contentType = "application/octet-stream";
   try {
     expect(await storage.read(key)).toBeNull();
-    await storage.write(key, buffer.subarray(1, -1));
+    expect(await storage.stat(key)).toBeNull();
+    await storage.write(key, buffer.subarray(1, -1), { contentType });
     expect(await storage.read(key)).toEqual(bytes);
+    const metadata = await storage.stat(key);
+    expect(metadata).toMatchObject({
+      size: bytes.byteLength,
+      contentType,
+      etag: expect.any(String),
+      lastModified: expect.any(String),
+    });
+    const object = await storage.readStream(key);
+    expect(object?.metadata).toEqual(metadata);
+    expect(new Uint8Array(await new Response(object!.body).arrayBuffer())).toEqual(bytes);
     await storage.delete(key);
     expect(await storage.read(key)).toBeNull();
+    expect(await storage.readStream(key)).toBeNull();
   } finally {
+    await storage.dispose();
+  }
+});
+
+test("S3 signs private uploads and downloads for one key and method", async ({
+  objectStorageSettings,
+}) => {
+  const storage = createObjectStorage(objectStorageSettings);
+  const key = `uploads/${randomUUID()} 数据+%2F.txt`;
+  const contentType = "text/plain; charset=utf-8";
+  const body = "S3 presigned file";
+  try {
+    await expect(storage.presignRead(key, { expiresIn: 0 })).rejects.toThrow(RangeError);
+    await expect(storage.presignWrite(key, { expiresIn: 604_801 })).rejects.toThrow(RangeError);
+    await expect(storage.presignWrite("../outside")).rejects.toThrow(/relative path/);
+    const upload = await storage.presignWrite(key, { contentType, expiresIn: 120 });
+    expect(upload.method).toBe("PUT");
+    expect(upload.headers).toEqual({ "content-type": contentType });
+    expect(new URL(upload.url).searchParams.get("X-Amz-Expires")).toBe("120");
+    const rejected = await fetch(upload.url, {
+      method: upload.method,
+      headers: { "content-type": "application/octet-stream" },
+      body,
+    });
+    expect(rejected.ok).toBe(false);
+    await rejected.arrayBuffer();
+    const uploaded = await fetch(upload.url, {
+      method: upload.method,
+      headers: upload.headers,
+      body,
+    });
+    expect(uploaded.status, await uploaded.text()).toBe(200);
+    expect(await storage.stat(key)).toMatchObject({ contentType, size: body.length });
+
+    const download = await storage.presignRead(key);
+    expect(download.method).toBe("GET");
+    const unsignedUrl = new URL(download.url);
+    expect(unsignedUrl.searchParams.get("X-Amz-Expires")).toBe("300");
+    unsignedUrl.search = "";
+    const anonymous = await fetch(unsignedUrl);
+    expect(anonymous.ok).toBe(false);
+    await anonymous.arrayBuffer();
+    const downloaded = await fetch(download.url, {
+      method: download.method,
+      headers: download.headers,
+    });
+    expect(downloaded.status).toBe(200);
+    expect(await downloaded.text()).toBe(body);
+  } finally {
+    await storage.delete(key);
     await storage.dispose();
   }
 });
@@ -159,6 +222,15 @@ test("disposing S3 cancels a pending read without shutting down other clients", 
       await first.dispose();
       await pending;
       await expect(first.read("next")).rejects.toMatchObject({ name: "AbortError" });
+      await expect(first.presignRead("next")).rejects.toMatchObject({ name: "AbortError" });
+      expect(new TextDecoder().decode((await second.read("next"))!)).toBe("ok");
+      const abort = new AbortController();
+      const object = await second.readStream("slow", { signal: abort.signal });
+      const stream = expect(new Response(object!.body).text()).rejects.toMatchObject({
+        name: "AbortError",
+      });
+      abort.abort();
+      await stream;
       expect(new TextDecoder().decode((await second.read("next"))!)).toBe("ok");
     } finally {
       await Promise.all([first.dispose(), second.dispose()]);
@@ -176,6 +248,10 @@ test("S3 rejects writes to an absent bucket", async ({ objectStorageSettings }) 
   });
   try {
     await expect(storage.write("object.bin", Uint8Array.of(1))).rejects.toThrow(/404|NoSuchBucket/);
+    await expect(storage.read("object.bin")).rejects.toMatchObject({
+      status: 404,
+      code: "NoSuchBucket",
+    });
   } finally {
     await storage.dispose();
   }

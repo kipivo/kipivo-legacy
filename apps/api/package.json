@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@kipivo/account": "workspace:*",
     "@kipivo/auth": "workspace:*",
     "@kipivo/cache": "workspace:*",
     "@kipivo/core": "workspace:*",

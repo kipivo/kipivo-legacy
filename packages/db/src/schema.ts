@@ -1,3 +1,5 @@
+import type { PersonalBoard } from "@kipivo/account/board";
+import { maxFileBytes } from "@kipivo/account/files";
 import type { AuditEvent } from "@kipivo/admin/audit";
 import { accountRoles, defaultAccountRole } from "@kipivo/rbac";
 import { sql } from "drizzle-orm";
@@ -8,6 +10,7 @@ import {
   foreignKey,
   unique,
   index,
+  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -54,6 +57,38 @@ export const personalApiKey = pgTable(
     expiresAt: date("expires_at").notNull(),
   },
   (table) => [index("personal_api_key_user_id_idx").on(table.userId)],
+);
+
+export const personalBoard = pgTable(
+  "personal_board",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    revision: integer("revision").notNull(),
+    tasks: jsonb("tasks").$type<PersonalBoard["tasks"]>().notNull(),
+  },
+  (table) => [
+    check("personal_board_revision", sql`${table.revision} > 0`),
+    check("personal_board_tasks", sql`jsonb_typeof(${table.tasks}) = 'array'`),
+  ],
+);
+
+export const personalFile = pgTable(
+  "personal_file",
+  {
+    id: uuid("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    size: integer("size").notNull(),
+    createdAt: date("created_at").notNull(),
+  },
+  (table) => [
+    index("personal_file_user_created_id_idx").on(table.userId, table.createdAt, table.id),
+    check("personal_file_size", sql`${table.size} between 0 and ${sql.raw(String(maxFileBytes))}`),
+  ],
 );
 
 export const adminAuditLog = pgTable(

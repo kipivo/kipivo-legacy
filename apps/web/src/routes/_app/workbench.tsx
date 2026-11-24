@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
 import { useAccountSession } from "@/features/account/session";
+import { PersonalBoard } from "@/features/workbench/personal-board";
 import { Board } from "@kipivo/workbench";
 
 export const Route = createFileRoute("/_app/workbench")({
@@ -10,7 +11,6 @@ export const Route = createFileRoute("/_app/workbench")({
 });
 function Workbench() {
   const { session, refresh } = useAccountSession();
-  const scope = session.status === "signed-in" ? `account:${session.account.id}` : "guest";
   return (
     <>
       {session.status === "loading" || session.status === "unavailable" ? (
@@ -30,16 +30,10 @@ function Workbench() {
             </Button>
           )}
         </>
+      ) : session.status === "signed-in" ? (
+        <PersonalBoard key={session.account.id} id={session.account.id} />
       ) : (
-        <Board
-          key={scope}
-          scope={scope}
-          description={
-            session.status === "signed-in"
-              ? "Your account’s tasks are saved in this browser."
-              : "Guest board · Tasks are saved in this browser."
-          }
-        />
+        <Board scope="guest" description="Guest board · Tasks are saved in this browser." />
       )}
     </>
   );

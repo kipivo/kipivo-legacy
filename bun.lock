@@ -19,6 +19,7 @@
     "apps/api": {
       "name": "api",
       "dependencies": {
+        "@kipivo/account": "workspace:*",
         "@kipivo/auth": "workspace:*",
         "@kipivo/cache": "workspace:*",
         "@kipivo/core": "workspace:*",
@@ -276,6 +277,7 @@
       },
       "devDependencies": {
         "@kipivo/tsconfig": "workspace:*",
+        "@types/node": "22.20.5",
         "vitest": "catalog:",
       },
     },

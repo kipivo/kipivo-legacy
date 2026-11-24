@@ -66,7 +66,7 @@ function AuditResults({
   useEffect(() => {
     const controller = new AbortController();
     void accountClient()
-      .then((api) => api.admin.audit.list({ action, cursor }, { signal: controller.signal }))
+      .then((api) => api.admin.auditLogs.list({ action, cursor }, { signal: controller.signal }))
       .then(
         (page) => {
           if (!controller.signal.aborted) setState({ status: "ready", page });

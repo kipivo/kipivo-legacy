@@ -5,6 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./api-keys": "./src/api-keys.ts",
+    "./board": "./src/board.ts",
+    "./files": "./src/files.ts",
     "./settings": "./src/settings.ts"
   },
   "scripts": {

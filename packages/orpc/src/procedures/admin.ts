@@ -16,8 +16,8 @@ export function createAdminProcedures(
   const emailSettings = createSignedIn(email).admin.settings.email;
 
   return {
-    audit: {
-      list: createSignedIn(audit).admin.audit.list.handler(
+    auditLogs: {
+      list: createSignedIn(audit).admin.auditLogs.list.handler(
         async ({ context: { actorId, service }, input, errors }) =>
           readAccountResult(await service.list(actorId, input), errors),
       ),
@@ -27,15 +27,15 @@ export function createAdminProcedures(
         async ({ context: { actorId, service }, input, errors }) =>
           readAccountResult(await service.list(actorId, input), errors),
       ),
-      details: directoryAccounts.details.handler(
+      get: directoryAccounts.get.handler(
         async ({ context: { actorId, service }, input, errors }) => {
           const result = await service.details(actorId, input);
           if (result.status === "not_found") throw errors.NOT_FOUND();
           return readAccountResult(result, errors);
         },
       ),
-      signInLink: {
-        send: directoryAccounts.signInLink.send.handler(
+      signInLinks: {
+        create: directoryAccounts.signInLinks.create.handler(
           async ({ context: { actorId, service }, input, errors }) => {
             const result = await service.sendSignInLink(actorId, input);
             if (result.status === "not_found") throw errors.NOT_FOUND();

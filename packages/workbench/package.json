@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/board.tsx",
+    "./store": "./src/store.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

@@ -17,6 +17,8 @@ const requestHeaders = [
   "sec-fetch-dest",
 ];
 const responseHeaders = [
+  "content-disposition",
+  "content-length",
   "content-type",
   "location",
   "retry-after",
@@ -25,7 +27,14 @@ const responseHeaders = [
 ];
 
 export function proxyProcedures(request: Request) {
-  return proxyApi(request, { additionalRequestHeaders: ["authorization"] });
+  const path = new URL(request.url).pathname;
+  const isFileTransfer =
+    (request.method === "POST" && path === "/api/v1/files") ||
+    (request.method === "GET" && /^\/api\/v1\/files\/[^/]+\/content$/.test(path));
+  return proxyApi(request, {
+    additionalRequestHeaders: ["authorization"],
+    timeoutMs: isFileTransfer ? 120_000 : undefined,
+  });
 }
 
 export async function proxyApi(
@@ -33,7 +42,12 @@ export async function proxyApi(
   {
     unavailableMessage = "API unavailable.",
     additionalRequestHeaders,
-  }: { unavailableMessage?: string; additionalRequestHeaders?: readonly string[] } = {},
+    timeoutMs = 10_000,
+  }: {
+    unavailableMessage?: string;
+    additionalRequestHeaders?: readonly string[];
+    timeoutMs?: number;
+  } = {},
 ) {
   const unavailable = () =>
     Response.json(
@@ -60,7 +74,7 @@ export async function proxyApi(
     method: request.method,
     headers,
     redirect: "manual",
-    signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
+    signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]),
   };
   if (request.body) {
     init.body = request.body;

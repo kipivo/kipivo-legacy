@@ -1,13 +1,33 @@
 # Redis and object storage
 
-The API owns the Redis and S3-compatible clients. Keep credentials and resource access in server code. Kipivo exposes no HTTP upload route.
+The API owns the Redis and S3-compatible clients. Keep credentials and resource access in server code.
+
+Signed-in users can open **Files** in the Web workspace to upload, download, and delete their own files. Configure the API's S3 connection and apply the database migrations to enable it. PostgreSQL stores file metadata and ownership. The API writes the contents to the configured private bucket under its `kipivo/files/` prefix. Uploads and attachment downloads use the same-origin API. The bucket can be reached privately from the API, without browser CORS rules or a public bucket policy. Each file can be up to 25 MiB.
 
 - `@kipivo/cache/factory` provides `createCache` with `getJson`, `setJson`, and `delete`. Writes require a positive TTL in seconds. The client prefixes keys with `kipivo:`.
 - `@kipivo/cache` exports a shared `cache` instance configured from `REDIS_URL`. It exports `null` when the variable is unset.
-- `@kipivo/storage/factory` provides `createObjectStorage` with `read`, `write`, and `delete` for binary objects. Use relative object paths. The client stores them under `kipivo/` in the configured bucket.
+- `@kipivo/storage/factory` provides `createObjectStorage` for binary objects. Use relative object paths. The client stores them under `kipivo/` in the configured bucket.
 - `@kipivo/storage` exports a shared `storage` instance from the `S3_*` variables. It exports `null` when the entire group is unset.
 
-On API shutdown, the database pool is ended and the Redis client is disconnected. The S3 signer does not own a connection pool: `dispose()` aborts that storage instance’s outstanding fetches and rejects new operations. It does not close shared HTTP connections or remove objects.
+On API shutdown, the database pool is ended and the Redis client is disconnected. Calling `dispose()` aborts that storage instance’s outstanding fetches and rejects new operations.
+
+## Storage operations
+
+| Method                                          | Result                                                                                 |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `write(key, bytes, { contentType, signal })`    | Store bytes with an optional content type.                                             |
+| `read(key, { signal })`                         | Read bytes into memory, or return `null` on a miss.                                    |
+| `readStream(key, { signal })`                   | Read a stream and its metadata, or return `null` on a miss.                            |
+| `stat(key, { signal })`                         | Read size, content type, ETag, and last modified via HEAD, or return `null` on a miss. |
+| `delete(key, { signal })`                       | Delete the object.                                                                     |
+| `presignRead(key, { expiresIn })`               | Sign a GET for one object.                                                             |
+| `presignWrite(key, { expiresIn, contentType })` | Sign a PUT for one object, optionally binding its content type.                        |
+
+Options are optional. Missing metadata fields are `null`. Use the returned stream or cancel its body when you finish. An HTTP failure throws `ObjectStorageError` with its method and status, except for read and metadata misses. S3 can report a missing object as `403` for credentials without bucket listing permission. [Amazon S3 HeadObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html)
+
+Presigning returns `{ url, method, headers }`. Send the URL unchanged and pass the returned headers with the request. Links default to 300 seconds and accept integer lifetimes from 1 second to 7 days. A PUT writes to the signed key, so generate a distinct key when each upload needs its own object. [Amazon S3 presigned uploads](https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html)
+
+Issue links from trusted server code after authorizing the key. For browser uploads, the configured endpoint must be reachable by the browser and the bucket's CORS policy must allow the request method, origin, and headers.
 
 ## API environment
 

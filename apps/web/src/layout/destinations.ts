@@ -2,6 +2,7 @@ import {
   BookBookmarkIcon,
   BookOpenIcon,
   DashboardIcon,
+  FolderIcon,
   HomeIcon,
   SettingsIcon,
   ShieldUserIcon,
@@ -27,6 +28,7 @@ export type Destination = {
 
 const destinations = {
   workbench: { to: "/workbench", label: "Workbench", icon: DashboardIcon },
+  files: { to: "/files", label: "Files", icon: FolderIcon, access: "signed-in" },
   runs: { to: "/runs", label: "Local runs", icon: TerminalIcon, developmentOnly: true },
   settings: { to: "/settings", label: "Settings", icon: SettingsIcon, access: "signed-in" },
   administration: {
@@ -66,6 +68,7 @@ const pages: readonly Destination[] = Object.values(destinations);
 
 export const workspaceDestinations = [
   destinations.workbench,
+  destinations.files,
   destinations.runs,
   destinations.settings,
   destinations.administration,
@@ -73,6 +76,7 @@ export const workspaceDestinations = [
 export const referenceDestinations = [destinations.design, destinations.guide, destinations.home];
 export const accountDestinations = [
   destinations.workbench,
+  destinations.files,
   destinations.settings,
   destinations.administration,
 ];

@@ -4,6 +4,7 @@ import { createAccountProcedures } from "./accounts";
 import { createAdminProcedures } from "./admin";
 import { createAuthProcedures } from "./auth";
 import { api } from "./builders";
+import { createFileProcedures } from "./files";
 import { createSetupProcedures } from "./setup";
 
 export function createProcedureRouter(services?: ProcedureServices) {
@@ -11,9 +12,11 @@ export function createProcedureRouter(services?: ProcedureServices) {
     auth: createAuthProcedures(services?.currentAccount),
     system: { ping: api.system.ping.handler(() => ({ ok: true })) },
     setup: createSetupProcedures(services?.setup),
+    files: createFileProcedures(services?.files),
     accounts: createAccountProcedures(
       services?.currentAccount,
       services?.settings,
+      services?.board,
       services?.apiKeys,
     ),
     admin: createAdminProcedures(

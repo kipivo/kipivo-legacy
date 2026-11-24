@@ -44,9 +44,11 @@ function SignInRoute() {
             ? m.signInIntroWorkbench()
             : search.next === "/settings"
               ? m.signInIntroSettings()
-              : search.next
-                ? m.signInIntroAdmin()
-                : m.signInIntroDefault()}
+              : search.next === "/files"
+                ? m.signInIntroFiles()
+                : search.next
+                  ? m.signInIntroAdmin()
+                  : m.signInIntroDefault()}
       </p>
       <CredentialsForm
         creating={false}

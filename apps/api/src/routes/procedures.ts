@@ -3,6 +3,7 @@ import type { RequestIdentity } from "@kipivo/auth/session";
 import type { LoggerEnv } from "@kipivo/logger/hono";
 import { createProcedureHandlers } from "@kipivo/orpc";
 import { Hono } from "hono";
+import { forwardAuthHeaders, isTrustedOrigin } from "../http/auth";
 import { createSessionLimit } from "../http/session-limit";
 import type { AppServices } from "../runtime/services";
 
@@ -45,18 +46,14 @@ export function createProcedureRoutes({ authentication, procedures, trustProxy }
                     limitApiAccess(request, outgoing).then(() => keys.getActorId(authorization)),
                 }
               : undefined,
-          trustedOrigin:
-            authentication?.trustedOrigins.includes(request.headers.get("origin") ?? "") ?? false,
+          trustedOrigin: isTrustedOrigin(authentication?.trustedOrigins, request.headers),
           requestId: context.var.requestId,
           log: context.var.log,
         },
       });
       context.header("Cache-Control", "no-store");
       if (!result.matched) return context.notFound();
-      for (const cookie of outgoing.getSetCookie())
-        result.response.headers.append("set-cookie", cookie);
-      const retry = outgoing.get("retry-after");
-      if (retry) result.response.headers.set("retry-after", retry);
+      forwardAuthHeaders(outgoing, result.response.headers);
       return context.newResponse(result.response.body, result.response);
     });
   }

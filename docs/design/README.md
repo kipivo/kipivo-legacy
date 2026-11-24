@@ -2,7 +2,9 @@
 
 ![Workbench in the light theme, with workspace navigation on the left and the current task, progress, and three-column task board on the right.](workbench.webp)
 
-Run `bun run kpdev dev --filter=web` from the repository root. Use the [Workbench](http://localhost:3000/workbench) to create and edit tasks. Guests and signed-in accounts each have their own board in the current browser. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/design-guide) shows the workspace palette, type scale, and interaction patterns.
+Run `bun run kpdev dev --filter=web` from the repository root. Use the [Workbench](http://localhost:3000/workbench) to create and edit tasks. The guest board is saved in the current browser. When you sign in to Web, your personal board is saved to your account and loads when you open it in another browser. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/design-guide) shows the workspace palette, type scale, and interaction patterns.
+
+If you used an earlier version of the signed-in board, choose **Import local tasks** to add the tasks saved in that browser. Account tasks with matching IDs take precedence. You can download a backup before importing. If a save conflicts with another browser's changes, the board loads the latest version and keeps the current edit open.
 
 The workbench uses the Kipivo K mark, Geist, and the shared theme. The focus card shows the current task alongside board progress. The board groups tasks by stage. Moving a task to **Done** updates both the completed count and the progress bar.
 
@@ -35,14 +37,14 @@ Target a contrast ratio of 4.5:1 for body text against its background and 3:1 fo
 
 ## Typography and layout
 
-| Role                       | Size / line height and weight                  | Usage                                                                                                                                  |
-| -------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Workspace page title       | 28–36 px / 1.07, weight 650                    | Use one `h1` per page. On the workbench, align the title with **New task**. The text below explains that the browser stores the tasks. |
-| Current task               | 22–30 px / 1.08, weight 555                    | Limit titles to two lines in the focus card and task cards. Show the full title in the editor.                                         |
-| Section heading            | 20 / 26 px, weight 620                         | Task board, run history, and log output.                                                                                               |
-| Task names and form labels | 14 / 21 px, weight about 600                   | Name the object or action on one line. Put longer instructions in a separate paragraph.                                                |
-| Body text and task notes   | 14 / 21 px and 13 / 20 px                      | Show up to two lines of notes on a card. Show the full notes in the editor.                                                            |
-| Identifiers and logs       | 12–13 px monospace, 21 px line height for logs | IDs, timestamps, commands, and raw output. Use tabular numerals for percentages.                                                       |
+| Role                       | Size / line height and weight                  | Usage                                                                                                                           |
+| -------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace page title       | 28–36 px / 1.07, weight 650                    | Use one `h1` per page. On the workbench, align the title with **New task**. The text below describes where the tasks are saved. |
+| Current task               | 22–30 px / 1.08, weight 555                    | Limit titles to two lines in the focus card and task cards. Show the full title in the editor.                                  |
+| Section heading            | 20 / 26 px, weight 620                         | Task board, run history, and log output.                                                                                        |
+| Task names and form labels | 14 / 21 px, weight about 600                   | Name the object or action on one line. Put longer instructions in a separate paragraph.                                         |
+| Body text and task notes   | 14 / 21 px and 13 / 20 px                      | Show up to two lines of notes on a card. Show the full notes in the editor.                                                     |
+| Identifiers and logs       | 12–13 px monospace, 21 px line height for logs | IDs, timestamps, commands, and raw output. Use tabular numerals for percentages.                                                |
 
 Use self-hosted Geist for Latin text. For Chinese text, fall back to PingFang SC, Microsoft YaHei, and the system font. Use natural letter spacing for Chinese paragraphs. Workspace pages use compact headings. The homepage uses `PageTitle scale="display"` for its main heading.
 

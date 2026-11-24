@@ -4,7 +4,7 @@ import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
-import { useRef, useState, type Ref } from "react";
+import { useRef, useState, type ReactNode, type Ref } from "react";
 import { sectionHeader } from "@kipivo/ui/lib/workspace-styles";
 import { QuickAdd } from "./quick-add";
 import { laneCopy } from "./lane-copy";
@@ -23,22 +23,39 @@ const focusContent =
 const focusTitle =
   "line-clamp-2 text-[clamp(1.375rem,2vw,1.875rem)] leading-[1.08] font-[555] tracking-[-0.045em] text-balance wrap-anywhere";
 
-export function Board({
-  scope,
-  description,
-  locale = "en",
-  laneRefs,
-}: {
-  scope: string;
+function saveTask(current: Task[], task: Task) {
+  if (!current.some(({ id }) => id === task.id)) return [...current, task];
+  return current.map((existing) => (existing.id === task.id ? task : existing));
+}
+
+type BoardViewProps = {
   description: string;
   locale?: Locale;
   laneRefs?: Readonly<Record<Stage, Ref<HTMLElement>>>;
-}) {
+};
+
+export type BoardModel = Omit<ReturnType<typeof useBoard>, "change" | "download" | "reset"> & {
+  change(update: (current: Task[]) => Task[]): boolean | Promise<boolean>;
+  download?: () => void;
+  reset?: () => void;
+  saving?: boolean;
+  taskError?: string;
+};
+
+export function Board({ scope, locale = "en", ...props }: BoardViewProps & { scope: string }) {
+  const model = useBoard(scope, locale);
+  return <BoardView {...props} locale={locale} model={model} />;
+}
+
+export function BoardView({
+  description,
+  locale = "en",
+  laneRefs,
+  model,
+  notice,
+}: BoardViewProps & { model: BoardModel; notice?: ReactNode }) {
   const options = { locale };
-  const { tasks, ready, warning, invalid, change, retry, download, reset } = useBoard(
-    scope,
-    locale,
-  );
+  const { tasks, ready, warning, invalid, change, retry, download, reset, saving } = model;
   const [draft, setDraft] = useState<Draft | null>(null);
   const opener = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -46,6 +63,7 @@ export function Board({
   const focus = active ?? tasks.find((task) => task.stage === "todo");
   const done = tasks.filter((task) => task.stage === "done").length;
   const percent = tasks.length ? Math.round((100 * done) / tasks.length) : 0;
+  const draftRemoved = Boolean(draft?.task && !tasks.some(({ id }) => id === draft.task?.id));
 
   function openDraft(stage: Stage, trigger: HTMLElement, task?: Task) {
     opener.current = trigger;
@@ -86,6 +104,7 @@ export function Board({
             ref={addButton}
             size="lg"
             className="px-3 pointer-coarse:px-4"
+            disabled={saving}
             onClick={(event) => openDraft("todo", event.currentTarget)}
           >
             <PlusIcon aria-hidden="true" />
@@ -93,6 +112,7 @@ export function Board({
           </Button>
         }
       />
+      {notice}
       {tasks.length === 0 ? (
         <section
           className={`${focusPanel} min-h-[clamp(8.75rem,15vw,11rem)]`}
@@ -146,7 +166,7 @@ export function Board({
               </h2>
               <button
                 type="button"
-                disabled={!ready}
+                disabled={saving}
                 className="inline-flex min-h-9 cursor-pointer items-center rounded-control border border-[#707071] bg-plate px-3
                   font-sans text-[13px]/4.5 font-medium text-on-plate hover:border-[#aaa4a0] hover:bg-[#29292b]
                   focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-plate
@@ -229,12 +249,9 @@ export function Board({
                 <QuickAdd
                   laneLabel={label}
                   locale={locale}
-                  disabled={!ready}
-                  add={(title) =>
-                    change((current) => [
-                      ...current,
-                      { id: crypto.randomUUID(), stage: lane.id, title, note: "" },
-                    ])
+                  disabled={Boolean(saving)}
+                  add={(id, title) =>
+                    change((current) => saveTask(current, { id, stage: lane.id, title, note: "" }))
                   }
                 >
                   <i
@@ -257,7 +274,7 @@ export function Board({
                       <li key={task.id}>
                         <button
                           type="button"
-                          disabled={!ready}
+                          disabled={saving}
                           className="control-focus block w-full cursor-pointer rounded-lg border bg-card p-4 text-left wrap-anywhere hover:border-input"
                           onClick={(event) => openDraft(lane.id, event.currentTarget, task)}
                         >
@@ -291,18 +308,21 @@ export function Board({
           draft={draft}
           close={() => setDraft(null)}
           returnFocus={opener}
-          save={(task) => {
-            const saved = change((current) =>
+          warning={model.taskError}
+          removed={draftRemoved}
+          save={async (task) => {
+            if (draftRemoved) return false;
+            const saved = await change((current) =>
               draft.task
                 ? current.map((existing) => (existing.id === task.id ? task : existing))
-                : [...current, task],
+                : saveTask(current, task),
             );
             if (saved && draft.task && draft.task.stage !== task.stage)
               opener.current = addButton.current;
             return saved;
           }}
-          remove={(id) => {
-            const removed = change((current) => current.filter((task) => task.id !== id));
+          remove={async (id) => {
+            const removed = await change((current) => current.filter((task) => task.id !== id));
             if (removed) opener.current = addButton.current;
             return removed;
           }}

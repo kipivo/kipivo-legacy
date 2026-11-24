@@ -1,5 +1,6 @@
 import type { ApiKeyService } from "@kipivo/auth/api-keys";
 import type { CurrentAccountQuery } from "@kipivo/core/access";
+import type { BoardService } from "@kipivo/core/board";
 import type { SettingsAccess } from "@kipivo/core/settings";
 import { createSignedIn } from "./builders";
 import { readSessionIdentity } from "../session";
@@ -9,13 +10,26 @@ import { recordProductEvent } from "./telemetry";
 export function createAccountProcedures(
   currentAccount: CurrentAccountQuery | undefined,
   settings: Pick<SettingsAccess, "personal" | "savePersonal"> | undefined,
+  boardService: BoardService | undefined,
   apiKeysService: ApiKeyService | undefined,
 ) {
   const account = createSignedIn(currentAccount).accounts.me;
   const personal = createSignedIn(settings).accounts.me.settings;
+  const board = createSignedIn(boardService).accounts.board;
   const apiKeys = createSignedIn(apiKeysService).accounts.me.apiKeys;
 
   return {
+    board: {
+      get: board.get.handler(async ({ context: { actorId, service }, input, errors }) =>
+        readAccountResult(await service.get(actorId, input.id), errors),
+      ),
+      update: board.update.handler(async ({ context: { actorId, service }, input, errors }) => {
+        const { id, ...revision } = input;
+        const result = await service.save(actorId, id, revision);
+        if (result.status === "conflict") throw errors.CONFLICT();
+        return readAccountResult(result, errors);
+      }),
+    },
     me: {
       get: account.get.handler(async ({ context: { actorId, credential, service }, errors }) => {
         const current = readAccountResult(await service(actorId), errors);

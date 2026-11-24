@@ -162,7 +162,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
 }) => {
   const rest = `${stack.origin}/api/v1`;
   const accounts = `${rest}/admin/accounts`;
-  const audit = `${rest}/admin/audit`;
+  const audit = `${rest}/admin/audit-logs`;
   const detailsUrl = (id: string) => `${accounts}/${id}`;
   const roleUrl = (id: string) => `${accounts}/${id}/role`;
   const sessionsUrl = (id: string) => `${accounts}/${id}/sessions`;
@@ -231,7 +231,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
         "/admin/accounts/{id}/sessions": {
           delete: { responses: { "403": expect.any(Object), "404": expect.any(Object) } },
         },
-        "/admin/accounts/{id}/sign-in-link": {
+        "/admin/accounts/{id}/sign-in-links": {
           post: { responses: { "403": expect.any(Object), "429": expect.any(Object) } },
         },
         "/admin/accounts/{id}/role": {
@@ -240,7 +240,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
             responses: { "403": expect.any(Object), "404": expect.any(Object) },
           },
         },
-        "/admin/audit": {
+        "/admin/audit-logs": {
           get: {
             parameters: expect.arrayContaining([
               expect.objectContaining({ name: "action", in: "query" }),
@@ -329,7 +329,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
       ],
       nextCursor: savedDirectory.items[0]?.id,
     });
-    const olderSetting = await adminClient.admin.audit.list({
+    const olderSetting = await adminClient.admin.auditLogs.list({
       action: "settings.directory_saved",
       cursor: savedDirectory.nextCursor,
       limit: 1,
@@ -344,7 +344,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     const sender = "audit-sender@example.com";
     const key = "fixture-audit-email-key";
     await adminClient.admin.settings.email.update({ enabled: false, from: sender, apiKey: key });
-    const savedEmail = await adminClient.admin.audit.list({ action: "settings.email_saved" });
+    const savedEmail = await adminClient.admin.auditLogs.list({ action: "settings.email_saved" });
     expect(savedEmail.items).toHaveLength(1);
     expect(savedEmail.items[0]?.event).toEqual({
       action: "settings.email_saved",
@@ -355,7 +355,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(JSON.stringify(savedEmail)).not.toContain(key);
     await adminClient.admin.settings.email.update({ enabled: false, from: null, apiKey: null });
     await expect(
-      adminClient.admin.accounts.signInLink.send({ id: memberAccount.id }),
+      adminClient.admin.accounts.signInLinks.create({ id: memberAccount.id }),
     ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
     const firstPage = await admin.get(`${accounts}?limit=1`);
     expect(firstPage.status(), await firstPage.text()).toBe(200);
@@ -414,7 +414,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
         data: { email: memberAccount.email, password },
       });
       expect(signIn.status(), await signIn.text()).toBe(200);
-      expect(await adminClient.admin.accounts.details({ id: memberAccount.id })).toMatchObject({
+      expect(await adminClient.admin.accounts.get({ id: memberAccount.id })).toMatchObject({
         activeSessions: 2,
       });
       expect((await admin.delete(sessionsUrl(memberAccount.id))).status()).toBe(403);
@@ -431,11 +431,11 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
       expect(await adminClient.admin.accounts.sessions.revoke({ id: memberAccount.id })).toEqual({
         revoked: 0,
       });
-      expect(await adminClient.admin.accounts.details({ id: memberAccount.id })).toMatchObject({
+      expect(await adminClient.admin.accounts.get({ id: memberAccount.id })).toMatchObject({
         activeSessions: 0,
       });
       expect(
-        await adminClient.admin.audit.list({ action: "account.sessions_revoked" }),
+        await adminClient.admin.auditLogs.list({ action: "account.sessions_revoked" }),
       ).toMatchObject({
         items: [
           {
@@ -477,7 +477,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
       role: "admin",
     });
     expect((await member.get(accounts)).status()).toBe(200);
-    const roleAudit = await adminClient.admin.audit.list({
+    const roleAudit = await adminClient.admin.auditLogs.list({
       action: "account.role_changed",
       limit: 1,
     });
@@ -493,7 +493,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     });
     await adminClient.admin.accounts.role.update({ id: memberAccount.id, role: "admin" });
     expect(
-      await adminClient.admin.audit.list({ action: "account.role_changed", limit: 1 }),
+      await adminClient.admin.auditLogs.list({ action: "account.role_changed", limit: 1 }),
     ).toEqual(roleAudit);
     expect(
       (await admin.put(roleUrl(memberAccount.id), { headers, data: { role: "member" } })).status(),
@@ -511,6 +511,61 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
   } finally {
     await member.dispose();
   }
+});
+
+test("personal board writes are owner-only and preserve the latest revision", async ({
+  request,
+}) => {
+  const admin = (await (await stack.firstAdmin.get("/api/v1/accounts/me")).json()) as {
+    id: string;
+  };
+  const path = (id: string) => `/api/v1/accounts/${id}/board`;
+  expect((await request.get(`${stack.origin}${path(admin.id)}`)).status()).toBe(401);
+  const headers = { Origin: stack.origin, "X-Forwarded-For": "198.51.100.89" };
+  const signUp = await request.post(`${stack.origin}/api/auth/sign-up/email`, {
+    headers,
+    data: {
+      name: "Board owner",
+      email: `board-${randomUUID()}@example.com`,
+      password: randomUUID(),
+    },
+  });
+  expect(signUp.status(), await signUp.text()).toBe(200);
+  const { user: owner } = (await signUp.json()) as { user: { id: string } };
+  const url = `${stack.origin}${path(owner.id)}`;
+  expect((await request.get(`${stack.origin}${path(admin.id)}`)).status()).toBe(403);
+  expect((await stack.firstAdmin.get(path(owner.id))).status()).toBe(403);
+  expect(
+    (await stack.firstAdmin.put(path(owner.id), { data: { revision: 0, tasks: [] } })).status(),
+  ).toBe(403);
+  expect(await (await request.get(url)).json()).toEqual({ revision: 0, tasks: [] });
+  expect((await request.put(url, { data: { revision: 0, tasks: [] } })).status()).toBe(403);
+
+  const task = { id: "first-task", title: "Private task", note: "", stage: "todo" };
+  const responses = await Promise.all([
+    request.put(url, { headers, data: { revision: 0, tasks: [task] } }),
+    request.put(url, {
+      headers,
+      data: { revision: 0, tasks: [{ ...task, title: "Other draft" }] },
+    }),
+  ]);
+  expect(responses.map((response) => response.status()).sort()).toEqual([200, 409]);
+  const accepted = await responses.find((response) => response.ok())!.json();
+  expect(accepted).toMatchObject({
+    revision: 1,
+    tasks: [expect.objectContaining({ id: task.id })],
+  });
+  expect(await (await request.get(url)).json()).toEqual(accepted);
+  const saved = await request.put(url, { headers, data: { revision: 1, tasks: [] } });
+  expect(saved.status(), await saved.text()).toBe(200);
+  expect(await saved.json()).toEqual({ revision: 2, tasks: [] });
+  expect((await request.put(url, { headers, data: { revision: 1, tasks: [task] } })).status()).toBe(
+    409,
+  );
+  expect(await (await stack.firstAdmin.get(path(admin.id))).json()).toEqual({
+    revision: 0,
+    tasks: [],
+  });
 });
 
 test("API keys exchange for scoped JWTs and revoke access immediately", async ({ request }) => {

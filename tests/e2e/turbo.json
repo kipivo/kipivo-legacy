@@ -8,18 +8,20 @@
         "specs/integration/auth-api.spec.ts",
         "specs/journeys/setup.spec.ts",
         "specs/journeys/auth.spec.ts",
+        "specs/journeys/files.spec.ts",
         "specs/ui/auth-edge.spec.ts",
         "fixtures/auth-preload.mjs",
         "fixtures/auth-stack.ts",
         "fixtures/database.ts",
         "fixtures/process.ts",
+        "fixtures/resources.ts",
         "playwright.config.ts",
         "package.json",
         "tsconfig.json",
         "turbo.json"
       ],
       "cache": false,
-      "passThroughEnv": ["CI", "PLAYWRIGHT_*", "TEST_DATABASE_URL"]
+      "passThroughEnv": ["CI", "DOCKER_*", "PLAYWRIGHT_*", "TEST_DATABASE_URL"]
     },
     "ci:auth-ui": {
       "dependsOn": ["api#build", "web#build"],
@@ -29,6 +31,7 @@
         "fixtures/auth-stack.ts",
         "fixtures/database.ts",
         "fixtures/process.ts",
+        "fixtures/resources.ts",
         "playwright.config.ts",
         "package.json",
         "tsconfig.json",

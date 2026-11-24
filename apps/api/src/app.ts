@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { requestId } from "hono/request-id";
 import { setResponseRequestId, setSecurityHeaders } from "./http/middleware";
 import { createAuthRoutes } from "./routes/auth";
+import { createFileContentRoutes } from "./routes/file-content";
 import { createHealthRoutes } from "./routes/health";
 import { createProcedureRoutes } from "./routes/procedures";
 import type { AppServices } from "./runtime/services";
@@ -23,6 +24,7 @@ export function createApp(services: AppServices = {}) {
 
   app.route("/", createHealthRoutes(services.ready));
   app.route("/api/auth", createAuthRoutes(services.authentication, services.trustProxy));
+  app.route("/api/v1/files", createFileContentRoutes(services));
   app.route("/", createProcedureRoutes(services));
   return app;
 }
