@@ -1,0 +1,35 @@
+packages/i18n/messages/en.json
+  s_0e398b62ebac89::t_9b709b4255a42b 30,50-52
+packages/i18n/messages/zh-CN.json
+  s_0e398b62ebac89::t_9b709b4255a42b 30,50-52
+apps/web/src/features/account/email-form.tsx
+  s_0e398b62ebac89::t_6b9d31662432e2 106-107
+  s_0e398b62ebac89::t_f41e789c63f899 32
+  s_0e398b62ebac89::t_9b709b4255a42b 18,22-26,30-31,33-35,37,39,43,53,56-58,61,65,69,74-77,80,97,102,104,110-115,119-120,149-168,171,174,176
+  s_0e398b62ebac89::t_3a6f187e5ecf96 59,72,81,84,86
+docs/auth.md
+  s_0e398b62ebac89::t_9b709b4255a42b 137-138
+apps/web/src/routes/(auth)/forgot-password.tsx
+  s_0e398b62ebac89::t_9b709b4255a42b 11,17,23
+tests/e2e/specs/journeys/auth.spec.ts
+  s_0e398b62ebac89::t_6540916c41a139 749-751,853-858
+  s_0e398b62ebac89::t_6b9d31662432e2 667-671,758-760,764-768
+  s_0e398b62ebac89::t_02a14dd3871acc 656,744-748,753-757,761-763,772-782
+  s_0e398b62ebac89::t_0c50dcaef096f0 752
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c3944df95d97c167ce7a8607b60c5de46dc8a31e",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
