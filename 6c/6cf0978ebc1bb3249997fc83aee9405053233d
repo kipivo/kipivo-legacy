@@ -1,0 +1,54 @@
+tests/e2e/run-all.sh
+  s_4565ae34e5f73f::t_b3dacb3aa7b9dc 6
+scripts/ci/plan.test.ts
+  s_4565ae34e5f73f::t_bb8a125f087097 310
+scripts/kpdev.ts
+  s_4565ae34e5f73f::t_bb8a125f087097 4,8-19,37-39
+  s_4565ae34e5f73f::t_c66e86a0773b17 6,32,36
+  s_4565ae34e5f73f::t_d0478c568e7a4a 7
+scripts/kpdev.test.ts
+  s_4565ae34e5f73f::t_e2eac79ef152c0 103,105-113,264-269,341-342
+  s_4565ae34e5f73f::t_c66e86a0773b17 248-251,255,285-286
+  s_4565ae34e5f73f::t_50d2a18152d113 338,343-347
+  s_4565ae34e5f73f::t_8d393b2d7c4641 95-100,244-247,289-294
+  s_4565ae34e5f73f::t_bb8a125f087097 46
+  s_4565ae34e5f73f::t_fa569373c4607f 41,68,70-71,84-94,101-102,104,155,157-158,167,170,173,236,239-243,256-263,270-284,287-288,295-317,326,332,339-340,348-349,351,359,471
+  s_4565ae34e5f73f::t_1b2c4292395ae2 252-254
+scripts/check/run.ts
+  s_4565ae34e5f73f::t_b3dacb3aa7b9dc 17
+scripts/cmds/test.ts
+  s_4565ae34e5f73f::t_1b2c4292395ae2 81-83,86-87
+  s_4565ae34e5f73f::t_073b940e118445 65,84
+  s_4565ae34e5f73f::t_c66e86a0773b17 1,5,71,79-80,88-89
+  s_4565ae34e5f73f::t_b3dacb3aa7b9dc 2-4,7,10-13,18-25,27-44
+  s_4565ae34e5f73f::t_a91bd50f5c2347 6,8-9,14,26,45,49-52,55-58,63
+  s_4565ae34e5f73f::t_50d2a18152d113 69
+  s_4565ae34e5f73f::t_27cd5518952bfe 46-48,53-54,59-62,64,66-68
+  s_4565ae34e5f73f::t_e2eac79ef152c0 15-17
+  s_4565ae34e5f73f::t_71a72e156d1f11 70,72-78,85
+scripts/internal/task-commands.ts
+  s_4565ae34e5f73f::t_c66e86a0773b17 11-16
+  s_4565ae34e5f73f::t_bb8a125f087097 17-20,22
+  s_4565ae34e5f73f::t_1b2c4292395ae2 52
+  s_4565ae34e5f73f::t_891748f0a5650f 21,55,65
+  s_4565ae34e5f73f::t_27cd5518952bfe 3,26,35,39-40,48,66-67
+  s_4565ae34e5f73f::t_71a72e156d1f11 44,46,53-54,59-62
+scripts/turbo.json
+  s_4565ae34e5f73f::t_bb8a125f087097 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6c6cf0978ebc1bb3249997fc83aee9405053233d",
+  "prompts": {},
+  "sessions": {
+    "s_4565ae34e5f73f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d53-cf59-7483-86ce-0ee4959ef52d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
