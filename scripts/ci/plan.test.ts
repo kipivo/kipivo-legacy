@@ -307,7 +307,7 @@ describe("CI selection", () => {
     "scripts/kpdev.ts",
     "scripts/cmds/smoke.ts",
     "scripts/internal/execute.ts",
-    "scripts/internal/repository-scripts.ts",
+    "scripts/internal/task-commands.ts",
     "scripts/internal/root.ts",
     "scripts/internal/smoke-process.ts",
     "scripts/smoke/targets.ts",

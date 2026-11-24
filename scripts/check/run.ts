@@ -14,7 +14,7 @@ const CHECKS = [
   ["scripts/check/i18n-messages.ts"],
   ["test", "scripts/kpdev.test.ts", "scripts/check/i18n-usage.test.ts"],
   ["test", "apps/docs/scripts/search.test.ts"],
-  ["run", "test"],
+  ["run", "kpdev", "test"],
 ];
 
 export function runChecks() {

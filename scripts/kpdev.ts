@@ -1,8 +1,22 @@
 #!/usr/bin/env bun
 import { defineCommand, runCommand } from "citty";
 import { scripts } from "../package.json";
-import { createTaskCommands, listRunnableScripts } from "./internal/repository-scripts";
+import { execute } from "./internal/execute";
 import { ROOT } from "./internal/root";
+import { createTaskCommands, splitTaskArgs } from "./internal/task-commands";
+
+const INTERNAL_SCRIPTS = new Set(["kpdev", "kipivo", "kpvo", "prepare"]);
+
+function listRunnableScripts(scripts: Record<string, string>, builtIns: object) {
+  return Object.keys(scripts)
+    .filter((name) => {
+      const [command] = name.split(":", 1);
+      return (
+        command !== "build" && !INTERNAL_SCRIPTS.has(name) && !Object.hasOwn(builtIns, command)
+      );
+    })
+    .sort();
+}
 
 async function main(argv: string[]) {
   const commands = {
@@ -15,13 +29,14 @@ async function main(argv: string[]) {
     run: () => import("./cmds/run").then((module) => module.default(runnableScripts)),
     runner: () => import("./cmds/runner").then((module) => module.default),
     smoke: () => import("./cmds/smoke").then((module) => module.default),
+    test: () => import("./cmds/test").then((module) => module.default),
     turbo: () => import("./cmds/turbo").then((module) => module.default),
   };
   const runnableScripts = listRunnableScripts(scripts, commands);
-  const firstOption = argv.findIndex((arg) => arg.startsWith("-"));
-  const words = firstOption === -1 ? argv : argv.slice(0, firstOption);
-  const options = firstOption === -1 ? [] : argv.slice(firstOption);
-  const program = createTaskCommands(runnableScripts, options);
+  const { words, options } = splitTaskArgs(argv);
+  const program = createTaskCommands(runnableScripts, options, (task, args) =>
+    execute(process.execPath, ["run", task, ...args]),
+  );
   const root = defineCommand({
     ...program,
     subCommands: Object.assign(Object.create(null), program.subCommands, commands),

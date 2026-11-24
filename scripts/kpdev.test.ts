@@ -38,11 +38,12 @@ beforeAll(() => {
     "cmds/run.ts",
     "cmds/runner.ts",
     "cmds/smoke.ts",
+    "cmds/test.ts",
     "cmds/turbo.ts",
     "internal/execute.ts",
-    "internal/repository-scripts.ts",
     "internal/root.ts",
     "internal/smoke-process.ts",
+    "internal/task-commands.ts",
     "ci/plan.ts",
     "smoke/targets.ts",
     "smoke/turbo.ts",
@@ -64,10 +65,10 @@ beforeAll(() => {
       scripts: {
         kipivo: "bun probe.mjs",
         turbo: "echo the Turbo executable should take precedence",
-        build: "echo build should not run through kpdev",
+        build: "bun build-probe.mjs",
         "build:storybook": "echo build should not run through kpdev",
-        test: "echo parent",
-        "test:sample": "bun probe.mjs",
+        task: "echo parent",
+        "task:sample": "bun probe.mjs",
         prepare: "exit 1",
         kpdev: "exit 1",
       },
@@ -79,6 +80,36 @@ beforeAll(() => {
     console.log(JSON.stringify({ cwd: process.cwd(), args: process.argv.slice(2) }));
     process.exitCode = 23;
   `,
+  );
+  writeFileSync(
+    join(root, "build-probe.mjs"),
+    `
+    import { existsSync } from "node:fs";
+    console.log(JSON.stringify(process.argv.slice(2)));
+    if (existsSync("fail-build")) process.exitCode = 17;
+  `,
+  );
+  mkdirSync(join(root, "tests/e2e"), { recursive: true });
+  writeFileSync(
+    join(root, "tests/e2e/package.json"),
+    JSON.stringify({
+      scripts: {
+        "test:e2e": "bun ../../probe.mjs test",
+        playwright: "bun ../../probe.mjs playwright",
+      },
+    }),
+  );
+  writeFileSync(join(root, "tests/e2e/run-all.sh"), 'exec bun probe.mjs all "$@"\n');
+  mkdirSync(join(root, "apps/storybook"), { recursive: true });
+  writeFileSync(
+    join(root, "apps/storybook/package.json"),
+    JSON.stringify({
+      scripts: {
+        "test:stories": "bun ../../probe.mjs stories",
+        "test:ui": "bun ../../probe.mjs ui",
+        "test:ui:install": "bun ../../probe.mjs ui-install",
+      },
+    }),
   );
   writeFileSync(
     join(root, "node_modules/.bin/turbo"),
@@ -121,10 +152,10 @@ function run(...args: string[]) {
 }
 
 test("discovers root scripts and offers scoped help without running a task", () => {
-  const result = run("test", "--help");
+  const result = run("task", "--help");
   expect(result.code).toBe(0);
-  expect(result.out).toContain("Run the test:sample task");
-  expect(run("test", "sample", "--help").out).toMatch(/USAGE.+kpdev test sample/);
+  expect(result.out).toContain("Run the task:sample task");
+  expect(run("task", "sample", "--help").out).toMatch(/USAGE.+kpdev task sample/);
   expect(stripVTControlCharacters(result.out).match(/^USAGE /gm)).toHaveLength(1);
   const rootHelp = run("--help");
   expect(rootHelp.code).toBe(0);
@@ -133,13 +164,13 @@ test("discovers root scripts and offers scoped help without running a task", () 
 });
 
 test("runs from the repo root and preserves flags, positional arguments and exit status", () => {
-  const result = run("test", "sample", "--", "--grep", "two words", "$HOME");
+  const result = run("task", "sample", "--", "--grep", "two words", "$HOME");
   expect(result.code).toBe(23);
   expect(JSON.parse(result.out)).toEqual({ cwd: root, args: ["--grep", "two words", "$HOME"] });
-  const withFlags = run("test", "sample", "--list", "--help");
+  const withFlags = run("task", "sample", "--list", "--help");
   expect(withFlags.code).toBe(23);
   expect(JSON.parse(withFlags.out).args).toEqual(["--list", "--help"]);
-  const helpArgument = run("test", "sample", "--", "--help");
+  const helpArgument = run("task", "sample", "--", "--help");
   expect(helpArgument.code).toBe(23);
   expect(JSON.parse(helpArgument.out).args).toEqual(["--help"]);
 });
@@ -202,10 +233,88 @@ test("commit lint handles nested help and message paths relative to the reposito
 });
 
 test("only runs the selected task when the subprocess returns", () => {
-  const child = runEntry("returning-task.mjs", ["test", "sample"]);
+  const child = runEntry("returning-task.mjs", ["task", "sample"]);
   expect(child.code).toBe(23);
   expect(JSON.parse(child.out)).toEqual({ cwd: root, args: [] });
-  expect(run("test")).toMatchObject({ code: 0, out: "parent\n" });
+  expect(run("task")).toMatchObject({ code: 0, out: "parent\n" });
+});
+
+test("runs Turbo tests and still exposes Storybook tasks under kpdev test", () => {
+  const help = run("test", "--help");
+  expect(help).toMatchObject({
+    code: 0,
+    out: expect.stringContaining("auth|e2e|resources|stories|ui"),
+  });
+  expect(run("test", "e2e", "--help")).toMatchObject({
+    code: 0,
+    out: expect.stringContaining("kpdev test e2e all|install|ui"),
+  });
+  const defaultUnit = run("test");
+  expect(defaultUnit.code).toBe(23);
+  expect(defaultUnit.out.split("\0")).toEqual([root, "run", "test", ""]);
+  const args = ["--filter", "mobile", "--", "--bail"];
+  const unit = run("test", ...args);
+  expect(unit.code).toBe(23);
+  expect(unit.out.split("\0")).toEqual([root, "run", "test", ...args, ""]);
+  for (const [words, task] of [
+    [["stories"], "stories"],
+    [["ui"], "ui"],
+    [["ui", "install"], "ui-install"],
+  ] as const) {
+    const storybook = run("test", ...words, "--", "--list");
+    expect(storybook.code).toBe(23);
+    expect(JSON.parse(storybook.out)).toEqual({
+      cwd: join(root, "apps/storybook"),
+      args: [task, "--list"],
+    });
+  }
+});
+
+test("runs the focused Playwright projects with their existing build filters", () => {
+  const args = ["--grep", "two words"];
+  for (const [words, filters, options] of [
+    [["e2e"], ["--filter=api", "--filter=kipivo"], ["--project=api", "--project=web-journeys"]],
+    [
+      ["auth"],
+      ["--filter=web", "--filter=api"],
+      ["--project=auth-api", "--project=auth", "--project=auth-ui", "--workers=3"],
+    ],
+    [["resources"], ["--filter=api"], ["--project=resources"]],
+    [["e2e", "ui"], null, ["--project=web-ui"]],
+  ] as const) {
+    const result = run("test", ...words, ...args);
+    expect(run("test", ...words, "--", ...args)).toEqual(result);
+    expect(result.code).toBe(23);
+    const playwright = { cwd: join(root, "tests/e2e"), args: ["test", ...options, ...args] };
+    expect(
+      result.out
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line)),
+    ).toEqual(filters ? [filters, playwright] : [playwright]);
+  }
+});
+
+test("forwards the Playwright install and full-suite arguments and stops on a failed build", () => {
+  const install = run("test", "e2e", "install", "--only-shell");
+  expect(install.code).toBe(23);
+  expect(JSON.parse(install.out)).toEqual({
+    cwd: join(root, "tests/e2e"),
+    args: ["playwright", "install", "chromium", "--only-shell"],
+  });
+  const all = run("test", "e2e", "all", "--project=api");
+  expect(all.code).toBe(23);
+  expect(JSON.parse(all.out)).toEqual({ cwd: root, args: ["all", "--project=api"] });
+
+  const failureMarker = join(root, "fail-build");
+  writeFileSync(failureMarker, "");
+  try {
+    const failure = run("test", "e2e");
+    expect(failure.code).toBe(17);
+    expect(JSON.parse(failure.out)).toEqual(["--filter=api", "--filter=kipivo"]);
+  } finally {
+    rmSync(failureMarker);
+  }
 });
 
 test("runs a public script by its exact name and hands off the remaining arguments", () => {
@@ -214,27 +323,32 @@ test("runs a public script by its exact name and hands off the remaining argumen
   expect(help.out).toMatch(/USAGE.+kpdev run.+SCRIPT/);
   expect(help.out).toContain("--list");
   expect(run("run")).toMatchObject({ code: 0, out: help.out });
-  const result = run("run", "test:sample", "two words", "--grep", "$HOME", "--help", "--list");
+  const result = run("run", "task:sample", "two words", "--grep", "$HOME", "--help", "--list");
   expect(result.code).toBe(23);
   expect(JSON.parse(result.out)).toEqual({
     cwd: root,
     args: ["two words", "--grep", "$HOME", "--help", "--list"],
   });
-  expect(JSON.parse(run("run", "test:sample", "--", "--help").out).args).toEqual(["--help"]);
+  expect(JSON.parse(run("run", "task:sample", "--", "--help").out).args).toEqual(["--help"]);
   for (const script of ["build", "prepare", "turbo", "missing", "smoke:plan"]) {
     expect(run("run", script)).toMatchObject({ code: 1, err: expect.stringContaining(script) });
   }
 });
 
-test("lists runnable script names and suggests a nearby match for a typo", () => {
-  expect(run("run", "--list")).toMatchObject({
-    code: 0,
-    out: "test\ntest:sample\n",
-  });
-  expect(run("run", "--list", "test").code).toBe(1);
-  expect(run("run", "test:sampel")).toMatchObject({
+test("lists only root scripts and rejects built-in test tasks by script name", () => {
+  const result = run("run", "--list");
+  expect(result.code).toBe(0);
+  expect(result.out.trim().split("\n")).toEqual(["task", "task:sample"]);
+  for (const name of ["test", "test:e2e", "test:stories", "test:ui:install"]) {
+    expect(run("run", name)).toMatchObject({
+      code: 1,
+      err: expect.stringContaining(`Unknown repository script "${name}"`),
+    });
+  }
+  expect(run("run", "--list", "task").code).toBe(1);
+  expect(run("run", "task:sampel")).toMatchObject({
     code: 1,
-    err: expect.stringContaining('Did you mean "test:sample"?'),
+    err: expect.stringContaining('Did you mean "task:sample"?'),
   });
   expect(run("run", "unrelated").err).toContain("Run kpdev run --list.");
 });
@@ -242,7 +356,7 @@ test("lists runnable script names and suggests a nearby match for a typo", () =>
 test("the installed entry resolves its checkout when invoked from elsewhere", () => {
   const child = invoke([
     join(root, "node_modules/.bin/kpdev"),
-    "test",
+    "task",
     "sample",
     "--",
     "two words",
@@ -354,7 +468,7 @@ test("shows shared smoke help and forwards options for the selected target", () 
 });
 
 test("rejects unknown tasks, including typos below a known task", () => {
-  const result = run("test", "sample", "typo");
+  const result = run("task", "sample", "typo");
   expect(result.code).toBe(1);
   expect(result.err).toContain("Unknown command");
   expect(run("test", "missing", "--help").code).toBe(1);

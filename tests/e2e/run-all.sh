@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 docker info --format 'Docker server {{.ServerVersion}}'
-bun run test:e2e:install --only-shell
+bun run kpdev test e2e install --only-shell
 bun run build --filter=api --filter=web --filter=kipivo
 
 if [[ -z ${TEST_DATABASE_URL:-} ]]; then
