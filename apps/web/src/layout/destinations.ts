@@ -1,6 +1,6 @@
+import type { Locale } from "@kipivo/i18n/runtime";
 import {
   AuditIcon,
-  BookBookmarkIcon,
   BookOpenIcon,
   DashboardIcon,
   FolderIcon,
@@ -13,6 +13,7 @@ import {
   type IconComponent,
 } from "@kipivo/ui/icons";
 import type { Permission } from "@kipivo/rbac";
+import { guideUrl } from "docs/language";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 
 type DestinationPath = keyof FileRoutesByTo;
@@ -21,11 +22,14 @@ export type Destination = {
   to: DestinationPath;
   label: string;
   icon: IconComponent;
-  hash?: string;
   access?: "signed-in" | Permission;
   developmentOnly?: true;
   parent?: DestinationPath;
 };
+
+export type NavigationDestination =
+  | Destination
+  | { href: string; label: string; icon: IconComponent };
 
 const destinations = {
   workbench: { to: "/workbench", label: "Workbench", icon: DashboardIcon, access: "signed-in" },
@@ -59,8 +63,6 @@ const destinations = {
     access: "audit.read",
     parent: "/admin",
   },
-  design: { to: "/design-guide", label: "Design guide", icon: BookOpenIcon },
-  guide: { to: "/", hash: "workspace-guide", label: "Workspace guide", icon: BookBookmarkIcon },
   home: { to: "/", label: "Home", icon: HomeIcon },
 } satisfies Record<string, Destination>;
 const pages: readonly Destination[] = Object.values(destinations);
@@ -77,13 +79,16 @@ export const administrativeDestinations = [
   destinations.adminConfig,
   destinations.audit,
 ];
-export const referenceDestinations = [destinations.design, destinations.guide, destinations.home];
 export const accountDestinations = [
   destinations.workbench,
   destinations.files,
   destinations.settings,
   destinations.administration,
 ];
+
+export function referenceDestinations(locale: Locale): NavigationDestination[] {
+  return [{ href: guideUrl([], locale), label: "Docs", icon: BookOpenIcon }, destinations.home];
+}
 
 export function visibleDestinations(
   items: readonly Destination[],
@@ -95,25 +100,23 @@ export function visibleDestinations(
   });
 }
 
-export function destinationLink({ to, hash }: Destination) {
-  return { to, hash, activeOptions: { exact: true, includeHash: !!hash } };
+export function destinationLink({ to }: Destination) {
+  return { to, activeOptions: { exact: true } };
 }
 
 function trimTrailingSlash(pathname: string) {
   return pathname.replace(/\/+$/, "") || "/";
 }
 
-export function isCurrentDestination(destination: Destination, pathname: string, hash: string) {
-  const path = trimTrailingSlash(pathname);
-  if (destination.hash && hash !== destination.hash) return false;
-  return path === destination.to;
+export function isCurrentDestination(destination: NavigationDestination, pathname: string) {
+  return "to" in destination && trimTrailingSlash(pathname) === destination.to;
 }
 
 export function workspaceBreadcrumbs(pathname: string) {
   const trail: Destination[] = [];
   let path: string | undefined = trimTrailingSlash(pathname);
   while (path) {
-    const page = pages.find(({ to, hash }) => to === path && !hash);
+    const page = pages.find(({ to }) => to === path);
     if (!page || trail.includes(page)) break;
     trail.unshift(page);
     path = page.parent;

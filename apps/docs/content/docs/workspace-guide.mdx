@@ -1,0 +1,20 @@
+---
+title: Workspace guide
+description: Find out where checks run, what survives a runner restart, who can manage accounts, and how to connect from your phone.
+---
+
+## Can I run a check on the hosted website?
+
+Checks run in your local checkout. Use the CLI, or start the local Web development server to open **Local runs** in your browser. Follow the [quickstart](/docs/quickstart) to submit your first check.
+
+## What happens if I restart the runner?
+
+Completed runs and their logs stay in local SQLite history. On restart, the runner marks an interrupted check as failed. Submit a new check to retry. The [local runner guide](/docs/local-runner) lists the commands for reading status and logs.
+
+## Who can manage workspace accounts?
+
+Members can manage their own account settings. Administrators can also use the account directory to find a teammate and change their role. New accounts start with the member role.
+
+## How do I connect from my phone?
+
+In the Kipivo mobile app, set the workspace address to your Web or gateway address. Test the connection, then open the workspace in your browser to sign in. See the [mobile guide](/docs/mobile) for address examples.

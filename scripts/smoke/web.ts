@@ -67,6 +67,30 @@ if (process.argv.includes("--production")) {
   const fontResponse = await get(font);
   assert.match(fontResponse.headers.get("content-type") ?? "", /^font\/woff2\b/);
 
+  const legacyGuide = new URL("/design-guide?ref=bookmark&source=docs", base);
+  const localeHeaders = { "Accept-Language": "zh-CN", Cookie: "locale=zh-CN" };
+  const redirect = await fetch(legacyGuide, {
+    headers: localeHeaders,
+    redirect: "manual",
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(redirect.status, 308, `GET ${legacyGuide.pathname}`);
+  const location = redirect.headers.get("location");
+  assert.ok(location, "The legacy design guide has a Location header");
+  assert.equal(
+    new URL(location, base).href,
+    new URL(`/docs/design-guide${legacyGuide.search}`, base).href,
+  );
+  const legacyHead = await fetch(legacyGuide, {
+    method: "HEAD",
+    redirect: "manual",
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(legacyHead.status, 308, `HEAD ${legacyGuide.pathname}`);
+  assert.equal(legacyHead.headers.get("location"), location);
+  const englishGuide = await get(location, localeHeaders);
+  assert.match(await englishGuide.text(), /<html\b[^>]*lang="en"/);
+
   await verifyDocs(base);
   const robots = await get("/robots.txt");
   assert.match(robots.headers.get("content-type") ?? "", /^text\/plain\b/);

@@ -1,4 +1,4 @@
-import { baseLocale } from "@kipivo/i18n/runtime";
+import { guideUrl } from "docs/language";
 import { m } from "@kipivo/i18n/messages";
 import { ArrowUpRightIcon, CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/ui/icons";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
@@ -25,10 +25,7 @@ const sectionLinks = homeSections.map(({ id, label }) => ({ href: `#${id}`, sect
 
 function useHomeLinks() {
   const locale = useLocale();
-  return [
-    ...sectionLinks,
-    { href: locale === baseLocale ? "/docs" : `/docs/${locale}`, section: null, label: m.homeDocs },
-  ];
+  return [...sectionLinks, { href: guideUrl([], locale), section: null, label: m.homeDocs }];
 }
 
 const repositoryUrl = "https://github.com/kipivo/kipivo";
@@ -197,6 +194,19 @@ export function HomeMenu({ activeSection }: { activeSection: HomeSectionId | nul
 
 export function HomeFooter() {
   const homeLinks = useHomeLinks();
+  const workspaceGuide = guideUrl(["workspace-guide"], useLocale());
+
+  useEffect(() => {
+    // Fragments never reach the server. Forward bookmarks for the former homepage guide.
+    const forwardGuide = () => {
+      if (window.location.hash === "#workspace-guide") {
+        window.location.replace(workspaceGuide + window.location.search);
+      }
+    };
+    forwardGuide();
+    window.addEventListener("hashchange", forwardGuide);
+    return () => window.removeEventListener("hashchange", forwardGuide);
+  }, [workspaceGuide]);
   return (
     <footer className="border-t border-border bg-muted/30">
       <div className="page-gutter pt-10 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pt-12 lg:pt-14 lg:pb-12">
@@ -211,6 +221,11 @@ export function HomeFooter() {
                 <Link to="/workbench" className={footerLink}>
                   {m.homeWorkbench()}
                 </Link>
+              </li>
+              <li>
+                <a id="workspace-guide" href={workspaceGuide} className={footerLink}>
+                  {m.homeGuide()}
+                </a>
               </li>
               {homeLinks.map(({ href, label }) => (
                 <li key={href}>

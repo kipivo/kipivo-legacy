@@ -23,7 +23,7 @@
       "entry": ["src/routes/**/*.{ts,tsx}", "scripts/search.test.ts"]
     },
     "apps/web": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "src/features/brand/motion/src/scene.ts"]
+      "entry": ["src/routes/**/*.{ts,tsx}"]
     },
     "apps/mobile": {
       "bun": {
@@ -34,6 +34,9 @@
     "packages/i18n": {
       "entry": ["project.inlang/paraglide.config.ts"],
       "ignoreDependencies": ["@inlang/plugin-message-format"]
+    },
+    "packages/ui": {
+      "entry": ["assets/motion/src/scene.ts"]
     },
     "scripts": {
       "entry": [

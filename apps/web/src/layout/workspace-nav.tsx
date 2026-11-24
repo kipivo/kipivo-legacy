@@ -20,6 +20,7 @@ import { cn } from "@kipivo/ui/lib/utils";
 import { Link, useHydrated, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useAccountSession } from "@/features/account/session";
+import { useLocale } from "@/features/i18n/locale";
 import {
   administrativeDestinations,
   destinationLink,
@@ -27,14 +28,19 @@ import {
   referenceDestinations,
   visibleDestinations,
   workspaceDestinations,
-  type Destination,
+  type NavigationDestination,
 } from "./destinations";
 import { useSidebarStore } from "./sidebar-store";
 
 const mobileLinkLimit = 4;
 const desktopGroupClass = "max-md:hidden md:mt-3 md:border-t md:pt-2 sidebar-collapsed:mt-2";
 
-type DestinationGroup = { label: string; destinations: readonly Destination[] };
+type DestinationGroup = { label: string; destinations: readonly NavigationDestination[] };
+
+function destinationAnchor(destination: NavigationDestination) {
+  if ("href" in destination) return <a href={destination.href} />;
+  return <Link {...destinationLink(destination)} activeProps={{ "data-active": "" }} />;
+}
 
 function WorkspaceMenuGroup({
   label,
@@ -65,7 +71,7 @@ function WorkspaceLink({
   compact,
   className,
 }: {
-  destination: Destination;
+  destination: NavigationDestination;
   compact: boolean;
   className?: string;
 }) {
@@ -78,9 +84,7 @@ function WorkspaceLink({
             <SidebarMenuButton
               className={menuButtonClass}
               aria-label={label}
-              render={
-                <Link {...destinationLink(destination)} activeProps={{ "data-active": "" }} />
-              }
+              render={destinationAnchor(destination)}
             />
           }
         >
@@ -100,7 +104,7 @@ function MoreDestinations({
   current,
 }: {
   groups: DestinationGroup[];
-  current?: Destination;
+  current?: NavigationDestination;
 }) {
   const hydrated = useHydrated();
   return (
@@ -129,9 +133,9 @@ function MoreDestinations({
               <DropdownMenuLabel className="px-2">{label}</DropdownMenuLabel>
               {destinations.map((destination) => (
                 <DropdownMenuItem
-                  key={`${destination.to}#${destination.hash ?? ""}`}
+                  key={"href" in destination ? destination.href : destination.to}
                   className="min-h-11 cursor-pointer gap-2 px-2 aria-[current=page]:font-semibold"
-                  render={<Link {...destinationLink(destination)} />}
+                  render={destinationAnchor(destination)}
                 >
                   <destination.icon strokeWidth={1.7} aria-hidden="true" />
                   {destination.label}
@@ -148,17 +152,15 @@ function MoreDestinations({
 
 export function WorkspaceNav() {
   const { session } = useAccountSession();
+  const locale = useLocale();
   const permissions = session.status === "signed-in" ? session.account.permissions : undefined;
   const compact = useSidebarStore((state) => state.collapsed);
   const ref = useRef<HTMLElement>(null);
-  const [pathname, hash] = useLocation({
-    select: (location) => [location.pathname, location.hash] as const,
-    structuralSharing: true,
-  });
+  const pathname = useLocation({ select: (location) => location.pathname });
   const workspace = visibleDestinations(workspaceDestinations, permissions);
   const secondary = [
     { label: "Manage", destinations: visibleDestinations(administrativeDestinations, permissions) },
-    { label: "Reference", destinations: visibleDestinations(referenceDestinations, permissions) },
+    { label: "Reference", destinations: referenceDestinations(locale) },
   ].filter(({ destinations }) => destinations.length);
   const more = [
     { label: "Workspace", destinations: workspace.slice(mobileLinkLimit) },
@@ -166,7 +168,7 @@ export function WorkspaceNav() {
   ].filter(({ destinations }) => destinations.length);
   const currentInMore = more
     .flatMap(({ destinations }) => destinations)
-    .find((destination) => isCurrentDestination(destination, pathname, hash));
+    .find((destination) => isCurrentDestination(destination, pathname));
 
   useEffect(() => {
     const nav = ref.current;
@@ -214,7 +216,7 @@ export function WorkspaceNav() {
         <WorkspaceMenuGroup key={label} label={label} className={desktopGroupClass}>
           {destinations.map((destination) => (
             <WorkspaceLink
-              key={`${destination.to}#${destination.hash ?? ""}`}
+              key={"href" in destination ? destination.href : destination.to}
               destination={destination}
               compact={compact}
             />

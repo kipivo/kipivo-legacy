@@ -2,7 +2,7 @@ import { cn } from "@kipivo/ui/lib/utils";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/spacious/page";
 import mdxComponents from "fumadocs-ui/mdx";
-import { use, type ComponentProps } from "react";
+import { use, useCallback, type ComponentProps } from "react";
 import { documents } from "../../content";
 import { guideHead, guideHeaders, loadGuide } from "../../guide";
 import { guidePath } from "../../language";
@@ -40,6 +40,25 @@ function GuideBreadcrumb({ className }: ComponentProps<"nav">) {
 
 function Guide() {
   const { path, title, description, breadcrumb } = Route.useLoaderData();
+  const restoreFragment = useCallback((content: HTMLDivElement | null) => {
+    if (!content || !window.location.hash) return;
+    // Hydrating the lazy MDX can replace the Docs panel after the router scrolls to a fragment.
+    const frame = requestAnimationFrame(() => {
+      let fragment: string;
+      try {
+        fragment = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return;
+      }
+      const target = content.ownerDocument.getElementById(fragment);
+      const panel = content.closest("article")?.parentElement;
+      if (target && content.contains(target) && !window.scrollY && !panel?.scrollTop) {
+        target.scrollIntoView({ behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const document = documents.getPage(path);
   if (!document) throw notFound();
   const { body: Content, toc } = use(document.load());
@@ -54,7 +73,7 @@ function Guide() {
         {title}
       </DocsTitle>
       <DocsDescription>{description}</DocsDescription>
-      <DocsBody>
+      <DocsBody ref={restoreFragment}>
         <Content components={mdxComponents} />
       </DocsBody>
     </DocsPage>

@@ -1,7 +1,6 @@
-import { cn } from "@kipivo/ui/lib/utils";
+import { cn } from "cn";
 import type { ComponentProps } from "react";
-
-import assembly from "./motion/src/assembly.svg?no-inline";
+import assembly from "../../assets/motion/src/assembly.svg?no-inline";
 
 export function Assembly({
   className,

@@ -1,7 +1,7 @@
 import { m } from "@kipivo/i18n/messages";
-import { baseLocale } from "@kipivo/i18n/runtime";
 import { cn } from "@kipivo/ui/lib/utils";
 import { useRouteContext } from "@tanstack/react-router";
+import { guideUrl } from "docs/language";
 import { useLocale } from "@/features/i18n/locale";
 
 const linkClass =
@@ -14,7 +14,6 @@ export function PolicyLinks({ className }: { className?: string }) {
   });
   const locale = useLocale();
   const options = { locale };
-  const docs = locale === baseLocale ? "/docs" : `/docs/${locale}`;
 
   return (
     <nav aria-label={m.policyNavigation({}, options)}>
@@ -25,12 +24,12 @@ export function PolicyLinks({ className }: { className?: string }) {
         )}
       >
         <li>
-          <a href={terms ?? `${docs}/terms`} className={linkClass}>
+          <a href={terms ?? guideUrl(["terms"], locale)} className={linkClass}>
             {m.policyTerms({}, options)}
           </a>
         </li>
         <li>
-          <a href={privacy ?? `${docs}/privacy`} className={linkClass}>
+          <a href={privacy ?? guideUrl(["privacy"], locale)} className={linkClass}>
             {m.policyPrivacy({}, options)}
           </a>
         </li>

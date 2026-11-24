@@ -3,8 +3,10 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
 import { TerminalIcon } from "@kipivo/ui/icons";
 import { guideLink, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { guideUrl } from "docs/language";
 import { useCallback } from "react";
+import { useLocale } from "@/features/i18n/locale";
 import { RunCommand } from "@/features/runs/command";
 import { RunDetails } from "@/features/runs/details";
 import { RunHistory } from "@/features/runs/history";
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/_app/runs")({
 });
 
 function RunsRoute() {
+  const locale = useLocale();
   const { run } = Route.useSearch();
   const navigate = Route.useNavigate();
   const selectRun = useCallback(
@@ -101,9 +104,9 @@ function RunsRoute() {
                   Run this command from the project root and leave the terminal open. This page
                   reconnects automatically.
                 </p>
-                <Link to="/" hash="quickstart" className={guideLink}>
+                <a href={guideUrl(["quickstart"], locale)} className={guideLink}>
                   Setup instructions
-                </Link>
+                </a>
               </>
             ) : connection === "error" ? (
               <>

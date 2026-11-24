@@ -6,6 +6,17 @@ import { ROOT } from "../internal/root";
 const docsBase = "/docs";
 const chineseLocale = "zh-CN";
 const chineseSuffix = `.${chineseLocale}`;
+const archivedGuideTitles = {
+  "design-guide": { en: "Design guide", "zh-CN": "设计指南" },
+  "workspace-guide": { en: "Workspace guide", "zh-CN": "工作区指南" },
+};
+const legacyDesignAnchors = [
+  "colors-heading",
+  "motion-heading",
+  "type-heading",
+  "geometry-heading",
+  "patterns-heading",
+];
 
 export function readGuidePaths(directory = join(ROOT, "apps/docs/content/docs")) {
   // Use source filenames: the Fumadocs loader can return English content at a Chinese URL.
@@ -36,6 +47,8 @@ async function pageLinks(html: string) {
   const ids = new Set<string>();
   const canonicals: string[] = [];
   const alternates = new Map<string, string>();
+  const pictureSources = new Map<string, string>();
+  const pictureImages = new Set<string>();
   await new HTMLRewriter()
     .on("a[href]", {
       element(element) {
@@ -57,9 +70,19 @@ async function pageLinks(html: string) {
         alternates.set(element.getAttribute("hreflang")!, element.getAttribute("href")!);
       },
     })
+    .on("picture source[media][srcset]", {
+      element(element) {
+        pictureSources.set(element.getAttribute("media")!, element.getAttribute("srcset")!);
+      },
+    })
+    .on("picture img[src]", {
+      element(element) {
+        pictureImages.add(element.getAttribute("src")!);
+      },
+    })
     .transform(new Response(html))
     .text();
-  return { hrefs, ids, canonicals, alternates };
+  return { hrefs, ids, canonicals, alternates, pictureSources, pictureImages };
 }
 
 export async function verifyDocs(origin: URL | string) {
@@ -139,6 +162,53 @@ export async function verifyDocs(origin: URL | string) {
   assert.doesNotMatch(home, /href="\/docs\/"/);
   assert.match(pages.get("/docs/zh-CN")!.html, /<h1\b[^>]*>概览<\/h1>/);
 
+  for (const [slug, titles] of Object.entries(archivedGuideTitles)) {
+    for (const [index, title] of [
+      [docsBase, titles.en],
+      [`${docsBase}/${chineseLocale}`, titles[chineseLocale]],
+    ] as const) {
+      const path = `${index}/${slug}`;
+      const page = pages.get(path);
+      assert.ok(page, `Docs has the archived guide ${path}`);
+      assert.match(page.html, new RegExp(`<h1\\b[^>]*>${title}</h1>`), `${path} guide title`);
+      assert.ok(pages.get(index)?.hrefs.has(path), `${index} links to ${path}`);
+    }
+  }
+  for (const id of legacyDesignAnchors) {
+    assert.ok(
+      pages.get(`${docsBase}/design-guide`)?.ids.has(id),
+      `Legacy design guide anchor #${id}`,
+    );
+  }
+
+  const illustrations = new Set<string>();
+  for (const path of [`${docsBase}/design-guide`, `${docsBase}/${chineseLocale}/design-guide`]) {
+    const { pictureSources, pictureImages } = pages.get(path)!;
+    const animated = pictureSources.get("(prefers-reduced-motion: no-preference)");
+    assert.ok(animated, `${path} has an animation for visitors with no motion preference`);
+    const page = new URL(path, origin);
+    const picture = new URL(animated, page);
+    assert.equal(picture.origin, page.origin, `${path} serves its illustration on the same origin`);
+    assert.equal(picture.hash, "#intro", `${path} uses the intro sequence`);
+    assert.equal(
+      picture.searchParams.get("motion"),
+      "intro",
+      `${path} uses a separate animation URL`,
+    );
+    assert.ok(
+      [...pictureImages].some(
+        (image) => new URL(image, page).href === `${picture.origin}${picture.pathname}`,
+      ),
+      `${path} provides the static illustration for reduced motion`,
+    );
+    illustrations.add(picture.pathname);
+  }
+  assert.equal(illustrations.size, 1, "Both design guide languages use the same illustration");
+  for (const path of illustrations) {
+    const illustration = await request(path);
+    assert.match(illustration.headers.get("content-type") ?? "", /^image\/svg\+xml\b/, path);
+  }
+
   const inlineStyles = home.match(
     /<style\b[^>]*\bdata-tsr-inline-css[^>]*>([\s\S]*?)<\/style>/,
   )?.[1];
@@ -199,6 +269,14 @@ export async function verifyDocs(origin: URL | string) {
         assert.ok(markdown.startsWith(`# ${title}\n\n`), markdownPath);
         assert.ok(markdown.includes(`](${path}/quickstart)`), markdownPath);
         assert.doesNotMatch(markdown, /<Cards?\b/, markdownPath);
+        for (const slug of Object.keys(archivedGuideTitles)) {
+          assert.ok(markdown.includes(`](${path}/${slug})`), `${markdownPath} links to ${slug}`);
+        }
+      } else {
+        const guide = Object.entries(archivedGuideTitles).find(([slug]) =>
+          path.endsWith(`/${slug}`),
+        );
+        if (guide) assert.ok(markdown.startsWith(`# ${guide[1][locale]}\n\n`), markdownPath);
       }
     }),
   );

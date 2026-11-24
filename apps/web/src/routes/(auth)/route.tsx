@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Assembly } from "@/features/brand/assembly";
+import { Assembly } from "@kipivo/ui/components/assembly";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
 import { HomeLink } from "@/layout/home-link";
 import { m } from "@kipivo/i18n/messages";

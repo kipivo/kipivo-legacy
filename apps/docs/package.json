@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./mount": "./mount.ts"
+    "./mount": "./mount.ts",
+    "./language": "./src/language.ts"
   },
   "scripts": {
     "dev": "vite dev",

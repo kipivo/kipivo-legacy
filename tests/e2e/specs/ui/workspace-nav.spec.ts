@@ -57,44 +57,59 @@ async function expectSidebar(page: Page) {
     .toBe(true);
 }
 
-test("the design guide has a shareable URL and returns to the live workbench", async ({
-  page,
-  localWeb,
-}) => {
-  await mockPersonalBoard(page);
-  await page.setViewportSize(desktop);
-  await page.goto(`${localWeb.origin}/workbench`);
-  await workspace(page).getByRole("link", { name: "Design guide", exact: true }).click();
-  await expect(page).toHaveURL(`${localWeb.origin}/design-guide`);
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Design guide" })).toBeVisible();
-  const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
-  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText("Design guide");
-  await expect(page.getByRole("main")).toHaveCount(1);
-  await expect(workspace(page).getByRole("link", { name: "Design guide" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await page.getByRole("link", { name: "View local runs" }).click();
-  await expectCurrentRuns(page);
-  await page.goBack();
-  await page.setViewportSize(narrow);
-  const more = workspace(page).getByRole("button", { name: /^More destinations/ });
-  await expect(more).toHaveAttribute("data-active", "");
-  await more.click();
-  await expect(page.getByRole("menuitem", { name: "Design guide" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await page.keyboard.press("Escape");
-  await workspace(page).getByRole("link", { name: "Workbench" }).click();
-  await expect(more).not.toHaveAttribute("data-active", "");
-  await expect(page.getByRole("heading", { name: "Add your first task" })).toBeVisible();
-  await expect(page.getByRole("progressbar")).toHaveCount(0);
-});
+for (const [locale, docsPath] of [
+  ["en-US", "/docs"],
+  ["zh-CN", "/docs/zh-CN"],
+] as const) {
+  test.describe(`with browser language ${locale}`, () => {
+    test.use({ locale });
+
+    test("workspace Docs opens a localized document on desktop and mobile", async ({
+      page,
+      context,
+      localWeb,
+    }) => {
+      const docsUrl = `${localWeb.origin}${docsPath}`;
+      await context.route(docsUrl, (route) => {
+        expect(route.request().isNavigationRequest()).toBe(true);
+        return route.fulfill({ contentType: "text/html", body: "<h1>Documentation</h1>" });
+      });
+      await page.setViewportSize(desktop);
+      const workspaceUrl = `${localWeb.origin}/runs`;
+      await page.goto(workspaceUrl);
+      const nav = workspace(page);
+      const reference = nav.getByRole("list", { name: "Reference" });
+      const docs = reference.getByRole("link", { name: "Docs", exact: true });
+      await expect(reference.getByRole("link")).toHaveText(["Docs", "Home"]);
+      await expect(docs).toHaveAttribute("href", docsPath);
+
+      const [newTab] = await Promise.all([
+        context.waitForEvent("page"),
+        docs.click({ modifiers: ["ControlOrMeta"] }),
+      ]);
+      await expect(newTab).toHaveURL(docsUrl);
+      await expect(newTab.getByRole("heading", { name: "Documentation" })).toBeVisible();
+      await newTab.close();
+      await expect(page).toHaveURL(workspaceUrl);
+
+      await page.setViewportSize(narrow);
+      const more = nav.getByRole("button", { name: "More destinations" });
+      await expect(more).toBeEnabled();
+      await more.press("Enter");
+      const menu = page.getByRole("menu");
+      await expect(menu.getByRole("menuitem")).toHaveText(["Docs", "Home"]);
+      const menuDocs = menu.getByRole("menuitem", { name: "Docs", exact: true });
+      await expect(menuDocs).toHaveAttribute("href", docsPath);
+      await expect(menuDocs).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(docsUrl);
+      await expect(page.getByRole("heading", { name: "Documentation" })).toBeVisible();
+    });
+  });
+}
 
 test("the skip link moves keyboard focus to workspace content", async ({ page, localWeb }) => {
-  await page.goto(`${localWeb.origin}/design-guide`);
+  await page.goto(`${localWeb.origin}/runs`);
   const skip = page.getByRole("link", { name: "Skip to content" });
   await page.keyboard.press("Tab");
   await expect(skip).toBeFocused();
@@ -128,8 +143,8 @@ test("desktop sidebar preference persists across routes, reloads and mobile layo
     .poll(() => sidebar.evaluate((element) => element.clientWidth))
     .toBeLessThan(expandedWidth);
 
-  await workspace(page).getByRole("link", { name: "Design guide", exact: true }).click();
-  await expect(page).toHaveURL(`${localWeb.origin}/design-guide`);
+  await workspace(page).getByRole("link", { name: "Local runs", exact: true }).click();
+  await expect(page).toHaveURL(`${localWeb.origin}/runs`);
   await expect(expand).toBeVisible();
   await page.reload();
   await expect(expand).toBeVisible();
@@ -288,7 +303,7 @@ test("short mobile menus scroll to administrative links and preserve the four pr
 }) => {
   await mockAdmin(page);
   await page.setViewportSize({ width: 360, height: 352 });
-  await page.goto(`${localWeb.origin}/design-guide`);
+  await page.goto(`${localWeb.origin}/runs`);
   const nav = workspace(page);
   for (const name of ["Workbench", "Files", "Local runs", "Settings"]) {
     const link = nav.getByRole("link", { name, exact: true });
@@ -306,7 +321,6 @@ test("short mobile menus scroll to administrative links and preserve the four pr
   await expect(home).toBeFocused();
   await expect(home).toBeInViewport({ ratio: 1 });
   expect(await menu.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-  await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   const audit = menu.getByRole("menuitem", { name: "Audit log", exact: true });

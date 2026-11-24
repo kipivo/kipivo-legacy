@@ -2,7 +2,7 @@
 
 ![Workbench in the light theme, with workspace navigation on the left and the current task, progress, and three-column task board on the right.](workbench.webp)
 
-Run `bun run kpdev dev --filter=web` from the repository root and sign in to [Workbench](http://localhost:3000/workbench) to create and edit tasks. Web saves your personal board to your account so it is available across browsers. Desktop Workbench works offline and saves tasks on the device. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/design-guide) shows the workspace palette, type scale, and interaction patterns.
+Run `bun run kpdev dev` from the repository root and sign in to [Workbench](http://localhost:3000/workbench) to create and edit tasks. Web saves your personal board to your account so it is available across browsers. Desktop Workbench works offline and saves tasks on the device. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/docs/design-guide) shows the workspace palette, type scale, and interaction patterns.
 
 If you used an earlier version of the signed-in board, choose **Import into this account** to save that account's old browser tasks to the connected instance. Account tasks with matching IDs take precedence. You can download a backup before importing. If a save conflicts with another browser's changes, the board loads the latest version and keeps the current edit open.
 

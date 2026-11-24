@@ -21,7 +21,7 @@ export function BackToTop({ hero }: { hero: RefObject<HTMLElement | null> }) {
 
   function goToTop() {
     if (window.location.hash) {
-      void navigate({ search: true, hash: "", resetScroll: false });
+      void navigate({ search: true, hash: "" });
     }
     const behavior = homeScrollBehavior();
     document.getElementById("top")?.focus({ preventScroll: true });

@@ -137,8 +137,11 @@ test("home has a header and auth pages have standalone theme controls", async ({
   await expect(theme.getByRole("radio", { name: "Light", exact: true })).toBeChecked();
 });
 
-test("brand illustrations play once and respect reduced motion", async ({ page, localWeb }) => {
-  for (const path of ["/", "/design-guide", "/sign-in", "/sign-up"]) {
+test("home and auth illustrations play once and respect reduced motion", async ({
+  page,
+  localWeb,
+}) => {
+  for (const path of ["/", "/sign-in", "/sign-up"]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(`${localWeb.origin}${path}`);
     const art = page.locator("figure").filter({ has: page.locator("picture") });

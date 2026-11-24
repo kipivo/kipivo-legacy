@@ -205,6 +205,10 @@ test("run history offers the next action as a runner goes from offline to connec
   );
   await openRuns(page, localWeb.origin);
   await expect(page.getByRole("heading", { name: "Connect your local runner" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Setup instructions" })).toHaveAttribute(
+    "href",
+    "/docs/quickstart",
+  );
   await expect(page.getByText("bun run kpdev runner serve", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Run details" })).toBeHidden();
   connected = true;

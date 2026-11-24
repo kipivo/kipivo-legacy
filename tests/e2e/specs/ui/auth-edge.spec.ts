@@ -11,6 +11,28 @@ const stack = registerAuthStack();
 test.describe("password authentication language", () => {
   test.use({ locale: "zh-CN" });
 
+  test("an old homepage guide bookmark opens the public guide in the visitor's language", async ({
+    page,
+  }) => {
+    await page.goto(stack.origin + "/?from=bookmark#workspace-guide");
+    await expect(page).toHaveURL(stack.origin + "/docs/zh-CN/workspace-guide?from=bookmark");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("工作区指南");
+  });
+
+  test("a legacy design guide bookmark scrolls to the corresponding English section", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(`${stack.origin}/design-guide?from=bookmark#motion-heading`);
+    await expect(page).toHaveURL(`${stack.origin}/docs/design-guide?from=bookmark#motion-heading`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design guide");
+    await expect(
+      page.getByRole("main").getByRole("radio", { name: "Dark", exact: true }),
+    ).toBeEnabled();
+    await expect(page.locator("#motion-heading")).toBeInViewport();
+  });
+
   for (const width of [390, 1280]) {
     test(`home language switch shares the sign-in preference at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

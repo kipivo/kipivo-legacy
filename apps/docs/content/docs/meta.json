@@ -1,3 +1,12 @@
 {
-  "pages": ["index", "quickstart", "local-runner", "self-hosting", "mobile", "api-reference"]
+  "pages": [
+    "index",
+    "quickstart",
+    "workspace-guide",
+    "local-runner",
+    "self-hosting",
+    "mobile",
+    "api-reference",
+    "design-guide"
+  ]
 }

@@ -1,6 +1,7 @@
 import { m } from "@kipivo/i18n/messages";
 import { site } from "@kipivo/shared/site";
 import { Page, PageTitle } from "@kipivo/ui/blocks/page";
+import { Assembly } from "@kipivo/ui/components/assembly";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { ChevronRightIcon } from "@kipivo/ui/icons";
 import { cn } from "@kipivo/ui/lib/utils";
@@ -8,7 +9,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
-import { Assembly } from "@/features/brand/assembly";
 import { BackToTop } from "@/features/home/back-to-top";
 import { CloudflareAnalytics } from "@/features/home/cloudflare-analytics";
 import {
@@ -21,7 +21,6 @@ import { RunExample } from "@/features/home/run-example";
 import { Quickstart } from "@/features/home/quickstart";
 import { useHomeScroll } from "@/features/home/scroll";
 import { UmamiAnalytics } from "@/features/home/umami-analytics";
-import { WorkspaceGuide } from "@/features/home/workspace-guide";
 import { useLocale } from "@/features/i18n/locale";
 import { AppFrame } from "@/layout/frame";
 
@@ -128,7 +127,6 @@ function Home() {
         </section>
         <RunExample />
         <Quickstart />
-        <WorkspaceGuide />
       </Page>
       <HomeFooter />
       {session.status === "signed-out" && (

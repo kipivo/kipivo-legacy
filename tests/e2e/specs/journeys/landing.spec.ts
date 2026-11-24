@@ -24,16 +24,17 @@ test("desktop navigation follows the reading position and browser history", asyn
   await expect(currentLink).toHaveText("Quickstart");
   await expect(page).toHaveURL((url) => url.hash === "#example");
 
-  await nav.getByRole("link", { name: "Workspace guide" }).click();
-  await expect(currentLink).toHaveText("Workspace guide");
+  await nav.getByRole("link", { name: "Quickstart" }).click();
+  await expect(page).toHaveURL((url) => url.hash === "#quickstart");
+  await expect(currentLink).toHaveText("Quickstart");
   await page.getByRole("button", { name: "Back to top" }).press("Enter");
   await expect(page).toHaveURL(`${localWeb.origin}/?source=overview`);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(currentLink).toHaveCount(0);
 
   await page.goBack();
-  await expect(page).toHaveURL((url) => url.hash === "#workspace-guide");
-  await expect(currentLink).toHaveText("Workspace guide");
+  await expect(page).toHaveURL((url) => url.hash === "#quickstart");
+  await expect(currentLink).toHaveText("Quickstart");
 
   await page.goForward();
   await expect(page).toHaveURL(`${localWeb.origin}/?source=overview`);
@@ -43,6 +44,13 @@ test("desktop navigation follows the reading position and browser history", asyn
 
 test.describe("with JavaScript disabled", () => {
   test.use({ javaScriptEnabled: false });
+
+  test("the old guide fragment points to a native link to Docs", async ({ page, localWeb }) => {
+    await page.goto(localWeb.origin + "/#workspace-guide");
+    const link = page.locator("#workspace-guide");
+    await expect(link).toHaveAccessibleName("Workspace guide");
+    await expect(link).toHaveAttribute("href", "/docs/workspace-guide");
+  });
 
   test("home visitors can read the server-rendered sample run", async ({ page, localWeb }) => {
     await page.goto(localWeb.origin);
@@ -54,7 +62,7 @@ test.describe("with JavaScript disabled", () => {
   });
 });
 
-test("home visitors can inspect a sample, copy local commands and read the workspace guide", async ({
+test("home visitors can inspect a sample, copy local commands and find the workspace guide", async ({
   page,
   context,
   localWeb,
@@ -124,10 +132,10 @@ test("home visitors can inspect a sample, copy local commands and read the works
     'bun run kpdev runner status "$id"',
     'bun run kpdev runner logs "$id"',
   ]);
-  await footerNav.getByRole("link", { name: "Workspace guide" }).click();
-  await expect(page).toHaveURL((url) => url.hash === "#workspace-guide");
-  await page.getByText("What happens if I restart the runner?", { exact: true }).click();
-  await expect(page.getByText(/Completed runs and their logs stay/)).toBeVisible();
+  await expect(footerNav.getByRole("link", { name: "Workspace guide" })).toHaveAttribute(
+    "href",
+    "/docs/workspace-guide",
+  );
   await backToTop.focus();
   await backToTop.press("Enter");
   const header = page.getByRole("banner");

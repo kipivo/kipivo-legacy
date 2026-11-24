@@ -1,0 +1,62 @@
+---
+title: 设计指南
+description: 工作台与运行日志的字体、色彩和交互规范。
+---
+
+import {
+  GuideAssembly,
+  GuideRadius,
+  GuideSpacing,
+  GuideSwatch,
+  GuideType,
+} from "../../src/design-samples";
+
+[打开工作台](/workbench)
+
+## 品牌与色彩 [#colors-heading]
+
+主要按钮在浅色模式下使用墨灰，在深色模式下使用暖白。珊瑚色用于 K 标志和插图。琥珀色用于标记焦点和描绘运行路径。
+
+| 用途                                             | 色值或变量     | 使用场景                 |
+| ------------------------------------------------ | -------------- | ------------------------ |
+| <GuideSwatch tone="coral">珊瑚色</GuideSwatch>   | `#FF6B4A`      | K 标志和品牌插图         |
+| <GuideSwatch tone="amber">琥珀色</GuideSwatch>   | `#FFB02E`      | 品牌圆点和焦点标记       |
+| <GuideSwatch tone="action">操作色</GuideSwatch>  | `--primary`    | 新建任务、保存等主要操作 |
+| <GuideSwatch tone="canvas">背景色</GuideSwatch>  | `--background` | 页面背景                 |
+| <GuideSwatch tone="surface">表面色</GuideSwatch> | `--card`       | 卡片等叠放在背景上的表面 |
+| <GuideSwatch tone="ink">前景色</GuideSwatch>     | `--foreground` | 标题和重点结果           |
+
+## 品牌动效 [#motion-heading]
+
+盖板和电路板叠放在底座上方。运行示意图沿用这些形状，并用琥珀色圆点表示检查请求的流向。允许动效时，插图会播放一段简短的上移动画。启用减少动态效果后，插图显示为静态的组装状态。
+
+<GuideAssembly />
+
+## 字体尺寸与字重 [#type-heading]
+
+| 用途     | 字号与行高           | 示例                                                                |
+| -------- | -------------------- | ------------------------------------------------------------------- |
+| 页面标题 | 24–30 px，Geist 650  | <GuideType kind="page">工作台</GuideType>                           |
+| 分节标题 | 20 / 26 px           | <GuideType kind="section">任务看板</GuideType>                      |
+| 正文     | 14 / 21 px           | <GuideType kind="body">选择一次运行，查看退出码和日志。</GuideType> |
+| 日志     | 等宽字体，13 / 21 px | <GuideType kind="logs">$ bun run kpdev check</GuideType>            |
+
+## 间距与圆角 [#geometry-heading]
+
+间距采用 4、8、12、16、24 和 32 px。控件内部保留 4–8 px，卡片之间保留 16 px。面板内边距从手机上的 16 px 增加到桌面上的 24 px。
+
+<GuideSpacing />
+
+| 组件                               | 圆角半径 |
+| ---------------------------------- | -------- |
+| <GuideRadius size={8} /> 导航项    | 8 px     |
+| <GuideRadius size={10} /> 任务卡片 | 10 px    |
+| <GuideRadius size={16} /> 焦点面板 | 16 px    |
+
+## 页面与交互 [#patterns-heading]
+
+- **工作台。** 焦点卡片和看板上的任务标题最多显示两行。选择**编辑任务**或任务卡片即可查看和编辑完整标题。
+- **运行历史。** 每种状态都同时显示文字和图标。退出码与日志放在同一个面板，长行自动换行，原始输出会保留。运行检查的方法见[本地运行器指南](/docs/zh-CN/local-runner)。
+- **表单与对话框。** 标签应始终可见，错误提示放在对应字段旁。桌面上的任务编辑器从右侧打开，窄屏使用居中对话框。关闭后，焦点返回打开它的控件。
+- **窄屏。** 标题与**新建任务**在同一行。手机上，完成数量与进度条同排。触控目标至少为 44 × 44 px。
+- **键盘与动效。** 交互控件使用清晰可见的 2 px 焦点环。启用减少动态效果时，状态变化即时呈现。

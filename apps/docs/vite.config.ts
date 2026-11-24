@@ -37,7 +37,7 @@ export default defineConfig({
         crawlLinks: true,
         failOnError: true,
         // These links belong to the main site. The Docs home is seeded above.
-        ignore: [/^\/$/, "/api/"],
+        ignore: [/^\/$/, "/api/", "/workbench"],
       },
     }),
     react(),

@@ -64,7 +64,10 @@ test("workbench tasks persist, move between lanes and delete only after confirma
   await expect(nav).toBeVisible();
   const more = nav.getByRole("button", { name: "More destinations" });
   await more.click();
-  await expect(page.getByRole("menuitem", { name: "Workspace guide" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Docs", exact: true })).toHaveAttribute(
+    "href",
+    "/docs",
+  );
   await more.press("Escape");
   await expect(more).toBeFocused();
 });

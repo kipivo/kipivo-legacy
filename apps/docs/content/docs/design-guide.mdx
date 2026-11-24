@@ -1,0 +1,62 @@
+---
+title: Design guide
+description: Typography, color, and interaction patterns for the workbench and run logs.
+---
+
+import {
+  GuideAssembly,
+  GuideRadius,
+  GuideSpacing,
+  GuideSwatch,
+  GuideType,
+} from "../../src/design-samples";
+
+[Open Workbench](/workbench)
+
+## Brand and color [#colors-heading]
+
+Primary buttons use ink gray in light mode and warm white in dark mode. Coral marks the K logo and illustrations. Amber highlights points of focus and traces the path of a run.
+
+| Role                                              | Token          | Use                                       |
+| ------------------------------------------------- | -------------- | ----------------------------------------- |
+| <GuideSwatch tone="coral">Coral</GuideSwatch>     | `#FF6B4A`      | K mark and brand artwork                  |
+| <GuideSwatch tone="amber">Amber</GuideSwatch>     | `#FFB02E`      | Brand dot and focus markers               |
+| <GuideSwatch tone="action">Action</GuideSwatch>   | `--primary`    | Primary actions such as New task and Save |
+| <GuideSwatch tone="canvas">Canvas</GuideSwatch>   | `--background` | Page background                           |
+| <GuideSwatch tone="surface">Surface</GuideSwatch> | `--card`       | Cards and other raised surfaces           |
+| <GuideSwatch tone="ink">Ink</GuideSwatch>         | `--foreground` | Headings and key results                  |
+
+## Brand motion [#motion-heading]
+
+The cover and circuit board sit in layers above the base. The run diagram uses the same shapes and an amber dot to show where a check request goes. The illustration plays a short lift when motion is allowed and shows the static assembly with reduced motion enabled.
+
+<GuideAssembly />
+
+## Type scale and weight [#type-heading]
+
+| Role            | Size and line height  | Sample                                                                         |
+| --------------- | --------------------- | ------------------------------------------------------------------------------ |
+| Page title      | 24–30 px, Geist 650   | <GuideType kind="page">Workbench</GuideType>                                   |
+| Section heading | 20 / 26 px            | <GuideType kind="section">Task board</GuideType>                               |
+| Body text       | 14 / 21 px            | <GuideType kind="body">Select a run to see its exit code and logs.</GuideType> |
+| Logs            | Monospace, 13 / 21 px | <GuideType kind="logs">$ bun run kpdev check</GuideType>                       |
+
+## Spacing and shape [#geometry-heading]
+
+The spacing scale is 4, 8, 12, 16, 24, and 32 px. Allow 4–8 px inside controls and 16 px between cards. Panel padding scales from 16 px on mobile to 24 px on desktop.
+
+<GuideSpacing />
+
+| Component                             | Corner radius |
+| ------------------------------------- | ------------- |
+| <GuideRadius size={8} /> Nav item     | 8 px          |
+| <GuideRadius size={10} /> Task card   | 10 px         |
+| <GuideRadius size={16} /> Focus panel | 16 px         |
+
+## Pages and interactions [#patterns-heading]
+
+- **Workbench.** Task titles take up to two lines in the focus card and on the board. Select **Edit task** or a task card to read and edit the full title.
+- **Run history.** Each status has a label and a symbol. The exit code and logs share a panel. Long lines wrap and preserve the original output. See the [local runner guide](/docs/local-runner) to run a check.
+- **Forms and dialogs.** Keep labels visible and show errors beside their fields. The editor opens on the right on desktop and in a centered dialog on narrow screens. Closing it returns focus to the control that opened it.
+- **Narrow screens.** Keep the title and **New task** on one line. On mobile, the completed count and progress bar share a row. Touch targets are at least 44 × 44 px.
+- **Keyboard and motion.** Use a visible 2 px focus ring on interactive controls. When reduced motion is enabled, show state changes immediately.

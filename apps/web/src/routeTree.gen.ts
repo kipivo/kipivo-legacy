@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
+import { Route as DesignGuideRouteRouteImport } from './routes/design-guide/route'
 import { Route as HealthzRouteRouteImport } from './routes/healthz/route'
 import { Route as McpRouteRouteImport } from './routes/mcp/route'
 import { Route as RobotsDottxtRouteRouteImport } from './routes/robots[.]txt/route'
@@ -27,7 +28,6 @@ import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as DotwellKnownOauthAuthorizationServerRouteRouteImport } from './routes/[.]well-known/oauth-authorization-server/route'
 import { Route as DotwellKnownOauthProtectedResourceRouteRouteImport } from './routes/[.]well-known/oauth-protected-resource/route'
 import { Route as DotwellKnownOpenidConfigurationRouteRouteImport } from './routes/[.]well-known/openid-configuration/route'
-import { Route as AppDesignGuideRouteImport } from './routes/_app/design-guide'
 import { Route as AppFilesRouteImport } from './routes/_app/files'
 import { Route as AppRunsRouteImport } from './routes/_app/runs'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
@@ -56,6 +56,11 @@ const authRouteRoute = authRouteRouteImport.update({
 } as any)
 const AppRouteRoute = AppRouteRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignGuideRouteRoute = DesignGuideRouteRouteImport.update({
+  id: '/design-guide',
+  path: '/design-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthzRouteRoute = HealthzRouteRouteImport.update({
@@ -136,11 +141,6 @@ const DotwellKnownOpenidConfigurationRouteRoute =
     path: '/.well-known/openid-configuration',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AppDesignGuideRoute = AppDesignGuideRouteImport.update({
-  id: '/design-guide',
-  path: '/design-guide',
-  getParentRoute: () => AppRouteRoute,
-} as any)
 const AppFilesRoute = AppFilesRouteImport.update({
   id: '/files',
   path: '/files',
@@ -224,6 +224,7 @@ const ApiLocalRunsIdRouteRoute = ApiLocalRunsIdRouteRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/design-guide': typeof DesignGuideRouteRoute
   '/healthz': typeof HealthzRouteRoute
   '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
@@ -241,7 +242,6 @@ export interface FileRoutesByFullPath {
   '/setup': typeof authSetupRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
-  '/design-guide': typeof AppDesignGuideRoute
   '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
   '/settings': typeof AppSettingsRoute
@@ -259,6 +259,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/design-guide': typeof DesignGuideRouteRoute
   '/healthz': typeof HealthzRouteRoute
   '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
@@ -276,7 +277,6 @@ export interface FileRoutesByTo {
   '/setup': typeof authSetupRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
-  '/design-guide': typeof AppDesignGuideRoute
   '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
   '/settings': typeof AppSettingsRoute
@@ -297,6 +297,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/(auth)': typeof authRouteRouteWithChildren
   '/_app': typeof AppRouteRouteWithChildren
+  '/design-guide': typeof DesignGuideRouteRoute
   '/healthz': typeof HealthzRouteRoute
   '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
@@ -314,7 +315,6 @@ export interface FileRoutesById {
   '/(auth)/setup': typeof authSetupRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
-  '/_app/design-guide': typeof AppDesignGuideRoute
   '/_app/files': typeof AppFilesRoute
   '/_app/runs': typeof AppRunsRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -334,6 +334,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/design-guide'
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
@@ -351,7 +352,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
-    | '/design-guide'
     | '/files'
     | '/runs'
     | '/settings'
@@ -369,6 +369,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/design-guide'
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
@@ -386,7 +387,6 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
-    | '/design-guide'
     | '/files'
     | '/runs'
     | '/settings'
@@ -406,6 +406,7 @@ export interface FileRouteTypes {
     | '/'
     | '/(auth)'
     | '/_app'
+    | '/design-guide'
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
@@ -423,7 +424,6 @@ export interface FileRouteTypes {
     | '/(auth)/setup'
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
-    | '/_app/design-guide'
     | '/_app/files'
     | '/_app/runs'
     | '/_app/settings'
@@ -444,6 +444,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   authRouteRoute: typeof authRouteRouteWithChildren
   AppRouteRoute: typeof AppRouteRouteWithChildren
+  DesignGuideRouteRoute: typeof DesignGuideRouteRoute
   HealthzRouteRoute: typeof HealthzRouteRoute
   McpRouteRoute: typeof McpRouteRoute
   RobotsDottxtRouteRoute: typeof RobotsDottxtRouteRoute
@@ -479,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-guide': {
+      id: '/design-guide'
+      path: '/design-guide'
+      fullPath: '/design-guide'
+      preLoaderRoute: typeof DesignGuideRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/healthz': {
@@ -585,13 +593,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/.well-known/openid-configuration'
       preLoaderRoute: typeof DotwellKnownOpenidConfigurationRouteRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_app/design-guide': {
-      id: '/_app/design-guide'
-      path: '/design-guide'
-      fullPath: '/design-guide'
-      preLoaderRoute: typeof AppDesignGuideRouteImport
-      parentRoute: typeof AppRouteRoute
     }
     '/_app/files': {
       id: '/_app/files'
@@ -741,7 +742,6 @@ const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
 )
 
 interface AppRouteRouteChildren {
-  AppDesignGuideRoute: typeof AppDesignGuideRoute
   AppFilesRoute: typeof AppFilesRoute
   AppRunsRoute: typeof AppRunsRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -753,7 +753,6 @@ interface AppRouteRouteChildren {
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
-  AppDesignGuideRoute: AppDesignGuideRoute,
   AppFilesRoute: AppFilesRoute,
   AppRunsRoute: AppRunsRoute,
   AppSettingsRoute: AppSettingsRoute,
@@ -772,6 +771,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   authRouteRoute: authRouteRouteWithChildren,
   AppRouteRoute: AppRouteRouteWithChildren,
+  DesignGuideRouteRoute: DesignGuideRouteRoute,
   HealthzRouteRoute: HealthzRouteRoute,
   McpRouteRoute: McpRouteRoute,
   RobotsDottxtRouteRoute: RobotsDottxtRouteRoute,
