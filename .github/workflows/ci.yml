@@ -215,7 +215,7 @@ jobs:
           file: ${{ matrix.dockerfile }}
           tags: ${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=kipivo-${{ matrix.app }}
-          cache-to: type=gha,scope=kipivo-${{ matrix.app }},mode=max
+          cache-to: type=gha,scope=kipivo-${{ matrix.app }},mode=max,ignore-error=true
       - name: Check the image filesystem
         run: bash scripts/smoke/image-files.sh "$IMAGE_TAG"
       - name: Smoke test the HTTP image
