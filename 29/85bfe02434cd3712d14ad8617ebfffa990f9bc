@@ -1,0 +1,31 @@
+tests/e2e/specs/journeys/auth.spec.ts
+  s_bb0f4f313e7c08::t_214a15a25c5e2d 1009-1011,1014-1016
+  s_bb0f4f313e7c08::t_a1c47a84ed3c08 1007-1008,1012-1013,1017,1020
+packages/i18n/messages/en.json
+  s_bb0f4f313e7c08::t_fbe56b392c8fe7 219-223
+packages/i18n/messages/zh-CN.json
+  s_bb0f4f313e7c08::t_fbe56b392c8fe7 210-214
+apps/web/src/routes/_app/workbench.tsx
+  s_bb0f4f313e7c08::t_a1c47a84ed3c08 1
+  s_bb0f4f313e7c08::t_fbe56b392c8fe7 37
+apps/web/src/features/workbench/personal-board.tsx
+  s_bb0f4f313e7c08::t_fbe56b392c8fe7 2,125,144-145,155
+docs/design/README.md
+  s_bb0f4f313e7c08::t_dd514b260861a3 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2985bfe02434cd3712d14ad8617ebfffa990f9bc",
+  "prompts": {},
+  "sessions": {
+    "s_bb0f4f313e7c08": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d73-403a-7671-8d4d-ad236c2f88d0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
