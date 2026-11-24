@@ -28,7 +28,10 @@ const canonicalUrl = `${site.origin}/`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [{ title: m.homeDocumentTitle() }, { name: "description", content: m.homeIntro() }],
+    meta: [
+      { title: m.homeDocumentTitle({ tagline: m.brandTagline() }) },
+      { name: "description", content: m.homeIntro() },
+    ],
     links: [{ rel: "canonical", href: canonicalUrl }],
     scripts: [
       {

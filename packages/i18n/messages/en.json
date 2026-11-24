@@ -123,7 +123,7 @@
   "setupFailed": "Could not confirm installation. Check your details and try again.",
   "setupUnavailable": "Installation status is unavailable.",
   "setupCheckAgain": "Check again",
-  "homeDocumentTitle": "Kipivo — From spark to done.",
+  "homeDocumentTitle": "Kipivo — {tagline}",
   "homeIntro": "Plan tasks on your board, run checks locally, and find failures in the logs.",
   "skipToContent": "Skip to content",
   "homeOpenWorkbench": "Open workbench",

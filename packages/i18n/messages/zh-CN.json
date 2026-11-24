@@ -115,7 +115,7 @@
   "githubReauthorizationTitle": "GitHub 授权已撤销",
   "githubReauthorizationDescription": "请使用同一个 GitHub 账号重新登录以恢复授权。",
   "setupRequired": "请先完成管理员设置。<link>前往设置</link>",
-  "homeDocumentTitle": "Kipivo — 从灵感到完成。",
+  "homeDocumentTitle": "Kipivo — {tagline}",
   "homeIntro": "用看板规划任务，在本地运行检查，用日志定位问题。",
   "skipToContent": "跳到正文",
   "homeOpenWorkbench": "打开工作台",

@@ -16,6 +16,7 @@ test.describe("password authentication language", () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(stack.origin);
       const description = page.locator('meta[name="description"]');
+      await expect(page).toHaveTitle("Kipivo — 从灵感到完成。");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
       await expect(description).toHaveAttribute(
         "content",
