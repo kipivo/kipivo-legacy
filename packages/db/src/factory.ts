@@ -10,6 +10,15 @@ import {
   verification,
   twoFactor,
   passkey,
+  jwks,
+  deviceCode,
+  oauthClient,
+  oauthResource,
+  oauthClientResource,
+  oauthRefreshToken,
+  oauthAccessToken,
+  oauthConsent,
+  oauthClientAssertion,
   configUser,
   adminAuditLog,
   personalApiKey,
@@ -63,6 +72,15 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: verification.id }).from(verification))
           .unionAll(db.select({ id: twoFactor.id }).from(twoFactor))
           .unionAll(db.select({ id: passkey.id }).from(passkey))
+          .unionAll(db.select({ id: jwks.id }).from(jwks))
+          .unionAll(db.select({ id: deviceCode.id }).from(deviceCode))
+          .unionAll(db.select({ id: oauthClient.id }).from(oauthClient))
+          .unionAll(db.select({ id: oauthResource.id }).from(oauthResource))
+          .unionAll(db.select({ id: oauthClientResource.id }).from(oauthClientResource))
+          .unionAll(db.select({ id: oauthRefreshToken.id }).from(oauthRefreshToken))
+          .unionAll(db.select({ id: oauthAccessToken.id }).from(oauthAccessToken))
+          .unionAll(db.select({ id: oauthConsent.id }).from(oauthConsent))
+          .unionAll(db.select({ id: oauthClientAssertion.id }).from(oauthClientAssertion))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
           .unionAll(db.select({ id: adminAuditLog.actorId }).from(adminAuditLog))
           .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))

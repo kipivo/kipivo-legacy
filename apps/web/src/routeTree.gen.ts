@@ -15,6 +15,7 @@ import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as HealthzRouteRouteImport } from './routes/healthz/route'
 import { Route as RobotsDottxtRouteRouteImport } from './routes/robots[.]txt/route'
 import { Route as authAuthorizeRouteImport } from './routes/(auth)/authorize'
+import { Route as authDeviceRouteImport } from './routes/(auth)/device'
 import { Route as authEmailCodeRouteImport } from './routes/(auth)/email-code'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as authMagicLinkRouteImport } from './routes/(auth)/magic-link'
@@ -22,6 +23,9 @@ import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-pas
 import { Route as authSetupRouteImport } from './routes/(auth)/setup'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
+import { Route as DotwellKnownOauthAuthorizationServerRouteRouteImport } from './routes/[.]well-known/oauth-authorization-server/route'
+import { Route as DotwellKnownOauthProtectedResourceRouteRouteImport } from './routes/[.]well-known/oauth-protected-resource/route'
+import { Route as DotwellKnownOpenidConfigurationRouteRouteImport } from './routes/[.]well-known/openid-configuration/route'
 import { Route as AppDesignGuideRouteImport } from './routes/_app/design-guide'
 import { Route as AppFilesRouteImport } from './routes/_app/files'
 import { Route as AppRunsRouteImport } from './routes/_app/runs'
@@ -29,6 +33,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppWorkbenchRouteImport } from './routes/_app/workbench'
 import { Route as ApiOpenapiDotjsonRouteRouteImport } from './routes/api/openapi[.]json/route'
 import { Route as RpcSplatRouteRouteImport } from './routes/rpc/$/route'
+import { Route as authOauthConsentRouteImport } from './routes/(auth)/oauth/consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppAdminAccountsRouteImport } from './routes/_app/admin/accounts'
 import { Route as AppAdminAuditRouteImport } from './routes/_app/admin/audit'
@@ -66,6 +71,11 @@ const authAuthorizeRoute = authAuthorizeRouteImport.update({
   path: '/authorize',
   getParentRoute: () => authRouteRoute,
 } as any)
+const authDeviceRoute = authDeviceRouteImport.update({
+  id: '/device',
+  path: '/device',
+  getParentRoute: () => authRouteRoute,
+} as any)
 const authEmailCodeRoute = authEmailCodeRouteImport.update({
   id: '/email-code',
   path: '/email-code',
@@ -101,6 +111,24 @@ const authSignUpRoute = authSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => authRouteRoute,
 } as any)
+const DotwellKnownOauthAuthorizationServerRouteRoute =
+  DotwellKnownOauthAuthorizationServerRouteRouteImport.update({
+    id: '/.well-known/oauth-authorization-server',
+    path: '/.well-known/oauth-authorization-server',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownOauthProtectedResourceRouteRoute =
+  DotwellKnownOauthProtectedResourceRouteRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownOpenidConfigurationRouteRoute =
+  DotwellKnownOpenidConfigurationRouteRouteImport.update({
+    id: '/.well-known/openid-configuration',
+    path: '/.well-known/openid-configuration',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppDesignGuideRoute = AppDesignGuideRouteImport.update({
   id: '/design-guide',
   path: '/design-guide',
@@ -135,6 +163,11 @@ const RpcSplatRouteRoute = RpcSplatRouteRouteImport.update({
   id: '/rpc/$',
   path: '/rpc/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const authOauthConsentRoute = authOauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => authRouteRoute,
 } as any)
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/admin/',
@@ -181,9 +214,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
+  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/authorize': typeof authAuthorizeRoute
+  '/device': typeof authDeviceRoute
   '/email-code': typeof authEmailCodeRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/magic-link': typeof authMagicLinkRoute
@@ -198,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/oauth/consent': typeof authOauthConsentRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
   '/admin/audit': typeof AppAdminAuditRoute
   '/admin/config': typeof AppAdminConfigRoute
@@ -209,9 +247,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
+  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/authorize': typeof authAuthorizeRoute
+  '/device': typeof authDeviceRoute
   '/email-code': typeof authEmailCodeRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/magic-link': typeof authMagicLinkRoute
@@ -226,6 +268,7 @@ export interface FileRoutesByTo {
   '/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/oauth/consent': typeof authOauthConsentRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
   '/admin/audit': typeof AppAdminAuditRoute
   '/admin/config': typeof AppAdminConfigRoute
@@ -240,9 +283,13 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteRouteWithChildren
   '/healthz': typeof HealthzRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
+  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/(auth)/authorize': typeof authAuthorizeRoute
+  '/(auth)/device': typeof authDeviceRoute
   '/(auth)/email-code': typeof authEmailCodeRoute
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/magic-link': typeof authMagicLinkRoute
@@ -257,6 +304,7 @@ export interface FileRoutesById {
   '/_app/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/(auth)/oauth/consent': typeof authOauthConsentRoute
   '/_app/admin/accounts': typeof AppAdminAccountsRoute
   '/_app/admin/audit': typeof AppAdminAuditRoute
   '/_app/admin/config': typeof AppAdminConfigRoute
@@ -270,9 +318,13 @@ export interface FileRouteTypes {
     | '/'
     | '/healthz'
     | '/robots.txt'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/authorize'
+    | '/device'
     | '/email-code'
     | '/forgot-password'
     | '/magic-link'
@@ -287,6 +339,7 @@ export interface FileRouteTypes {
     | '/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/oauth/consent'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/config'
@@ -298,9 +351,13 @@ export interface FileRouteTypes {
     | '/'
     | '/healthz'
     | '/robots.txt'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/authorize'
+    | '/device'
     | '/email-code'
     | '/forgot-password'
     | '/magic-link'
@@ -315,6 +372,7 @@ export interface FileRouteTypes {
     | '/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/oauth/consent'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/config'
@@ -328,9 +386,13 @@ export interface FileRouteTypes {
     | '/_app'
     | '/healthz'
     | '/robots.txt'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/(auth)/authorize'
+    | '/(auth)/device'
     | '/(auth)/email-code'
     | '/(auth)/forgot-password'
     | '/(auth)/magic-link'
@@ -345,6 +407,7 @@ export interface FileRouteTypes {
     | '/_app/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/(auth)/oauth/consent'
     | '/_app/admin/accounts'
     | '/_app/admin/audit'
     | '/_app/admin/config'
@@ -359,6 +422,9 @@ export interface RootRouteChildren {
   AppRouteRoute: typeof AppRouteRouteWithChildren
   HealthzRouteRoute: typeof HealthzRouteRoute
   RobotsDottxtRouteRoute: typeof RobotsDottxtRouteRoute
+  DotwellKnownOauthAuthorizationServerRouteRoute: typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  DotwellKnownOauthProtectedResourceRouteRoute: typeof DotwellKnownOauthProtectedResourceRouteRoute
+  DotwellKnownOpenidConfigurationRouteRoute: typeof DotwellKnownOpenidConfigurationRouteRoute
   ApiOpenapiDotjsonRouteRoute: typeof ApiOpenapiDotjsonRouteRoute
   RpcSplatRouteRoute: typeof RpcSplatRouteRoute
   ApiAuthSplatRouteRoute: typeof ApiAuthSplatRouteRoute
@@ -411,6 +477,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authAuthorizeRouteImport
       parentRoute: typeof authRouteRoute
     }
+    '/(auth)/device': {
+      id: '/(auth)/device'
+      path: '/device'
+      fullPath: '/device'
+      preLoaderRoute: typeof authDeviceRouteImport
+      parentRoute: typeof authRouteRoute
+    }
     '/(auth)/email-code': {
       id: '/(auth)/email-code'
       path: '/email-code'
@@ -460,6 +533,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authSignUpRouteImport
       parentRoute: typeof authRouteRoute
     }
+    '/.well-known/oauth-authorization-server': {
+      id: '/.well-known/oauth-authorization-server'
+      path: '/.well-known/oauth-authorization-server'
+      fullPath: '/.well-known/oauth-authorization-server'
+      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/openid-configuration': {
+      id: '/.well-known/openid-configuration'
+      path: '/.well-known/openid-configuration'
+      fullPath: '/.well-known/openid-configuration'
+      preLoaderRoute: typeof DotwellKnownOpenidConfigurationRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/design-guide': {
       id: '/_app/design-guide'
       path: '/design-guide'
@@ -508,6 +602,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rpc/$'
       preLoaderRoute: typeof RpcSplatRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/oauth/consent': {
+      id: '/(auth)/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof authOauthConsentRouteImport
+      parentRoute: typeof authRouteRoute
     }
     '/_app/admin/': {
       id: '/_app/admin/'
@@ -570,6 +671,7 @@ declare module '@tanstack/react-router' {
 
 interface authRouteRouteChildren {
   authAuthorizeRoute: typeof authAuthorizeRoute
+  authDeviceRoute: typeof authDeviceRoute
   authEmailCodeRoute: typeof authEmailCodeRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authMagicLinkRoute: typeof authMagicLinkRoute
@@ -577,10 +679,12 @@ interface authRouteRouteChildren {
   authSetupRoute: typeof authSetupRoute
   authSignInRoute: typeof authSignInRoute
   authSignUpRoute: typeof authSignUpRoute
+  authOauthConsentRoute: typeof authOauthConsentRoute
 }
 
 const authRouteRouteChildren: authRouteRouteChildren = {
   authAuthorizeRoute: authAuthorizeRoute,
+  authDeviceRoute: authDeviceRoute,
   authEmailCodeRoute: authEmailCodeRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authMagicLinkRoute: authMagicLinkRoute,
@@ -588,6 +692,7 @@ const authRouteRouteChildren: authRouteRouteChildren = {
   authSetupRoute: authSetupRoute,
   authSignInRoute: authSignInRoute,
   authSignUpRoute: authSignUpRoute,
+  authOauthConsentRoute: authOauthConsentRoute,
 }
 
 const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
@@ -628,6 +733,12 @@ const rootRouteChildren: RootRouteChildren = {
   AppRouteRoute: AppRouteRouteWithChildren,
   HealthzRouteRoute: HealthzRouteRoute,
   RobotsDottxtRouteRoute: RobotsDottxtRouteRoute,
+  DotwellKnownOauthAuthorizationServerRouteRoute:
+    DotwellKnownOauthAuthorizationServerRouteRoute,
+  DotwellKnownOauthProtectedResourceRouteRoute:
+    DotwellKnownOauthProtectedResourceRouteRoute,
+  DotwellKnownOpenidConfigurationRouteRoute:
+    DotwellKnownOpenidConfigurationRouteRoute,
   ApiOpenapiDotjsonRouteRoute: ApiOpenapiDotjsonRouteRoute,
   RpcSplatRouteRoute: RpcSplatRouteRoute,
   ApiAuthSplatRouteRoute: ApiAuthSplatRouteRoute,

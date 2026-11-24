@@ -3,6 +3,7 @@ import { requestRunner } from "@kipivo/runtime/local/connection";
 import { runDetail, runId, runnerError, submittedRun } from "@kipivo/runtime/runs";
 import { defineCommand, renderUsage, runCommand, runMain } from "citty";
 import { version } from "../package.json";
+import { loginWithDeviceFlow, logout, whoami } from "./auth";
 import { startRunner } from "./runner/server";
 
 const invalidArguments = "Invalid arguments. Run `kipivo --help` for usage.";
@@ -77,7 +78,60 @@ function inspectRun(command: "status" | "logs", description: string) {
   });
 }
 
+const login = defineCommand({
+  meta: { name: "kipivo login", description: "Sign in to Kipivo using device authorization" },
+  args: {
+    origin: {
+      type: "string",
+      description: "Kipivo origin URL (defaults to KIPIVO_ORIGIN or https://kipivo.com)",
+      valueHint: "https://kipivo.com",
+    },
+  },
+  async run({ args, rawArgs }) {
+    if (rawArgs.length && (rawArgs.length !== 2 || rawArgs[0] !== "--origin")) {
+      throw new Error("Usage: kipivo login [--origin <url>]");
+    }
+    const result = await loginWithDeviceFlow({
+      origin: rawArgs.length ? args.origin : undefined,
+      onCode({ userCode, verificationUri, verificationUriComplete }) {
+        console.log(`Open this URL in your browser to sign in:\n  ${verificationUriComplete}`);
+        console.log(`\nOr visit ${verificationUri} and enter code: ${userCode}`);
+        console.log("Waiting for approval…");
+      },
+    });
+    if ("user" in result) {
+      console.log(`Signed in as ${result.user.name} (${result.user.email}) at ${result.origin}.`);
+    } else {
+      console.log(`Signed in at ${result.origin}.`);
+    }
+  },
+});
+
+const logoutCommand = defineCommand({
+  meta: { name: "kipivo logout", description: "Sign out and clear stored CLI credentials" },
+  async run({ rawArgs }) {
+    if (rawArgs.length) throw new Error(invalidArguments);
+    const removed = await logout();
+    console.log(removed ? "Signed out." : "Already signed out.");
+  },
+});
+
+const whoamiCommand = defineCommand({
+  meta: { name: "kipivo whoami", description: "Show the currently signed-in Kipivo account" },
+  async run({ rawArgs }) {
+    if (rawArgs.length) throw new Error(invalidArguments);
+    const session = await whoami();
+    if (!session) {
+      throw new Error("Not signed in. Run `kipivo login`.");
+    }
+    console.log(`${session.user.name} <${session.user.email}> (${session.origin})`);
+  },
+});
+
 const subCommands = {
+  login,
+  logout: logoutCommand,
+  whoami: whoamiCommand,
   serve,
   run: defineCommand({
     meta: { name: "kipivo run", description: "Submit a task to the local runner" },

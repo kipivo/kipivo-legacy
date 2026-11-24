@@ -4,6 +4,8 @@ import { buttonVariants } from "@kipivo/ui/components/button";
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import { cn } from "@kipivo/ui/lib/utils";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { authRequest } from "@/features/account/auth-client";
 import { afterSignIn, loadAuthSearch, socialAuthSearch } from "@/features/account/auth-navigation";
 import { CredentialsForm } from "@/features/account/credentials-form";
 import { PasskeySignIn } from "@/features/account/passkey-sign-in";
@@ -26,12 +28,51 @@ export const Route = createFileRoute("/(auth)/sign-in")({
   component: SignInRoute,
 });
 
+function hasSignedOAuthQuery(search: string) {
+  const params = new URLSearchParams(search);
+  return Boolean(params.get("sig") && params.get("client_id") && params.get("response_type"));
+}
+
 function SignInRoute() {
   const error = Route.useSearch({ select: (query) => query.error });
   const search = Route.useRouteContext({ select: (context) => context.authSearch });
   const { session } = useAccountSession();
   const emailMethods = useEmailMethods();
-  if (session.status === "signed-in") return <Navigate {...afterSignIn(search)} replace />;
+  const [continuingOAuth, setContinuingOAuth] = useState(false);
+
+  useEffect(() => {
+    if (session.status !== "signed-in" || typeof window === "undefined") return;
+    const raw = window.location.search.replace(/^\?/, "");
+    if (!hasSignedOAuthQuery(raw)) return;
+    setContinuingOAuth(true);
+    void authRequest("/oauth2/continue", { body: { oauth_query: raw } })
+      .then((res) => res.json() as Promise<{ url?: unknown }>)
+      .then((data) => {
+        if (typeof data.url === "string" && data.url) {
+          window.location.assign(data.url);
+        } else {
+          setContinuingOAuth(false);
+        }
+      })
+      .catch(() => {
+        setContinuingOAuth(false);
+      });
+  }, [session.status]);
+
+  if (session.status === "signed-in") {
+    const raw = typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
+    if (continuingOAuth || hasSignedOAuthQuery(raw)) {
+      return (
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-muted/45 px-4 py-3 text-sm text-muted-foreground"
+        >
+          Continuing authorization…
+        </p>
+      );
+    }
+    return <Navigate {...afterSignIn(search)} replace />;
+  }
 
   return (
     <>

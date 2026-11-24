@@ -2,9 +2,16 @@ import type { RequestIdentity } from "@kipivo/auth/session";
 import type { ProcedureServices } from "@kipivo/orpc";
 import type { RateLimitStore } from "../http/rate-limit";
 
+interface OAuthDiscovery {
+  authorizationServer(request: Request): Promise<Response>;
+  openIdConfiguration(request: Request): Promise<Response>;
+  protectedResource(): Response;
+}
+
 export interface Authentication {
   handle(request: Request): Promise<Response>;
   identify(headers: Headers, outgoing: Headers): RequestIdentity;
+  discovery?: OAuthDiscovery;
   trustedOrigins: readonly string[];
   cookiePrefix: string;
 }

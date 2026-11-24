@@ -1,4 +1,10 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import {
+  oauthDeviceAuthorization,
+  oauthProvider,
+  oauthProviderAuthServerMetadata,
+  oauthProviderOpenIdConfigMetadata,
+} from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
@@ -19,15 +25,19 @@ import {
 } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { captcha } from "better-auth/plugins/captcha";
-import { magicLink } from "better-auth/plugins/magic-link";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { jwt } from "better-auth/plugins/jwt";
+import { magicLink } from "better-auth/plugins/magic-link";
 import { twoFactor } from "better-auth/plugins/two-factor";
+import { cliBearerSession } from "./cli-bearer";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
 import { githubAuthorization } from "./oauth/github/plugin";
 
 const registrationAction = "sign_up";
+const cliDeviceClientId = "kipivo-cli";
+const oauthScopes = ["openid", "profile", "email", "offline_access"] as const;
 const mailPaths = new Set([
   "/sign-in/magic-link",
   "/magic-link/verify",
@@ -157,6 +167,21 @@ export function createAuth(
         rpID: options.cookieDomain ?? new URL(options.baseURL).hostname,
         origin: trustedOrigins,
       }),
+      jwt(),
+      oauthProvider({
+        loginPage: "/sign-in",
+        consentPage: "/oauth/consent",
+        signup: { page: "/sign-up" },
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: false,
+        scopes: [...oauthScopes],
+        validAudiences: [options.baseURL],
+      }),
+      oauthDeviceAuthorization({
+        verificationUri: "/device",
+        validateClient: (clientId) => clientId === cliDeviceClientId,
+      }),
+      cliBearerSession(),
     ],
     disabledPaths: [
       "/email-otp/check-verification-otp",
@@ -267,4 +292,27 @@ export function createAuth(
       useSecureCookies: options.baseURL.startsWith("https:"),
     },
   });
+}
+
+export function createOAuthDiscoveryHandlers(auth: ReturnType<typeof createAuth>, baseURL: string) {
+  const authorizationServer = oauthProviderAuthServerMetadata(auth);
+  const openIdConfiguration = oauthProviderOpenIdConfigMetadata(auth);
+  const protectedResourcePayload = JSON.stringify({
+    resource: baseURL,
+    authorization_servers: [baseURL],
+    bearer_methods_supported: ["header"],
+    scopes_supported: [...oauthScopes],
+  });
+  return {
+    authorizationServer,
+    openIdConfiguration,
+    protectedResource: () =>
+      new Response(protectedResourcePayload, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=300",
+        },
+      }),
+  };
 }

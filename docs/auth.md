@@ -148,6 +148,13 @@ Accounts with a password can enable TOTP two-factor authentication (`auth_two_fa
 
 Users can also register WebAuthn passkeys (`auth_passkey`) from **Personal settings → Security** and sign in directly with **Sign in with a passkey** on `/sign-in`. The WebAuthn relying party ID uses `AUTH_COOKIE_DOMAIN` when shared subdomain cookies are configured, or the hostname of `AUTH_URL` otherwise, and verifies assertions against the configured trusted origins.
 
+## CLI device authorization and OAuth 2.1 / MCP provider
+
+Kipivo enables Better Auth's `jwt`, `@better-auth/oauth-provider`, and `oauthDeviceAuthorization` plugins together:
+
+- **CLI device flow**: Run `kipivo login [--origin <url>]` to request a device code from `POST /api/auth/device/code` (`client_id: "kipivo-cli"`), approve it in the browser at `/device`, and save credentials with `0600` permissions inside `0700` `KIPIVO_HOME` (`~/.kipivo/credentials.json`). Use `kipivo whoami` to inspect the active session and `kipivo logout` to revoke the session and clear local credentials.
+- **OAuth 2.1 / MCP discovery & consent**: The API publishes `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`, and `/api/auth/jwks`. OAuth authorization flows redirect through `/sign-in` and `/oauth/consent`, with authenticated dynamic client registration (`POST /api/auth/oauth2/register`) and RFC 8628 device grants enabled for registered OAuth clients.
+
 ## Roles and the first administrator
 
 Kipivo assigns the `member` role to existing accounts during migration and to new accounts at registration. Members can read their own account. Administrators can also list accounts and assign roles to other accounts. Role changes take effect on the next API call, including for existing sessions.

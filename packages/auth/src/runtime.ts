@@ -2,7 +2,12 @@ import { createEmailRepository } from "@kipivo/db/email";
 import type { createDatabase } from "@kipivo/db/factory";
 import { createEmailSender } from "@kipivo/email/factory";
 import type { AuthSettings } from "./env";
-import { createAuth, type AuthRateLimitStorage, type AuthSecondaryStorage } from "./factory";
+import {
+  createAuth,
+  createOAuthDiscoveryHandlers,
+  type AuthRateLimitStorage,
+  type AuthSecondaryStorage,
+} from "./factory";
 
 export function createAuthRuntime(
   database: ReturnType<typeof createDatabase>,
@@ -55,6 +60,7 @@ export function createAuthRuntime(
   });
   return {
     auth,
+    discovery: createOAuthDiscoveryHandlers(auth, settings.baseURL),
     email,
     invalidateUserSessions,
     async sendSignInLink(address: string) {

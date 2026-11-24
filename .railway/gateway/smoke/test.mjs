@@ -15,6 +15,9 @@ for (const path of [
   "/api/v1/admin/accounts/example/role",
   "/api/openapi.json",
   "/readyz",
+  "/.well-known/oauth-authorization-server",
+  "/.well-known/openid-configuration",
+  "/.well-known/oauth-protected-resource",
   "/docs",
   "/docs/",
   "/docs/assets/main.js",
@@ -31,13 +34,14 @@ for (const path of [
   "/readyz-other",
   "/api/locality",
 ]) {
-  const name = /^(\/rpc(?:\/|$)|\/api\/(?:auth|v1)(?:\/|$)|\/api\/openapi\.json$|\/readyz$)/.test(
-    path,
-  )
-    ? "api"
-    : /^\/docs(?:\/|$)/.test(path)
-      ? "docs"
-      : "web";
+  const name =
+    /^(\/rpc(?:\/|$)|\/api\/(?:auth|v1)(?:\/|$)|\/api\/openapi\.json$|\/readyz$|\/\.well-known\/(?:oauth-authorization-server|openid-configuration|oauth-protected-resource)$)/.test(
+      path,
+    )
+      ? "api"
+      : /^\/docs(?:\/|$)/.test(path)
+        ? "docs"
+        : "web";
   const response = await fetch(`${base}${path}?a=1&a=2&encoded=a%2Fb`, {
     method: "POST",
     body: "payload=hello",

@@ -7,6 +7,7 @@ import { createAuthRoutes } from "./routes/auth";
 import { createFileContentRoutes } from "./routes/file-content";
 import { createHealthRoutes } from "./routes/health";
 import { createProcedureRoutes } from "./routes/procedures";
+import { createWellKnownRoutes } from "./routes/well-known";
 import type { AppServices } from "./runtime/services";
 
 export function createApp(services: AppServices = {}) {
@@ -23,6 +24,7 @@ export function createApp(services: AppServices = {}) {
   });
 
   app.route("/", createHealthRoutes(services.ready));
+  app.route("/", createWellKnownRoutes(services.authentication));
   app.route("/api/auth", createAuthRoutes(services.authentication, services.trustProxy));
   app.route("/api/v1/files", createFileContentRoutes(services));
   app.route("/", createProcedureRoutes(services));

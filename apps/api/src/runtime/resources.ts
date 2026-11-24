@@ -99,6 +99,7 @@ export async function createRuntime(config: ResourceConfig) {
       services.authentication = {
         handle: (request) => auth.handler(request),
         identify: (headers, outgoing) => createRequestIdentity(auth, headers, outgoing),
+        discovery: authRuntime.discovery,
         trustedOrigins: authSettings.trustedOrigins,
         cookiePrefix: sessionCookiePrefix(authSettings.cookieDomain),
       };

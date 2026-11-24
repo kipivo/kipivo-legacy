@@ -52,6 +52,8 @@ export default defineConfig({
         "/forgot-password": { headers: { "cache-control": "no-store" } },
         "/magic-link": { headers: { "cache-control": "no-store" } },
         "/email-code": { headers: { "cache-control": "no-store" } },
+        "/device": { headers: { "cache-control": "no-store" } },
+        "/oauth/consent": { headers: { "cache-control": "no-store" } },
       },
     }),
     react(),

@@ -8,6 +8,7 @@ const authDestinations = [
   "/admin/accounts",
   "/admin/audit",
   "/admin/config",
+  "/device",
   "/files",
   "/settings",
   "/workbench",
@@ -15,27 +16,31 @@ const authDestinations = [
 type AuthDestination = (typeof authDestinations)[number];
 export type AuthSearch = {
   next?: AuthDestination;
+  user_code?: string;
   authorize?: NativeAuthorization;
 };
 type AuthQuery = Omit<AuthSearch, "authorize"> & { authorize?: unknown };
 
-export function authSearch({ next, authorize }: Record<string, unknown>): AuthQuery {
+export function authSearch({ next, user_code, authorize }: Record<string, unknown>): AuthQuery {
   const destination = authDestinations.find((path) => path === next);
-  return { next: destination, authorize };
+  const code = typeof user_code === "string" && user_code.trim() ? user_code.trim() : undefined;
+  return { next: destination, ...(code ? { user_code: code } : {}), authorize };
 }
 
 export async function loadAuthSearch({ search }: { search: AuthQuery }): Promise<{
   authSearch: AuthSearch;
 }> {
   await requireInstallation();
-  const { next, authorize } = search;
+  const { next, user_code, authorize } = search;
   // validateSearch is synchronous. Parse device requests when the auth route loads.
   if (authorize !== undefined) {
     const { nativeAuthorization } = await import("@kipivo/auth/native");
     const request = nativeAuthorization.safeParse(authorize);
     if (request.success) return { authSearch: { authorize: request.data } };
   }
-  return { authSearch: next ? { next } : {} };
+  return {
+    authSearch: next ? { next, ...(next === "/device" && user_code ? { user_code } : {}) } : {},
+  };
 }
 
 type SocialCallbackError =
@@ -61,10 +66,10 @@ export function socialAuthSearch(
   }
 }
 
-export function afterSignIn({ next, authorize }: AuthSearch) {
-  return authorize
-    ? { to: "/authorize" as const, search: authorize }
-    : { to: next ?? ("/" as const) };
+export function afterSignIn({ next, user_code, authorize }: AuthSearch) {
+  if (authorize) return { to: "/authorize" as const, search: authorize };
+  if (next === "/device") return { to: "/device" as const, search: user_code ? { user_code } : {} };
+  return { to: next ?? ("/" as const) };
 }
 
 export function SignInLink({
