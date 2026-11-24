@@ -121,6 +121,12 @@ describe("API resource lifecycle", () => {
     await expect(createConfiguredRuntime({ GOOGLE_CLIENT_ID: "test-google" })).rejects.toThrow(
       "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET together.",
     );
+    await expect(createConfiguredRuntime({ AUTH_COOKIE_CACHE_MAX_AGE: "0" })).rejects.toThrow(
+      "AUTH_COOKIE_CACHE_MAX_AGE must be an integer between 1 and 300 seconds.",
+    );
+    await expect(createConfiguredRuntime({ AUTH_COOKIE_CACHE_MAX_AGE: "301" })).rejects.toThrow(
+      "AUTH_COOKIE_CACHE_MAX_AGE must be an integer between 1 and 300 seconds.",
+    );
     await expect(createConfiguredRuntime({ REDIS_URL: "https://cache.example" })).rejects.toThrow(
       "REDIS_URL must be a Redis TCP URL",
     );

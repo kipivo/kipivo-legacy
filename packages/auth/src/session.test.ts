@@ -17,7 +17,8 @@ it("lazily memoizes each mode per request and projects the public session fields
   const getSession = vi
     .fn()
     .mockResolvedValueOnce({ headers: new Headers({ "set-cookie": cookie }), response: null })
-    .mockResolvedValueOnce({ headers: new Headers({ "set-cookie": cookieWithExpiry }), response });
+    .mockResolvedValueOnce({ headers: new Headers({ "set-cookie": cookieWithExpiry }), response })
+    .mockResolvedValueOnce({ headers: null, response });
   const identity = createRequestIdentity({ api: { getSession } }, request, outgoing);
 
   expect(getSession).not.toHaveBeenCalled();
@@ -27,9 +28,19 @@ it("lazily memoizes each mode per request and projects the public session fields
   const session = identity.readSession();
   expect(identity.readSession()).toBe(session);
   expect(await session).toEqual(snapshot);
+  const authoritative = identity.readSession({ bypassCookieCache: true });
+  expect(identity.readSession({ bypassCookieCache: true })).toBe(authoritative);
+  expect(await authoritative).toEqual(snapshot);
   expect(getSession.mock.calls).toEqual([
-    [{ headers: request, returnHeaders: true, query: { disableRefresh: true } }],
+    [
+      {
+        headers: request,
+        returnHeaders: true,
+        query: { disableRefresh: true, disableCookieCache: true },
+      },
+    ],
     [{ headers: request, returnHeaders: true }],
+    [{ headers: request, returnHeaders: true, query: { disableCookieCache: true } }],
   ]);
   expect(outgoing.getSetCookie()).toEqual([cookie, cookieWithExpiry]);
 });

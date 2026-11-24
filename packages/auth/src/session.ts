@@ -6,16 +6,18 @@ export type SessionSnapshot = {
 };
 
 export interface RequestIdentity {
-  readSession(): Promise<SessionSnapshot | null>;
+  readSession(options?: { bypassCookieCache?: boolean }): Promise<SessionSnapshot | null>;
   getActorId(): Promise<string | undefined>;
 }
+
+type SessionQuery = { disableRefresh?: true; disableCookieCache?: true };
 
 type SessionSource = {
   api: {
     getSession(input: {
       headers: Headers;
       returnHeaders: true;
-      query?: { disableRefresh: true };
+      query?: SessionQuery;
     }): Promise<{ headers: Headers | null; response: SessionSnapshot | null }>;
   };
 };
@@ -37,15 +39,30 @@ function forwardSessionHeaders(headers: Headers | null, outgoing: Headers) {
   if (retryAfter !== null) outgoing.set("retry-after", retryAfter);
 }
 
+function projectSession(result: SessionSnapshot | null): SessionSnapshot | null {
+  if (!result) return null;
+  const { user, session } = result;
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      ...(typeof user.emailVerified === "boolean" ? { emailVerified: user.emailVerified } : {}),
+    },
+    session: { id: session.id, expiresAt: session.expiresAt },
+  };
+}
+
 export function createRequestIdentity(
   auth: SessionSource,
   headers: Headers,
   outgoing: Headers,
 ): RequestIdentity {
   let session: Promise<SessionSnapshot | null> | undefined;
+  let authoritativeSession: Promise<SessionSnapshot | null> | undefined;
   let actorId: Promise<string | undefined> | undefined;
 
-  async function getSession(query?: { disableRefresh: true }) {
+  async function getSession(query?: SessionQuery) {
     try {
       const result = await auth.api.getSession({
         headers,
@@ -67,22 +84,14 @@ export function createRequestIdentity(
   }
 
   return {
-    readSession: () =>
-      (session ??= getSession().then((result) => {
-        if (!result) return null;
-        const { user, session } = result;
-        return {
-          user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            ...(typeof user.emailVerified === "boolean"
-              ? { emailVerified: user.emailVerified }
-              : {}),
-          },
-          session: { id: session.id, expiresAt: session.expiresAt },
-        };
-      })),
-    getActorId: () => (actorId ??= getSession({ disableRefresh: true }).then((r) => r?.user.id)),
+    readSession: (options) =>
+      options?.bypassCookieCache
+        ? (authoritativeSession ??= getSession({ disableCookieCache: true }).then(projectSession))
+        : (session ??= getSession().then(projectSession)),
+    // Protected API mutations and reads always bypass cookieCache so session revocation is immediate.
+    getActorId: () =>
+      (actorId ??= getSession({ disableRefresh: true, disableCookieCache: true }).then(
+        (r) => r?.user.id,
+      )),
   };
 }

@@ -346,7 +346,7 @@ describe.each(["RPC", "REST"] as const)("%s route access", (transport) => {
     expect(getSession).toHaveBeenCalledExactlyOnceWith({
       headers: request.headers,
       returnHeaders: true,
-      query: { disableRefresh: true },
+      query: { disableRefresh: true, disableCookieCache: true },
     });
   });
 
@@ -429,7 +429,7 @@ describe.each(["RPC", "REST"] as const)("%s route access", (transport) => {
     expect(getSession).toHaveBeenCalledExactlyOnceWith({
       headers: request.headers,
       returnHeaders: true,
-      query: { disableRefresh: true },
+      query: { disableRefresh: true, disableCookieCache: true },
     });
     expect(access.accounts.changeRole).toHaveBeenCalledExactlyOnceWith(actorId, roleChange);
   });
@@ -671,7 +671,7 @@ it("RPC includes the account only for a valid session", async () => {
   expect(access.accounts.getMe).toHaveBeenCalledExactlyOnceWith(actorId);
   expect(access.settings.personal).toHaveBeenCalledExactlyOnceWith(actorId);
   expect(getSession.mock.calls).toEqual([
-    [{ headers: expect.any(Headers), returnHeaders: true }],
-    [{ headers: request.headers, returnHeaders: true }],
+    [{ headers: expect.any(Headers), returnHeaders: true, query: { disableCookieCache: true } }],
+    [{ headers: request.headers, returnHeaders: true, query: { disableCookieCache: true } }],
   ]);
 });

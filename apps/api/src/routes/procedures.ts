@@ -24,11 +24,16 @@ export function createProcedureRoutes({
   function requestIdentity(request: Request, outgoing: Headers): RequestIdentity | undefined {
     if (!authentication) return;
     const identity = authentication.identify(request.headers, outgoing);
+    let limited: Promise<void> | undefined;
     let session: ReturnType<RequestIdentity["readSession"]> | undefined;
+    let authoritative: ReturnType<RequestIdentity["readSession"]> | undefined;
+    const checkLimit = () => (limited ??= limitSessionRead(request, outgoing));
     return {
       getActorId: identity.getActorId,
-      readSession: () =>
-        (session ??= limitSessionRead(request, outgoing).then(() => identity.readSession())),
+      readSession: (options) =>
+        options?.bypassCookieCache
+          ? (authoritative ??= checkLimit().then(() => identity.readSession(options)))
+          : (session ??= checkLimit().then(() => identity.readSession())),
     };
   }
 

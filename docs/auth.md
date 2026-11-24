@@ -138,6 +138,10 @@ On `/forgot-password`, enter the account email and choose **Send reset link** to
 
 When email delivery is enabled, Kipivo also sends verification emails on registration and supports email-confirmed address changes and account deletion from **Personal settings**. Verified accounts approve an email change from their current address before confirming the new address. Deleting an account is blocked for the last remaining administrator inside the same database transaction that records pending object-storage deletions (`pending_file_deletion`) and cascades the user's rows; stored personal files are then removed with bounded concurrency and retries.
 
+## Session cookie cache
+
+Set `AUTH_COOKIE_CACHE_MAX_AGE` to an integer between `1` and `300` (seconds) to enable Better Auth's signed cookie cache for lightweight session reads (`GET /api/auth/get-session` and `auth.session.get` without account details). Leaving it unset disables cookie caching. Both `auth.session.get({ includeAccount: true })` and protected API actor lookups always bypass the cookie cache and validate against Redis/PostgreSQL so session revocation takes effect immediately.
+
 ## Roles and the first administrator
 
 Kipivo assigns the `member` role to existing accounts during migration and to new accounts at registration. Members can read their own account. Administrators can also list accounts and assign roles to other accounts. Role changes take effect on the next API call, including for existing sessions.

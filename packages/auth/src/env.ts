@@ -9,6 +9,7 @@ export const authEnv = {
     AUTH_SECRET: z.string().optional(),
     AUTH_TRUSTED_ORIGINS: z.string().optional(),
     AUTH_COOKIE_DOMAIN: z.string().trim().toLowerCase().optional(),
+    AUTH_COOKIE_CACHE_MAX_AGE: z.string().trim().optional(),
     GOOGLE_CLIENT_ID: z.string().trim().optional(),
     GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
     GITHUB_CLIENT_ID: z.string().trim().optional(),
@@ -43,11 +44,21 @@ export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
     AUTH_SECRET,
     AUTH_TRUSTED_ORIGINS,
     AUTH_COOKIE_DOMAIN,
+    AUTH_COOKIE_CACHE_MAX_AGE,
     GITHUB_AUTH_MODE,
     GITHUB_WEBHOOK_SECRET,
     TURNSTILE_SITE_KEY,
     TURNSTILE_SECRET_KEY,
   } = env;
+  const cookieCacheMaxAge = AUTH_COOKIE_CACHE_MAX_AGE
+    ? Number(AUTH_COOKIE_CACHE_MAX_AGE)
+    : undefined;
+  if (
+    cookieCacheMaxAge !== undefined &&
+    (!Number.isSafeInteger(cookieCacheMaxAge) || cookieCacheMaxAge < 1 || cookieCacheMaxAge > 300)
+  ) {
+    throw new EnvError("AUTH_COOKIE_CACHE_MAX_AGE must be an integer between 1 and 300 seconds.");
+  }
   const google = readOAuthCredentials(env, "GOOGLE");
   const github = readOAuthCredentials(env, "GITHUB");
   const githubApp = GITHUB_AUTH_MODE === "github-app";
@@ -124,6 +135,7 @@ export function resolveAuthSettings(env: AuthEnv, hasDatabase: boolean) {
     secret: AUTH_SECRET,
     trustedOrigins,
     ...(cookieDomain ? { cookieDomain } : {}),
+    ...(cookieCacheMaxAge ? { cookieCacheMaxAge } : {}),
     ...(turnstile ? { turnstile } : {}),
     ...(GITHUB_WEBHOOK_SECRET ? { githubWebhookSecret: GITHUB_WEBHOOK_SECRET } : {}),
     socialProviders: {

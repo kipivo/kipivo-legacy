@@ -18,7 +18,9 @@ export function createAuthProcedures(currentAccount?: CurrentAccountQuery) {
     session: {
       get: auth.session.get.handler(async ({ context: { identity }, input, errors }) => {
         if (!identity) throw errors.SERVICE_UNAVAILABLE();
-        const current = await readSessionIdentity(() => identity.readSession());
+        const current = await readSessionIdentity(() =>
+          identity.readSession(input?.includeAccount ? { bypassCookieCache: true } : undefined),
+        );
         if (!current) return null;
         const session = {
           user: current.user,

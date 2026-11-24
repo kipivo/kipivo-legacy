@@ -43,7 +43,9 @@ export function createAccountProcedures(
         list: apiKeys.list.handler(({ context: { actorId, service } }) => service.list(actorId)),
         create: apiKeys.create.handler(
           async ({ context: { actorId, identity, service }, input, errors }) => {
-            const current = await readSessionIdentity(async () => identity?.readSession());
+            const current = await readSessionIdentity(async () =>
+              identity?.readSession({ bypassCookieCache: true }),
+            );
             if (!current || current.user.id !== actorId) throw errors.UNAUTHORIZED();
             const key = await service.create(actorId, current.session.id, input);
             if (!key) throw errors.UNAUTHORIZED();

@@ -228,11 +228,22 @@ export function createAuth(
         },
       },
     },
-    ...(options.secondaryStorage
+    ...(options.secondaryStorage ? { secondaryStorage: options.secondaryStorage } : {}),
+    ...(options.secondaryStorage || options.cookieCacheMaxAge
       ? {
-          secondaryStorage: options.secondaryStorage,
-          // Keep PostgreSQL auth_session rows authoritative for API key checks, counts, and audits.
-          session: { storeSessionInDatabase: true },
+          session: {
+            // Keep PostgreSQL auth_session rows authoritative for API key checks, counts, and audits.
+            ...(options.secondaryStorage ? { storeSessionInDatabase: true } : {}),
+            ...(options.cookieCacheMaxAge
+              ? {
+                  cookieCache: {
+                    enabled: true,
+                    maxAge: options.cookieCacheMaxAge,
+                    strategy: "compact" as const,
+                  },
+                }
+              : {}),
+          },
         }
       : {}),
     ...(options.rateLimitStorage ? { rateLimit: { customStorage: options.rateLimitStorage } } : {}),
