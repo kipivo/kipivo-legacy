@@ -1,0 +1,49 @@
+tests/e2e/specs/journeys/local-runs.spec.ts
+  s_200cf8fcb59d84::t_09b350201541c7 69-72,79-82,161-163
+  s_200cf8fcb59d84::t_3860e7f93059b2 172-175
+  s_200cf8fcb59d84::t_66f1032f12871d 74,88-90,96-99,120-122,136,142,151,155-159
+  s_200cf8fcb59d84::t_f6556dbb61058d 160
+  s_200cf8fcb59d84::t_f8e838303eb15c 109,112,114-116,128,133,152-154
+  s_200cf8fcb59d84::t_34f58e228561df 5,8-10,15-16,86,101-108,110-111,113,117-119,123-127,134-135,137-141,143-146,150,164-171,176-178,183,188-193
+  s_200cf8fcb59d84::t_4ccbac7db1ee57 63-65,147-149
+  s_200cf8fcb59d84::t_7ae5c6f96e3284 179-182,184-187,224,228-235,258
+  s_200cf8fcb59d84::t_8eb5e4fab748e5 13-14,17-62,66-68,73,75-78,83-85,87,91-95,100,194-195
+  s_200cf8fcb59d84::t_9d233ca1a26a88 129-132
+apps/cli/src/runner/server.ts
+  s_200cf8fcb59d84::t_4347e546fdcbf4 14,68-73,97,113,119,121
+apps/web/src/features/runs/local-runner.server.ts
+  s_200cf8fcb59d84::t_4347e546fdcbf4 3,34-36,39
+  s_200cf8fcb59d84::t_0fb6a4542bd799 4
+  s_200cf8fcb59d84::t_b356e415efb14e 13
+apps/web/src/features/runs/use-local-runs.ts
+  s_200cf8fcb59d84::t_f6556dbb61058d 37
+  s_200cf8fcb59d84::t_54eff8e5fb6d27 5,15-30,32-35,49,51-59,63-66,68,75-91,93,101,108,111-112,114,118,124-127,132-133,140-159,161-168,171-174,176-178,182-185,187,189-195,200,202,210,215,220-232,241,243,246-248
+  s_200cf8fcb59d84::t_4ccbac7db1ee57 197-199
+  s_200cf8fcb59d84::t_e138d85d7edf66 13,38-47,102,109,113,115-117,119-123,128-131,134-139,160,175,179-180,188
+  s_200cf8fcb59d84::t_c46cbfb3336762 36
+  s_200cf8fcb59d84::t_31e96e3dd83aac 48
+packages/runtime/src/runs.ts
+  s_200cf8fcb59d84::t_4347e546fdcbf4 3
+apps/web/src/routes/_app/runs.tsx
+  s_200cf8fcb59d84::t_b356e415efb14e 1,14-16,25-27,31-32,36,43,54
+  s_200cf8fcb59d84::t_0fb6a4542bd799 4,6-7
+  s_200cf8fcb59d84::t_b6f33fd86c0990 28-30,62-66
+apps/web/src/features/runs/is-local-host.ts
+  s_200cf8fcb59d84::t_b356e415efb14e 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "14291c382638419a38b3a287c74e23eb82aa3ea9",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
