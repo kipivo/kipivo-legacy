@@ -14,6 +14,13 @@ export function createBoardRepository(db: Database) {
         .where(eq(personalBoard.userId, id));
       return board ?? { revision: 0, tasks: [] };
     },
+    async revision(id: string): Promise<number> {
+      const [board] = await db
+        .select({ revision: personalBoard.revision })
+        .from(personalBoard)
+        .where(eq(personalBoard.userId, id));
+      return board?.revision ?? 0;
+    },
     async save(id: string, { revision, tasks }: PersonalBoard): Promise<PersonalBoard | undefined> {
       if (revision === 0) {
         const [board] = await db

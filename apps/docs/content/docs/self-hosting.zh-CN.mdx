@@ -5,6 +5,8 @@ description: 部署 Kipivo 并创建第一个管理员账号。
 
 Kipivo 需要 Web 服务、API 服务和 PostgreSQL。
 
+在各个 API 副本上配置相同的私网 `REDIS_URL`，即可让打开的个人和团队看板接收更新。一名成员保存任务后，连接到其他副本的协作者也会看到变化。任务存储和成员权限检查由 PostgreSQL 负责。未配置 Redis 时，打开的看板每 15 秒检查一次更新。
+
 ## Docker
 
 在代码库根目录构建镜像，以便 Docker 读取工作区锁文件和共享资源。按[认证部署指南](https://github.com/kipivo/kipivo/blob/next/docs/auth.md#docker-and-railway)启动 Web、API 和 PostgreSQL。各服务的构建命令和镜像冒烟测试见 [Web 与 Docs](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#web-and-docs-production-image-smoke-tests)、[API](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#api-production-image-smoke-test) 和[网关](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#gateway-production-image-smoke-test)。

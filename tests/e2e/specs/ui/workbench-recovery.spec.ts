@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Route } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { test } from "../../fixtures/local-runs";
 import { mockPersonalBoard } from "../../fixtures/workbench";
@@ -153,6 +153,9 @@ for (const changedTask of ["edited", "other"] as const) {
       { id: "edited", title: "Release checklist", note: "", stage: "todo" },
       { id: "other", title: "Deployment notes", note: "", stage: "todo" },
     ]);
+    await page.route("**/rpc/accounts/board/watch", (route) =>
+      route.fulfill({ json: { json: { changed: false, retryAfterMs: 15_000 } } }),
+    );
 
     await page.goto(localWeb.origin);
     await page.getByRole("link", { name: "Open workbench" }).click();
@@ -198,6 +201,162 @@ for (const changedTask of ["edited", "other"] as const) {
     expect(state.board.tasks).toContainEqual(
       expect.objectContaining({ id: "edited", title: "Final release checklist" }),
     );
+  });
+}
+
+test("board synchronization pauses when hidden or offline and rechecks on return", async ({
+  page,
+  localWeb,
+}) => {
+  const original = { id: "task", title: "Original task", note: "", stage: "todo" } as const;
+  const { state } = await mockPersonalBoard(page, [original]);
+  let watches = 0;
+  await page.route("**/rpc/accounts/board/watch", (route) => {
+    // Leave the first watch in flight so the visibility change must abort it.
+    if (++watches > 1) return route.fallback();
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+  });
+  await page.clock.install();
+  await page.goto(`${localWeb.origin}/workbench`);
+  await expect(page.getByRole("alert")).toHaveText("Unable to load your personal board.");
+  await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
+  expect(watches).toBe(0);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(page.getByRole("button", { name: original.title, exact: true })).toBeVisible();
+  await expect.poll(() => watches).toBe(1);
+
+  const canceled = page.waitForEvent("requestfailed", {
+    predicate: (request) => request.url().endsWith("/rpc/accounts/board/watch"),
+  });
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect((await canceled).failure()?.errorText).toContain("ERR_ABORTED");
+  state.board = { revision: 2, tasks: [{ ...original, title: "Updated while hidden" }] };
+  await page.clock.runFor(16_000);
+  expect(watches).toBe(1);
+
+  const resumed = page.waitForResponse((response) =>
+    response.url().endsWith("/rpc/accounts/board/watch"),
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  const changedWhileHidden = page.getByRole("button", {
+    name: "Updated while hidden",
+    exact: true,
+  });
+  await expect(changedWhileHidden).toBeVisible();
+  await resumed;
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    window.dispatchEvent(new Event("offline"));
+  });
+  state.board = { revision: 3, tasks: [{ ...original, title: "Updated while offline" }] };
+  await page.clock.runFor(16_000);
+  await expect(changedWhileHidden).toBeVisible();
+  expect(watches).toBe(2);
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    window.dispatchEvent(new Event("online"));
+  });
+  const latest = page.getByRole("button", { name: "Updated while offline", exact: true });
+  await expect(latest).toBeVisible();
+  await expect.poll(() => watches).toBe(3);
+
+  state.board = { revision: 2, tasks: [{ ...original, title: "Out-of-order snapshot" }] };
+  const stale = page.waitForResponse((response) =>
+    response.url().endsWith("/rpc/accounts/board/get"),
+  );
+  await page.clock.runFor(15_500);
+  await stale;
+  await expect(latest).toBeVisible();
+  await expect(page.getByText("Out-of-order snapshot", { exact: true })).toHaveCount(0);
+  expect(watches).toBe(4);
+});
+
+test("older board APIs fall back to paced reads after checking access", async ({
+  page,
+  localWeb,
+}) => {
+  const original = { id: "task", title: "Original task", note: "", stage: "todo" } as const;
+  const { state } = await mockPersonalBoard(page, [original]);
+  let watches = 0;
+  let reads = 0;
+  let firstWatch: Route | undefined;
+  await page.route("**/rpc/accounts/board/watch", (route) => {
+    watches++;
+    firstWatch = route;
+  });
+  await page.route("**/rpc/accounts/board/get", (route) => {
+    reads++;
+    return route.fallback();
+  });
+  await page.clock.install();
+  await page.goto(`${localWeb.origin}/workbench`);
+  await page.getByRole("button", { name: original.title, exact: true }).click();
+  const editor = page.getByRole("dialog");
+  const title = editor.getByRole("textbox", { name: "Title", exact: true });
+  await title.fill("A draft on an older service");
+  await expect.poll(() => watches).toBe(1);
+  await firstWatch!.fulfill({ status: 404 });
+  await expect.poll(() => reads).toBe(2);
+  await expect(title).toHaveValue("A draft on an older service");
+  await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("button", { name: original.title, exact: true })).toBeVisible();
+  state.board = { revision: 2, tasks: [{ ...original, title: "Update from older server" }] };
+  await page.clock.runFor(10_000);
+  expect(reads).toBe(2);
+  await page.clock.runFor(5_500);
+  await expect(
+    page.getByRole("button", { name: "Update from older server", exact: true }),
+  ).toBeVisible();
+  expect(watches).toBe(1);
+});
+
+for (const status of [403, 404]) {
+  test(`team watch closes the board after access loss (${status})`, async ({ page, localWeb }) => {
+    await mockPersonalBoard(page);
+    const orgId = "team-access";
+    const tasks = [{ id: "team-task", title: "Private team task", stage: "todo", note: "" }];
+    let available = true;
+    let watches = 0;
+    let reads = 0;
+    await page.route("**/rpc/orgs/board/get", (route) => {
+      reads++;
+      return available
+        ? route.fulfill({ json: { json: { revision: 1, tasks } } })
+        : route.fulfill({ status });
+    });
+    await page.route("**/rpc/orgs/board/watch", (route) => {
+      watches++;
+      expect(route.request().postDataJSON().json).toEqual({ orgId, revision: 1 });
+      return available
+        ? route.fulfill({ json: { json: { changed: false, retryAfterMs: 15_000 } } })
+        : route.fulfill({ status });
+    });
+    await page.clock.install();
+    await page.goto(`${localWeb.origin}/workbench?orgId=${orgId}`);
+    const teamTask = page.getByRole("button", { name: "Private team task", exact: true });
+    await teamTask.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect.poll(() => watches).toBe(1);
+    available = false;
+    await page.clock.runFor(15_500);
+    await expect(page.getByRole("alert")).toContainText("This team board is unavailable");
+    await expect(teamTask).toHaveCount(0);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect.poll(() => reads).toBe(status === 404 ? 2 : 1);
+    await page.clock.runFor(16_000);
+    expect(watches).toBe(2);
   });
 }
 

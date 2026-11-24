@@ -23,6 +23,8 @@ The Web client and API use the oRPC v2 protocol. Both builds track the public co
 | `DELETE /api/v1/accounts/me/api-keys/{id}`       | `accounts.me.apiKeys.revoke`                                      | Cookie            | Revokes an owned key and requires trusted `Origin`.                                                                                                                                         |
 | `GET`, `PUT /api/v1/accounts/{id}/board`         | `accounts.board.get`, `accounts.board.update`                     | Required          | Session owner only. Writes require trusted `Origin` and the current revision. A stale write returns `409`.                                                                                  |
 | `GET`, `PUT /api/v1/orgs/{orgId}/board`          | `orgs.board.get`, `orgs.board.update`                             | Required          | See the [team board contract](#team-board).                                                                                                                                                 |
+| `GET /api/v1/accounts/{id}/board/watch`          | `accounts.board.watch`                                            | Required          | Board owner. Compares the supplied `revision` with the current personal board revision.                                                                                                     |
+| `GET /api/v1/orgs/{orgId}/board/watch`           | `orgs.board.watch`                                                | Required          | Current team member with board read access.                                                                                                                                                 |
 | `GET /api/v1/setup`                              | `setup.get`                                                       | None              | Returns whether installation is open.                                                                                                                                                       |
 | `POST /api/v1/setup`                             | `setup.create`                                                    | None              | Trusted `Origin`, empty installation, and open setup. Creates the first administrator.                                                                                                      |
 | `GET /api/v1/admin/accounts`                     | `admin.accounts.list`                                             | Required          | `accounts.read`. Accepts `query`, `role`, and `verification` filters. See [directory contract](admin.md#directory-contract).                                                                |
@@ -39,9 +41,11 @@ For email settings, omitting `apiKey` preserves the stored key. A string replace
 
 A new personal board starts at revision `0` with no tasks. Send the current `revision` and the complete `tasks` array when saving. The API returns the saved tasks and the next revision. After a conflict, read the current board before trying the edit again.
 
+For either board, pass the last loaded revision as `?revision=7` to the watch endpoint. It returns `{ changed, retryAfterMs }`. When `changed` is true, fetch the current board using its regular GET endpoint. Wait at least `retryAfterMs` before starting the next watch. Requests are cancellable. The API can hold a request for up to six seconds while waiting for a Redis notification. Clients also work with an instance that checks PostgreSQL on a 15-second polling schedule.
+
 ### Team board
 
-Both operations require a signed-in member of the requested organization. A missing organization or missing membership returns `404`. Writes require a trusted `Origin` and the current `revision`. A stale revision returns `409`. The payload follows the personal board shape and the first save advances revision `0` to `1`.
+Board reads, watches and updates require a signed-in member of the requested organization. A missing organization or missing membership returns `404`. Writes require a trusted `Origin` and the current `revision`. A stale revision returns `409`. The payload follows the personal board shape and the first save advances revision `0` to `1`.
 
 ### Personal files
 

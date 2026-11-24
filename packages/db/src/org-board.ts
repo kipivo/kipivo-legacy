@@ -21,6 +21,16 @@ export function createOrgBoardRepository(db: Database) {
       if (!canAccessOrgBoard(row.role, "read")) return { status: "forbidden" } as const;
       return { status: "ok", value: row.board ?? emptyBoard } as const;
     },
+    async revision(actorId: string, orgId: string) {
+      const [row] = await db
+        .select({ role: member.role, revision: orgBoard.revision })
+        .from(member)
+        .leftJoin(orgBoard, eq(orgBoard.orgId, member.organizationId))
+        .where(membership(actorId, orgId));
+      if (!row) return { status: "not_found" } as const;
+      if (!canAccessOrgBoard(row.role, "read")) return { status: "forbidden" } as const;
+      return { status: "ok", value: row.revision ?? 0 } as const;
+    },
     save(actorId: string, orgId: string, { tasks, revision }: PersonalBoard) {
       return db.transaction(async (tx) => {
         // Take the organization lock before the membership lock, matching cascading deletion.

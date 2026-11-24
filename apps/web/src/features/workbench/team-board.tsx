@@ -20,11 +20,17 @@ export function TeamBoard({
     async (signal?: AbortSignal) => (await accountClient()).orgs.board.get({ orgId }, { signal }),
     [orgId],
   );
-  const save = async (snapshot: BoardSnapshot) =>
-    (await accountClient()).orgs.board.update({ orgId, ...snapshot });
+  const save = async (snapshot: BoardSnapshot, signal: AbortSignal) =>
+    (await accountClient()).orgs.board.update({ orgId, ...snapshot }, { signal });
+  const watch = useCallback(
+    async (revision: number, signal: AbortSignal) =>
+      (await accountClient()).orgs.board.watch({ orgId, revision }, { signal }),
+    [orgId],
+  );
   const model = useRemoteBoard({
     load,
     save,
+    watch,
     messages: {
       load: m.workbenchTeamLoadFailed(),
       save: m.workbenchTeamSaveFailed(),

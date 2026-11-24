@@ -2,6 +2,7 @@ import { log } from "@kipivo/logger";
 import { isIP } from "node:net";
 import { Redis } from "ioredis";
 import { parseRedisUrl } from "./env";
+import { createSignalSubscriptions } from "./signals";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -49,6 +50,8 @@ type RateLimitRedis = Redis & {
   incrementKey(key: string, windowMs: number): Promise<number>;
 };
 
+const redisPrefix = "kipivo:";
+
 export function createCache(connectionString: string) {
   const { url, username, password } = parseRedisUrl(connectionString);
   const host = url.hostname.replace(/^\[|\]$/g, "");
@@ -59,7 +62,7 @@ export function createCache(connectionString: string) {
     username: username || undefined,
     password: password || undefined,
     tls: url.protocol === "rediss:" ? { servername: isIP(host) ? undefined : host } : undefined,
-    keyPrefix: "kipivo:",
+    keyPrefix: redisPrefix,
     lazyConnect: true,
     connectTimeout: 2_500,
     commandTimeout: 2_500,
@@ -74,6 +77,7 @@ export function createCache(connectionString: string) {
   client.on("error", () =>
     log.error({ action: "redis.connection_failed", message: "Redis connection failed." }),
   );
+  const signals = createSignalSubscriptions(client);
 
   let connecting: Promise<void> | undefined;
   let closed = false;
@@ -108,6 +112,14 @@ export function createCache(connectionString: string) {
   return {
     get,
     set,
+    async publishSignal(channel: string): Promise<void> {
+      await connect();
+      // ioredis keyPrefix applies to keys, so Pub/Sub channels are prefixed explicitly.
+      await client.publish(`${redisPrefix}${channel}`, "");
+    },
+    subscribeSignal(channel: string, notify: () => void): Promise<() => void> {
+      return signals.subscribe(`${redisPrefix}${channel}`, notify);
+    },
     async getJson<T>(key: string): Promise<T | null> {
       const value = await get(key);
       return value === null ? null : (JSON.parse(value) as T);
@@ -157,6 +169,7 @@ export function createCache(connectionString: string) {
     close(): void {
       if (closed) return;
       closed = true;
+      signals.close();
       client.disconnect();
     },
   };

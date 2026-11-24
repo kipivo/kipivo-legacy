@@ -37,9 +37,12 @@ export const boardTasks = taskList(boardTask);
 // The browser retains metadata from older local records when validating known fields.
 export const storedBoardTasks = taskList(boardTask.loose());
 
-export const personalBoard = z.strictObject({
-  revision: z.int().min(0).max(2147483647),
-  tasks: boardTasks,
+export const boardRevision = z.int().min(0).max(2147483647);
+export const personalBoard = z.strictObject({ revision: boardRevision, tasks: boardTasks });
+export const boardChange = z.strictObject({
+  changed: z.boolean(),
+  retryAfterMs: z.int().nonnegative(),
 });
 
 export type PersonalBoard = z.output<typeof personalBoard>;
+export type BoardChange = z.output<typeof boardChange>;

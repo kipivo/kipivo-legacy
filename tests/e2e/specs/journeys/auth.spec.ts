@@ -980,6 +980,7 @@ test("team board links survive sign-in and keep team tasks separate", async ({ p
   expect(created.ok(), await created.text()).toBe(true);
   const { id: organizationId } = (await created.json()) as { id: string };
   const teamUrl = `${stack.origin}/workbench?orgId=${encodeURIComponent(organizationId)}`;
+  let removed = false;
   try {
     await page.goto(teamUrl);
     await expect(page).toHaveURL(
@@ -1012,8 +1013,22 @@ test("team board links survive sign-in and keep team tasks separate", async ({ p
     await page.getByRole("tab", { name: "Orgs" }).click();
     await page.getByRole("link", { name: "Open team board" }).click();
     await expect(page).toHaveURL(teamUrl);
+    const teamTask = page.getByRole("button", { name: "Team E2E task" });
+    await expect(teamTask).toBeVisible();
+    const deleted = await stack.firstAdmin.post("/api/auth/organization/delete", {
+      data: { organizationId },
+    });
+    removed = deleted.ok();
+    expect(removed, await deleted.text()).toBe(true);
+    await expect(page.getByRole("alert")).toContainText("This team board is unavailable", {
+      timeout: 20_000,
+    });
+    await expect(teamTask).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "New task", exact: true })).toHaveCount(0);
   } finally {
-    await stack.firstAdmin.post("/api/auth/organization/delete", { data: { organizationId } });
+    if (!removed) {
+      await stack.firstAdmin.post("/api/auth/organization/delete", { data: { organizationId } });
+    }
   }
 });
 
@@ -1084,33 +1099,33 @@ test("workbench requires sign-in and saves account tasks across browsers", async
   try {
     const other = await second.newPage();
     await other.goto(`${stack.origin}/workbench`);
-    await expect(other.getByRole("button", { name: /Local account task/ })).toBeVisible();
-    await page.getByRole("button", { name: "New task", exact: true }).click();
-    await page.getByLabel("Title", { exact: true }).fill("From the first browser");
-    await page.getByRole("button", { name: "Create task", exact: true }).click();
-    await expect(
-      page.getByRole("button", { name: "From the first browser", exact: true }),
-    ).toBeVisible();
-
-    await other.getByRole("button", { name: "New task", exact: true }).click();
+    await other.getByRole("button", { name: /Local account task/ }).click();
     const editor = other.getByRole("dialog");
     const title = editor.getByLabel("Title", { exact: true });
-    const create = editor.getByRole("button", { name: "Create task", exact: true });
+    await title.fill("A draft in the second browser");
+
+    await page.getByRole("button", { name: /Local account task/ }).click();
+    await page.getByLabel("Title", { exact: true }).fill("From the first browser");
+    await page.getByRole("button", { name: "Save changes", exact: true }).click();
+    await expect(page.getByRole("button", { name: /From the first browser/ })).toBeVisible();
+
+    await expect(editor.getByRole("alert")).toContainText("This task changed", {
+      timeout: 20_000,
+    });
+    await expect(title).toHaveValue("A draft in the second browser");
+    await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    await editor.getByRole("button", { name: "Cancel" }).click();
+    await expect(other.getByRole("button", { name: /From the first browser/ })).toBeVisible();
+
+    await other.getByRole("button", { name: "New task", exact: true }).click();
     await title.fill("From the second browser");
-    await create.click();
-    await expect(editor.getByRole("alert")).toContainText("Your board changed in another browser.");
-    await expect(title).toHaveValue("From the second browser");
-    await create.click();
+    await editor.getByRole("button", { name: "Create task", exact: true }).click();
     await expect(
       other.getByRole("button", { name: "From the second browser", exact: true }),
     ).toBeVisible();
 
     await page.reload();
-    for (const title of [
-      "From the first browser",
-      "From the second browser",
-      "Local account task",
-    ]) {
+    for (const title of ["From the first browser", "From the second browser"]) {
       await expect(page.getByRole("button", { name: new RegExp(title) })).toBeVisible();
     }
   } finally {

@@ -11,6 +11,12 @@ Signed-in users can open **Files** in the Web workspace to upload, download, and
 
 On API shutdown, the database pool is ended and the Redis client is disconnected. Calling `dispose()` aborts that storage instance’s outstanding fetches and rejects new operations.
 
+## Cloud board notifications
+
+API replicas use Redis Pub/Sub to notify open personal and team boards after a task update commits. A channel name is scoped to the installation, board type and board ID using HMAC. Its message is empty. Task titles, notes and revisions stay in PostgreSQL. Configure replicas of an installation with the same `DATABASE_URL`, `AUTH_SECRET` and `REDIS_URL`. The Redis account needs publish and subscribe access to `kipivo:board:v1:*`.
+
+The API shares one lazy subscriber connection across active board channels and uses its command connection for publishing. A watch rechecks the authoritative revision after subscribing and again after notification or timeout. Team watches recheck membership with the revision. When Redis is unconfigured or the subscription fails, clients check the revision every 15 seconds. At 512 simultaneous held watches on one API process, additional requests also use this polling path. If publication or subscription fails, the API logs `board.notifications_unavailable` with the operation at most once per minute per process.
+
 ## Storage operations
 
 | Method                                          | Result                                                                                 |

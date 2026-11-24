@@ -23,6 +23,12 @@ export async function mockPersonalBoard(page: Page, tasks: Board["tasks"] = []) 
   await page.route("**/rpc/accounts/board/get", (route) =>
     route.fulfill({ json: { json: state.board } }),
   );
+  await page.route("**/rpc/accounts/board/watch", (route) => {
+    const { json } = route.request().postDataJSON() as { json: { revision: number } };
+    return route.fulfill({
+      json: { json: { changed: json.revision !== state.board.revision, retryAfterMs: 15_000 } },
+    });
+  });
   await page.route("**/rpc/accounts/board/update", (route) => {
     const { json } = route.request().postDataJSON() as { json: Board };
     if (json.revision !== state.board.revision) {

@@ -527,6 +527,9 @@ test("personal board writes are owner-only and preserve the latest revision", as
   };
   const path = (id: string) => `/api/v1/accounts/${id}/board`;
   expect((await request.get(`${stack.origin}${path(admin.id)}`)).status()).toBe(401);
+  expect((await request.get(`${stack.origin}${path(admin.id)}/watch?revision=0`)).status()).toBe(
+    401,
+  );
   const headers = { Origin: stack.origin, "X-Forwarded-For": "198.51.100.89" };
   expect(
     (
@@ -549,10 +552,17 @@ test("personal board writes are owner-only and preserve the latest revision", as
   const url = `${stack.origin}${path(owner.id)}`;
   expect((await request.get(`${stack.origin}${path(admin.id)}`)).status()).toBe(403);
   expect((await stack.firstAdmin.get(path(owner.id))).status()).toBe(403);
+  expect((await stack.firstAdmin.get(`${path(owner.id)}/watch?revision=0`)).status()).toBe(403);
   expect(
     (await stack.firstAdmin.put(path(owner.id), { data: { revision: 0, tasks: [] } })).status(),
   ).toBe(403);
   expect(await (await request.get(url)).json()).toEqual({ revision: 0, tasks: [] });
+  expect((await request.get(`${url}/watch?revision=-1`)).status()).toBe(400);
+  const changed = { changed: true, retryAfterMs: expect.any(Number) };
+  const emptyWatch = await request.get(`${url}/watch?revision=1`);
+  expect(emptyWatch.status()).toBe(200);
+  expect(emptyWatch.headers()["cache-control"]).toBe("no-store");
+  expect(await emptyWatch.json()).toEqual(changed);
   expect((await request.put(url, { data: { revision: 0, tasks: [] } })).status()).toBe(403);
 
   const task = { id: "first-task", title: "Private task", note: "", stage: "todo" };
@@ -569,6 +579,11 @@ test("personal board writes are owner-only and preserve the latest revision", as
     revision: 1,
     tasks: [expect.objectContaining({ id: task.id })],
   });
+  const watch = await request.post(`${stack.origin}/rpc/accounts/board/watch`, {
+    data: { json: { id: owner.id, revision: 0 } },
+  });
+  expect(watch.status()).toBe(200);
+  expect(await watch.json()).toEqual({ json: changed });
   expect(await (await request.get(url)).json()).toEqual(accepted);
   const saved = await request.put(url, { headers, data: { revision: 1, tasks: [] } });
   expect(saved.status(), await saved.text()).toBe(200);
@@ -624,6 +639,15 @@ test("API keys exchange for scoped JWTs and revoke access immediately", async ({
   expect((await request.get(`${stack.origin}${path}`, { headers: tokenHeaders })).status()).toBe(
     401,
   );
+  for (const watchPath of [`/accounts/${profile.id}/board/watch`, "/orgs/team/board/watch"]) {
+    expect(
+      (
+        await request.get(`${stack.origin}/api/v1${watchPath}?revision=0`, {
+          headers: tokenHeaders,
+        })
+      ).status(),
+    ).toBe(401);
+  }
   expect((await request.post(exchange, { headers: tokenHeaders })).status()).toBe(401);
   const [header, payload, signature] = issued.access_token.split(".") as [string, string, string];
   const altered = `${header}.${payload}.${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`;
@@ -940,9 +964,11 @@ test("organizations support invitation acceptance and isolate shared boards", as
     extraHTTPHeaders: { Origin: stack.origin },
   });
   const boardPath = `/api/v1/orgs/${org.id}/board`;
+  const watchPath = `${boardPath}/watch`;
   let otherOrgId: string | undefined;
   try {
     expect((await request.get(`${stack.origin}${boardPath}`)).status()).toBe(401);
+    expect((await request.get(`${stack.origin}${watchPath}?revision=0`)).status()).toBe(401);
     expect(
       (
         await request.put(`${stack.origin}${boardPath}`, {
@@ -956,6 +982,7 @@ test("organizations support invitation acceptance and isolate shared boards", as
     });
     expect(signUp.status(), await signUp.text()).toBe(200);
     expect((await memberContext.get(boardPath)).status()).toBe(404);
+    expect((await memberContext.get(`${watchPath}?revision=0`)).status()).toBe(404);
     expect(
       (await memberContext.put(boardPath, { data: { revision: 0, tasks: [] } })).status(),
     ).toBe(404);
@@ -992,11 +1019,16 @@ test("organizations support invitation acceptance and isolate shared boards", as
       ).status(),
     ).toBe(200);
     expect((await stack.firstAdmin.get(otherPath)).status()).toBe(404);
+    expect((await stack.firstAdmin.get(`${otherPath}/watch?revision=0`)).status()).toBe(404);
     expect(
       (await stack.firstAdmin.put(otherPath, { data: { revision: 0, tasks: [] } })).status(),
     ).toBe(404);
 
     expect(await (await memberContext.get(boardPath)).json()).toEqual({ revision: 0, tasks: [] });
+    const watchChange = { changed: true, retryAfterMs: expect.any(Number) };
+    const emptyWatch = await memberContext.get(`${watchPath}?revision=1`);
+    expect(emptyWatch.status()).toBe(200);
+    expect(await emptyWatch.json()).toEqual(watchChange);
     const task = { id: "shared", title: "Shared task", note: "Team only", stage: "todo" };
     const [ownerWrite, memberWrite] = await Promise.all([
       stack.firstAdmin.put(boardPath, { data: { revision: 0, tasks: [task] } }),
@@ -1011,6 +1043,11 @@ test("organizations support invitation acceptance and isolate shared boards", as
       tasks: [changed],
     });
     expect(await (await memberContext.get(otherPath)).json()).toEqual({ revision: 0, tasks: [] });
+    const watch = await memberContext.post("/rpc/orgs/board/watch", {
+      data: { json: { orgId: org.id, revision: 1 } },
+    });
+    expect(watch.status()).toBe(200);
+    expect(await watch.json()).toEqual({ json: watchChange });
     expect(
       (
         await stack.firstAdmin.put(boardPath, {
@@ -1025,6 +1062,7 @@ test("organizations support invitation acceptance and isolate shared boards", as
     });
     expect(removed.ok(), await removed.text()).toBe(true);
     expect((await memberContext.get(boardPath)).status()).toBe(404);
+    expect((await memberContext.get(`${watchPath}?revision=1`)).status()).toBe(404);
     expect(
       (await memberContext.put(boardPath, { data: { revision: 2, tasks: [] } })).status(),
     ).toBe(404);

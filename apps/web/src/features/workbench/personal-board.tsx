@@ -33,9 +33,14 @@ export function PersonalBoard({ id }: { id: string }) {
     },
     [id],
   );
-  const save = async (snapshot: BoardSnapshot) =>
-    (await accountClient()).accounts.board.update({ id, ...snapshot });
-  const model = useRemoteBoard({ load, save, messages });
+  const save = async (snapshot: BoardSnapshot, signal: AbortSignal) =>
+    (await accountClient()).accounts.board.update({ id, ...snapshot }, { signal });
+  const watch = useCallback(
+    async (revision: number, signal: AbortSignal) =>
+      (await accountClient()).accounts.board.watch({ id, revision }, { signal }),
+    [id],
+  );
+  const model = useRemoteBoard({ load, save, watch, messages });
 
   useEffect(() => {
     try {

@@ -1,6 +1,6 @@
 import { accountId } from "@kipivo/account";
 import { apiKey, apiKeyId, apiKeyInput, createdApiKey } from "@kipivo/account/api-keys";
-import { personalBoard } from "@kipivo/account/board";
+import { boardChange, boardRevision, personalBoard } from "@kipivo/account/board";
 import { personalSettings } from "@kipivo/account/settings";
 import { z } from "zod";
 import { bearerRead, sessionRead, trustedWrite } from "../policies";
@@ -19,6 +19,16 @@ export const accountsContract = {
       )
       .input(z.strictObject({ id: accountId }))
       .output(personalBoard),
+    watch: sessionRead
+      .meta(
+        restRoute({
+          method: "GET",
+          path: "/accounts/{id}/board/watch",
+          summary: "Check for changes to your personal board",
+        }),
+      )
+      .input(z.strictObject({ id: accountId, revision: boardRevision }))
+      .output(boardChange),
     update: trustedWrite
       .meta(
         restRoute({

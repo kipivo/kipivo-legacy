@@ -83,6 +83,62 @@ test("Redis persists JSON and returns misses after deletion and expiry", async (
   }
 });
 
+test("Redis signals reach other cache instances and stop with their subscription or cache", async ({
+  redisUrl,
+}) => {
+  const publisher = createCache(redisUrl);
+  const subscriber = createCache(redisUrl);
+  const name = `signals:${randomUUID()}`;
+  const checkpoint = `${name}:checkpoint`;
+  const other = `${name}:other`;
+  const events: string[] = [];
+  const notify = () => events.push("signal");
+
+  try {
+    const [stopFirst, stopSecond] = await Promise.all([
+      subscriber.subscribeSignal(name, notify),
+      subscriber.subscribeSignal(name, notify),
+      subscriber.subscribeSignal(checkpoint, () => events.push("checkpoint")),
+    ]);
+
+    await publisher.publishSignal(name);
+    await expect.poll(() => [...events]).toEqual(["signal", "signal"]);
+
+    stopFirst();
+    stopFirst();
+    await publisher.publishSignal(other);
+    await publisher.publishSignal(name);
+    await publisher.publishSignal(checkpoint);
+    await expect.poll(() => [...events]).toEqual(["signal", "signal", "signal", "checkpoint"]);
+
+    stopSecond();
+    await publisher.publishSignal(name);
+    await publisher.publishSignal(checkpoint);
+    await expect
+      .poll(() => [...events])
+      .toEqual(["signal", "signal", "signal", "checkpoint", "checkpoint"]);
+
+    const stopReplacement = await subscriber.subscribeSignal(name, () =>
+      events.push("replacement"),
+    );
+    // This instance can publish on its normal connection while listening on the dedicated one.
+    await subscriber.publishSignal(name);
+    await expect.poll(() => events.at(-1)).toBe("replacement");
+
+    subscriber.close();
+    stopReplacement();
+    await expect(subscriber.subscribeSignal(name, notify)).rejects.toThrow("Redis cache is closed");
+    await expect(subscriber.publishSignal(name)).rejects.toThrow("Redis cache is closed");
+    await publisher.subscribeSignal(checkpoint, () => events.push("other cache"));
+    await publisher.publishSignal(name);
+    await publisher.publishSignal(checkpoint);
+    await expect.poll(() => events.slice(-2)).toEqual(["replacement", "other cache"]);
+  } finally {
+    subscriber.close();
+    publisher.close();
+  }
+});
+
 test("resource factories accept explicit settings and shared instances read the environment", async ({
   redisUrl,
   objectStorageSettings,

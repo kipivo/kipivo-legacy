@@ -23,6 +23,9 @@ export function createAccountProcedures(
       get: board.get.handler(async ({ context: { actorId, service }, input, errors }) =>
         readAccountResult(await service.get(actorId, input.id), errors),
       ),
+      watch: board.watch.handler(async ({ context: { actorId, service }, input, signal, errors }) =>
+        readAccountResult(await service.watch(actorId, input.id, input.revision, signal), errors),
+      ),
       update: board.update.handler(async ({ context: { actorId, service }, input, errors }) => {
         const { id, ...revision } = input;
         const result = await service.save(actorId, id, revision);

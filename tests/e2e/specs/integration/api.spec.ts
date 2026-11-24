@@ -69,9 +69,15 @@ test("OpenAPI describes the cookie and Origin requirements without a session", a
   const originHeader = expect.objectContaining({ in: "header", name: "Origin", required: true });
   expect(paths["/system/ping"].get.security ?? []).toEqual([]);
   expect(paths["/accounts/me"].get.security).toEqual([...cookie, { apiBearer: [] }]);
-  for (const path of ["/admin/accounts", "/accounts/me/api-keys"]) {
+  const watches = ["/accounts/{id}/board/watch", "/orgs/{orgId}/board/watch"];
+  for (const path of ["/admin/accounts", "/accounts/me/api-keys", ...watches]) {
     expect(paths[path].get.security).toEqual(cookie);
     expect(paths[path].get.parameters ?? []).not.toContainEqual(originHeader);
+  }
+  for (const path of watches) {
+    expect(paths[path].get.parameters).toContainEqual(
+      expect.objectContaining({ in: "query", name: "revision", required: true }),
+    );
   }
   expect(paths["/auth/token"].post.security).toEqual([{ apiKeyAuthorization: [] }]);
   expect(paths["/setup"].get.security ?? []).toEqual([]);

@@ -5,6 +5,8 @@ description: Deploy Kipivo and finish the first administrator setup.
 
 Kipivo uses a Web service, an API service, and PostgreSQL.
 
+Set the same private `REDIS_URL` on each API replica to deliver live updates to open personal and team boards. A member can save a task on one replica and collaborators on another receive the change. PostgreSQL stores the tasks and determines who can read them. Without Redis, open boards check for changes every 15 seconds.
+
 ## Docker
 
 Build the images from the repository root so Docker can access the workspace lockfile and shared assets. Follow the [authentication guide](https://github.com/kipivo/kipivo/blob/next/docs/auth.md#docker-and-railway) to run Web and API containers with PostgreSQL. Find build commands and image smoke tests for [Web and Docs](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#web-and-docs-production-image-smoke-tests), the [API](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#api-production-image-smoke-test), and the [gateway](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#gateway-production-image-smoke-test).

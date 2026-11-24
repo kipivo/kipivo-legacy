@@ -13,6 +13,7 @@ const sessionCookie = "kipivo.session_token=test-session";
 const actorId = "signed-in-account";
 const administrator = { name: "First", email: "first@example.com", password: "example-password" };
 const personalSettings = { menuLabel: "name" } as const;
+const boardChange = { changed: true, retryAfterMs: 250 };
 const emailSettingsInput = {
   enabled: true,
   from: "sender@example.com",
@@ -44,6 +45,8 @@ const requests = {
     personal: () => rpc("/accounts/me/settings/get"),
     directory: () => rpc("/admin/settings/directory/get"),
     savePersonal: (input: object = personalSettings) => rpc("/accounts/me/settings/update", input),
+    watchPersonal: (revision = 0) => rpc("/accounts/board/watch", { id: actorId, revision }),
+    watchTeam: (revision = 0) => rpc("/orgs/board/watch", { orgId: "team", revision }),
     saveDirectory: () => rpc("/admin/settings/directory/update", directorySettings),
     ping: () => rpc("/system/ping"),
     me: () => rpc("/accounts/me/get"),
@@ -59,6 +62,9 @@ const requests = {
     directory: () => restRead("/admin/settings/directory"),
     savePersonal: (input: object = personalSettings) =>
       jsonRequest("/api/v1/accounts/me/settings", "PUT", input),
+    watchPersonal: (revision = 0) =>
+      restRead(`/accounts/${actorId}/board/watch?revision=${revision}`),
+    watchTeam: (revision = 0) => restRead(`/orgs/team/board/watch?revision=${revision}`),
     saveDirectory: () => jsonRequest("/api/v1/admin/settings/directory", "PUT", directorySettings),
     ping: () => restRead("/system/ping"),
     me: () => restRead("/accounts/me"),
@@ -125,6 +131,12 @@ function stubProcedures() {
     board: {
       get: vi.fn<ProcedureServices["board"]["get"]>(),
       save: vi.fn<ProcedureServices["board"]["save"]>(),
+      watch: vi.fn<ProcedureServices["board"]["watch"]>(),
+    },
+    orgBoard: {
+      get: vi.fn<NonNullable<ProcedureServices["orgBoard"]>["get"]>(),
+      save: vi.fn<NonNullable<ProcedureServices["orgBoard"]>["save"]>(),
+      watch: vi.fn<NonNullable<ProcedureServices["orgBoard"]>["watch"]>(),
     },
     settings,
     email: { get: vi.fn(), save: vi.fn<ProcedureServices["email"]["save"]>() },
@@ -146,6 +158,7 @@ function expectNoBusinessCalls(access: ReturnType<typeof stubProcedures>) {
     ...Object.values(access.accounts),
     ...Object.values(access.apiKeys),
     ...Object.values(access.board),
+    ...Object.values(access.orgBoard),
     ...Object.values(access.setup),
     ...Object.values(access.settings),
     ...Object.values(access.email),
@@ -283,7 +296,16 @@ it.each([
 describe.each(["RPC", "REST"] as const)("%s route access", (transport) => {
   const routes = requests[transport];
   const writes = ["setRole", "savePersonal", "saveDirectory", "saveEmail"] as const;
-  const protectedRoutes = ["me", "list", "personal", "directory", "email", ...writes] as const;
+  const protectedRoutes = [
+    "me",
+    "list",
+    "personal",
+    "directory",
+    "email",
+    "watchPersonal",
+    "watchTeam",
+    ...writes,
+  ] as const;
   const payload = (body: object) => (transport === "RPC" ? { json: body } : body);
 
   beforeAll(() => {
@@ -307,6 +329,31 @@ describe.each(["RPC", "REST"] as const)("%s route access", (transport) => {
     expect(await response.json()).toEqual(payload({ ok: true }));
     expect(getSession).not.toHaveBeenCalled();
   });
+
+  it.each(["board", "orgBoard"] as const)(
+    "passes revision and the request signal to %s watch",
+    async (scope) => {
+      const { app, access } = stubApp();
+      const watch = access[scope].watch;
+      const [read, id] =
+        scope === "board" ? [routes.watchPersonal, actorId] : [routes.watchTeam, "team"];
+      watch.mockResolvedValue({ status: "ok", value: boardChange });
+      const abort = new AbortController();
+      const request = new Request(read(2), { signal: abort.signal });
+      request.headers.set("Cookie", sessionCookie);
+      request.headers.set("Origin", wrongOrigin);
+
+      const { response } = await requestWithLog(app, request);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toEqual(payload(boardChange));
+      expect(watch).toHaveBeenCalledExactlyOnceWith(actorId, id, 2, expect.any(AbortSignal));
+      const [[, , , signal]] = watch.mock.calls;
+      abort.abort();
+      expect(signal?.aborted).toBe(true);
+    },
+  );
 
   it.each([...protectedRoutes, "status", "install"] as const)(
     "%s returns 503 without an access service",

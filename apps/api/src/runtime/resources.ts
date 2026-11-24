@@ -13,6 +13,7 @@ import { createApp } from "../app";
 import type { ResourceConfig } from "../env";
 import { createAuthRateLimitStorage, createRedisRateLimitStore } from "../http/rate-limit";
 import { createAuthSecondaryStorage } from "./auth-storage";
+import { createBoardNotifications } from "./board-watch";
 import type { AppServices } from "./services";
 import { cachedInstallStatus } from "./setup-status";
 
@@ -121,6 +122,14 @@ export async function createRuntime(config: ResourceConfig) {
         onSessionsRevoked: authRuntime.invalidateUserSessions,
       });
 
+      const notifications = createBoardNotifications(cache, databaseUrl, authSettings.secret);
+      closers.push(notifications.close);
+      const personalBoard = createBoardService(
+        repositories.board,
+        notifications.watcher("personal"),
+      );
+      const teamWatcher = notifications.watcher("team");
+
       services.rateLimit = rateLimit;
       services.authentication = {
         handle: (request) => auth.handler(request),
@@ -134,8 +143,24 @@ export async function createRuntime(config: ResourceConfig) {
         accounts,
         apiKeys: createApiKeyService(repositories.apiKeys, authSettings),
         audit: repositories.audit,
-        board: createBoardService(repositories.board),
-        orgBoard: repositories.orgBoard,
+        board: {
+          ...personalBoard,
+          async save(actorId, id, board) {
+            const result = await personalBoard.save(actorId, id, board);
+            if (result.status === "ok") notifications.notify("personal", id);
+            return result;
+          },
+        },
+        orgBoard: {
+          ...repositories.orgBoard,
+          watch: (actorId, id, revision, signal) =>
+            teamWatcher(id, () => repositories.orgBoard.revision(actorId, id), revision, signal),
+          async save(actorId, id, board) {
+            const result = await repositories.orgBoard.save(actorId, id, board);
+            if (result.status === "ok") notifications.notify("team", id);
+            return result;
+          },
+        },
         files,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,
