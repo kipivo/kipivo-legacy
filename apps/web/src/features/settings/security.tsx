@@ -4,17 +4,12 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@kipivo/ui/comp
 import { PasswordInput } from "@kipivo/ui/components/password-input";
 import { Separator } from "@kipivo/ui/components/separator";
 import { useEffect, useId, useState, type SubmitEvent } from "react";
+import { providerLabel } from "@/features/account/access-labels";
 import { authErrorCode, authErrorStatus, authRequest } from "@/features/account/auth-client";
 import type { CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 import { useEmailMethods } from "@/features/account/use-email-methods";
 import { readSignInMethods } from "./account-auth";
-
-const providerLabels: Record<string, string> = {
-  credential: "Password",
-  github: "GitHub",
-  google: "Google",
-};
 
 export function SecuritySettings({ account }: { account: CurrentAccount }) {
   const [attempt, retry] = useState(0);
@@ -70,7 +65,7 @@ export function SecuritySettings({ account }: { account: CurrentAccount }) {
           <ul aria-label="Linked sign-in methods" className="flex flex-wrap gap-2">
             {providers.map((provider) => (
               <li key={provider}>
-                <Badge variant="secondary">{providerLabels[provider] ?? provider}</Badge>
+                <Badge variant="secondary">{providerLabel[provider] ?? provider}</Badge>
               </li>
             ))}
           </ul>

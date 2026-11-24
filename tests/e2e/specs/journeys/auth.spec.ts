@@ -218,13 +218,14 @@ test("account management recovers from sign-in and permission changes in the bro
   const target = await playwright.request.newContext();
 
   async function register(request: APIRequestContext, name: string) {
+    const email = `seed-${randomUUID()}@example.com`;
     const response = await request.post(`${stack.origin}/api/auth/sign-up/email`, {
       headers: { ...headers, "X-Forwarded-For": "198.51.100.20" },
-      data: { name, email: `seed-${randomUUID()}@example.com`, password },
+      data: { name, email, password },
     });
     expect(response.status(), await response.text()).toBe(200);
     const { user } = (await response.json()) as { user: { id: string } };
-    return user.id;
+    return { id: user.id, email };
   }
 
   try {
@@ -259,8 +260,9 @@ test("account management recovers from sign-in and permission changes in the bro
     expect(me.status()).toBe(200);
     const { id } = (await me.json()) as { id: string };
     await stack.assignAdminRole(id);
-    await stack.assignAdminRole(await register(backupAdmin, "Backup Administrator"));
-    await register(target, targetName);
+    const backup = await register(backupAdmin, "Backup Administrator");
+    await stack.assignAdminRole(backup.id);
+    const targetAccount = await register(target, targetName);
 
     await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
     const settings = page.getByRole("dialog", { name: "Personal settings" });
@@ -359,6 +361,11 @@ test("account management recovers from sign-in and permission changes in the bro
     const ownRow = page.getByRole("listitem").filter({ hasText: email });
     await expect(ownRow.getByText("You", { exact: true })).toBeVisible();
     await expect(ownRow.getByRole("button", { name: /Change role/ })).toHaveCount(0);
+    const details = page.getByRole("dialog", { name: "Account details" });
+    await ownRow.getByRole("button", { name: `View account ${name}` }).click();
+    await expect(details.getByText("Active sessions")).toBeVisible();
+    await expect(details.getByRole("button", { name: "Sign out all devices" })).toHaveCount(0);
+    await details.getByRole("button", { name: "Close", exact: true }).click();
     const targetRow = page.getByRole("listitem").filter({ hasText: targetName });
     const search = page.getByLabel("Search by name or email");
     await search.fill("no-such-account@example.invalid");
@@ -367,9 +374,36 @@ test("account management recovers from sign-in and permission changes in the bro
     await page.getByRole("button", { name: "Clear", exact: true }).click();
     await expect(ownRow).toBeVisible();
     await search.fill(targetName.toLowerCase());
+    const roleFilter = page.getByLabel("Filter by role");
+    await roleFilter.selectOption("admin");
+    await page.getByLabel("Email verification").selectOption("unverified");
+    await search.press("Enter");
+    await expect(page.getByText("No accounts match your search.")).toBeVisible();
+    await roleFilter.selectOption("member");
     await search.press("Enter");
     await expect(targetRow).toBeVisible();
     await expect(ownRow).toHaveCount(0);
+    await targetRow.getByRole("button", { name: `View account ${targetName}` }).click();
+    await expect(details.getByText(targetAccount.email, { exact: true })).toBeVisible();
+    await expect(details.getByText("Unverified", { exact: true })).toBeVisible();
+    await expect(details.getByText("Password", { exact: true })).toBeVisible();
+    const signOut = details.getByRole("button", { name: "Sign out all devices" });
+    await signOut.click();
+    await details.getByRole("button", { name: "Cancel", exact: true }).click();
+    expect((await target.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(200);
+    await signOut.click();
+    await details.getByRole("button", { name: "Confirm sign-out" }).click();
+    await expect(details.getByText("Signed out 1 session.", { exact: true })).toBeVisible();
+    await expect(signOut).toBeDisabled();
+    expect((await target.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(401);
+    await details.getByRole("button", { name: "Close", exact: true }).click();
+    const signInAgain = await target.post(`${stack.origin}/api/auth/sign-in/email`, {
+      headers: { ...headers, "X-Forwarded-For": "198.51.100.21" },
+      data: { email: targetAccount.email, password },
+    });
+    expect(signInAgain.status(), await signInAgain.text()).toBe(200);
+    await roleFilter.selectOption("");
+    await search.press("Enter");
     const edit = targetRow.getByRole("button", { name: `Change role for ${targetName}` });
     await edit.click();
     const dialog = page.getByRole("dialog", { name: "Change account role" });
@@ -613,14 +647,12 @@ test("email code, sign-in link, and password recovery work through their Web pag
   const email = `flows-${randomUUID()}@example.com`;
   const headers = { Origin: stack.origin, "X-Forwarded-For": "198.51.100.86" };
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.87" });
-  expect(
-    (
-      await request.post(`${stack.origin}/api/auth/sign-up/email`, {
-        headers,
-        data: { email, name: "Mail tester", password: randomUUID() },
-      })
-    ).status(),
-  ).toBe(200);
+  const signUp = await request.post(`${stack.origin}/api/auth/sign-up/email`, {
+    headers,
+    data: { email, name: "Mail tester", password: randomUUID() },
+  });
+  expect(signUp.status(), await signUp.text()).toBe(200);
+  const { user: mailAccount } = (await signUp.json()) as { user: { id: string } };
   async function readMessage(subject: string) {
     const latest = async () =>
       JSON.parse(await readFile(join(stack.inbox, "last.json"), "utf8")) as {
@@ -640,6 +672,55 @@ test("email code, sign-in link, and password recovery work through their Web pag
       .toBe(true);
     return (await latest()).text;
   }
+  const linkPath = `/api/v1/admin/accounts/${mailAccount.id}/sign-in-link`;
+  expect((await request.post(`${stack.origin}${linkPath}`, { headers })).status()).toBe(403);
+  expect(
+    (
+      await stack.firstAdmin.post(linkPath, { headers: { Origin: "https://other.example" } })
+    ).status(),
+  ).toBe(403);
+  await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
+  await page.goto(`${stack.origin}/admin/accounts`);
+  await page.getByLabel("Search by name or email").fill(email);
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "View account Mail tester", exact: true }).click();
+  const accountDetails = page.getByRole("dialog", { name: "Account details" });
+  await accountDetails.getByRole("button", { name: "Send sign-in link" }).click();
+  await expect(
+    accountDetails.getByText(`Send a one-time link to ${email}.`, { exact: false }),
+  ).toBeVisible();
+  await expect(accountDetails.getByText(/clear the account’s existing password/)).toBeVisible();
+  await accountDetails.getByRole("button", { name: "Confirm send" }).click();
+  await expect(accountDetails.getByRole("status")).toHaveText("Sign-in link queued for delivery.");
+  expect((await stack.firstAdmin.post(linkPath)).status()).toBe(429);
+
+  const audit = await stack.firstAdmin.get("/api/v1/admin/audit", {
+    params: { action: "account.sign_in_link_requested" },
+  });
+  expect(await audit.json()).toMatchObject({
+    items: [
+      {
+        actorName: "First Administrator",
+        targetName: "Mail tester",
+        event: { action: "account.sign_in_link_requested", targetId: mailAccount.id },
+      },
+    ],
+    nextCursor: null,
+  });
+  const adminLink = (await readMessage("Sign in to Kipivo")).split("\n")[1]!;
+  await page.context().clearCookies();
+  await page.goto(adminLink);
+  await expect(page).toHaveURL(`${stack.origin}/`);
+  expect(await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject(
+    {
+      id: mailAccount.id,
+    },
+  );
+  await page.context().clearCookies();
+  await page.goto(adminLink);
+  await expect(page).toHaveURL(/\/magic-link\?error=/);
+  expect((await page.request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(401);
+
   await page.goto(`${stack.origin}/sign-in?next=/settings`);
   await page.getByRole("link", { name: "Sign in with an email code" }).click();
   await expect(page.getByRole("heading", { name: "Sign in with a code" })).toBeVisible();

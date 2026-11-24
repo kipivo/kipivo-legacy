@@ -1,11 +1,17 @@
 import type { AccountProfile } from "@kipivo/account";
-import type { DirectoryListInput } from "@kipivo/admin/directory";
-import { canAssignAccountRole, getPermissions, type AccountRole } from "@kipivo/rbac";
-import { and, asc, eq, gt, inArray, or, sql } from "drizzle-orm";
+import { signInLinkRequested } from "@kipivo/admin/audit";
+import type { AccountDetails, DirectoryListInput } from "@kipivo/admin/directory";
+import {
+  canAssignAccountRole,
+  canRevokeAccountSessions,
+  getPermissions,
+  type AccountRole,
+} from "@kipivo/rbac";
+import { and, asc, count, eq, gt, inArray, or, sql } from "drizzle-orm";
 import type { Database } from "./factory";
 import { recordAdminAudit } from "./audit";
 import { directoryConfig } from "./config";
-import { user } from "./schema";
+import { account, adminAuditLog, session, user } from "./schema";
 
 type StoredAccount = AccountProfile & { role: AccountRole };
 
@@ -16,13 +22,33 @@ const accountFields = {
   role: user.role,
 };
 
+type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+async function lockAccounts(tx: Tx, actorId: string, targetId: string) {
+  const accounts = await tx
+    .select(accountFields)
+    .from(user)
+    .where(inArray(user.id, [actorId, targetId]))
+    .orderBy(asc(user.id))
+    .for("update");
+  const actor = accounts.find(({ id }) => id === actorId);
+  return {
+    actor: actor && { id: actor.id, permissions: getPermissions(actor.role) },
+    target: accounts.find(({ id }) => id === targetId),
+  };
+}
+
+function activeSessions(targetId: string) {
+  return and(eq(session.userId, targetId), gt(session.expiresAt, sql`statement_timestamp()`));
+}
+
 export function createAccountRepository(db: Database) {
   return {
     async find(id: string): Promise<StoredAccount | undefined> {
       const [account] = await db.select(accountFields).from(user).where(eq(user.id, id));
       return account;
     },
-    async list({ cursor, limit: requested, query }: DirectoryListInput) {
+    async list({ cursor, limit: requested, query, role, verification }: DirectoryListInput) {
       const limit = requested ?? (await directoryConfig(db)).pageSize;
       const accounts = await db
         .select(accountFields)
@@ -30,6 +56,8 @@ export function createAccountRepository(db: Database) {
         .where(
           and(
             cursor ? gt(user.id, cursor) : undefined,
+            role ? eq(user.role, role) : undefined,
+            verification ? eq(user.emailVerified, verification === "verified") : undefined,
             query
               ? or(
                   sql`strpos(lower(${user.name}), lower(${query})) > 0`,
@@ -46,23 +74,34 @@ export function createAccountRepository(db: Database) {
         nextCursor: accounts.length > limit ? (items.at(-1)?.id ?? null) : null,
       };
     },
+    async details(id: string): Promise<AccountDetails | undefined> {
+      const [profile] = await db
+        .select({ ...accountFields, createdAt: user.createdAt, emailVerified: user.emailVerified })
+        .from(user)
+        .where(eq(user.id, id));
+      if (!profile) return;
+
+      const [methods, [active]] = await Promise.all([
+        db
+          .selectDistinct({ provider: account.providerId })
+          .from(account)
+          .where(eq(account.userId, id))
+          .orderBy(asc(account.providerId)),
+        db.select({ total: count() }).from(session).where(activeSessions(id)),
+      ]);
+      return {
+        ...profile,
+        createdAt: profile.createdAt.toISOString(),
+        signInMethods: methods.map(({ provider }) => provider),
+        activeSessions: active?.total ?? 0,
+      };
+    },
     setRole(actorId: string, targetId: string, role: AccountRole) {
       return db.transaction(async (tx) => {
         // Lock in a consistent order so concurrent administrators cannot demote each other.
-        const accounts = await tx
-          .select(accountFields)
-          .from(user)
-          .where(inArray(user.id, [actorId, targetId]))
-          .orderBy(asc(user.id))
-          .for("update");
-        const actor = accounts.find(({ id }) => id === actorId);
-        if (
-          !actor ||
-          !canAssignAccountRole({ id: actor.id, permissions: getPermissions(actor.role) }, targetId)
-        ) {
+        const { actor, target } = await lockAccounts(tx, actorId, targetId);
+        if (!actor || !canAssignAccountRole(actor, targetId))
           return { status: "forbidden" } as const;
-        }
-        const target = accounts.find(({ id }) => id === targetId);
         if (!target) return { status: "not_found" } as const;
         if (target.role !== role) {
           await tx.update(user).set({ role }).where(eq(user.id, targetId));
@@ -74,6 +113,48 @@ export function createAccountRepository(db: Database) {
           });
         }
         return { status: "ok", account: { ...target, role } } as const;
+      });
+    },
+    revokeSessions(actorId: string, targetId: string) {
+      return db.transaction(async (tx) => {
+        const { actor, target } = await lockAccounts(tx, actorId, targetId);
+        if (!actor || !canRevokeAccountSessions(actor, targetId))
+          return { status: "forbidden" } as const;
+        if (!target) return { status: "not_found" } as const;
+
+        const result = await tx.delete(session).where(activeSessions(targetId));
+        const revoked = result.count ?? 0;
+        if (revoked) {
+          await recordAdminAudit(tx, actorId, {
+            action: "account.sessions_revoked",
+            targetId,
+            count: revoked,
+          });
+        }
+        return { status: "ok", value: { revoked } } as const;
+      });
+    },
+    requestSignInLink(actorId: string, targetId: string) {
+      return db.transaction(async (tx) => {
+        const { actor, target } = await lockAccounts(tx, actorId, targetId);
+        if (!actor?.permissions.includes("accounts.sign_in_links.send"))
+          return { status: "forbidden" } as const;
+        if (!target) return { status: "not_found" } as const;
+
+        const [recent] = await tx
+          .select({ id: adminAuditLog.id })
+          .from(adminAuditLog)
+          .where(
+            and(
+              eq(sql<string>`${adminAuditLog.event}->>'action'`, signInLinkRequested),
+              eq(sql<string>`${adminAuditLog.event}->>'targetId'`, targetId),
+              gt(adminAuditLog.createdAt, sql`statement_timestamp() - interval '1 minute'`),
+            ),
+          )
+          .limit(1);
+        if (recent) return { status: "rate_limited" } as const;
+        await recordAdminAudit(tx, actorId, { action: signInLinkRequested, targetId });
+        return { status: "ok", email: target.email } as const;
       });
     },
   };

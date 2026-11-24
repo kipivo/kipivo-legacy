@@ -13,7 +13,7 @@ function AccountsRoute() {
     <>
       <WorkspacePageHeader
         title="Accounts"
-        description="Find a teammate and review or change their role."
+        description="Find accounts, review account details, and manage access."
       />
       <AdminAccessGate returnTo="/admin/accounts">
         {(account, onAccessError) => (

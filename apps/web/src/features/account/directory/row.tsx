@@ -3,6 +3,7 @@ import { Badge } from "@kipivo/ui/components/badge";
 import { InitialsAvatar } from "@kipivo/ui/components/initials-avatar";
 import type { CurrentAccount, ListedAccount } from "@/features/account/client";
 import { roleLabel } from "@/features/account/access-labels";
+import { AccountDetailsDialog } from "./details";
 import { RoleChange } from "./role-change";
 
 export function AccountDirectoryRow({
@@ -26,8 +27,10 @@ export function AccountDirectoryRow({
         </div>
         <div className="min-w-0">
           <div className="flex min-w-0 items-baseline gap-2">
-            <span className="truncate text-sm font-medium">{account.name}</span>
-            {account.id === viewer.id && <span className="text-xs text-muted-foreground">You</span>}
+            <AccountDetailsDialog account={account} viewer={viewer} onAccessError={onAccessError} />
+            {account.id === viewer.id && (
+              <span className="shrink-0 text-xs text-muted-foreground">You</span>
+            )}
           </div>
           <p className="truncate text-xs text-muted-foreground" title={account.email}>
             {account.email}

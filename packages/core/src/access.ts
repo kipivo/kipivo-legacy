@@ -1,6 +1,6 @@
 import type { AccountProfile } from "@kipivo/account";
 import type { AuditListInput, AuditPage } from "@kipivo/admin/audit";
-import type { DirectoryListInput } from "@kipivo/admin/directory";
+import type { AccountDetails, DirectoryListInput } from "@kipivo/admin/directory";
 import { getPermissions, hasPermission, type AccountRole, type Permission } from "@kipivo/rbac";
 import type { SettingsAccess } from "./settings";
 
@@ -9,6 +9,22 @@ type Account = AccountProfile & { role: AccountRole };
 export interface AccountRepository {
   find(id: string): Promise<Account | undefined>;
   list(input: DirectoryListInput): Promise<{ items: Account[]; nextCursor: string | null }>;
+  details(id: string): Promise<AccountDetails | undefined>;
+  requestSignInLink(
+    actorId: string,
+    targetId: string,
+  ): Promise<
+    | { status: "ok"; email: string }
+    | { status: "forbidden" }
+    | { status: "not_found" }
+    | { status: "rate_limited" }
+  >;
+  revokeSessions(
+    actorId: string,
+    targetId: string,
+  ): Promise<
+    { status: "ok"; value: { revoked: number } } | { status: "forbidden" } | { status: "not_found" }
+  >;
   /**
    * Re-read the actor and check `accounts.roles.update` in the same transaction as the update.
    * Prevent concurrent permission changes from invalidating that check before the update.
@@ -24,7 +40,10 @@ export interface AccountRepository {
   >;
 }
 
-export function createAccessService(accounts: AccountRepository) {
+export function createAccessService(
+  accounts: AccountRepository,
+  signInLinks: { enabled(): Promise<boolean>; send(email: string): Promise<boolean> },
+) {
   async function authorize(actorId: string, permission: Permission) {
     const account = await accounts.find(actorId);
     if (!account) return { status: "unauthorized" } as const;
@@ -46,6 +65,31 @@ export function createAccessService(accounts: AccountRepository) {
       const result = await authorize(actorId, "accounts.read");
       if (result.status !== "ok") return result;
       return { status: "ok", value: await accounts.list(input) } as const;
+    },
+    async details(actorId: string, { id }: { id: string }) {
+      const result = await authorize(actorId, "accounts.read");
+      if (result.status !== "ok") return result;
+      const details = await accounts.details(id);
+      return details
+        ? ({ status: "ok", value: details } as const)
+        : ({ status: "not_found" } as const);
+    },
+    async revokeSessions(actorId: string, { id }: { id: string }) {
+      const result = await authorize(actorId, "accounts.sessions.revoke");
+      if (result.status !== "ok") return result;
+      return accounts.revokeSessions(actorId, id);
+    },
+    async sendSignInLink(actorId: string, { id }: { id: string }) {
+      const authorization = await authorize(actorId, "accounts.sign_in_links.send");
+      if (authorization.status !== "ok") return authorization;
+      if (!(await signInLinks.enabled())) return { status: "unavailable" } as const;
+
+      const request = await accounts.requestSignInLink(actorId, id);
+      if (request.status !== "ok") return request;
+      const accepted = await signInLinks.send(request.email);
+      return accepted
+        ? ({ status: "ok", value: { accepted: true } } as const)
+        : ({ status: "unavailable" } as const);
     },
     async changeRole(actorId: string, { id, role }: { id: string; role: AccountRole }) {
       const authorization = await authorize(actorId, "accounts.roles.update");

@@ -17,5 +17,21 @@ export function createAuthRuntime(
     emailEnabled: email.enabled,
     enqueue: sender.enqueue,
   });
-  return { auth, email, close: sender.close };
+  return {
+    auth,
+    email,
+    async sendSignInLink(address: string) {
+      try {
+        const result = await auth.api.signInMagicLink({
+          headers: new Headers({ Origin: new URL(settings.baseURL).origin }),
+          body: { email: address, callbackURL: "/", errorCallbackURL: "/magic-link" },
+        });
+        return result.status;
+      } catch {
+        // The caller reports an unavailable request without logging verification data.
+        return false;
+      }
+    },
+    close: sender.close,
+  };
 }

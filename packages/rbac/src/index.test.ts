@@ -8,6 +8,8 @@ describe("getPermissions", () => {
       "account.read",
       "accounts.read",
       "accounts.roles.update",
+      "accounts.sessions.revoke",
+      "accounts.sign_in_links.send",
       "settings.manage",
       "audit.read",
     ],

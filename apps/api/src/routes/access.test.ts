@@ -98,8 +98,11 @@ function stubAuthentication(handle: AuthHandler = async () => new Response(null,
 
 function stubProcedures() {
   const accounts = {
+    sendSignInLink: vi.fn<AccessService["sendSignInLink"]>(),
     getMe: vi.fn<AccessService["getMe"]>(),
     list: vi.fn<ProcedureServices["accounts"]["list"]>(),
+    details: vi.fn<ProcedureServices["accounts"]["details"]>(),
+    revokeSessions: vi.fn<ProcedureServices["accounts"]["revokeSessions"]>(),
     changeRole: vi.fn<ProcedureServices["accounts"]["changeRole"]>(),
   };
   const settings = {

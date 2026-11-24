@@ -1,6 +1,11 @@
 import { accountId } from "@kipivo/account";
 import { auditListInput, auditPage } from "@kipivo/admin/audit";
-import { directoryListInput, directorySettings } from "@kipivo/admin/directory";
+import {
+  accountDetails,
+  directoryListInput,
+  directorySettings,
+  revokedAccountSessions,
+} from "@kipivo/admin/directory";
 import { emailSettings, emailSettingsInput } from "@kipivo/email/settings";
 import { z } from "zod";
 import { account, accountRole } from "./accounts/schemas";
@@ -29,11 +34,54 @@ export const adminContract = {
           path: "/admin/accounts",
           summary: "List accounts",
           description:
-            "Filter by a name or email substring. Use nextCursor with the same query for the next page.",
+            "Filter by name, email, role, or email verification. Use nextCursor with the same filters.",
         }),
       )
       .input(directoryListInput)
       .output(z.object({ items: z.array(account), nextCursor: accountId.nullable() })),
+    details: sessionRead
+      .meta(
+        ...restRoute({
+          method: "GET",
+          path: "/admin/accounts/{id}",
+          summary: "Read account details",
+        }),
+      )
+      .errors({ NOT_FOUND: { message: "Account not found." } })
+      .input(z.object({ id: accountId }))
+      .output(accountDetails),
+    signInLink: {
+      send: trustedWrite
+        .meta(
+          ...restRoute({
+            method: "POST",
+            path: "/admin/accounts/{id}/sign-in-link",
+            summary: "Request a one-time login link for an existing account",
+            description:
+              "Requires accounts.sign_in_links.send. Uses the account's registered email and queues delivery.",
+          }),
+        )
+        .errors({
+          NOT_FOUND: { message: "Account not found." },
+          TOO_MANY_REQUESTS: { message: "A sign-in link was recently requested for this account." },
+        })
+        .input(z.strictObject({ id: accountId }))
+        .output(z.object({ accepted: z.literal(true) })),
+    },
+    sessions: {
+      revoke: trustedWrite
+        .meta(
+          ...restRoute({
+            method: "DELETE",
+            path: "/admin/accounts/{id}/sessions",
+            summary: "Revoke another account's active sessions",
+            description: "Requires accounts.sessions.revoke and the trusted Web Origin.",
+          }),
+        )
+        .errors({ NOT_FOUND: { message: "Account not found." } })
+        .input(z.object({ id: accountId }))
+        .output(revokedAccountSessions),
+    },
     role: {
       update: trustedWrite
         .meta(

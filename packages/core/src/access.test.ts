@@ -13,9 +13,18 @@ function setup() {
   const accounts = {
     find: vi.fn<AccountRepository["find"]>().mockResolvedValue(undefined),
     list: vi.fn<AccountRepository["list"]>(),
+    details: vi.fn<AccountRepository["details"]>(),
+    requestSignInLink: vi.fn<AccountRepository["requestSignInLink"]>(),
+    revokeSessions: vi.fn<AccountRepository["revokeSessions"]>(),
     setRole: vi.fn<AccountRepository["setRole"]>(),
   };
-  return { accounts, access: createAccessService(accounts) };
+  return {
+    accounts,
+    access: createAccessService(accounts, {
+      enabled: async () => false,
+      send: async () => false,
+    }),
+  };
 }
 
 describe("createAccessService", () => {
@@ -27,6 +36,8 @@ describe("createAccessService", () => {
         "account.read",
         "accounts.read",
         "accounts.roles.update",
+        "accounts.sessions.revoke",
+        "accounts.sign_in_links.send",
         "settings.manage",
         "audit.read",
       ],

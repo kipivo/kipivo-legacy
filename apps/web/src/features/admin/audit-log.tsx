@@ -8,6 +8,8 @@ import { accountClient, errorStatus } from "@/features/account/client";
 
 const actionLabel: Record<AuditAction, string> = {
   "account.role_changed": "Account role changed",
+  "account.sessions_revoked": "Account sessions revoked",
+  "account.sign_in_link_requested": "Sign-in link requested",
   "settings.directory_saved": "Directory settings saved",
   "settings.email_saved": "Email settings saved",
 };
@@ -137,6 +139,12 @@ function AuditResults({
 
 function AuditEntry({ item }: { item: AuditPage["items"][number] }) {
   const { event } = item;
+  const target =
+    "targetId" in event
+      ? item.targetName
+        ? `${item.targetName} (${event.targetId})`
+        : event.targetId
+      : undefined;
   return (
     <li className="px-4 py-3.5 sm:px-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -151,7 +159,10 @@ function AuditEntry({ item }: { item: AuditPage["items"][number] }) {
       </p>
       <p className="mt-1 text-sm wrap-anywhere">
         {event.action === "account.role_changed" &&
-          `${item.targetName ? `${item.targetName} (${event.targetId})` : event.targetId}: ${roleLabel[event.before]} → ${roleLabel[event.after]}`}
+          `${target}: ${roleLabel[event.before]} → ${roleLabel[event.after]}`}
+        {event.action === "account.sessions_revoked" &&
+          `${target}: ${event.count} ${event.count === 1 ? "session" : "sessions"} signed out`}
+        {event.action === "account.sign_in_link_requested" && target}
         {event.action === "settings.directory_saved" && `${event.pageSize} accounts per page`}
         {event.action === "settings.email_saved" &&
           `Delivery ${event.enabled ? "enabled" : "disabled"}. API key ${event.hasApiKey ? "configured" : "absent"}.`}

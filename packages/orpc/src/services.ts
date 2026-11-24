@@ -4,7 +4,10 @@ import type { SetupService } from "@kipivo/core/setup";
 
 export interface ProcedureServices {
   currentAccount: CurrentAccountQuery;
-  accounts: Pick<AccessService, "list" | "changeRole">;
+  accounts: Pick<
+    AccessService,
+    "list" | "details" | "revokeSessions" | "changeRole" | "sendSignInLink"
+  >;
   audit: AuditAccess;
   settings: SettingsAccess;
   email: EmailSettingsAccess;

@@ -1,11 +1,12 @@
-import type { AccessService, AuditAccess } from "@kipivo/core/access";
+import type { AuditAccess } from "@kipivo/core/access";
 import type { EmailSettingsAccess, SettingsAccess } from "@kipivo/core/settings";
+import type { ProcedureServices } from "../services";
 import { readAccountResult } from "./errors";
 import { createSignedIn } from "./builders";
 import { recordProductEvent } from "./telemetry";
 
 export function createAdminProcedures(
-  accounts: Pick<AccessService, "list" | "changeRole"> | undefined,
+  accounts: ProcedureServices["accounts"] | undefined,
   settings: Pick<SettingsAccess, "directory" | "saveDirectory"> | undefined,
   email: EmailSettingsAccess | undefined,
   audit: AuditAccess | undefined,
@@ -26,6 +27,35 @@ export function createAdminProcedures(
         async ({ context: { actorId, service }, input, errors }) =>
           readAccountResult(await service.list(actorId, input), errors),
       ),
+      details: directoryAccounts.details.handler(
+        async ({ context: { actorId, service }, input, errors }) => {
+          const result = await service.details(actorId, input);
+          if (result.status === "not_found") throw errors.NOT_FOUND();
+          return readAccountResult(result, errors);
+        },
+      ),
+      signInLink: {
+        send: directoryAccounts.signInLink.send.handler(
+          async ({ context: { actorId, service }, input, errors }) => {
+            const result = await service.sendSignInLink(actorId, input);
+            if (result.status === "not_found") throw errors.NOT_FOUND();
+            if (result.status === "rate_limited") throw errors.TOO_MANY_REQUESTS();
+            if (result.status === "unavailable") {
+              throw errors.SERVICE_UNAVAILABLE({ message: "Email delivery is unavailable." });
+            }
+            return readAccountResult(result, errors);
+          },
+        ),
+      },
+      sessions: {
+        revoke: directoryAccounts.sessions.revoke.handler(
+          async ({ context: { actorId, service }, input, errors }) => {
+            const result = await service.revokeSessions(actorId, input);
+            if (result.status === "not_found") throw errors.NOT_FOUND();
+            return readAccountResult(result, errors);
+          },
+        ),
+      },
       role: {
         update: directoryAccounts.role.update.handler(
           async ({ context: { actorId, log, service }, input, errors }) => {

@@ -9,7 +9,7 @@ import {
 } from "@/features/account/client";
 import { AccountDirectoryRow } from "./row";
 
-import { DirectorySearch } from "./search";
+import { DirectorySearch, type DirectoryFilters } from "./search";
 
 type DirectoryState =
   | { status: "loading" }
@@ -22,16 +22,21 @@ type DirectoryProps = {
 };
 
 export function AccountDirectory(props: DirectoryProps) {
-  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<DirectoryFilters>({});
   return (
     <section aria-label="Account directory">
-      <DirectorySearch onSearch={setQuery} />
-      <DirectoryResults key={query} query={query} {...props} />
+      <DirectorySearch onSearch={setFilters} />
+      <DirectoryResults key={JSON.stringify(filters)} filters={filters} {...props} />
     </section>
   );
 }
 
-function DirectoryResults({ viewer, onAccessError, query }: DirectoryProps & { query: string }) {
+function DirectoryResults({
+  viewer,
+  onAccessError,
+  filters,
+}: DirectoryProps & { filters: DirectoryFilters }) {
+  const { query, role, verification } = filters;
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [reload, setReload] = useState(0);
   const [directory, setDirectory] = useState<DirectoryState>({ status: "loading" });
@@ -43,7 +48,7 @@ function DirectoryResults({ viewer, onAccessError, query }: DirectoryProps & { q
     void accountClient()
       .then((api) =>
         api.admin.accounts.list(
-          { cursor, query: query || undefined },
+          { cursor, query, role, verification },
           { signal: controller.signal },
         ),
       )
@@ -65,7 +70,7 @@ function DirectoryResults({ viewer, onAccessError, query }: DirectoryProps & { q
         },
       );
     return () => controller.abort();
-  }, [cursor, onAccessError, query, reload]);
+  }, [cursor, onAccessError, query, role, verification, reload]);
 
   function goToPage(next: (string | undefined)[]) {
     setNotice("");
@@ -74,17 +79,23 @@ function DirectoryResults({ viewer, onAccessError, query }: DirectoryProps & { q
   }
 
   function applyRoleChange(account: ListedAccount) {
-    setDirectory((current) =>
-      current.status === "ready"
-        ? {
-            status: "ready",
-            page: {
-              ...current.page,
-              items: current.page.items.map((item) => (item.id === account.id ? account : item)),
-            },
-          }
-        : current,
-    );
+    if (role) {
+      setDirectory({ status: "loading" });
+      setCursors([undefined]);
+      setReload((attempt) => attempt + 1);
+    } else {
+      setDirectory((current) =>
+        current.status === "ready"
+          ? {
+              status: "ready",
+              page: {
+                ...current.page,
+                items: current.page.items.map((item) => (item.id === account.id ? account : item)),
+              },
+            }
+          : current,
+      );
+    }
     setNotice(
       `${account.name} is now ${account.role === "admin" ? "an administrator" : "a member"}.`,
     );
@@ -131,7 +142,9 @@ function DirectoryResults({ viewer, onAccessError, query }: DirectoryProps & { q
         {page &&
           (page.items.length === 0 ? (
             <p role="status" className="p-5 text-sm text-muted-foreground">
-              {query ? "No accounts match your search." : "No accounts on this page."}
+              {query || role || verification
+                ? "No accounts match your search."
+                : "No accounts on this page."}
             </p>
           ) : (
             <ul aria-label="Accounts" className="divide-y divide-border">

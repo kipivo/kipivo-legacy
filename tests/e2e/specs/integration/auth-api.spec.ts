@@ -163,8 +163,11 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
   const rest = `${stack.origin}/api/v1`;
   const accounts = `${rest}/admin/accounts`;
   const audit = `${rest}/admin/audit`;
+  const detailsUrl = (id: string) => `${accounts}/${id}`;
   const roleUrl = (id: string) => `${accounts}/${id}/role`;
+  const sessionsUrl = (id: string) => `${accounts}/${id}/sessions`;
   const headers = { Origin: stack.origin };
+  const password = "kipivo-test-password-123";
   const member = await playwright.request.newContext();
 
   const directoryName = `Directory ${randomUUID()}`;
@@ -174,7 +177,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
       data: {
         name: `${directoryName} ${suffix}`,
         email: `rbac-${randomUUID()}@example.com`,
-        password: "kipivo-test-password-123",
+        password,
         role: "admin",
       },
     });
@@ -197,6 +200,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(anonymous.headers()["cache-control"]).toBe("no-store");
     expect((await admin.get(`${rest}/account/me`)).status()).toBe(404);
     expect((await admin.get(audit)).status()).toBe(401);
+    expect((await admin.delete(sessionsUrl(randomUUID()), { headers })).status()).toBe(401);
 
     const specification = await admin.get(`${stack.origin}/api/openapi.json`);
     expect(specification.status(), await specification.text()).toBe(200);
@@ -216,8 +220,19 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
             parameters: expect.arrayContaining([
               expect.objectContaining({ name: "limit", in: "query" }),
               expect.objectContaining({ name: "query", in: "query" }),
+              expect.objectContaining({ name: "role", in: "query" }),
+              expect.objectContaining({ name: "verification", in: "query" }),
             ]),
           },
+        },
+        "/admin/accounts/{id}": {
+          get: { responses: { "403": expect.any(Object), "404": expect.any(Object) } },
+        },
+        "/admin/accounts/{id}/sessions": {
+          delete: { responses: { "403": expect.any(Object), "404": expect.any(Object) } },
+        },
+        "/admin/accounts/{id}/sign-in-link": {
+          post: { responses: { "403": expect.any(Object), "429": expect.any(Object) } },
         },
         "/admin/accounts/{id}/role": {
           put: {
@@ -248,6 +263,9 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect((await member.get(accounts, { params: { query: memberAccount.email } })).status()).toBe(
       403,
     );
+    expect((await member.get(detailsUrl(adminAccount.id))).status()).toBe(403);
+    const forbiddenRevocation = await member.delete(sessionsUrl(adminAccount.id), { headers });
+    expect(forbiddenRevocation.status(), await forbiddenRevocation.text()).toBe(403);
     expect(
       (await member.put(roleUrl(adminAccount.id), { headers, data: { role: "admin" } })).status(),
     ).toBe(403);
@@ -286,6 +304,8 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
         "account.read",
         "accounts.read",
         "accounts.roles.update",
+        "accounts.sessions.revoke",
+        "accounts.sign_in_links.send",
         "settings.manage",
         "audit.read",
       ],
@@ -334,6 +354,9 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(JSON.stringify(savedEmail)).not.toContain(sender);
     expect(JSON.stringify(savedEmail)).not.toContain(key);
     await adminClient.admin.settings.email.update({ enabled: false, from: null, apiKey: null });
+    await expect(
+      adminClient.admin.accounts.signInLink.send({ id: memberAccount.id }),
+    ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
     const firstPage = await admin.get(`${accounts}?limit=1`);
     expect(firstPage.status(), await firstPage.text()).toBe(200);
     const { items, nextCursor } = await firstPage.json();
@@ -365,6 +388,72 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
       });
     }
     expect((await admin.get(accounts, { params: { query: "x".repeat(129) } })).status()).toBe(400);
+
+    const details = await admin.get(detailsUrl(memberAccount.id));
+    expect(details.status(), await details.text()).toBe(200);
+    expect(await details.json()).toEqual({
+      ...memberAccount,
+      role: "member",
+      emailVerified: false,
+      createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      signInMethods: ["credential"],
+      activeSessions: 1,
+    });
+    expect((await admin.get(detailsUrl(randomUUID()))).status()).toBe(404);
+    expect(
+      await adminClient.admin.accounts.list({ query, role: "member", verification: "unverified" }),
+    ).toEqual({ items: [{ ...memberAccount, role: "member" }], nextCursor: null });
+    expect(
+      await adminClient.admin.accounts.list({ query, role: "member", verification: "verified" }),
+    ).toEqual({ items: [], nextCursor: null });
+
+    const secondDevice = await playwright.request.newContext();
+    try {
+      const signIn = await secondDevice.post(`${stack.origin}/api/auth/sign-in/email`, {
+        headers: { ...headers, "X-Forwarded-For": "198.51.100.42" },
+        data: { email: memberAccount.email, password },
+      });
+      expect(signIn.status(), await signIn.text()).toBe(200);
+      expect(await adminClient.admin.accounts.details({ id: memberAccount.id })).toMatchObject({
+        activeSessions: 2,
+      });
+      expect((await admin.delete(sessionsUrl(memberAccount.id))).status()).toBe(403);
+      expect((await admin.delete(sessionsUrl(adminAccount.id), { headers })).status()).toBe(403);
+      expect((await admin.delete(sessionsUrl(randomUUID()), { headers })).status()).toBe(404);
+
+      const revocation = await admin.delete(sessionsUrl(memberAccount.id), { headers });
+      expect(revocation.status(), await revocation.text()).toBe(200);
+      expect(await revocation.json()).toEqual({ revoked: 2 });
+      expect((await member.get(`${rest}/accounts/me`)).status()).toBe(401);
+      expect(
+        await (await secondDevice.get(`${stack.origin}/api/auth/get-session`)).json(),
+      ).toBeNull();
+      expect(await adminClient.admin.accounts.sessions.revoke({ id: memberAccount.id })).toEqual({
+        revoked: 0,
+      });
+      expect(await adminClient.admin.accounts.details({ id: memberAccount.id })).toMatchObject({
+        activeSessions: 0,
+      });
+      expect(
+        await adminClient.admin.audit.list({ action: "account.sessions_revoked" }),
+      ).toMatchObject({
+        items: [
+          {
+            actorId: adminAccount.id,
+            targetName: memberAccount.name,
+            event: { action: "account.sessions_revoked", targetId: memberAccount.id, count: 2 },
+          },
+        ],
+        nextCursor: null,
+      });
+      const signInAgain = await member.post(`${stack.origin}/api/auth/sign-in/email`, {
+        headers: { ...headers, "X-Forwarded-For": "198.51.100.43" },
+        data: { email: memberAccount.email, password },
+      });
+      expect(signInAgain.status(), await signInAgain.text()).toBe(200);
+    } finally {
+      await secondDevice.dispose();
+    }
 
     const promote = { role: "admin" };
     const crossOrigin = await admin.put(roleUrl(memberAccount.id), {

@@ -52,7 +52,10 @@ export async function createRuntime(config: ResourceConfig) {
       closeAuth = authRuntime.close;
       const { repositories } = database;
       await repositories.setup.initialize();
-      const accounts = createAccessService(repositories.accounts);
+      const accounts = createAccessService(repositories.accounts, {
+        enabled: email.enabled,
+        send: authRuntime.sendSignInLink,
+      });
 
       services.authentication = {
         handle: (request) => auth.handler(request),
