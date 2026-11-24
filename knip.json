@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "ignoreFiles": [".agents/skills/shadcn/**"],
+  "ignoreFiles": ["{**/skills,.*/agents}/**"],
   "workspaces": {
     ".": {
       "ignoreDependencies": ["husky"],
