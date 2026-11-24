@@ -15,24 +15,32 @@ const errorMessages = {
   rateLimited: m.credentialRateLimited,
   session: m.credentialSession,
   sendFailed: m.emailSendFailed,
+  invalidLink: m.emailSignInLinkInvalid,
   invalidCode: () => "Could not sign in. Check the code or request a new one.",
 };
 
-export function EmailForm({ method, ...search }: { method: Method } & AuthSearch) {
+export function EmailForm({
+  method,
+  linkFailed,
+  ...search
+}: { method: Method; linkFailed?: boolean } & AuthSearch) {
   const router = useRouter();
   const enabled = useEmailMethods();
   const { session, refresh } = useAccountSession();
-  const [sentTo, setSentTo] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<keyof typeof errorMessages>();
+  const [sent, setSent] = useState<{ email: string; method: Method }>();
+  const [pending, setPending] = useState<Method>();
+  const [error, setError] = useState<keyof typeof errorMessages | undefined>(
+    linkFailed ? "invalidLink" : undefined,
+  );
+  const recovery = method === "reset";
   // Magic-link and email-code screens still ship in English.
-  const locale = method === "reset" ? undefined : "en";
+  const locale = recovery ? undefined : "en";
   const labels = {
-    link: "Send sign-in link",
+    link: m.emailSignInLinkSubmit({}, { locale }),
     code: "Send sign-in code",
     reset: m.forgotPasswordSubmit(),
   };
-  if (session.status === "signed-in" && method !== "reset")
+  if (session.status === "signed-in" && !recovery)
     return <Navigate {...afterSignIn(search)} replace />;
   if (!enabled)
     return (
@@ -42,36 +50,40 @@ export function EmailForm({ method, ...search }: { method: Method } & AuthSearch
           : m.emailMethodsUnavailable({}, { locale })}
       </p>
     );
-  const checkingCode = Boolean(sentTo) && method === "code";
+  const checkingCode = sent?.method === "code";
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
-    const data = new FormData(event.currentTarget);
-    const email = String(data.get("email") ?? "").trim();
+    if (pending) return;
+    const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+    const selected = recovery && data.get("delivery") === "link" ? "link" : method;
+    const address = String(data.get("email") ?? "").trim();
     setError(undefined);
-    setBusy(true);
+    setPending(selected);
     try {
       if (checkingCode) {
         await authRequest("/sign-in/email-otp", {
-          body: { email: sentTo, otp: String(data.get("code")) },
+          body: { email: sent.email, otp: String(data.get("code")) },
         });
         if ((await refresh())?.status !== "signed-in") setError("session");
       } else {
-        if (method === "link")
+        if (selected === "link")
           await authRequest("/sign-in/magic-link", {
             body: {
-              email,
+              email: address,
               callbackURL: router.buildLocation(afterSignIn(search)).href,
-              errorCallbackURL: router.buildLocation({ to: "/magic-link", search }).href,
+              errorCallbackURL: router.buildLocation({
+                to: recovery ? "/forgot-password" : "/magic-link",
+                search,
+              }).href,
             },
           });
-        else if (method === "reset")
-          await authRequest("/request-password-reset", { body: { email } });
+        else if (selected === "reset")
+          await authRequest("/request-password-reset", { body: { email: address } });
         else
           await authRequest("/email-otp/send-verification-otp", {
-            body: { email, type: "sign-in" },
+            body: { email: address, type: "sign-in" },
           });
-        setSentTo(email);
+        setSent({ email: address, method: selected });
       }
     } catch (cause) {
       setError(
@@ -82,27 +94,30 @@ export function EmailForm({ method, ...search }: { method: Method } & AuthSearch
             : "sendFailed",
       );
     } finally {
-      setBusy(false);
+      setPending(undefined);
     }
   }
   return (
     <div className="mt-6 grid gap-4">
-      {sentTo && (
+      {sent && (
         <p role="status" className="text-sm">
-          {method === "code" ? (
+          {checkingCode ? (
             <>
-              If an account exists for <strong className="break-all">{sentTo}</strong>, check your
-              inbox for a six-digit code.
+              If an account exists for <strong className="break-all">{sent.email}</strong>, check
+              your inbox for a six-digit code.
             </>
           ) : (
-            renderMarkup(m.emailLinkSent({}, { locale }), {
-              email: () => <strong className="break-all">{sentTo}</strong>,
-            })
+            renderMarkup(
+              sent.method === "link"
+                ? m.emailSignInLinkSent({}, { locale })
+                : m.emailLinkSent({}, { locale }),
+              { email: () => <strong className="break-all">{sent.email}</strong> },
+            )
           )}
         </p>
       )}
-      {(!sentTo || checkingCode) && (
-        <form method="post" onSubmit={submit} className="grid gap-4" aria-busy={busy}>
+      {(!sent || checkingCode) && (
+        <form method="post" onSubmit={submit} className="grid gap-4" aria-busy={Boolean(pending)}>
           {checkingCode ? (
             <Field>
               <FieldLabel htmlFor="email-code">Sign-in code</FieldLabel>
@@ -131,21 +146,34 @@ export function EmailForm({ method, ...search }: { method: Method } & AuthSearch
             </Field>
           )}
           <FieldError>{error ? errorMessages[error]({}, { locale }) : null}</FieldError>
-          <Button disabled={busy} type="submit">
-            {busy
-              ? m.emailBusy({}, { locale })
-              : checkingCode
-                ? "Verify and sign in"
-                : labels[method]}
-          </Button>
+          <div className="grid gap-2">
+            <Button disabled={Boolean(pending)} type="submit">
+              {pending === method
+                ? m.emailBusy({}, { locale })
+                : checkingCode
+                  ? "Verify and sign in"
+                  : labels[method]}
+            </Button>
+            {recovery && (
+              <Button
+                disabled={Boolean(pending)}
+                type="submit"
+                name="delivery"
+                value="link"
+                variant="outline"
+              >
+                {pending === "link" ? m.emailBusy({}, { locale }) : labels.link}
+              </Button>
+            )}
+          </div>
         </form>
       )}
-      {sentTo && (
+      {sent && (
         <Button
           variant="outline"
-          disabled={busy}
+          disabled={Boolean(pending)}
           onClick={() => {
-            setSentTo("");
+            setSent(undefined);
             setError(undefined);
           }}
         >

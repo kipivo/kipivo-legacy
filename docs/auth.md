@@ -134,6 +134,8 @@ To enable revocation events, set `GITHUB_WEBHOOK_SECRET` on the API and configur
 
 Email codes and magic links sign in existing accounts only; they do not replace registration or first-admin installation. Codes and links expire after five minutes. Recovery emails open `/reset-password`; completing a reset revokes previous sessions. Never log or forward email contents, links, or codes. Monitor mail delivery in Resend; a successful request is intentionally not confirmation that an account exists or a message reached its inbox.
 
+On `/forgot-password`, enter the account email and choose **Send reset link** to set a new password or **Send sign-in link** to sign in using a one-time link. After the sign-in link is used, Kipivo returns to the page the user originally requested when available.
+
 ## Roles and the first administrator
 
 Kipivo assigns the `member` role to existing accounts during migration and to new accounts at registration. Members can read their own account. Administrators can also list accounts and assign roles to other accounts. Role changes take effect on the next API call, including for existing sessions.

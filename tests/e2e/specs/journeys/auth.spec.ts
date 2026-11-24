@@ -653,7 +653,7 @@ test("email code, sign-in link, and password recovery work through their Web pag
   });
   expect(signUp.status(), await signUp.text()).toBe(200);
   const { user: mailAccount } = (await signUp.json()) as { user: { id: string } };
-  async function readMessage(subject: string) {
+  async function readMessage(subject: string, previousLink?: string) {
     const latest = async () =>
       JSON.parse(await readFile(join(stack.inbox, "last.json"), "utf8")) as {
         to: string;
@@ -664,7 +664,11 @@ test("email code, sign-in link, and password recovery work through their Web pag
       .poll(async () => {
         try {
           const m = await latest();
-          return m.to === email && m.subject === subject;
+          return (
+            m.to === email &&
+            m.subject === subject &&
+            (!previousLink || !m.text.includes(previousLink))
+          );
         } catch {
           return false;
         }
@@ -737,9 +741,45 @@ test("email code, sign-in link, and password recovery work through their Web pag
   const magic = (await readMessage("Sign in to Kipivo")).split("\n")[1]!;
   await page.goto(magic);
   await expect(page).toHaveURL(`${stack.origin}/settings`);
+
+  await page.context().clearCookies();
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.88" });
+  await page.goto(`${stack.origin}/sign-in?next=/settings`);
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/forgot-password" && url.searchParams.get("next") === "/settings",
+  );
+  await expect(page.getByRole("heading", { name: "Forgot your password?" })).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByRole("combobox", { name: "Language" }).click();
+  await page.getByRole("option", { name: "简体中文", exact: true }).click();
+  await expect(page.getByLabel("邮箱", { exact: true })).toHaveValue(email);
+  await page.getByRole("button", { name: "发送登录链接" }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    `如果 ${email} 已关联账号，请在收件箱中查收登录链接。`,
+  );
+  const recoveryLink = (await readMessage("Sign in to Kipivo", magic)).split("\n")[1]!;
+  await page.goto(recoveryLink);
+  await expect(page).toHaveURL(`${stack.origin}/settings`);
+  expect(await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject(
+    {
+      id: mailAccount.id,
+    },
+  );
   const beforeReset = (await page.context().cookies())
     .map((c) => `${c.name}=${c.value}`)
     .join("; ");
+  await page.goto(recoveryLink);
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === "/forgot-password" &&
+      url.searchParams.get("next") === "/settings" &&
+      url.searchParams.has("error"),
+  );
+  await expect(page.getByRole("alert")).toHaveText("此登录链接无效或已过期，请重新申请。");
+  await page.getByRole("combobox", { name: "语言" }).click();
+  await page.getByRole("option", { name: "English", exact: true }).click();
+
   await page.goto(`${stack.origin}/forgot-password`);
   await page.getByLabel("Email").fill(email);
   await page.getByRole("combobox", { name: "Language" }).click();
@@ -810,6 +850,12 @@ test("email code, sign-in link, and password recovery work through their Web pag
   expect(await (await request.get(`${stack.origin}/api/auth/email-methods`)).json()).toEqual({
     enabled: false,
   });
+  await page.goto(`${stack.origin}/forgot-password`);
+  await expect(page.getByRole("status")).toHaveText(
+    "Email delivery is unavailable. Use password sign-in or contact your administrator.",
+  );
+  await expect(page.getByRole("button", { name: "Send sign-in link" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send reset link" })).toHaveCount(0);
   expect(
     (
       await request.post(`${stack.origin}/api/auth/sign-in/magic-link`, {
