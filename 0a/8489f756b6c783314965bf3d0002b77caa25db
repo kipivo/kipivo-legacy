@@ -1,0 +1,187 @@
+apps/web/src/layout/destinations.ts
+  s_0e398b62ebac89::t_e6960a6802b98d 5,31,71,79
+packages/db/src/files.ts
+  s_0e398b62ebac89::t_4741db54b56f04 28-30
+  s_0e398b62ebac89::t_72917f027f9ab0 1-27
+apps/web/src/routes/_app/workbench.tsx
+  s_0e398b62ebac89::t_27e16d82d42098 5,33-34
+  s_0e398b62ebac89::t_749daba9fc7f27 36
+tests/e2e/fixtures/resources.ts
+  s_0e398b62ebac89::t_7c8e50ca5c7928 66-125,167,169,171
+packages/workbench/src/use-board.ts
+  s_0e398b62ebac89::t_27e16d82d42098 33
+packages/workbench/package.json
+  s_0e398b62ebac89::t_2ef2a51af3c83e 7
+packages/contract/src/files.ts
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 1-21
+tests/e2e/specs/ui/workbench-recovery.spec.ts
+  s_0e398b62ebac89::t_3fdb0d73b6d46b 24,41-43,56
+packages/contract/src/accounts/procedures.ts
+  s_0e398b62ebac89::t_c65812d23258ff 1,3,11-13,19-33,37
+  s_0e398b62ebac89::t_749daba9fc7f27 14-18
+packages/core/src/board.ts
+  s_0e398b62ebac89::t_4c0fbc5124114a 8-9,12-14,16-21,23-24
+  s_0e398b62ebac89::t_6a7de6c5b904f2 1-7,10-11,15,22,25-29
+packages/db/src/board.ts
+  s_0e398b62ebac89::t_6a7de6c5b904f2 1,3-10,15-20,22-25,29-34
+  s_0e398b62ebac89::t_c65812d23258ff 2,21,28
+  s_0e398b62ebac89::t_749daba9fc7f27 11-14,26-27
+packages/account/src/files.ts
+  s_0e398b62ebac89::t_4741db54b56f04 5-11
+  s_0e398b62ebac89::t_72917f027f9ab0 1-4,12-23
+  s_0e398b62ebac89::t_4536b3a5ab40da 24-25
+apps/web/src/api-proxy.server.ts
+  s_0e398b62ebac89::t_a36aaaef829a60 30,32-33
+  s_0e398b62ebac89::t_4741db54b56f04 46-50
+  s_0e398b62ebac89::t_e6960a6802b98d 20,31,34-37,45,77
+  s_0e398b62ebac89::t_10e1a60e91f81a 21
+packages/storage/src/factory.ts
+  s_0e398b62ebac89::t_bc2a9969eaf294 5-29,31,33-35,48-62,71,73-82,84,87,97,99-101,103-110,114-124,128-130,132-134,142-148,153-159,165
+  s_0e398b62ebac89::t_ed71a35ca723be 30,32,88-93,98
+  s_0e398b62ebac89::t_6ac40033de673c 85-86,111-113,135-141,161-164
+apps/api/src/routes/access.test.ts
+  s_0e398b62ebac89::t_c65812d23258ff 125-128,148
+tests/e2e/specs/journeys/files.spec.ts
+  s_0e398b62ebac89::t_7c0cd50790a6fa 1-45,51-61,69-75,92-100
+  s_0e398b62ebac89::t_8fe9a8c85119df 62-64
+  s_0e398b62ebac89::t_fd74b5aab723f1 65-68
+  s_0e398b62ebac89::t_9357288aa77a6d 46-50,76-91
+packages/account/package.json
+  s_0e398b62ebac89::t_6a7de6c5b904f2 8
+  s_0e398b62ebac89::t_72917f027f9ab0 9
+packages/core/package.json
+  s_0e398b62ebac89::t_6a7de6c5b904f2 7
+  s_0e398b62ebac89::t_a36aaaef829a60 24
+  s_0e398b62ebac89::t_72917f027f9ab0 8
+apps/web/src/routes/_app/files.tsx
+  s_0e398b62ebac89::t_e6960a6802b98d 1-29
+packages/db/drizzle/0008_personal_board.sql
+  s_0e398b62ebac89::t_225c172cf43fbf 1-9
+apps/api/src/app.ts
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 7,27
+apps/web/src/features/files/space.tsx
+  s_0e398b62ebac89::t_5e8ecf883f4bdc 2,203
+  s_0e398b62ebac89::t_4741db54b56f04 104-109,135-137,170-172,179-182,190-192,194-196,210-213,215-218,220-222,225-228,261-265
+  s_0e398b62ebac89::t_e6960a6802b98d 1,3-103,110-134,138-169,173-178,183-189,193,197-202,204-209,214,219,223-224,229-260,266-268
+packages/account/src/board.ts
+  s_0e398b62ebac89::t_749daba9fc7f27 4-18,24-25
+  s_0e398b62ebac89::t_6a7de6c5b904f2 1-3,19-23,30-32
+  s_0e398b62ebac89::t_6c998c0845c148 26-29
+tests/e2e/turbo.json
+  s_0e398b62ebac89::t_a36aaaef829a60 11,17,24,34
+packages/workbench/src/quick-add.tsx
+  s_0e398b62ebac89::t_8cad419919f3b7 19,24,47,77-78
+  s_0e398b62ebac89::t_2ef2a51af3c83e 23,60,72-73,75-76,79-80,83,95,100,103
+tests/e2e/playwright.config.ts
+  s_0e398b62ebac89::t_7c0cd50790a6fa 17
+packages/orpc/src/procedures/accounts.ts
+  s_0e398b62ebac89::t_c65812d23258ff 3,13,18,22-32
+packages/core/tsconfig.json
+  s_0e398b62ebac89::t_a36aaaef829a60 3
+apps/web/src/routes/(auth)/sign-in.tsx
+  s_0e398b62ebac89::t_e6960a6802b98d 47-51
+packages/i18n/messages/en.json
+  s_0e398b62ebac89::t_5e8ecf883f4bdc 17-43
+  s_0e398b62ebac89::t_8cad419919f3b7 276
+packages/db/src/schema.ts
+  s_0e398b62ebac89::t_749daba9fc7f27 65-67
+  s_0e398b62ebac89::t_6a7de6c5b904f2 1,13,62-64,68-73,91
+  s_0e398b62ebac89::t_72917f027f9ab0 2,74-90,92-93
+apps/web/src/features/workbench/personal-board.tsx
+  s_0e398b62ebac89::t_749daba9fc7f27 31-37,39-45,148-153,157-169,173-175
+  s_0e398b62ebac89::t_3fdb0d73b6d46b 130
+  s_0e398b62ebac89::t_27e16d82d42098 2-16,18-30,38,46-105,111-129,131-147,154-156,170-172,176-180
+  s_0e398b62ebac89::t_54942b07ab8cf5 1,17
+  s_0e398b62ebac89::t_d280400a0eedb2 106-110
+packages/core/src/files.ts
+  s_0e398b62ebac89::t_4741db54b56f04 1,44-47
+  s_0e398b62ebac89::t_72917f027f9ab0 2-43,48-79
+  s_0e398b62ebac89::t_fd74b5aab723f1 80
+tests/e2e/fixtures/auth-stack.ts
+  s_0e398b62ebac89::t_7c0cd50790a6fa 8,27,34,36-40,61-67
+  s_0e398b62ebac89::t_fd74b5aab723f1 96-104
+packages/orpc/src/services.ts
+  s_0e398b62ebac89::t_c65812d23258ff 3,16
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 4,17
+docs/design/README.md
+  s_0e398b62ebac89::t_0479e325444383 5-7,42
+  s_0e398b62ebac89::t_749daba9fc7f27 40-41,43-47
+packages/workbench/src/recovery.tsx
+  s_0e398b62ebac89::t_2ef2a51af3c83e 16-17,22,29,45
+packages/db/src/factory.ts
+  s_0e398b62ebac89::t_6a7de6c5b904f2 14,20,42,63
+  s_0e398b62ebac89::t_72917f027f9ab0 15,21,43,64
+packages/workbench/src/task-editor.tsx
+  s_0e398b62ebac89::t_2ef2a51af3c83e 28,34-35,47,53,58,73-74,77-78,80-85,96,124,135,168,170,175-179,186
+  s_0e398b62ebac89::t_8cad419919f3b7 29,38,41,76,79,146,148-149,164,189
+  s_0e398b62ebac89::t_749daba9fc7f27 150-154
+  s_0e398b62ebac89::t_3fdb0d73b6d46b 37
+packages/i18n/messages/zh-CN.json
+  s_0e398b62ebac89::t_8cad419919f3b7 250
+  s_0e398b62ebac89::t_5e8ecf883f4bdc 17-43
+packages/contract/src/index.ts
+  s_0e398b62ebac89::t_4741db54b56f04 9-13
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 5,26
+packages/workbench/src/store.ts
+  s_0e398b62ebac89::t_27e16d82d42098 13-20
+packages/orpc/src/procedures/router.ts
+  s_0e398b62ebac89::t_749daba9fc7f27 19
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 7,15
+apps/api/src/routes/file-content.ts
+  s_0e398b62ebac89::t_e6960a6802b98d 12,38-39,64,70,73,83,94-95,99
+  s_0e398b62ebac89::t_08e21d991a2af9 2-8
+  s_0e398b62ebac89::t_a36aaaef829a60 30
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 1,9-11,13-19,23-26,33-37,40-56,61-63,65-69,71-72,74-82,84-93,96-98,100-116
+  s_0e398b62ebac89::t_4741db54b56f04 20-22,27-29,31-32,57-60
+  s_0e398b62ebac89::t_ee72275007e0c6 117-119
+apps/api/src/runtime/resources.ts
+  s_0e398b62ebac89::t_c65812d23258ff 7,73
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 8,74
+packages/workbench/src/board.tsx
+  s_0e398b62ebac89::t_8cad419919f3b7 26-30,66,253-254,312,314,318
+  s_0e398b62ebac89::t_3fdb0d73b6d46b 42,311
+  s_0e398b62ebac89::t_2ef2a51af3c83e 7,31,35-41,43-56,58,107,115,169,252,277,313,315,324-325
+packages/orpc/src/procedures/files.ts
+  s_0e398b62ebac89::t_87d1f7b6bc1b64 1-17
+docs/api.md
+  s_0e398b62ebac89::t_5e8ecf883f4bdc 40-43,50-51
+  s_0e398b62ebac89::t_4741db54b56f04 44-49
+  s_0e398b62ebac89::t_749daba9fc7f27 23
+  s_0e398b62ebac89::t_8cad419919f3b7 38
+  s_0e398b62ebac89::t_83c4a7746659b9 39
+  s_0e398b62ebac89::t_e3c54a75b9c5d7 20-22
+  s_0e398b62ebac89::t_696ba293647081 24-26
+  s_0e398b62ebac89::t_cea60d94dff1c6 52
+apps/web/src/features/account/auth-navigation.tsx
+  s_0e398b62ebac89::t_e6960a6802b98d 11
+tests/e2e/specs/journeys/auth.spec.ts
+  s_0e398b62ebac89::t_54942b07ab8cf5 882-885,899,911-913,924-936,940-949,953-954,960-967
+  s_0e398b62ebac89::t_749daba9fc7f27 896-898,900-910,937-939,950-952,955-959,968-970
+tests/e2e/specs/integration/resources.spec.ts
+  s_0e398b62ebac89::t_ed71a35ca723be 112,119,122-123,125-134,137,143-164,170-180,185-192,225-228,232-233
+  s_0e398b62ebac89::t_6ac40033de673c 165-169,181-184,229-231,251-254
+docs/resources.md
+  s_0e398b62ebac89::t_70169f8e92f905 9,12-15,25-30
+  s_0e398b62ebac89::t_5e8ecf883f4bdc 3-5
+  s_0e398b62ebac89::t_6ac40033de673c 16-24
+packages/db/drizzle/0009_personal_files.sql
+  s_0e398b62ebac89::t_e54dce82ac0163 1-11
+packages/db/drizzle/meta/0008_snapshot.json
+  s_0e398b62ebac89::t_20490eb46010d1 1-854
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0a8489f756b6c783314965bf3d0002b77caa25db",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
