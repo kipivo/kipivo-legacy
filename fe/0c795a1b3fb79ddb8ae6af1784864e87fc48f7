@@ -1,0 +1,68 @@
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_b87fd3145a4997 227,282-285,292
+packages/workbench/src/recovery.tsx
+  s_200cf8fcb59d84::t_b87fd3145a4997 5-6,14,21,38
+apps/web/package.json
+  s_200cf8fcb59d84::t_bc859d9f3fe1bf 14
+packages/workbench/src/board.tsx
+  s_200cf8fcb59d84::t_b87fd3145a4997 12,45,63,100,126-130
+  s_200cf8fcb59d84::t_1cf9e15ef8e475 38-41
+packages/workbench/src/store.ts
+  s_200cf8fcb59d84::t_86b01377996c5c 30-32
+  s_200cf8fcb59d84::t_5e4b3f41a25369 1,9,26-28
+  s_200cf8fcb59d84::t_e49dc06fa972ef 2,6-8,10,17-21,33-34,62-79,87
+  s_200cf8fcb59d84::t_596aaf06a6cacc 22
+packages/workbench/src/store.test.ts
+  s_200cf8fcb59d84::t_f653bf97745371 1,6-13,18-19,45-65,70-94
+  s_200cf8fcb59d84::t_5e4b3f41a25369 20-25,29,32-33,37-38,43-44
+  s_200cf8fcb59d84::t_bc859d9f3fe1bf 30-31
+  s_200cf8fcb59d84::t_86b01377996c5c 26-28,39-42
+  s_200cf8fcb59d84::t_b8fd70b1c4145b 34-36
+  s_200cf8fcb59d84::t_493d0f7e64b651 14-17,66-69
+  s_200cf8fcb59d84::t_f4af0a14234100 95
+packages/workbench/src/tasks.ts
+  s_200cf8fcb59d84::t_ab0c51ed146ccd 1-12
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_b87fd3145a4997 236,308-311,318
+tests/e2e/specs/ui/workbench-recovery.spec.ts
+  s_200cf8fcb59d84::t_1cf9e15ef8e475 245-248,268-271,274-276,278-281
+  s_200cf8fcb59d84::t_480e6092de62b9 231-233
+  s_200cf8fcb59d84::t_7c4b4d2afee132 249-263,265-267,273,277,282-287,342
+  s_200cf8fcb59d84::t_5e4b3f41a25369 294-295,326,332-334
+  s_200cf8fcb59d84::t_8350ad925e62e5 14-16,20-25,264,272,288-293,296-310,316,321-325,327-331,335-336,339-341
+  s_200cf8fcb59d84::t_493d0f7e64b651 17-19,311-315,317-320,337-338
+  s_200cf8fcb59d84::t_c9b49424302098 343
+packages/workbench/package.json
+  s_200cf8fcb59d84::t_ab0c51ed146ccd 16
+  s_200cf8fcb59d84::t_b87fd3145a4997 7
+packages/account/src/board.ts
+  s_200cf8fcb59d84::t_5e4b3f41a25369 24-29,33-39
+  s_200cf8fcb59d84::t_ab0c51ed146ccd 3-5,21,42
+  s_200cf8fcb59d84::t_ddb004d50a7f7c 40-41
+packages/workbench/src/use-board.ts
+  s_200cf8fcb59d84::t_e49dc06fa972ef 47-52,86
+apps/web/src/features/workbench/personal-board.tsx
+  s_200cf8fcb59d84::t_5e4b3f41a25369 1,48,51
+  s_200cf8fcb59d84::t_b87fd3145a4997 5,85-97
+packages/workbench/src/restore.tsx
+  s_200cf8fcb59d84::t_b87fd3145a4997 1-51,54-58
+  s_200cf8fcb59d84::t_5e4b3f41a25369 52-53
+bun.lock
+  s_200cf8fcb59d84::t_3ece3063398094 160,447
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fe0c795a1b3fb79ddb8ae6af1784864e87fc48f7",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
