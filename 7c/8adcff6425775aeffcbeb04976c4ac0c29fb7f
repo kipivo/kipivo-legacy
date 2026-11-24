@@ -1,0 +1,113 @@
+packages/orpc/src/procedures/admin.ts
+  s_0e398b62ebac89::t_dce5b63ece851c 37-49
+  s_0e398b62ebac89::t_bdaf0453dab072 1,3,9,30-36,50-58
+packages/core/src/access.test.ts
+  s_0e398b62ebac89::t_dce5b63ece851c 17,21-27,40
+  s_0e398b62ebac89::t_bdaf0453dab072 16,18,39
+apps/web/src/features/account/directory/details.tsx
+  s_0e398b62ebac89::t_2e1c07643a469f 154,158-164
+  s_0e398b62ebac89::t_c25bfae76c04fe 155-157
+  s_0e398b62ebac89::t_15466b7866bf54 1-16,21,23-24,28-38,40-41,45-58,62-66,69-73,88,100-111,113-131,144-147,149,174,176,200-202,223-228,232-254,260-268,272-278
+  s_0e398b62ebac89::t_7d8cc799766778 194-199
+  s_0e398b62ebac89::t_c71b95943582a6 22,39,42-44,67-68,74-87,89-99,112,148,150,152-153,165-167,175,181,188,191,193,203-222
+  s_0e398b62ebac89::t_7041d02eddd316 17-20,25-27,59-61,132-143,151,168-173,177-180,182-187,189-190,192,229-231,255-259,269-271
+apps/api/src/runtime/resources.ts
+  s_0e398b62ebac89::t_dce5b63ece851c 55-58
+docs/admin.md
+  s_0e398b62ebac89::t_443ec3f2ac9af6 11,17-20,25,27,31
+  s_0e398b62ebac89::t_2e1c07643a469f 21
+apps/web/src/features/admin/audit-log.tsx
+  s_0e398b62ebac89::t_7041d02eddd316 142-147
+  s_0e398b62ebac89::t_15466b7866bf54 11,162-164
+  s_0e398b62ebac89::t_c71b95943582a6 12,165
+packages/orpc/src/services.ts
+  s_0e398b62ebac89::t_7d8cc799766778 7-10
+apps/web/src/routes/api/v1/$/route.ts
+  s_0e398b62ebac89::t_027b623d63b751 10
+packages/rbac/src/index.test.ts
+  s_0e398b62ebac89::t_dce5b63ece851c 12
+  s_0e398b62ebac89::t_bdaf0453dab072 11
+apps/web/src/features/account/directory/search.tsx
+  s_0e398b62ebac89::t_7041d02eddd316 1-5,53-55
+  s_0e398b62ebac89::t_109cf13e8219fb 6,10,12,14-17,22,25,28-52,56-79,87-88
+packages/contract/src/admin.ts
+  s_0e398b62ebac89::t_7d8cc799766778 60-61
+  s_0e398b62ebac89::t_7041d02eddd316 4-7,43-49,73-80
+  s_0e398b62ebac89::t_bdaf0453dab072 3,8,37,42,50-52,71-72,81-84
+  s_0e398b62ebac89::t_dce5b63ece851c 53-59,62-70
+apps/web/src/features/settings/security.tsx
+  s_0e398b62ebac89::t_15466b7866bf54 7,68
+tests/e2e/specs/journeys/auth.spec.ts
+  s_0e398b62ebac89::t_7d8cc799766778 676-678,687-689,699-705,712-716,723
+  s_0e398b62ebac89::t_0fd077d71fbfb6 221,224,228,263-265,364-368,377-382,386-406
+  s_0e398b62ebac89::t_2b5e0d1b1b91c0 650-655,675,679-686,691-698,706-711,717-721
+  s_0e398b62ebac89::t_2e1c07643a469f 690
+  s_0e398b62ebac89::t_d41bf68d2eb1cb 722
+apps/web/src/routes/_app/admin/accounts.tsx
+  s_0e398b62ebac89::t_443ec3f2ac9af6 16
+packages/admin/src/audit.ts
+  s_0e398b62ebac89::t_7d8cc799766778 16-20
+  s_0e398b62ebac89::t_a2bf48d0a7b1d3 6,29-32
+  s_0e398b62ebac89::t_ebec0cf5260383 7,15,21,33-37
+packages/rbac/src/index.ts
+  s_0e398b62ebac89::t_a2bf48d0a7b1d3 9,35-40
+  s_0e398b62ebac89::t_ebec0cf5260383 10
+  s_0e398b62ebac89::t_894a1b5efa605d 41
+apps/web/src/features/account/directory/list.tsx
+  s_0e398b62ebac89::t_109cf13e8219fb 12,25,28-29,34,38-39,51,73,82-98
+  s_0e398b62ebac89::t_7041d02eddd316 35-37,145-147
+apps/web/src/features/account/use-email-methods.ts
+  s_0e398b62ebac89::t_c71b95943582a6 4,7,11-13,19
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_0e398b62ebac89::t_bdaf0453dab072 307
+  s_0e398b62ebac89::t_7041d02eddd316 428-430,437-439
+  s_0e398b62ebac89::t_2b5e0d1b1b91c0 234-236,357-359
+  s_0e398b62ebac89::t_027b623d63b751 203,267-268
+  s_0e398b62ebac89::t_e8795545d23866 166,168,170,180,223-224,228-233,266,392-427,431-436,440-456
+  s_0e398b62ebac89::t_dce5b63ece851c 308
+  s_0e398b62ebac89::t_d609c385d9bbce 457
+packages/core/src/access.ts
+  s_0e398b62ebac89::t_bdaf0453dab072 3,12,22-25,27,69-72,76-80
+  s_0e398b62ebac89::t_ebec0cf5260383 13-21,43-46,81-93
+  s_0e398b62ebac89::t_7041d02eddd316 73-75
+  s_0e398b62ebac89::t_109cf13e8219fb 26
+packages/admin/src/directory.ts
+  s_0e398b62ebac89::t_a2bf48d0a7b1d3 1-2,7-8,13-14,23-31,33
+apps/api/src/routes/access.test.ts
+  s_0e398b62ebac89::t_dce5b63ece851c 101
+  s_0e398b62ebac89::t_bdaf0453dab072 104-105
+apps/web/src/features/account/directory/row.tsx
+  s_0e398b62ebac89::t_7041d02eddd316 31-33
+  s_0e398b62ebac89::t_109cf13e8219fb 6,30
+apps/web/src/features/account/access-labels.ts
+  s_0e398b62ebac89::t_c71b95943582a6 20
+  s_0e398b62ebac89::t_bdaf0453dab072 19
+  s_0e398b62ebac89::t_15466b7866bf54 8-13
+packages/db/src/access.ts
+  s_0e398b62ebac89::t_7041d02eddd316 4-9
+  s_0e398b62ebac89::t_ebec0cf5260383 2,14,135-159
+  s_0e398b62ebac89::t_bdaf0453dab072 42,127,131,134
+  s_0e398b62ebac89::t_109cf13e8219fb 125-126
+  s_0e398b62ebac89::t_a2bf48d0a7b1d3 3,10,25-41,43-44,51,59-60,77-98,102-103,118-124,128-130,132-133
+packages/auth/src/runtime.ts
+  s_0e398b62ebac89::t_dce5b63ece851c 20-36
+docs/api.md
+  s_0e398b62ebac89::t_7d8cc799766778 9-25,27-30
+  s_0e398b62ebac89::t_2b5e0d1b1b91c0 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7c8adcff6425775aeffcbeb04976c4ac0c29fb7f",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
