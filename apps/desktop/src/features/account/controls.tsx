@@ -1,4 +1,4 @@
-import { ChevronUpIcon } from "@kipivo/icons";
+import { ChevronUpIcon } from "@kipivo/ui/icons";
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import {

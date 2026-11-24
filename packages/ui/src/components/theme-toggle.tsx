@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from "@kipivo/icons";
+import { MoonIcon, SunIcon } from "../icons";
 import { Button } from "./button";
 import { useTheme } from "./theme-provider";
 

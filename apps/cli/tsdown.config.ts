@@ -7,7 +7,7 @@ export default defineConfig({
   dts: false,
   outputOptions: { codeSplitting: false },
   deps: {
-    alwaysBundle: [/^@kipivo\/(?:contracts|runtime|env)(?:\/|$)/, /^(?:citty|consola|zod)(?:\/|$)/],
+    alwaysBundle: [/^@kipivo\/(?:runtime|env)(?:\/|$)/, /^(?:citty|consola|zod)(?:\/|$)/],
     neverBundle: ["bun:sqlite"],
   },
 });

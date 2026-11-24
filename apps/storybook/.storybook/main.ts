@@ -10,7 +10,7 @@ function getAbsolutePath(name: string) {
 
 const config: StorybookConfig = {
   stories: ["../src/**/*.stories.tsx"],
-  storySorts: [{ order: ["Foundations", "Components", "Patterns"] }],
+  storySorts: [{ order: ["Foundations", "Components", "Patterns", "Emails"] }],
   addons: [
     getAbsolutePath("@storybook/addon-docs"),
     getAbsolutePath("@storybook/addon-themes"),

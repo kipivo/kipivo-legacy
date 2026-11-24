@@ -2,6 +2,7 @@ export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
+  html?: string;
 }
 
 export function createEmailSender(load: () => Promise<{ apiKey: string; from: string } | null>) {

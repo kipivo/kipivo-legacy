@@ -1,4 +1,4 @@
-import { ChevronDownIcon, LoginIcon } from "@kipivo/icons";
+import { ChevronDownIcon, LoginIcon } from "@kipivo/ui/icons";
 import { m } from "@kipivo/i18n/messages";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import { InitialsAvatar } from "@kipivo/ui/components/initials-avatar";

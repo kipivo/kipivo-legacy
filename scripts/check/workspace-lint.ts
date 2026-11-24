@@ -22,6 +22,7 @@ const SHARED_ENTRIES = new Set([
   "@kipivo/auth/errors",
   "@kipivo/auth/native",
   "@kipivo/email/settings",
+  "@kipivo/email/templates",
   "@kipivo/orpc/client",
   "@kipivo/orpc/errors",
 ]);

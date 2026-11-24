@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { requestRunner } from "@kipivo/runtime/local/connection";
-import { runDetail, runId, runnerError, submittedRun } from "@kipivo/contracts/runs";
+import { runDetail, runId, runnerError, submittedRun } from "@kipivo/runtime/runs";
 import { defineCommand, renderUsage, runCommand, runMain } from "citty";
 import { version } from "../package.json";
 import { startRunner } from "./runner/server";

@@ -1,4 +1,4 @@
-import { DashboardIcon, SettingsIcon, TerminalIcon } from "@kipivo/icons";
+import { DashboardIcon, SettingsIcon, TerminalIcon } from "@kipivo/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,

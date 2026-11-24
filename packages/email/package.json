@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./settings": "./src/settings.ts",
+    "./templates": "./src/templates.ts",
     "./factory": "./src/factory.ts",
     "./config": "./src/config.ts"
   },

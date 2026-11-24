@@ -1,5 +1,5 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { LanguagesIcon } from "@kipivo/icons";
+import { LanguagesIcon } from "../icons";
 import { languageNames } from "@kipivo/i18n/languages";
 import { m } from "@kipivo/i18n/messages";
 import { locales, type Locale } from "@kipivo/i18n/runtime";

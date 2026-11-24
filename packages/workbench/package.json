@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@kipivo/i18n": "workspace:*",
-    "@kipivo/icons": "workspace:*",
     "@kipivo/ui": "workspace:*"
   },
   "devDependencies": {

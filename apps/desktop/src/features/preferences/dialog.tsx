@@ -1,4 +1,4 @@
-import { SettingsIcon } from "@kipivo/icons";
+import { SettingsIcon } from "@kipivo/ui/icons";
 import { languageNames } from "@kipivo/i18n/languages";
 import { m } from "@kipivo/i18n/messages";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@kipivo/ui/components/dialog";

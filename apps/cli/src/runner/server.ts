@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runnerHome } from "@kipivo/runtime/local/connection";
-import { runId, submitCheck } from "@kipivo/contracts/runs";
+import { runId, submitCheck } from "@kipivo/runtime/runs";
 import { startCheckRun } from "./check-run";
 import { openRunStore } from "./store";
 

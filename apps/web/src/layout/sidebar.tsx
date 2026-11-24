@@ -1,4 +1,4 @@
-import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "@kipivo/icons";
+import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { useHydrated } from "@tanstack/react-router";
 import { useState } from "react";

@@ -2,6 +2,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
 import type { EmailMessage } from "@kipivo/email/factory";
+import { passwordResetEmail, signInCodeEmail, signInLinkEmail } from "@kipivo/email/templates";
 import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { captcha } from "better-auth/plugins/captcha";
@@ -37,8 +38,8 @@ export function createAuth(
   const { turnstile } = options;
   const github = options.socialProviders?.github;
   // Auth responses must not wait for delivery to a particular mailbox.
-  const deliver = (to: string, subject: string, text: string) => {
-    options.enqueue({ to, subject, text });
+  const deliver = (to: string, content: Omit<EmailMessage, "to">) => {
+    options.enqueue({ to, ...content });
     return Promise.resolve();
   };
   return betterAuth({
@@ -101,23 +102,13 @@ export function createAuth(
       magicLink({
         disableSignUp: true,
         storeToken: "hashed",
-        sendMagicLink: ({ email, url }) =>
-          deliver(
-            email,
-            "Sign in to Kipivo",
-            `Open this link to sign in within 5 minutes:\n${url}\nIf you didn't request it, ignore this email.`,
-          ),
+        sendMagicLink: ({ email, url }) => deliver(email, signInLinkEmail({ url })),
       }),
       emailOTP({
         disableSignUp: true,
         storeOTP: "hashed",
         allowedAttempts: 3,
-        sendVerificationOTP: ({ email, otp }) =>
-          deliver(
-            email,
-            "Your Kipivo sign-in code",
-            `Your sign-in code is ${otp}. It expires in 5 minutes. Do not share it.`,
-          ),
+        sendVerificationOTP: ({ email, otp }) => deliver(email, signInCodeEmail({ code: otp })),
       }),
     ],
     disabledPaths: [
@@ -136,8 +127,9 @@ export function createAuth(
       sendResetPassword: ({ user, token }) =>
         deliver(
           user.email,
-          "Reset your Kipivo password",
-          `Choose a new password using this link:\n${options.baseURL}/reset-password#${encodeURIComponent(token)}\nIf you didn't request this, ignore this email.`,
+          passwordResetEmail({
+            url: `${options.baseURL}/reset-password#${encodeURIComponent(token)}`,
+          }),
         ),
     },
     hooks: {

@@ -1,4 +1,4 @@
-import { TerminalIcon } from "@kipivo/icons";
+import { TerminalIcon } from "@kipivo/ui/icons";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";

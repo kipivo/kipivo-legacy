@@ -1,4 +1,4 @@
-import { MonitorIcon } from "@kipivo/icons";
+import { MonitorIcon } from "@kipivo/ui/icons";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { useEffect, useState } from "react";

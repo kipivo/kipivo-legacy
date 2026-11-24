@@ -1,4 +1,4 @@
-import { PlusIcon } from "@kipivo/icons";
+import { PlusIcon } from "@kipivo/ui/icons";
 import { renderMarkup } from "@kipivo/i18n";
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";

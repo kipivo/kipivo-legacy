@@ -1,5 +1,5 @@
-import type { RunDetail } from "@kipivo/contracts/runs";
-import { TerminalIcon } from "@kipivo/icons";
+import type { RunDetail } from "@kipivo/runtime/runs";
+import { TerminalIcon } from "@kipivo/ui/icons";
 import { sectionHeader, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
 import { RunPath } from "./path";
 import { RunStatus } from "./status";

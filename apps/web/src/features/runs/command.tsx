@@ -1,5 +1,5 @@
 import { m } from "@kipivo/i18n/messages";
-import { CheckIcon } from "@kipivo/icons";
+import { CheckIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { copyText } from "@kipivo/ui/lib/clipboard";
 import { useEffect, useRef, useState } from "react";

@@ -1,4 +1,4 @@
-import { LogoutIcon } from "@kipivo/icons";
+import { LogoutIcon } from "@kipivo/ui/icons";
 import { Badge } from "@kipivo/ui/components/badge";
 import {
   DropdownMenu,

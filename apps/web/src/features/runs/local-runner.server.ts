@@ -1,6 +1,6 @@
 import "@tanstack/react-start/server-only";
 import { requestRunner } from "@kipivo/runtime/local/connection";
-import { runId, submitCheck } from "@kipivo/contracts/runs";
+import { runId, submitCheck } from "@kipivo/runtime/runs";
 
 const noStore = { "Cache-Control": "no-store" };
 const error = (message: string, status: number) =>

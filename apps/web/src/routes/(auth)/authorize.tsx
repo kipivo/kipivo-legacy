@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon } from "@kipivo/icons";
+import { ArrowUpRightIcon } from "@kipivo/ui/icons";
 import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import {

@@ -1,5 +1,5 @@
 import { maxFileBytes, type ApiClient } from "@kipivo/contract";
-import { FolderIcon } from "@kipivo/icons";
+import { FolderIcon } from "@kipivo/ui/icons";
 import { m } from "@kipivo/i18n/messages";
 import { getLocale } from "@kipivo/i18n/runtime";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";

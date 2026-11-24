@@ -25,8 +25,7 @@ const selected = (plan: Plan) => ["check", ...jobs.filter((job) => plan[job])];
 
 describe("CI selection", () => {
   const workspaces: WorkspaceFixture[] = [
-    ["packages/icons", "@kipivo/icons", []],
-    ["packages/ui", "@kipivo/ui", ["@kipivo/icons", "@kipivo/shared"]],
+    ["packages/ui", "@kipivo/ui", ["@kipivo/shared"]],
     ["packages/shared", "@kipivo/shared", []],
     ["packages/admin", "@kipivo/admin", []],
     ["packages/auth", "@kipivo/auth", ["@kipivo/db", "@kipivo/env"]],
@@ -175,7 +174,7 @@ describe("CI selection", () => {
   });
   test.each([
     "packages/ui/src/button.tsx",
-    "packages/icons/src/index.tsx",
+    "packages/ui/src/icons.tsx",
     "packages/shared/input.ts",
   ])("Turbo follows %s to its transitive UI, Desktop, Web, and Docs consumers", (path) => {
     expect(selected(planFor([path]))).toEqual([

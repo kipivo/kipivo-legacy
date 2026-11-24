@@ -14,8 +14,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@kipivo/email": "workspace:*",
     "@kipivo/i18n": "workspace:*",
-    "@kipivo/icons": "workspace:*",
     "@kipivo/ui": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

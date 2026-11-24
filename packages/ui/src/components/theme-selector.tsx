@@ -1,4 +1,4 @@
-import { MonitorIcon, MoonIcon, SunIcon } from "@kipivo/icons";
+import { MonitorIcon, MoonIcon, SunIcon } from "../icons";
 import { useId, type ChangeEvent, type CSSProperties } from "react";
 
 export const themeOptions = [

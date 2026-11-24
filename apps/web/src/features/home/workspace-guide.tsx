@@ -1,5 +1,5 @@
 import { m } from "@kipivo/i18n/messages";
-import { ChevronDownIcon } from "@kipivo/icons";
+import { ChevronDownIcon } from "@kipivo/ui/icons";
 import { useState } from "react";
 
 const questions = [

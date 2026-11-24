@@ -1,4 +1,4 @@
-import type { RunSummary } from "@kipivo/contracts/runs";
+import type { RunSummary } from "@kipivo/runtime/runs";
 import { useLocale } from "@/features/i18n/locale";
 import { sectionHeader, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
 import { formatRunTime } from "./format";

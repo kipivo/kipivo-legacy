@@ -1,5 +1,5 @@
 import { m } from "@kipivo/i18n/messages";
-import { PlusIcon } from "@kipivo/icons";
+import { PlusIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
@@ -102,7 +102,7 @@ export const IconOnly: Story = {
     controls: { disable: true },
     docs: {
       source: {
-        code: `import { PlusIcon } from "@kipivo/icons";
+        code: `import { PlusIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 
 <Button size="icon" variant="outline" aria-label="Queue a check" onClick={queueCheck}>

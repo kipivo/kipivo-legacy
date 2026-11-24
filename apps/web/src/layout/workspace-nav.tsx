@@ -1,4 +1,4 @@
-import { CheckIcon, MoreHorizontalIcon } from "@kipivo/icons";
+import { CheckIcon, MoreHorizontalIcon } from "@kipivo/ui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,

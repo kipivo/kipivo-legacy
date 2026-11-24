@@ -8,7 +8,7 @@ import {
   ShieldUserIcon,
   TerminalIcon,
   type IconComponent,
-} from "@kipivo/icons";
+} from "@kipivo/ui/icons";
 import type { Permission } from "@kipivo/rbac";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 

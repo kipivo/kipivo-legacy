@@ -1,7 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createEmailSender } from "./factory";
 
-const message = { to: "person@example.com", subject: "Sign in", text: "Test message" };
+const message = {
+  to: "person@example.com",
+  subject: "Sign in",
+  text: "Test message",
+  html: "<p>Test message</p>",
+};
 const settings = { apiKey: "test-key", from: "sender@example.com" };
 
 afterEach(() => {
@@ -15,7 +20,7 @@ it("accepts mail immediately and waits for active deliveries before closing", as
   const request = new Promise<Response>((resolve) => {
     finish = resolve;
   });
-  const fetch = vi.fn(() => request);
+  const fetch = vi.fn((_url: string, _init?: RequestInit) => request);
   vi.stubGlobal("fetch", fetch);
   const load = vi.fn(async () => settings);
   const sender = createEmailSender(load);
@@ -24,6 +29,10 @@ it("accepts mail immediately and waits for active deliveries before closing", as
   const closing = sender.close().then(closed);
   sender.enqueue(message);
   await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+  expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+    from: settings.from,
+    ...message,
+  });
   expect(closed).not.toHaveBeenCalled();
   finish(new Response(null, { status: 202 }));
   await closing;

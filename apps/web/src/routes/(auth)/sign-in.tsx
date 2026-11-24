@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from "@kipivo/icons";
+import { ChevronRightIcon } from "@kipivo/ui/icons";
 import { renderMarkup } from "@kipivo/i18n";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { PageTitle } from "@kipivo/ui/blocks/page";

@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { runDetail, submittedRun } from "@kipivo/contracts/runs";
+import { runDetail, submittedRun } from "@kipivo/runtime/runs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

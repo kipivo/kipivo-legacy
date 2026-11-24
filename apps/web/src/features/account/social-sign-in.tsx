@@ -1,5 +1,5 @@
 import { installationRequired } from "@kipivo/auth/errors";
-import { GitHubIcon, GoogleIcon } from "@kipivo/icons";
+import { GitHubIcon, GoogleIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { FieldError } from "@kipivo/ui/components/field";
 import { useRouter } from "@tanstack/react-router";

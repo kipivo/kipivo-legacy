@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { randomUUID } from "node:crypto";
-import type { RunDetail, RunSummary } from "@kipivo/contracts/runs";
+import type { RunDetail, RunSummary } from "@kipivo/runtime/runs";
 
 const MAX_LOG_BYTES = 256 * 1024;
 

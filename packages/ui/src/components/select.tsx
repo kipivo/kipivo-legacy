@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { cn } from "cn";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon, UnfoldMoreIcon } from "@kipivo/icons";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, UnfoldMoreIcon } from "../icons";
 
 const Select = SelectPrimitive.Root;
 

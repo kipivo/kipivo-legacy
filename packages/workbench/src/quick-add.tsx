@@ -1,4 +1,4 @@
-import { CloseIcon, PlusIcon } from "@kipivo/icons";
+import { CloseIcon, PlusIcon } from "@kipivo/ui/icons";
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";

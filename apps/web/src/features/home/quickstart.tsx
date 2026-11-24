@@ -1,6 +1,6 @@
 import { renderMarkup } from "@kipivo/i18n";
 import { m } from "@kipivo/i18n/messages";
-import { TerminalIcon } from "@kipivo/icons";
+import { TerminalIcon } from "@kipivo/ui/icons";
 import { Link } from "@tanstack/react-router";
 import { CopyCommands } from "@/features/runs/command";
 import { CommandLine } from "./command-line";

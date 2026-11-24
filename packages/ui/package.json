@@ -2,12 +2,16 @@
   "name": "@kipivo/ui",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./globals.css": "./src/styles/globals.css",
     "./theme-transition.css": "./src/styles/theme-transition.css",
     "./blocks/*": "./src/blocks/*.tsx",
     "./components/*": "./src/components/*.tsx",
+    "./icons": "./src/icons.tsx",
     "./lib/*": "./src/lib/*.ts"
   },
   "scripts": {
@@ -17,8 +21,8 @@
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@fontsource-variable/geist": "5.3.0",
+    "@hugeicons/core-free-icons": "4.4.0",
     "@kipivo/i18n": "workspace:*",
-    "@kipivo/icons": "workspace:*",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "shadcn": "4.23.0",

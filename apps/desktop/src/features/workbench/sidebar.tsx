@@ -6,7 +6,7 @@ import {
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   PlayIcon,
-} from "@kipivo/icons";
+} from "@kipivo/ui/icons";
 import { m } from "@kipivo/i18n/messages";
 import { Wordmark } from "@kipivo/ui";
 import { Button } from "@kipivo/ui/components/button";

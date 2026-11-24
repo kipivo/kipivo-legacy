@@ -1,6 +1,6 @@
 import { baseLocale } from "@kipivo/i18n/runtime";
 import { m } from "@kipivo/i18n/messages";
-import { ArrowUpRightIcon, CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/icons";
+import { ArrowUpRightIcon, CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/ui/icons";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import {
   Dialog,

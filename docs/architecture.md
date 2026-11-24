@@ -27,7 +27,7 @@ Auth, Cache, DB, and Storage use the same server-side entry points.
 
 Application entry points use the explicit factories to manage their resources. Other subpaths describe their own contracts, such as DB schema and migrations, the public API client, logger adapters, and UI components and styles.
 
-Runtime packages declare Zod presets in their own `src/env.ts` and name them after the package. The API composes `dbEnv`, `authEnv`, `cacheEnv`, and `storageEnv` with `extends`. It checks that the database and authentication settings are configured together before running startup migrations. Logger settings live in `@kipivo/logger`; server-side local runner credentials and environment settings live in `@kipivo/runtime`, while `@kipivo/contracts/runs` contains shared run schemas. Web declares its upstream API origin in the server-only `src/env.server.ts`.
+Runtime packages declare Zod presets in their own `src/env.ts` and name them after the package. The API composes `dbEnv`, `authEnv`, `cacheEnv`, and `storageEnv` with `extends`. It checks that the database and authentication settings are configured together before running startup migrations. Logger settings live in `@kipivo/logger`; local runner schemas (`@kipivo/runtime/runs`), environment settings (`@kipivo/runtime/env`), and server-side connection discovery (`@kipivo/runtime/local/connection`) live in `@kipivo/runtime`. Web declares its upstream API origin in the server-only `src/env.server.ts`.
 
 Application entry points call `createEnv(preset)` from `@kipivo/env` to read values at runtime. Tests can supply an explicit environment. Presets listed later override earlier ones, and a preset's own `server` declarations take precedence.
 
@@ -102,7 +102,7 @@ The runner binds to `127.0.0.1:4310` by default and runs the checkout's fixed `b
 
 Web's development-only proxy reads a local runner credential server-side. Browser submissions must come from the same origin. The production Web application returns `404` for the local task page and its API. An interrupted check becomes a failed history entry after restart.
 
-The Runs page renders history, details, and logs. Its `useLocalRuns` hook submits checks, selects runs, and polls the same-origin proxy. Both the browser and CLI use schemas from `@kipivo/contracts/runs`. Only the CLI and the Web server proxy use `@kipivo/runtime/local/connection`, which reads the port and credential from `runner.json`.
+The Runs page renders history, details, and logs. Its `useLocalRuns` hook submits checks, selects runs, and polls the same-origin proxy. Both the browser and CLI use schemas from `@kipivo/runtime/runs`. Only the CLI and the Web server proxy use `@kipivo/runtime/local/connection`, which reads the port and credential from `runner.json`.
 
 ```mermaid
 flowchart LR

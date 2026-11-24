@@ -5,7 +5,7 @@ import {
   submittedRun,
   type RunDetail,
   type RunSummary,
-} from "@kipivo/contracts/runs";
+} from "@kipivo/runtime/runs";
 import { useEffect, useRef, useState } from "react";
 
 const url = "/api/local/runs";

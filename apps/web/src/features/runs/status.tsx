@@ -1,4 +1,4 @@
-import type { RunSummary } from "@kipivo/contracts/runs";
+import type { RunSummary } from "@kipivo/runtime/runs";
 
 const labels = { queued: "Queued", running: "Running", succeeded: "Passed", failed: "Failed" };
 

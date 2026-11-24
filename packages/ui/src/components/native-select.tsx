@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "cn";
-import { UnfoldMoreIcon } from "@kipivo/icons";
+import { UnfoldMoreIcon } from "../icons";
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
   size?: "sm" | "default";

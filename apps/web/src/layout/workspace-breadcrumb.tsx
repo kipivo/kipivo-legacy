@@ -1,4 +1,4 @@
-import { ChevronRightIcon, FolderIcon } from "@kipivo/icons";
+import { ChevronRightIcon, FolderIcon } from "@kipivo/ui/icons";
 import { Link, useLocation } from "@tanstack/react-router";
 import { destinationLink, workspaceBreadcrumbs } from "./destinations";
 

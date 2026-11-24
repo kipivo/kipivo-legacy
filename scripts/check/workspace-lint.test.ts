@@ -23,7 +23,7 @@ const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
     },
     {
       filename: "apps/web/src/login.ts",
-      code: 'import "@kipivo/auth/errors"; import "@kipivo/auth/native";',
+      code: 'import "@kipivo/auth/errors"; import "@kipivo/auth/native"; import "@kipivo/email/templates";',
     },
     {
       filename: "apps/web/src/api.server.ts",
@@ -38,7 +38,7 @@ const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
       filename: "packages/core/src/account.ts",
       code: 'import "@kipivo/core/access"; import "@kipivo/rbac"; import type { EmailSettings } from "@kipivo/email/settings";',
     },
-    { filename: "apps/web/src/page.ts", code: 'import "@kipivo/contracts/runs";' },
+    { filename: "apps/web/src/page.ts", code: 'import "@kipivo/runtime/runs";' },
     { filename: "packages/db/scripts/run.ts", code: 'import "../src/env";' },
     { filename: "scripts/ci/result.ts", code: 'import "./plan";' },
     { filename: "apps/cli/src/index.ts", code: connection },

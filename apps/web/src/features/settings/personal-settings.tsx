@@ -1,4 +1,4 @@
-import { EditIcon, MonitorIcon, SettingsIcon, ShieldUserIcon } from "@kipivo/icons";
+import { EditIcon, MonitorIcon, SettingsIcon, ShieldUserIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import {
   Dialog,

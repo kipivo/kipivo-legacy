@@ -1,4 +1,4 @@
-import type { RunDetail } from "@kipivo/contracts/runs";
+import type { RunDetail } from "@kipivo/runtime/runs";
 import { useState } from "react";
 import modules from "./modules.svg?no-inline";
 
