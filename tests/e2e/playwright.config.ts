@@ -26,6 +26,7 @@ export default defineConfig({
       name: "web-journeys",
       testMatch: [
         "journeys/landing.spec.ts",
+        "journeys/quickstart-copy.spec.ts",
         "journeys/workbench.spec.ts",
         "journeys/local-runs.spec.ts",
         "journeys/not-found.spec.ts",

@@ -3,7 +3,7 @@ import { m } from "@kipivo/i18n/messages";
 import { ChevronRightIcon, TerminalIcon } from "@kipivo/ui/icons";
 import { cn } from "@kipivo/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { CopyCommands } from "@/features/runs/command";
+import { CopyCommands } from "@/features/commands/copy-commands";
 import { CommandLine } from "./command-line";
 
 const sessions = [
@@ -97,7 +97,7 @@ export function Quickstart() {
                 {steps.map(({ index, title, commands }) => (
                   <div
                     key={index}
-                    className="grid grid-cols-[1.65rem_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-xl border border-transparent px-2 py-2.5
+                    className="group/command grid grid-cols-[1.65rem_minmax(0,1fr)] gap-x-3 gap-y-2 rounded-xl border border-transparent px-2 py-2.5
                     motion-safe:transition-colors has-[[data-copy-state=copied]]:border-emerald-300/30
                     has-[[data-copy-state=copied]]:bg-emerald-300/8 sm:px-3"
                   >
@@ -107,7 +107,7 @@ export function Quickstart() {
                     >
                       {index}
                     </span>
-                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 [&_textarea]:focus-visible:outline-on-plate">
                       <h4 className="text-sm font-medium text-on-plate">{title()}</h4>
                       <CopyCommands
                         title={title()}
@@ -117,7 +117,7 @@ export function Quickstart() {
                         data-[copy-state=copied]:border-emerald-300/55 data-[copy-state=copied]:text-emerald-300"
                       />
                     </div>
-                    <div className="grid min-w-0 gap-0.5">
+                    <div className="grid min-w-0 gap-0.5 group-has-[[data-copy-state=failed]]/command:hidden">
                       {commands.split("\n").map((line) => (
                         <CommandLine key={line} line={line} />
                       ))}
