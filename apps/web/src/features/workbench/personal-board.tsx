@@ -7,6 +7,7 @@ import { createBoardStore } from "@kipivo/workbench/store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { accountClient } from "@/features/account/client";
 import { useRemoteBoard, type BoardSnapshot } from "./use-remote-board";
+import { localCheckDetails } from "./local-check";
 
 const messages = {
   load: "Unable to load your personal board.",
@@ -66,6 +67,7 @@ export function PersonalBoard({ id }: { id: string }) {
   const offerBackup = localTasks.length > 0 || legacy?.status === "invalid";
   return (
     <BoardView
+      renderTaskDetails={localCheckDetails(["account", id])}
       description={m.workbenchAccountStorage()}
       model={model}
       notice={

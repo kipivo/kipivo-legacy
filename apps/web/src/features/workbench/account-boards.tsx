@@ -90,7 +90,7 @@ export function AccountBoards({
         </div>
       )}
       {orgId ? (
-        <TeamBoard key={orgId} orgId={orgId} name={team?.name} />
+        <TeamBoard key={orgId} orgId={orgId} accountId={accountId} name={team?.name} />
       ) : (
         <PersonalBoard id={accountId} />
       )}

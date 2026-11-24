@@ -19,6 +19,8 @@ description: 使用 Kipivo CLI 启动运行器、查看检查状态和读取日�
 
 保持运行器开启，执行 `bun run kpdev dev --filter=web`，然后打开开发服务器上的[本地运行页面](http://localhost:3000/runs)。
 
+要为任务关联检查，请在[工作台](http://localhost:3000/workbench)打开已有任务，点击 **Link a check** 并选择一次近期运行。重新打开任务后，点击 **View result and logs** 即可查看状态、退出码和日志。浏览器按任务、账号和看板保存运行 ID，日志保留在本地运行器中。
+
 ## 构建 CLI
 
 在代码库根目录运行以下命令，构建 CLI 并检查生成的命令行程序。

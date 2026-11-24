@@ -95,3 +95,82 @@ for (const laneName of ["In progress", "Done"]) {
     await expect(page.getByRole("button", { name: title, exact: true })).toHaveCount(1);
   });
 }
+
+test("local check links stay private to each account and board", async ({ page, localWeb }) => {
+  const task = { id: "same-id", title: "Review build", stage: "todo", note: "" };
+  const run = {
+    id: "e1e8e7ba-831f-46c1-a16a-1f76ab9646ea",
+    kind: "check",
+    status: "succeeded",
+    createdAt: "2026-01-01T00:00:00Z",
+    startedAt: null,
+    finishedAt: "2026-01-01T00:00:01Z",
+    exitCode: 0,
+    error: null,
+    logTruncated: false,
+  };
+  let account = "first";
+  await page.route("**/rpc/auth/session/get", (route) => {
+    const user = { id: account, name: account, email: `${account}@example.test` };
+    return route.fulfill({
+      json: {
+        json: {
+          user,
+          session: { id: account },
+          account: { ...user, role: "member", permissions: [], settings: { menuLabel: "name" } },
+        },
+      },
+    });
+  });
+  await page.route("**/api/auth/organization/list", (route) =>
+    route.fulfill({
+      json: [{ id: "team", name: "Shared team" }],
+    }),
+  );
+  await page.route("**/rpc/*/board/get", (route) =>
+    route.fulfill({
+      json: { json: { revision: 1, tasks: [task] } },
+    }),
+  );
+  let history: "offline" | "empty" | "populated" = "offline";
+  await page.route("**/api/local/runs", (route) =>
+    history === "offline"
+      ? route.fulfill({ status: 503 })
+      : route.fulfill({ json: history === "empty" ? [] : [run] }),
+  );
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/board/update")) writes.push(request.url());
+  });
+  const editor = page.getByRole("dialog");
+  async function open(orgId?: string) {
+    await page.goto(`${localWeb.origin}/workbench${orgId ? "?orgId=" + orgId : ""}`);
+    await page.getByRole("button", { name: task.title, exact: true }).click();
+    await expect(editor.getByRole("group", { name: "Local check" })).toBeVisible();
+  }
+  await open("team");
+  await editor.getByRole("button", { name: "Link a check" }).click();
+  await expect(editor.getByText("Could not load local checks.")).toBeVisible();
+  const refresh = editor.getByRole("button", { name: "Refresh checks" });
+  history = "empty";
+  await refresh.click();
+  await expect(editor.getByText("No local checks yet.")).toBeVisible();
+  await expect(editor.getByRole("link", { name: /Open local runs/ })).toHaveAttribute(
+    "href",
+    "/runs",
+  );
+  history = "populated";
+  await refresh.click();
+  await editor.getByRole("combobox", { name: "Choose a local check" }).selectOption(run.id);
+  const link = editor.getByRole("link", { name: /View result and logs/ });
+  await expect(link).toBeVisible();
+  await open();
+  await expect(link).toHaveCount(0);
+  account = "second";
+  await open("team");
+  await expect(link).toHaveCount(0);
+  account = "first";
+  await open("team");
+  await expect(link).toBeVisible();
+  expect(writes).toEqual([]);
+});

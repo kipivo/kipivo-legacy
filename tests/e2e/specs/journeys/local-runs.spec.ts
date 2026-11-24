@@ -284,3 +284,44 @@ test("a Web submission reports its failure to the CLI", async ({ page, localWeb,
   );
   expect(await runs.cli("logs", id)).toContain("fixture stderr");
 });
+
+test("a task reopens its linked local check with the original exit code and logs", async ({
+  page,
+  localWeb,
+  runs,
+}) => {
+  const id = (await runs.cli("run", "check")).trim();
+  await runs.finish(7);
+  await expect.poll(async () => JSON.parse(await runs.cli("status", id)).exitCode).toBe(7);
+  // The link must select the saved run, even after a newer check appears.
+  await runs.cli("run", "check");
+  await page.goto(`${localWeb.origin}/workbench`);
+  await page.getByRole("button", { name: "Add task to To do" }).click();
+  const title = page.getByRole("textbox", { name: "Task title", exact: true });
+  await title.fill("Check the release");
+  await title.press("Enter");
+  const task = page.getByRole("button", { name: "Check the release", exact: true });
+  await task.click();
+  const editor = page.getByRole("dialog");
+  await editor.getByRole("button", { name: "Link a check" }).click();
+  await editor.getByRole("combobox", { name: "Choose a local check" }).selectOption(id);
+  const result = editor.getByRole("link", { name: /View result and logs/ });
+  await expect(result).toHaveAttribute("href", `/runs?run=${id}`);
+  await page.reload();
+  await task.click();
+  const [output] = await Promise.all([page.waitForEvent("popup"), result.click()]);
+  try {
+    const details = output.getByRole("region", { name: "Run details" });
+    await expect(details).toContainText(id);
+    await expect(details.getByRole("status")).toHaveText("Failed");
+    await expect(details.getByText("Exit code", { exact: true }).locator("+ dd")).toHaveText("7");
+    await expect(details.getByRole("log")).toContainText("fixture stderr");
+  } finally {
+    await output.close();
+  }
+  await editor.getByRole("button", { name: "Unlink check" }).click();
+  await page.reload();
+  await task.click();
+  await expect(editor.getByRole("button", { name: "Link a check" })).toBeVisible();
+  await expect(result).toHaveCount(0);
+});

@@ -1,6 +1,11 @@
 import type { RunSummary } from "@kipivo/runtime/runs";
 
-const labels = { queued: "Queued", running: "Running", succeeded: "Passed", failed: "Failed" };
+export const runStatusLabels = {
+  queued: "Queued",
+  running: "Running",
+  succeeded: "Passed",
+  failed: "Failed",
+};
 
 const markers = {
   queued:
@@ -25,7 +30,7 @@ export function RunStatus({
       role={announce ? "status" : undefined}
       className={`inline-flex w-fit items-center gap-1.5 text-xs/normal font-semibold text-foreground before:size-2 ${markers[status]} ${className}`}
     >
-      {labels[status]}
+      {runStatusLabels[status]}
     </span>
   );
 }

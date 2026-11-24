@@ -5,6 +5,7 @@ import { Button } from "@kipivo/ui/components/button";
 import { parseOrgId } from "@/features/account/org-id";
 import { useAccountSession } from "@/features/account/session";
 import { AccountBoards } from "@/features/workbench/account-boards";
+import { localCheckDetails } from "@/features/workbench/local-check";
 import { Board } from "@kipivo/workbench";
 
 export const Route = createFileRoute("/_app/workbench")({
@@ -48,7 +49,11 @@ function Workbench() {
           onSelect={(id) => void navigate({ to: "/workbench", search: { orgId: id } })}
         />
       ) : (
-        <Board scope="guest" description={m.workbenchGuestStorage()} />
+        <Board
+          scope="guest"
+          description={m.workbenchGuestStorage()}
+          renderTaskDetails={localCheckDetails(["guest"])}
+        />
       )}
     </>
   );

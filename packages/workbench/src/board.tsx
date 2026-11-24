@@ -33,6 +33,7 @@ type BoardViewProps = {
   description: string;
   locale?: Locale;
   laneRefs?: Readonly<Record<Stage, Ref<HTMLElement>>>;
+  renderTaskDetails?: (id: string) => ReactNode;
 };
 
 export type BoardModel = Omit<
@@ -56,6 +57,7 @@ export function BoardView({
   description,
   locale = "en",
   laneRefs,
+  renderTaskDetails,
   model,
   notice,
 }: BoardViewProps & { model: BoardModel; notice?: ReactNode }) {
@@ -345,7 +347,9 @@ export function BoardView({
             if (removed) opener.current = addButton.current;
             return removed;
           }}
-        />
+        >
+          {draft.task && !draftIssue && renderTaskDetails?.(draft.task.id)}
+        </TaskEditor>
       )}
     </>
   );

@@ -1,6 +1,6 @@
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
-import { useState, type RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { Button } from "@kipivo/ui/components/button";
 import {
   Dialog,
@@ -32,6 +32,7 @@ export function TaskEditor({
   returnFocus,
   warning,
   draftIssue,
+  children,
 }: {
   locale: Locale;
   draft: Draft;
@@ -41,6 +42,7 @@ export function TaskEditor({
   returnFocus: RefObject<HTMLElement | null>;
   warning?: string;
   draftIssue: ReturnType<typeof getDraftIssue>;
+  children?: ReactNode;
 }) {
   const [title, setTitle] = useState(draft.task?.title ?? "");
   const [taskId] = useState(() => draft.task?.id ?? crypto.randomUUID());
@@ -148,6 +150,7 @@ export function TaskEditor({
                 ))}
               </NativeSelect>
             </div>
+            {children}
             {(error || draftIssue) && (
               <p role="alert" className="text-sm text-destructive">
                 {draftIssue
