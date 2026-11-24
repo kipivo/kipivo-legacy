@@ -1,0 +1,60 @@
+apps/api/src/routes/file-content.test.ts
+  h_f0766e80fd3864 22
+apps/api/src/runtime/resources.test.ts
+  h_f0766e80fd3864 156
+apps/api/src/runtime/resources.ts
+  h_f0766e80fd3864 10,56-57,67,69-83,110
+apps/storybook/src/emails.stories.tsx
+  h_f0766e80fd3864 1-8,21-24,43,60,77-127
+apps/web/src/features/account/session.tsx
+  h_f0766e80fd3864 16-21,48-53
+apps/web/src/features/settings/account-lifecycle.tsx
+  h_f0766e80fd3864 1-295
+apps/web/src/features/settings/personal-settings.tsx
+  h_f0766e80fd3864 28-32,84-85,152-153,198-200
+docs/auth.md
+  h_f0766e80fd3864 139-140
+packages/account/src/files.ts
+  h_f0766e80fd3864 4
+packages/auth/src/factory.ts
+  h_f0766e80fd3864 5-18,36-38,56-57,64-66,176-184,202-230
+packages/auth/src/runtime.ts
+  h_f0766e80fd3864 11,19-43,50-52,59
+packages/auth/src/session.ts
+  h_f0766e80fd3864 4,75-82
+packages/contract/src/auth.ts
+  h_f0766e80fd3864 36
+packages/core/src/files.test.ts
+  h_f0766e80fd3864 1-87
+packages/core/src/files.ts
+  h_f0766e80fd3864 1,10-11,23-29,31-34,40-60,81,96-100,106,112-149
+packages/db/drizzle/0010_pending_file_deletions.sql
+  h_f0766e80fd3864 1-6
+packages/db/drizzle/meta/0010_snapshot.json
+  h_f0766e80fd3864 1-982
+packages/db/drizzle/meta/_journal.json
+  h_f0766e80fd3864 74-80
+packages/db/src/access.ts
+  h_f0766e80fd3864 2,15,168-204
+packages/db/src/factory.ts
+  h_f0766e80fd3864 16,66
+packages/db/src/files.ts
+  h_f0766e80fd3864 1,3,29-39
+packages/db/src/schema.ts
+  h_f0766e80fd3864 94-102
+packages/email/src/templates.test.ts
+  h_f0766e80fd3864 2-9,47-70
+packages/email/src/templates.ts
+  h_f0766e80fd3864 99-103,106,110,173-223
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "74e976c936490b5e1b7b989e6003a28804e55a59",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
