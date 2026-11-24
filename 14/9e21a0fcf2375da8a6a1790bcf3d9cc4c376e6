@@ -1,0 +1,33 @@
+.github/workflows/ci.yml
+  s_200cf8fcb59d84::t_27ea91c6c767bb 7,48-50,57-59,65-66
+docs/testing.md
+  s_200cf8fcb59d84::t_5bebe92e63ef14 46-48
+AGENTS.md
+  s_200cf8fcb59d84::t_d9a9d7dd9ff88d 75
+scripts/ci/plan.test.ts
+  s_200cf8fcb59d84::t_d221f8b0a96a5d 18-26,128,135-140,150-213,218-234,238-254
+  s_200cf8fcb59d84::t_4e0523e3d2ede9 214-217,235-237
+  s_200cf8fcb59d84::t_5bebe92e63ef14 910-937
+  s_200cf8fcb59d84::t_318a6d652232a3 255
+scripts/cmds/ci.ts
+  s_200cf8fcb59d84::t_27ea91c6c767bb 11
+scripts/ci/plan.ts
+  s_200cf8fcb59d84::t_27ea91c6c767bb 47,268,272,279,285,349,355-358,360,365,372-376,397,404-406,418,425,446,453,458,461-463,471-472,480-503,534-538
+  s_200cf8fcb59d84::t_4e0523e3d2ede9 280-284
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "149e21a0fcf2375da8a6a1790bcf3d9cc4c376e6",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
