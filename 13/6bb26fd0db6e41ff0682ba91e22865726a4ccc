@@ -1,0 +1,21 @@
+apps/web/src/features/settings/personal-settings.tsx
+  s_72fd4d18dfeed2::t_2f2133c116ec4e 64,68,74
+  s_72fd4d18dfeed2::t_2154bf4e8e2130 130
+  s_72fd4d18dfeed2::t_9fc82fa872e8ce 76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "136bb26fd0db6e41ff0682ba91e22865726a4ccc",
+  "prompts": {},
+  "sessions": {
+    "s_72fd4d18dfeed2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d1a-7965-7cf0-ba18-7e9e88891090",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
