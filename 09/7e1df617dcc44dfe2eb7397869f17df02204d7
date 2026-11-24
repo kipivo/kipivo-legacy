@@ -1,0 +1,44 @@
+packages/workbench/src/task-editor.tsx
+  s_200cf8fcb59d84::t_073e15d21b9129 18,21-25,34,43,81,151,153-154,162,169,194
+packages/workbench/src/store.test.ts
+  s_200cf8fcb59d84::t_0c143a8227e3af 1,3-13
+packages/workbench/src/tasks.ts
+  s_200cf8fcb59d84::t_073e15d21b9129 20-30
+  s_200cf8fcb59d84::t_e196159066ee46 19
+packages/workbench/src/store.ts
+  s_200cf8fcb59d84::t_0c143a8227e3af 10-19,23
+  s_200cf8fcb59d84::t_073e15d21b9129 1
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_073e15d21b9129 277
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_073e15d21b9129 303
+apps/web/src/features/workbench/use-remote-board.ts
+  s_200cf8fcb59d84::t_073e15d21b9129 61-63
+packages/workbench/src/board.tsx
+  s_200cf8fcb59d84::t_7b8aca1227d1c7 38
+  s_200cf8fcb59d84::t_7ad1c120f42f49 331-333
+  s_200cf8fcb59d84::t_073e15d21b9129 13,66,73-76,313-316,319,321
+tests/e2e/specs/ui/workbench-recovery.spec.ts
+  s_200cf8fcb59d84::t_ab753084b5b2d1 70-133,135-138,142-155,179,187
+  s_200cf8fcb59d84::t_7ad1c120f42f49 139-141
+  s_200cf8fcb59d84::t_e196159066ee46 134,156-178,180-186
+packages/workbench/src/use-board.ts
+  s_200cf8fcb59d84::t_0c143a8227e3af 49-53
+  s_200cf8fcb59d84::t_073e15d21b9129 4,47,54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "097e1df617dcc44dfe2eb7397869f17df02204d7",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
