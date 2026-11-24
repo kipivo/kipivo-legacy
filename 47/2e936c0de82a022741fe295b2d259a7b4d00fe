@@ -1,0 +1,25 @@
+packages/i18n/messages/zh-CN.json
+  s_d8980c75ed44bf::t_59a2b6f67e530d 118
+apps/web/src/routes/index.tsx
+  s_d8980c75ed44bf::t_59a2b6f67e530d 31-34
+packages/i18n/messages/en.json
+  s_d8980c75ed44bf::t_59a2b6f67e530d 126
+tests/e2e/specs/ui/auth-edge.spec.ts
+  s_d8980c75ed44bf::t_59a2b6f67e530d 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "472e936c0de82a022741fe295b2d259a7b4d00fe",
+  "prompts": {},
+  "sessions": {
+    "s_d8980c75ed44bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20de5-94d2-7452-a351-526c03dd57bb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
