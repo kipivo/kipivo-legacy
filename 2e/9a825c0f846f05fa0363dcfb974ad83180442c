@@ -1,0 +1,74 @@
+.railway/gateway/Caddyfile
+  h_f0766e80fd3864 67
+.railway/gateway/smoke/test.mjs
+  h_f0766e80fd3864 18-20,37-44
+apps/api/src/app.ts
+  h_f0766e80fd3864 10,27
+apps/api/src/routes/well-known.test.ts
+  h_f0766e80fd3864 1-67
+apps/api/src/routes/well-known.ts
+  h_f0766e80fd3864 1-24
+apps/api/src/runtime/resources.ts
+  h_f0766e80fd3864 102
+apps/api/src/runtime/services.ts
+  h_f0766e80fd3864 5-10,14
+apps/cli/src/auth.ts
+  h_f0766e80fd3864 1-269
+apps/cli/src/index.ts
+  h_f0766e80fd3864 6,81-130,132-134
+apps/cli/tests/auth.test.ts
+  h_f0766e80fd3864 1-125
+apps/web/src/features/account/auth-navigation.tsx
+  h_f0766e80fd3864 11,19,24,26-27,34,41-43,69-72
+apps/web/src/routeTree.gen.ts
+  h_f0766e80fd3864 18,26-28,36,74-78,114-131,167-171,217-219,223,238,250-252,256,271,286-288,292,307,321-323,327,342,354-356,360,375,389-391,395,410,425-427,480-486,536-556,606-612,674,682,687,695,736-741
+apps/web/src/routes/(auth)/device.tsx
+  h_f0766e80fd3864 1-283
+apps/web/src/routes/(auth)/oauth/consent.tsx
+  h_f0766e80fd3864 1-221
+apps/web/src/routes/(auth)/sign-in.tsx
+  h_f0766e80fd3864 7-8,31-35,41-75
+apps/web/src/routes/[.]well-known/oauth-authorization-server/route.ts
+  h_f0766e80fd3864 1-10
+apps/web/src/routes/[.]well-known/oauth-protected-resource/route.ts
+  h_f0766e80fd3864 1-10
+apps/web/src/routes/[.]well-known/openid-configuration/route.ts
+  h_f0766e80fd3864 1-10
+apps/web/src/routes/api/auth/$/route.ts
+  h_f0766e80fd3864 4
+apps/web/vite.config.ts
+  h_f0766e80fd3864 55-56
+bun.lock
+  h_f0766e80fd3864 217,661-662
+docs/auth.md
+  h_f0766e80fd3864 151-157
+packages/auth/package.json
+  h_f0766e80fd3864 21
+packages/auth/src/cli-bearer.ts
+  h_f0766e80fd3864 1-48
+packages/auth/src/factory.ts
+  h_f0766e80fd3864 2-7,29-30,32,39-40,170-184,296-318
+packages/auth/src/runtime.ts
+  h_f0766e80fd3864 5-10,63
+packages/db/drizzle/0012_auth_device_oauth.sql
+  h_f0766e80fd3864 1-179
+packages/db/drizzle/meta/0012_snapshot.json
+  h_f0766e80fd3864 1-2429
+packages/db/drizzle/meta/_journal.json
+  h_f0766e80fd3864 88-94
+packages/db/src/factory.ts
+  h_f0766e80fd3864 13-21,75-83
+packages/db/src/schema.ts
+  h_f0766e80fd3864 289-484
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2e9a825c0f846f05fa0363dcfb974ad83180442c",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
