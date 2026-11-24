@@ -101,6 +101,7 @@ function createFilesStub() {
 function createMcpApp(options?: {
   withAuth?: boolean;
   withFiles?: boolean;
+  scopes?: readonly string[];
   verifyOAuthRequest?: Authentication["verifyOAuthRequest"];
 }) {
   const board = createBoardStub();
@@ -110,7 +111,8 @@ function createMcpApp(options?: {
     (async (request) => {
       const auth = request.headers.get("authorization");
       if (auth === "Bearer valid-token") {
-        return { ok: true, userId, scopes: ["openid", "profile"] };
+        const scopes = options?.scopes ?? ["openid", "board:read", "board:write", "files:read"];
+        return { ok: true, userId, scopes: [...scopes] };
       }
       return {
         ok: false,
@@ -220,6 +222,68 @@ describe("MCP server routes (/mcp)", () => {
     expect(await pong.json()).toEqual({ jsonrpc: "2.0", id: "p-1", result: {} });
   });
 
+  it.each([
+    { scopes: ["openid"], tools: [], resources: [] },
+    { scopes: ["board:read"], tools: ["board_get"], resources: ["kipivo://board"] },
+    { scopes: ["board:write"], tools: [], resources: [] },
+    {
+      scopes: ["board:read", "board:write"],
+      tools: ["board_get", "board_add_task", "board_update_task", "board_remove_task"],
+      resources: ["kipivo://board"],
+    },
+    {
+      scopes: ["files:read"],
+      tools: ["files_list", "files_read_text"],
+      resources: ["kipivo://files"],
+    },
+  ])("advertises only operations granted to $scopes", async ({ scopes, tools, resources }) => {
+    const { app } = createMcpApp({ scopes });
+    const call = (method: string) =>
+      app.fetch(mcpRequest({ jsonrpc: "2.0", id: 1, method }, "valid-token"));
+    const toolList = (await (await call("tools/list")).json()) as {
+      result: { tools: { name: string }[] };
+    };
+    const resourceList = (await (await call("resources/list")).json()) as {
+      result: { resources: { uri: string }[] };
+    };
+    expect(toolList.result.tools.map(({ name }) => name)).toEqual(tools);
+    expect(resourceList.result.resources.map(({ uri }) => uri)).toEqual(resources);
+  });
+
+  it.each([
+    { method: "tools/call", params: { name: "board_get" }, scope: "board:read" },
+    { method: "tools/call", params: { name: "board_add_task" }, scope: "board:read board:write" },
+    {
+      method: "tools/call",
+      params: { name: "board_update_task" },
+      scope: "board:read board:write",
+    },
+    {
+      method: "tools/call",
+      params: { name: "board_remove_task" },
+      scope: "board:read board:write",
+    },
+    { method: "tools/call", params: { name: "files_list" }, scope: "files:read" },
+    { method: "tools/call", params: { name: "files_read_text" }, scope: "files:read" },
+    { method: "resources/read", params: { uri: "kipivo://board" }, scope: "board:read" },
+    { method: "resources/read", params: { uri: "kipivo://files" }, scope: "files:read" },
+  ])("rejects direct legacy calls to $params", async ({ method, params, scope }) => {
+    const { app, board, files } = createMcpApp({ scopes: ["openid", "profile"] });
+    const response = await app.fetch(
+      mcpRequest({ jsonrpc: "2.0", id: 1, method, params }, "valid-token"),
+    );
+    expect(response.status).toBe(403);
+    expect(response.headers.get("www-authenticate")).toBe(
+      `Bearer error="insufficient_scope", scope="${scope}"`,
+    );
+    expect(await response.json()).toMatchObject({
+      error: { message: `insufficient_scope: ${scope}` },
+    });
+    expect(board.get).not.toHaveBeenCalled();
+    expect(files?.list).not.toHaveBeenCalled();
+    expect(files?.download).not.toHaveBeenCalled();
+  });
+
   it("lists and invokes board tools end-to-end", async () => {
     const { app } = createMcpApp();
 
@@ -300,7 +364,7 @@ describe("MCP server routes (/mcp)", () => {
   });
 
   it("lists and reads text files and rejects files larger than 256 KiB", async () => {
-    const { app } = createMcpApp();
+    const { app } = createMcpApp({ scopes: ["files:read"] });
 
     const list = await app.fetch(
       mcpRequest(

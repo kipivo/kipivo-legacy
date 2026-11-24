@@ -1,4 +1,5 @@
 import { fileId } from "@kipivo/account/files";
+import { mcpScopes } from "@kipivo/auth/oauth-scopes";
 import { SessionReadError } from "@kipivo/auth/session";
 import type { LoggerEnv } from "@kipivo/logger/hono";
 import { Hono } from "hono";
@@ -8,6 +9,21 @@ import type { AppServices } from "../runtime/services";
 const supportedProtocolVersion = "2025-03-26";
 const maxTextReadBytes = 256 * 1024;
 const stages = new Set(["todo", "active", "done"] as const);
+const readBoard = [mcpScopes.boardRead];
+const writeBoard = [mcpScopes.boardRead, mcpScopes.boardWrite];
+const readFiles = [mcpScopes.filesRead];
+const toolScopes = new Map<string, readonly string[]>([
+  ["board_get", readBoard],
+  ["board_add_task", writeBoard],
+  ["board_update_task", writeBoard],
+  ["board_remove_task", writeBoard],
+  ["files_list", readFiles],
+  ["files_read_text", readFiles],
+]);
+const resourceScopes = new Map<string, readonly string[]>([
+  ["kipivo://board", readBoard],
+  ["kipivo://files", readFiles],
+]);
 
 type TaskStage = "todo" | "active" | "done";
 
@@ -230,6 +246,25 @@ export function createMcpRoutes({
     const userId = verified.userId;
     const board = procedures.board;
     const files = procedures.files;
+    const granted = new Set(verified.scopes);
+    const canAccess = (required: readonly string[] | undefined) =>
+      required?.every((scope) => granted.has(scope));
+    const missingScopes = (required: readonly string[] = []) =>
+      required.filter((scope) => !granted.has(scope));
+    const required =
+      method === "tools/call" && typeof params.name === "string"
+        ? toolScopes.get(params.name)
+        : method === "resources/read" && typeof params.uri === "string"
+          ? resourceScopes.get(params.uri)
+          : undefined;
+    const missing = missingScopes(required);
+    if (missing.length) {
+      context.header(
+        "WWW-Authenticate",
+        `Bearer error="insufficient_scope", scope="${missing.join(" ")}"`,
+      );
+      return context.json(rpcError(id, -32000, `insufficient_scope: ${missing.join(" ")}`), 403);
+    }
 
     switch (method) {
       case "initialize": {
@@ -334,7 +369,9 @@ export function createMcpRoutes({
           );
         }
 
-        return context.json(rpcResult(id, { tools }));
+        return context.json(
+          rpcResult(id, { tools: tools.filter(({ name }) => canAccess(toolScopes.get(name))) }),
+        );
       }
 
       case "tools/call": {
@@ -494,7 +531,11 @@ export function createMcpRoutes({
               ]
             : []),
         ];
-        return context.json(rpcResult(id, { resources }));
+        return context.json(
+          rpcResult(id, {
+            resources: resources.filter(({ uri }) => canAccess(resourceScopes.get(uri))),
+          }),
+        );
       }
 
       case "resources/read": {

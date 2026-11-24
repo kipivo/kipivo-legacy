@@ -7,19 +7,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { requireInstallation } from "@/features/account/install-status";
+import { oauthScopeDescription } from "@/features/account/oauth-scope-description";
 import { useAccountSession } from "@/features/account/session";
 
 type PublicOAuthClient = {
   client_id: string;
   client_name?: string;
   client_uri?: string;
-};
-
-const scopeDescriptions: Record<string, string> = {
-  openid: "Verify your Kipivo identity",
-  profile: "Read your display name and profile information",
-  email: "Read your email address",
-  offline_access: "Maintain access while you are away (refresh tokens)",
 };
 
 export const Route = createFileRoute("/(auth)/oauth/consent")({
@@ -175,9 +169,7 @@ function OAuthConsentRoute() {
                     <Badge variant="secondary" className="shrink-0 font-mono text-[11px]">
                       {scope}
                     </Badge>
-                    <span className="text-muted-foreground">
-                      {scopeDescriptions[scope] ?? `Access scope "${scope}"`}
-                    </span>
+                    <span className="text-muted-foreground">{oauthScopeDescription(scope)}</span>
                   </li>
                 ))}
               </ul>

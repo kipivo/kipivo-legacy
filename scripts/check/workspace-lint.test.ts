@@ -23,7 +23,7 @@ const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
     },
     {
       filename: "apps/web/src/login.ts",
-      code: 'import "@kipivo/auth/errors"; import "@kipivo/auth/native"; import "@kipivo/email/templates";',
+      code: 'import "@kipivo/auth/errors"; import "@kipivo/auth/native"; import "@kipivo/auth/oauth-scopes"; import "@kipivo/email/templates";',
     },
     {
       filename: "apps/web/src/api.server.ts",

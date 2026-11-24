@@ -729,6 +729,7 @@ test("OAuth 2.1 discovery, JWKS, and MCP challenge respond over Web", async ({ r
   expect(await protectedResource.json()).toMatchObject({
     resource: stack.origin,
     authorization_servers: [stack.origin],
+    scopes_supported: expect.arrayContaining(["board:read", "board:write", "files:read"]),
   });
 
   const jwks = await request.get(`${stack.origin}/api/auth/jwks`);
@@ -742,6 +743,123 @@ test("OAuth 2.1 discovery, JWKS, and MCP challenge respond over Web", async ({ r
   expect(mcpUnauthorized.headers()["www-authenticate"]).toContain(
     `resource_metadata="${stack.origin}/.well-known/oauth-protected-resource"`,
   );
+});
+
+test("MCP clients must authorize new scopes through OAuth after upgrading", async ({ request }) => {
+  const redirectUri = "https://mcp-client.example.test/callback";
+  const registered = await stack.firstAdmin.post("/api/auth/oauth2/create-client", {
+    data: {
+      client_name: "MCP permissions test",
+      redirect_uris: [redirectUri],
+      token_endpoint_auth_method: "none",
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+    },
+  });
+  expect(registered.ok(), await registered.text()).toBe(true);
+  const client = (await registered.json()) as { client_id: string; scope: string };
+  expect(client.scope.split(" ")).toEqual(["openid", "profile", "email", "offline_access"]);
+
+  const exchange = (form: Record<string, string>) =>
+    request.post(`${stack.origin}/api/auth/oauth2/token`, {
+      form: { client_id: client.client_id, resource: stack.origin, ...form },
+    });
+
+  async function authorize(scope: string) {
+    const { challenge, verifier } = nativeProof();
+    const state = randomUUID();
+    const query = new URLSearchParams({
+      client_id: client.client_id,
+      response_type: "code",
+      redirect_uri: redirectUri,
+      resource: stack.origin,
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      state,
+      scope,
+    });
+    const start = await stack.firstAdmin.get(`/api/auth/oauth2/authorize?${query}`, {
+      maxRedirects: 0,
+    });
+    expect(start.status(), await start.text()).toBe(302);
+    const consent = new URL(start.headers().location!, stack.origin);
+    expect(consent.pathname, consent.searchParams.get("error_description") ?? "").toBe(
+      "/oauth/consent",
+    );
+    expect(consent.searchParams.get("scope")).toBe(scope);
+    const approved = await stack.firstAdmin.post("/api/auth/oauth2/consent", {
+      data: { accept: true, oauth_query: consent.search.slice(1) },
+    });
+    expect(approved.ok(), await approved.text()).toBe(true);
+    const callback = new URL((await approved.json()).url);
+    expect(callback.searchParams.get("state")).toBe(state);
+    const code = callback.searchParams.get("code");
+    expect(code).toBeTruthy();
+    const result = await exchange({
+      grant_type: "authorization_code",
+      code: code!,
+      redirect_uri: redirectUri,
+      code_verifier: verifier,
+    });
+    expect(result.ok(), await result.text()).toBe(true);
+    return (await result.json()) as { access_token: string; refresh_token?: string };
+  }
+
+  const call = (token: string, name: string, args: Record<string, string> = {}) =>
+    request.post(`${stack.origin}/mcp`, {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } },
+    });
+  const old = await authorize("openid offline_access");
+  expect(old.refresh_token).toBeTruthy();
+  expect((await call(old.access_token, "board_get")).status()).toBe(403);
+
+  const updated = await stack.firstAdmin.post("/api/auth/oauth2/update-client", {
+    data: {
+      client_id: client.client_id,
+      update: { scope: `${client.scope} board:read board:write files:read` },
+    },
+  });
+  expect(updated.ok(), await updated.text()).toBe(true);
+  const elevated = await exchange({
+    grant_type: "refresh_token",
+    refresh_token: old.refresh_token!,
+    scope: "openid board:read",
+  });
+  expect(elevated.status(), await elevated.text()).toBe(400);
+  expect(await elevated.json()).toMatchObject({ error: "invalid_scope" });
+  const refreshed = await exchange({
+    grant_type: "refresh_token",
+    refresh_token: old.refresh_token!,
+  });
+  expect(refreshed.ok(), await refreshed.text()).toBe(true);
+  expect((await call((await refreshed.json()).access_token, "board_get")).status()).toBe(403);
+
+  const reader = await authorize("openid board:read");
+  const read = await call(reader.access_token, "board_get");
+  expect(read.status(), await read.text()).toBe(200);
+  const denied = await call(reader.access_token, "board_add_task", { title: "Out of scope" });
+  expect(denied.status()).toBe(403);
+  expect(denied.headers()["www-authenticate"]).toContain('scope="board:write"');
+  expect((await call(reader.access_token, "files_list")).status()).toBe(403);
+
+  const writer = await authorize("openid board:read board:write");
+  const write = await call(writer.access_token, "board_add_task", {
+    title: "Authorized through MCP",
+  });
+  expect(write.status(), await write.text()).toBe(200);
+  expect(await write.json()).toMatchObject({
+    result: { content: [{ text: expect.stringContaining("Authorized through MCP") }] },
+  });
+  expect((await call(old.access_token, "board_get")).status()).toBe(403);
+
+  const fileReader = await authorize("openid files:read");
+  expect((await call(fileReader.access_token, "board_get")).status()).toBe(403);
+  const files = await call(fileReader.access_token, "files_list");
+  expect(files.status(), await files.text()).toBe(200);
+  expect(await files.json()).toMatchObject({
+    result: { isError: true, content: [{ text: "File storage is not configured." }] },
+  });
 });
 
 test("CLI device authorization issues a Bearer session token and revokes it on sign-out", async ({

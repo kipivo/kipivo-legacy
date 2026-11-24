@@ -37,10 +37,11 @@ import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./en
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
 import { githubAuthorization } from "./oauth/github/plugin";
+import { mcpScopes, oauthIdentityScopes, oauthScopes } from "./oauth/scopes";
 
 const registrationAction = "sign_up";
 const cliDeviceClientId = "kipivo-cli";
-const oauthScopes = ["openid", "profile", "email", "offline_access"] as const;
+const mcpDataScopes = new Set<string>(Object.values(mcpScopes));
 const mailPaths = new Set([
   "/sign-in/magic-link",
   "/magic-link/verify",
@@ -178,7 +179,12 @@ export function createAuth(
         allowDynamicClientRegistration: true,
         allowUnauthenticatedClientRegistration: false,
         scopes: [...oauthScopes],
+        clientRegistrationDefaultScopes: [...oauthIdentityScopes],
+        clientRegistrationAllowedScopes: Object.values(mcpScopes),
         validAudiences: [options.baseURL],
+        resources: [options.baseURL],
+        // Kipivo exposes a single resource. The client allowlist and user consent govern its scopes.
+        enforcePerClientResources: false,
       }),
       oauthDeviceAuthorization({
         verificationUri: "/device",
@@ -225,6 +231,12 @@ export function createAuth(
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (
+          (ctx.path === "/oauth2/create-client" || ctx.path === "/admin/oauth2/create-client") &&
+          ctx.body?.scope === undefined
+        ) {
+          return { context: { body: { ...ctx.body, scope: oauthIdentityScopes.join(" ") } } };
+        }
         if (ctx.path && mailPaths.has(ctx.path) && !(await options.emailEnabled()))
           throw new APIError("SERVICE_UNAVAILABLE", { message: "Email delivery is disabled." });
         if (ctx.path === "/delete-user") {
@@ -338,7 +350,25 @@ export function createOAuthResourceVerifier(auth: ReturnType<typeof createAuth>,
           : Array.isArray(payload.scp)
             ? payload.scp.filter((item): item is string => typeof item === "string")
             : [];
-      return { ok: true, userId, scopes };
+      if (!scopes.some((scope) => mcpDataScopes.has(scope))) return { ok: true, userId, scopes };
+
+      const clientId = typeof payload.client_id === "string" ? payload.client_id : null;
+      const { adapter } = await auth.$context;
+      const consent =
+        clientId &&
+        (await adapter.findOne<{ scopes: string[] }>({
+          model: "oauthConsent",
+          where: [
+            { field: "clientId", value: clientId },
+            { field: "userId", value: userId },
+          ],
+        }));
+      const granted = new Set(consent ? consent.scopes : []);
+      return {
+        ok: true,
+        userId,
+        scopes: scopes.filter((scope) => !mcpDataScopes.has(scope) || granted.has(scope)),
+      };
     } catch (error) {
       const status =
         error instanceof APIError && error.statusCode === 403 ? (403 as const) : (401 as const);

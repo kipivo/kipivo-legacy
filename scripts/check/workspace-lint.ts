@@ -21,6 +21,7 @@ const SERVER_PACKAGES = new Set([
 const SHARED_ENTRIES = new Set([
   "@kipivo/auth/errors",
   "@kipivo/auth/native",
+  "@kipivo/auth/oauth-scopes",
   "@kipivo/email/settings",
   "@kipivo/email/templates",
   "@kipivo/orpc/client",

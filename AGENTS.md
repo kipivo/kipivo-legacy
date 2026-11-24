@@ -71,5 +71,6 @@ The [testing guide](docs/testing.md) covers browser installation, test services,
 
 ## CI and deployment
 
+- When a release adds data uploads, a third-party data recipient, or a permission, document the behavior where the user acts, set the release defaults to match, and test the actual data flow or authorization decision.
 - Use `next` as the development and Railway deployment branch. Create PRs only when requested. Declare package-specific CI task inputs and dependencies in the workspace's `turbo.json`. PRs select CI jobs with `turbo run --affected`, which follows the task graph and workspace dependencies. Pushes to `next` use the most recent successful CI ancestor and fall back to the full suite when no baseline is available. Pushes to `main` and manual CI runs run the full suite. Register framework entry points in `knip.json` when Knip cannot infer them.
 - Build the Web, API, and `.railway/gateway/Dockerfile` images from the repository root. When runtime dependencies change, check the corresponding service's watch paths in `.railway/railway.ts`. Keep the gateway independent of Web/API startup and public domain bindings. Verify gateway changes with `bun run kpdev smoke gateway`. Its health check is `/gateway-healthz`. Preview infrastructure changes with `railway config plan`. See the [deployment steps](apps/docs/content/docs/self-hosting.mdx#railway).

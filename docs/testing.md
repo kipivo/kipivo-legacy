@@ -37,7 +37,7 @@ Every pull request runs `check` in parallel with a lightweight `changes` job. Th
 
 Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"extends": ["//"]`. For example, Storybook's `ci:ui` depends on `web#transit` so changes to Web or its dependencies select the Storybook checks. Shared library changes follow their consumers through Turbo. Root and existing workspace `README.md` / `AGENTS.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or Turbo cannot determine the scope, the planner runs the full suite and reports the error.
 
-Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/auth/errors` and `@kipivo/auth/native`. The API also tracks the Auth implementation through `@kipivo/auth#server` and the oRPC procedures through `@kipivo/orpc#server`. Changes to the shared public contract select both applications.
+Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/auth/errors`, `@kipivo/auth/native`, and `@kipivo/auth/oauth-scopes`. The API also tracks the Auth implementation through `@kipivo/auth#server` and the oRPC procedures through `@kipivo/orpc#server`. Changes to the shared public contract select both applications.
 
 The `ci:image:*` tasks in [scripts/turbo.json](../scripts/turbo.json) declare Dockerfiles, image smoke scripts, and gateway configuration as inputs. `.dockerignore` selects all four images. The Web, API, and Docs image tasks also follow their corresponding build tasks. These tasks are used for selection. GitHub Actions and the local smoke runner build and test the selected images.
 

@@ -99,6 +99,13 @@
       "when": 1795516932197,
       "tag": "0013_auth_organizations",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795523035526,
+      "tag": "0014_oauth-identity-scopes",
+      "breakpoints": true
     }
   ]
 }

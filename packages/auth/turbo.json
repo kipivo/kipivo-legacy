@@ -7,6 +7,7 @@
       "inputs": [
         "src/errors.ts",
         "src/native/contract.ts",
+        "src/oauth/scopes.ts",
         "package.json",
         "tsconfig.json",
         "turbo.json"

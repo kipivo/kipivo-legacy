@@ -2,6 +2,7 @@ import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { useCallback, useEffect, useState } from "react";
 import { authErrorStatus, authRequest } from "@/features/account/auth-client";
+import { oauthScopeDescription } from "@/features/account/oauth-scope-description";
 import { useAccountSession } from "@/features/account/session";
 
 type ConsentRecord = {
@@ -142,16 +143,21 @@ export function ConnectedAppsSettings() {
                       <code className="text-xs text-muted-foreground">{consent.clientId}</code>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <ul className="grid gap-1.5">
                     {consent.scopes.map((scope) => (
-                      <Badge key={scope} variant="secondary" className="font-mono text-[11px]">
-                        {scope}
-                      </Badge>
+                      <li key={scope} className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="secondary" className="font-mono text-[11px]">
+                          {scope}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground">
+                          {oauthScopeDescription(scope)}
+                        </span>
+                      </li>
                     ))}
-                    {dateText && (
-                      <span className="text-xs text-muted-foreground">Authorized {dateText}</span>
-                    )}
-                  </div>
+                  </ul>
+                  {dateText && (
+                    <span className="text-xs text-muted-foreground">Authorized {dateText}</span>
+                  )}
                 </div>
                 <Button
                   type="button"

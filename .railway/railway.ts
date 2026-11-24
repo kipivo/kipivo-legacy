@@ -101,6 +101,7 @@ export default defineRailway(() => {
         "/packages/auth/turbo.json",
         "/packages/auth/src/errors.ts",
         "/packages/auth/src/native/contract.ts",
+        "/packages/auth/src/oauth/scopes.ts",
         "/packages/account/**",
         "/packages/admin/**",
         "/packages/contract/**",

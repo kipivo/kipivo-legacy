@@ -1,3 +1,4 @@
+import { mcpScopes, oauthIdentityScopes } from "@kipivo/auth/oauth-scopes";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@kipivo/ui/components/field";
@@ -29,6 +30,8 @@ type CreatedClientSecret = {
   client_name?: string;
 };
 
+const defaultScopes = oauthIdentityScopes.join(" ");
+
 function isOAuthClientRecord(value: unknown): value is OAuthClientRecord {
   return Boolean(
     value &&
@@ -44,7 +47,10 @@ export function OAuthClientsSection() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [clientName, setClientName] = useState("");
   const [redirectUris, setRedirectUris] = useState("");
-  const [scope, setScope] = useState("openid profile email offline_access");
+  const [scope, setScope] = useState(defaultScopes);
+  const [editing, setEditing] = useState<{ id: string; scope: string } | null>(null);
+  const [scopeError, setScopeError] = useState(false);
+  const [savingScope, setSavingScope] = useState(false);
   const [authMethod, setAuthMethod] = useState<"none" | "client_secret_basic">("none");
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -94,7 +100,7 @@ export function OAuthClientsSection() {
         body: {
           ...(clientName.trim() ? { client_name: clientName.trim() } : {}),
           redirect_uris: uris,
-          scope: scope.trim() || "openid profile email offline_access",
+          scope: scope.trim() || defaultScopes,
           token_endpoint_auth_method: authMethod,
           grant_types: ["authorization_code", "refresh_token"],
           response_types: ["code"],
@@ -112,6 +118,30 @@ export function OAuthClientsSection() {
       setError("Could not register OAuth client. Check that all redirect URIs are valid URLs.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function saveScopes(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing || savingScope || !editing.scope.trim()) return;
+    setSavingScope(true);
+    setScopeError(false);
+    try {
+      const response = await authRequest("/oauth2/update-client", {
+        body: { client_id: editing.id, update: { scope: editing.scope.trim() } },
+      });
+      const client: unknown = await response.json();
+      if (!isOAuthClientRecord(client)) throw new Error("Invalid OAuth client response");
+      setClients(
+        (current) =>
+          current?.map((row) => (row.client_id === client.client_id ? client : row)) ?? null,
+      );
+      setEditing(null);
+    } catch (cause) {
+      if (authErrorStatus(cause) === 401) await refresh();
+      setScopeError(true);
+    } finally {
+      setSavingScope(false);
     }
   }
 
@@ -240,6 +270,9 @@ export function OAuthClientsSection() {
                   disabled={busy}
                   onChange={(event) => setScope(event.target.value)}
                 />
+                <FieldDescription>
+                  MCP scopes: {Object.values(mcpScopes).join(", ")}.
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${id}-method`}>Client type</FieldLabel>
@@ -315,16 +348,78 @@ export function OAuthClientsSection() {
                         {client.redirect_uris.join(", ")}
                       </span>
                     ) : null}
+                    <span className="text-xs text-muted-foreground">
+                      {client.scope || defaultScopes}
+                    </span>
                   </div>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={deletingId === client.client_id}
+                    disabled={savingScope || deletingId === client.client_id}
+                    onClick={() => {
+                      setScopeError(false);
+                      setEditing({ id: client.client_id, scope: client.scope || defaultScopes });
+                    }}
+                  >
+                    Edit scopes
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={savingScope || deletingId === client.client_id}
                     onClick={() => void deleteClient(client.client_id)}
                   >
                     {deletingId === client.client_id ? "Deleting…" : "Delete"}
                   </Button>
+                  {editing?.id === client.client_id && (
+                    <form
+                      className="grid w-full gap-2"
+                      onSubmit={(event) => void saveScopes(event)}
+                    >
+                      <Field>
+                        <FieldLabel htmlFor={`${id}-edit-scope`}>
+                          Allowed scopes for {client.client_name || client.client_id}
+                        </FieldLabel>
+                        <Input
+                          id={`${id}-edit-scope`}
+                          value={editing.scope}
+                          required
+                          disabled={savingScope}
+                          onChange={(event) =>
+                            setEditing({ id: editing.id, scope: event.target.value })
+                          }
+                        />
+                        <FieldDescription>
+                          Users still need to authorize new permissions.
+                        </FieldDescription>
+                      </Field>
+                      {scopeError && (
+                        <p role="alert" className="text-destructive">
+                          Could not save OAuth client scopes.
+                        </p>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          type="submit"
+                          size="sm"
+                          disabled={savingScope || !editing.scope.trim()}
+                        >
+                          Save scopes
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={savingScope}
+                          onClick={() => setEditing(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </form>
+                  )}
                 </li>
               ))}
             </ul>
