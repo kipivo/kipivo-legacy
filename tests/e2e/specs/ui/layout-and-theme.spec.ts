@@ -68,6 +68,7 @@ test("Web theme applies across pages and follows the system when selected", asyn
   await expect(page.getByRole("heading", { name: "Local runs" })).toBeVisible();
   const toggle = page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
   await expect(toggle).toHaveAccessibleName("Switch to light theme");
+  await expect(toggle).toBeEnabled();
   await toggle.press("Enter");
   await expect(html).toHaveCSS("color-scheme", "light");
   await expect(toggle).toHaveAccessibleName("Switch to dark theme");
