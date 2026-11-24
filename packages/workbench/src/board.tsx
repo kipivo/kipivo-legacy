@@ -9,6 +9,7 @@ import { sectionHeader } from "@kipivo/ui/lib/workspace-styles";
 import { QuickAdd } from "./quick-add";
 import { laneCopy } from "./lane-copy";
 import { Recovery } from "./recovery";
+import { RestoreBoardButton } from "./restore";
 import { TaskEditor, type Draft } from "./task-editor";
 import { getDraftIssue, lanes, type Stage, type Task, type UpdateTasks } from "./tasks";
 import { useBoard } from "./use-board";
@@ -34,10 +35,14 @@ type BoardViewProps = {
   laneRefs?: Readonly<Record<Stage, Ref<HTMLElement>>>;
 };
 
-export type BoardModel = Omit<ReturnType<typeof useBoard>, "change" | "download" | "reset"> & {
+export type BoardModel = Omit<
+  ReturnType<typeof useBoard>,
+  "change" | "download" | "reset" | "restore"
+> & {
   change: (update: UpdateTasks) => boolean | Promise<boolean>;
   download?: () => void;
   reset?: () => void;
+  restore?: ReturnType<typeof useBoard>["restore"];
   saving?: boolean;
   taskError?: string;
 };
@@ -55,7 +60,7 @@ export function BoardView({
   notice,
 }: BoardViewProps & { model: BoardModel; notice?: ReactNode }) {
   const options = { locale };
-  const { tasks, ready, warning, invalid, change, retry, download, reset, saving } = model;
+  const { tasks, ready, warning, invalid, change, retry, download, reset, restore, saving } = model;
   const [draft, setDraft] = useState<Draft | null>(null);
   const opener = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -92,6 +97,7 @@ export function BoardView({
             retry={retry}
             download={download}
             reset={reset}
+            restore={restore}
           />
         )}
       </>
@@ -117,6 +123,11 @@ export function BoardView({
         }
       />
       {notice}
+      {restore && tasks.length === 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <RestoreBoardButton locale={locale} restore={restore} />
+        </div>
+      )}
       {tasks.length === 0 ? (
         <section
           className={`${focusPanel} min-h-[clamp(8.75rem,15vw,11rem)]`}

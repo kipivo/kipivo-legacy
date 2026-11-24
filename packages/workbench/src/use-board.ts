@@ -44,6 +44,12 @@ export function useBoard(scope: string, locale: Locale) {
       setError("reset");
     }
   }
+  function restore(value: string) {
+    const result = store.restore(value);
+    if (result === "restored") load();
+    return result;
+  }
+
   function change(update: UpdateTasks) {
     try {
       const tasks = store.change(update);
@@ -77,5 +83,6 @@ export function useBoard(scope: string, locale: Locale) {
     retry: load,
     download,
     reset,
+    restore,
   };
 }

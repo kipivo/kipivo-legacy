@@ -2,6 +2,8 @@ import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
 import { useRef, useState } from "react";
+import { RestoreBoardButton } from "./restore";
+import type { BoardRestoreResult } from "./store";
 
 export function Recovery({
   locale,
@@ -9,12 +11,14 @@ export function Recovery({
   retry,
   download,
   reset,
+  restore,
 }: {
   locale: Locale;
   invalid: boolean;
   retry(): void;
   download?: () => void;
   reset?: () => void;
+  restore?: (value: string) => BoardRestoreResult;
 }) {
   const [confirming, setConfirming] = useState(false);
   const start = useRef<HTMLButtonElement>(null);
@@ -31,6 +35,7 @@ export function Recovery({
             <Button variant="outline" onClick={download}>
               {m.workbenchDownloadSavedData({}, options)}
             </Button>
+            {restore && <RestoreBoardButton locale={locale} restore={restore} />}
             <Button
               ref={start}
               variant="outline"

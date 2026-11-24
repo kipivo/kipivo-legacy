@@ -157,6 +157,7 @@
     "apps/web": {
       "name": "web",
       "dependencies": {
+        "@kipivo/account": "workspace:*",
         "@kipivo/admin": "workspace:*",
         "@kipivo/auth": "workspace:*",
         "@kipivo/contract": "workspace:*",
@@ -443,6 +444,7 @@
     "packages/workbench": {
       "name": "@kipivo/workbench",
       "dependencies": {
+        "@kipivo/account": "workspace:*",
         "@kipivo/i18n": "workspace:*",
         "@kipivo/ui": "workspace:*",
       },

@@ -1,6 +1,97 @@
+import { personalBoard } from "@kipivo/account/board";
 import { expect, it, vi } from "vitest";
 import { createBoardStore } from "./store";
 import type { Task } from "./tasks";
+
+const task = { id: "1", title: "Saved task", note: "", stage: "todo" } satisfies Task;
+
+it("loads existing task data using the same normalization as the account API", () => {
+  const tasks = [{ ...task, title: "  Saved task  ", note: " Keep note spacing " }];
+  const board = createBoardStore("guest", () => ({
+    getItem: () => JSON.stringify(tasks),
+    setItem: vi.fn(),
+  }));
+  expect(board.load()).toEqual({
+    status: "ready",
+    tasks: personalBoard.parse({ revision: 1, tasks }).tasks,
+  });
+});
+
+it("keeps legacy metadata through task edits and keeps the account API shape", () => {
+  const existing = { ...task, legacy: { labels: ["launch"] } };
+  const sibling = { ...existing, id: "2", title: "Another task" };
+  let raw = JSON.stringify([existing, sibling]);
+  const board = createBoardStore("guest", () => ({
+    getItem: () => raw,
+    setItem: (_key, value) => {
+      raw = value;
+    },
+  }));
+  const draft = { ...task, title: "  Edited task  " };
+  const edited = { ...draft, title: "Edited task" };
+  expect(board.load()).toEqual({ status: "ready", tasks: [existing, sibling] });
+  const expected = [{ ...existing, ...edited }, sibling];
+  expect(
+    board.change((current) => current.map((item) => (item.id === draft.id ? draft : item))),
+  ).toEqual(expected);
+  expect(JSON.parse(raw)).toEqual(expected);
+  expect(board.load()).toEqual({ status: "ready", tasks: expected });
+  expect(personalBoard.parse({ revision: 1, tasks: expected }).tasks).toEqual([
+    edited,
+    { ...task, id: sibling.id, title: sibling.title },
+  ]);
+});
+
+it.each([
+  ["duplicate IDs", [task, { ...task, title: "Second task" }]],
+  ["empty ID", [{ ...task, id: "" }]],
+  ["blank title", [{ ...task, title: "  " }]],
+  ["long title", [{ ...task, title: "x".repeat(141) }]],
+  ["long notes", [{ ...task, note: "x".repeat(2001) }]],
+  ["null bytes", [{ ...task, note: "\u0000" }]],
+  ["unknown stage", [{ ...task, stage: "unknown" }]],
+])("rejects %s in storage and on the account API", (_name, tasks) => {
+  const setItem = vi.fn();
+  const stored = JSON.stringify(tasks);
+  const board = createBoardStore("guest", () => ({ getItem: () => stored, setItem }));
+  expect(personalBoard.safeParse({ revision: 1, tasks }).success).toBe(false);
+  expect(board.load().status).toBe("invalid");
+  expect(board.raw()).toBe(stored);
+  expect(board.restore(stored)).toBe("invalid");
+  expect(setItem).not.toHaveBeenCalled();
+});
+
+it("rejects replacing a populated board and validates local write results", () => {
+  const setItem = vi.fn();
+  const board = createBoardStore("guest", () => ({
+    getItem: () => JSON.stringify([task]),
+    setItem,
+  }));
+  expect(board.restore("[]")).toBe("occupied");
+  expect(() => board.change((current) => [...current, task])).toThrow();
+  expect(setItem).not.toHaveBeenCalled();
+});
+
+it("keeps the original board if the backup write fails and can then restore", () => {
+  const values = new Map<string, string>();
+  let allowBackup = false;
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem(key: string, value: string) {
+      if (!allowBackup && key.includes(":backup:")) throw new Error("Blocked");
+      values.set(key, value);
+    },
+  };
+  const board = createBoardStore("guest", () => storage);
+  values.set(board.key, "");
+  expect(board.load().status).toBe("invalid");
+  expect(() => board.restore(JSON.stringify([task]))).toThrow("Blocked");
+  expect(board.raw()).toBe("");
+  allowBackup = true;
+  expect(board.restore(JSON.stringify([task]))).toBe("restored");
+  expect(board.load()).toEqual({ status: "ready", tasks: [task] });
+  expect([...values].find(([key]) => key.startsWith(`${board.key}:backup:`))?.[1]).toBe("");
+});
 
 it("leaves saved tasks untouched when an update is declined", () => {
   const tasks: Task[] = [{ id: "1", title: "Saved task", note: "", stage: "todo" }];

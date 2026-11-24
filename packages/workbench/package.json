@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/board.tsx",
+    "./restore": "./src/restore.tsx",
     "./store": "./src/store.ts",
     "./styles.css": "./src/styles.css"
   },
@@ -12,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@kipivo/account": "workspace:*",
     "@kipivo/i18n": "workspace:*",
     "@kipivo/ui": "workspace:*"
   },

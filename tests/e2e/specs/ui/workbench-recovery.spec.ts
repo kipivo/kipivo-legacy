@@ -11,6 +11,18 @@ function quickAdd(page: Page, laneName: string) {
   };
 }
 
+async function restoreBoard(page: Page, value: string) {
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Restore board from backup" }).click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "kipivo-board-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(value),
+  });
+}
+
 for (const failure of ["503", "network"] as const) {
   test(`workbench session failures (${failure}) preserve account and guest boards`, async ({
     page,
@@ -216,6 +228,9 @@ for (const invalid of ["{invalid", '[{"id":"task","title":"Task","note":"","stag
         key,
       ),
     ).toEqual([invalid]);
+    const fromBackup = { id: "backup-task", title: "Task from backup", note: "", stage: "todo" };
+    await restoreBoard(page, JSON.stringify([fromBackup]));
+    await expect(page.getByRole("button", { name: fromBackup.title, exact: true })).toBeVisible();
     const { add, input } = quickAdd(page, "To do");
     await add.click();
     await input.fill("Recovered board task");
@@ -226,6 +241,105 @@ for (const invalid of ["{invalid", '[{"id":"task","title":"Task","note":"","stag
     ).toBeVisible();
   });
 }
+
+test("a damaged legacy board can be repaired without losing any task", async ({
+  page,
+  localWeb,
+}) => {
+  const key = "kipivo.workbench.v1:guest";
+  const invalidTasks = [
+    { id: "legacy", title: "First old task", note: "Keep this note", stage: "todo" },
+    { id: "legacy", title: " ", note: "Keep this one too", stage: "active" },
+  ];
+  const invalid = JSON.stringify(invalidTasks, null, 2);
+  await page.goto(`${localWeb.origin}/workbench`);
+  await page.evaluate(({ key, invalid }) => localStorage.setItem(key, invalid), { key, invalid });
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Saved board data is invalid.");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download saved data" }).click();
+  expect(await readFile((await (await download).path())!, "utf8")).toBe(invalid);
+
+  await restoreBoard(page, invalid);
+  await expect(page.getByText("This backup could not be restored", { exact: false })).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(invalid);
+
+  const corrected = [
+    invalidTasks[0],
+    { ...invalidTasks[1], id: "legacy-2", title: "Second old task" },
+  ];
+  await restoreBoard(page, JSON.stringify(corrected));
+  await expect(page.getByRole("button", { name: /First old task.*Keep this note/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Second old task.*Keep this one too/ }),
+  ).toBeVisible();
+  const saved = await page.evaluate(
+    (key) =>
+      Object.entries(localStorage).filter(
+        ([name]) => name === key || name.startsWith(`${key}:backup:`),
+      ),
+    key,
+  );
+  expect(saved).toContainEqual([key, JSON.stringify(corrected)]);
+  expect(saved.find(([name]) => name.startsWith(`${key}:backup:`))?.[1]).toBe(invalid);
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Second old task/ })).toBeVisible();
+});
+
+test("a repaired personal board can be imported into the account", async ({ page, localWeb }) => {
+  const user = { id: "board-account", name: "Board Member", email: "board@example.test" };
+  const key = `kipivo.workbench.v1:account:${user.id}`;
+  const task = { id: "old-task", title: "Repaired account task", note: "Old note", stage: "done" };
+  const corrected = JSON.stringify([{ ...task, legacy: "Kept in this browser" }]);
+  const invalid = corrected.replace(task.title, " ");
+  await page.route("**/rpc/auth/session/get", (route) =>
+    route.fulfill({
+      json: {
+        json: {
+          user,
+          session: { id: "board-session", expiresAt: "2099-01-01T00:00:00.000Z" },
+          account: { ...user, role: "member", permissions: [], settings: { menuLabel: "name" } },
+        },
+      },
+    }),
+  );
+  await page.route("**/rpc/accounts/board/get", (route) =>
+    route.fulfill({ json: { json: { revision: 1, tasks: [] } } }),
+  );
+  await page.route("**/rpc/accounts/board/update", (route) => {
+    expect(route.request().postDataJSON().json).toEqual({
+      id: user.id,
+      revision: 1,
+      tasks: [task],
+    });
+    return route.fulfill({ json: { json: { revision: 2, tasks: [task] } } });
+  });
+  await page.addInitScript(({ key, invalid }) => localStorage.setItem(key, invalid), {
+    key,
+    invalid,
+  });
+  await page.goto(`${localWeb.origin}/workbench`);
+
+  const importTasks = page.getByRole("button", { name: "Import into this account" });
+  await expect(importTasks).toHaveCount(0);
+  await restoreBoard(page, corrected);
+  await expect(importTasks).toBeVisible();
+  await expect(page.getByRole("button", { name: /Repaired account task/ })).toHaveCount(0);
+  await importTasks.click();
+  await expect(page.getByRole("button", { name: /Repaired account task/ })).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(`${key}:imported`), key)).toBe("true");
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), key)).toEqual(
+    JSON.parse(corrected),
+  );
+  expect(
+    await page.evaluate(
+      (key) =>
+        Object.entries(localStorage).find(([name]) => name.startsWith(`${key}:backup:`))?.[1],
+      key,
+    ),
+  ).toBe(invalid);
+});
 
 test("board recovery keeps the original data if its backup cannot be saved", async ({
   page,

@@ -1,6 +1,8 @@
+import { boardTasks } from "@kipivo/account/board";
 import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { BoardView } from "@kipivo/workbench";
+import { RestoreBoardButton } from "@kipivo/workbench/restore";
 import { createBoardStore } from "@kipivo/workbench/store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { accountClient } from "@/features/account/client";
@@ -43,9 +45,10 @@ export function PersonalBoard({ id }: { id: string }) {
   }, [importKey, store]);
 
   async function importTasks(tasks: BoardSnapshot["tasks"]) {
+    const incoming = boardTasks.parse(tasks);
     const saved = await model.change((current) => {
       const merged = new Map(current.map((task) => [task.id, task]));
-      for (const task of tasks) {
+      for (const task of incoming) {
         if (!merged.has(task.id)) merged.set(task.id, task);
       }
       return [...merged.values()];
@@ -79,6 +82,19 @@ export function PersonalBoard({ id }: { id: string }) {
               </p>
             )}
             <div className="flex flex-wrap gap-2">
+              {legacy?.status === "invalid" && (
+                <RestoreBoardButton
+                  locale="en"
+                  restore={(value) => {
+                    const result = store.restore(value);
+                    if (result === "restored") {
+                      setLegacy(store.load());
+                      setDownloadFailed(false);
+                    }
+                    return result;
+                  }}
+                />
+              )}
               {localTasks.length > 0 && (
                 <Button
                   size="sm"
