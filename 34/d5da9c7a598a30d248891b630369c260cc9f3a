@@ -1,0 +1,577 @@
+apps/web/.impeccable/live/config.json
+  s_0af771849cb497::t_9baac2d869f190 1-6
+.impeccable/config.json
+  s_0af771849cb497::t_b2610e8fd7af2a 1-9
+.github/hooks/impeccable.json
+  s_0af771849cb497::t_b2610e8fd7af2a 8
+  s_0af771849cb497::t_24cbf50aecaa38 1-7,9-13
+PRODUCT.md
+  s_0af771849cb497::t_72891f4c7bce5f 1-21,24-54
+  s_0af771849cb497::t_a19520b17f9e0c 22-23
+.agent/skills/impeccable/SKILL.md
+  s_f06d5ff9d0671e::t_59bddb54985251 1-91
+.agent/skills/impeccable/reference/adapt.md
+  s_f06d5ff9d0671e::t_55b11ed5d156f2 1-318
+.agent/skills/impeccable/reference/adapt.native.md
+  s_f06d5ff9d0671e::t_fdbbbd12ee81eb 1-58
+.agent/skills/impeccable/reference/android.md
+  s_f06d5ff9d0671e::t_cd8d4e5db8ba99 1-46
+.agent/skills/impeccable/reference/animate.md
+  s_f06d5ff9d0671e::t_f1b856decb8750 1-106
+.agent/skills/impeccable/reference/audit.md
+  s_f06d5ff9d0671e::t_c8c4de4d4212b7 1-157
+.agent/skills/impeccable/reference/audit.native.md
+  s_f06d5ff9d0671e::t_f956f8d0910ed4 1-150
+.agent/skills/impeccable/reference/bolder.md
+  s_f06d5ff9d0671e::t_706a0628d8425f 1-33
+.agent/skills/impeccable/reference/clarify.md
+  s_f06d5ff9d0671e::t_69fbcded4de4f9 1-94
+.agent/skills/impeccable/reference/colorize.md
+  s_f06d5ff9d0671e::t_1da654ce45c2b4 1-86
+.agent/skills/impeccable/reference/component-review.md
+  s_f06d5ff9d0671e::t_6f56c1f5201302 1-63
+.agent/skills/impeccable/reference/craft-floor.md
+  s_f06d5ff9d0671e::t_9acae455f92e25 1-44
+.agent/skills/impeccable/reference/craft.md
+  s_f06d5ff9d0671e::t_1f1addd7a669a6 1-5
+.agent/skills/impeccable/reference/critique-rubric.md
+  s_f06d5ff9d0671e::t_0d54afddad686d 1-496
+.agent/skills/impeccable/reference/critique.md
+  s_f06d5ff9d0671e::t_ac821a0914b6c7 1-329
+.agent/skills/impeccable/reference/degraded/asset-producer.md
+  s_f06d5ff9d0671e::t_eb66ee6113c07c 1-42
+.agent/skills/impeccable/reference/degraded/documenter.md
+  s_f06d5ff9d0671e::t_2e1e2f58a5b296 1-24
+.agent/skills/impeccable/reference/degraded/finish-reviewer.md
+  s_f06d5ff9d0671e::t_11d072c52ed623 1-38
+.agent/skills/impeccable/reference/degraded/manual-edit-applier.md
+  s_f06d5ff9d0671e::t_9547ca0a6b25e2 1-93
+.agent/skills/impeccable/reference/degraded/motion-reviewer.md
+  s_f06d5ff9d0671e::t_08bf61f1ee4803 1-29
+.agent/skills/impeccable/reference/delight.md
+  s_f06d5ff9d0671e::t_ac7b5ead1f177f 1-70
+.agent/skills/impeccable/reference/distill.md
+  s_f06d5ff9d0671e::t_8f2fed10390f26 1-111
+.agent/skills/impeccable/reference/doctor.md
+  s_f06d5ff9d0671e::t_eb15ce57440cdf 1-58
+.agent/skills/impeccable/reference/document.md
+  s_f06d5ff9d0671e::t_de780fde0a8aaf 1-418
+.agent/skills/impeccable/reference/extract.md
+  s_f06d5ff9d0671e::t_f6444f13652f14 1-69
+.agent/skills/impeccable/reference/foundations.md
+  s_f06d5ff9d0671e::t_bb6f58f9eb53ed 1-44
+.agent/skills/impeccable/reference/generate.md
+  s_f06d5ff9d0671e::t_d848d67700e73f 1-101
+.agent/skills/impeccable/reference/harden.md
+  s_f06d5ff9d0671e::t_e4a9924d3556a2 1-362
+.agent/skills/impeccable/reference/hooks.md
+  s_f06d5ff9d0671e::t_f7b687e7c4909f 1-120
+.agent/skills/impeccable/reference/init.md
+  s_f06d5ff9d0671e::t_0bf8bfe351236a 1-135
+.agent/skills/impeccable/reference/ios.md
+  s_f06d5ff9d0671e::t_23f3dd3d0d25db 1-51
+.agent/skills/impeccable/reference/layout.md
+  s_f06d5ff9d0671e::t_007e7e7e1fa2e8 1-84
+.agent/skills/impeccable/reference/live-setup.md
+  s_f06d5ff9d0671e::t_7e44f276d12a7f 1-104
+.agent/skills/impeccable/reference/live.md
+  s_f06d5ff9d0671e::t_ec1383eaf9e5cb 1-341
+.agent/skills/impeccable/reference/mode-operate.md
+  s_f06d5ff9d0671e::t_d748aa5292f5e9 1-21
+.agent/skills/impeccable/reference/mode-persuade.md
+  s_f06d5ff9d0671e::t_daa1a71819d278 1-19
+.agent/skills/impeccable/reference/mode-read.md
+  s_f06d5ff9d0671e::t_79a5f22580f327 1-21
+.agent/skills/impeccable/reference/new-work-comp.md
+  s_f06d5ff9d0671e::t_07caacf580a4d6 1-24
+.agent/skills/impeccable/reference/new-work-world.md
+  s_f06d5ff9d0671e::t_da710c96a6adbb 1-20
+.agent/skills/impeccable/reference/new-work.md
+  s_f06d5ff9d0671e::t_ff098965d9ec06 1-123
+.agent/skills/impeccable/reference/onboard.md
+  s_f06d5ff9d0671e::t_0f3c3f8c1d59e9 1-235
+.agent/skills/impeccable/reference/operate.md
+  s_f06d5ff9d0671e::t_03133a1370de20 1-61
+.agent/skills/impeccable/reference/optimize.md
+  s_f06d5ff9d0671e::t_09b6393f8c4580 1-257
+.agent/skills/impeccable/reference/overdrive.md
+  s_f06d5ff9d0671e::t_b2612a990efa12 1-127
+.agent/skills/impeccable/reference/polish.md
+  s_f06d5ff9d0671e::t_b7b044166e0d28 1-105
+.agent/skills/impeccable/reference/quieter.md
+  s_f06d5ff9d0671e::t_4eefc54cc77d01 1-99
+.agent/skills/impeccable/reference/region-map.md
+  s_f06d5ff9d0671e::t_516eb5a523d999 1-26
+.agent/skills/impeccable/reference/routing.md
+  s_f06d5ff9d0671e::t_e38b4d65c8fff7 1-24
+.agent/skills/impeccable/reference/shape.md
+  s_f06d5ff9d0671e::t_e490096b3d7bd0 1-59
+.agent/skills/impeccable/reference/typeset.md
+  s_f06d5ff9d0671e::t_66b7d043751ce1 1-96
+.agent/skills/impeccable/reference/visualize.md
+  s_f06d5ff9d0671e::t_11cd042732b34a 1-47
+.agent/skills/impeccable/scripts/VERSION
+  s_f06d5ff9d0671e::t_0ca4f910c53722 1
+.agent/skills/impeccable/scripts/command-metadata.json
+  s_f06d5ff9d0671e::t_a016ee00076ba1 1-98
+.agent/skills/impeccable/scripts/data/font-index-failures.json
+  s_f06d5ff9d0671e::t_29ea3ca7021ae4 1-121
+.agent/skills/impeccable/scripts/data/font-index.json
+  s_f06d5ff9d0671e::t_4cf6eb91941b9e 1
+.agent/skills/impeccable/scripts/engine-checksums.txt
+  s_f06d5ff9d0671e::t_ae8b3887568ad2 1-9
+.agent/skills/impeccable/scripts/impeccable
+  s_f06d5ff9d0671e::t_ada79fe62252ae 1-319
+.agent/skills/impeccable/scripts/impeccable.cmd
+  s_f06d5ff9d0671e::t_f37575bf0f7b4a 1-354
+.agent/skills/impeccable/scripts/live-browser-dom.js
+  s_f06d5ff9d0671e::t_7d0934cdcad29a 1-320
+.agent/skills/impeccable/scripts/live-browser-ignores.js
+  s_f06d5ff9d0671e::t_d8012f6bf0884a 1-246
+.agent/skills/impeccable/scripts/live-browser-session.js
+  s_f06d5ff9d0671e::t_c032a8b075bd03 1-183
+.agent/skills/impeccable/scripts/live-browser.js
+  s_f06d5ff9d0671e::t_8b72390d52ef14 1-13921
+.agent/skills/impeccable/scripts/modern-screenshot.umd.js
+  s_f06d5ff9d0671e::t_8bc13e9e0d1c75 1-14
+.agents/hooks.json
+  s_f06d5ff9d0671e::t_8617f0e2ef078e 1-23
+.agents/skills/impeccable/SKILL.md
+  s_f06d5ff9d0671e::t_227b2949a2a922 1-88
+.agents/skills/impeccable/agents/impeccable_asset_producer.toml
+  s_f06d5ff9d0671e::t_d66ac500228e1e 1-47
+.agents/skills/impeccable/agents/impeccable_documenter.toml
+  s_f06d5ff9d0671e::t_1277f6b83f0a61 1-27
+.agents/skills/impeccable/agents/impeccable_finish_reviewer.toml
+  s_f06d5ff9d0671e::t_72818e347fdb70 1-41
+.agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml
+  s_f06d5ff9d0671e::t_903034f2fb81d2 1-96
+.agents/skills/impeccable/agents/impeccable_motion_reviewer.toml
+  s_f06d5ff9d0671e::t_8de5d150366ba4 1-32
+.agents/skills/impeccable/agents/openai.yaml
+  s_f06d5ff9d0671e::t_afe94dfb165f7f 1-4
+.agents/skills/impeccable/reference/adapt.md
+  s_f06d5ff9d0671e::t_3ccdf0bad82aa2 1-318
+.agents/skills/impeccable/reference/adapt.native.md
+  s_f06d5ff9d0671e::t_3fb92749a964d7 1-58
+.agents/skills/impeccable/reference/android.md
+  s_f06d5ff9d0671e::t_f6805e4438f923 1-46
+.agents/skills/impeccable/reference/animate.md
+  s_f06d5ff9d0671e::t_301f341b193732 1-106
+.agents/skills/impeccable/reference/audit.md
+  s_f06d5ff9d0671e::t_2b3216e73bf98c 1-157
+.agents/skills/impeccable/reference/audit.native.md
+  s_f06d5ff9d0671e::t_97989889bb0ab9 1-150
+.agents/skills/impeccable/reference/bolder.md
+  s_f06d5ff9d0671e::t_9a9142de15cdcb 1-33
+.agents/skills/impeccable/reference/clarify.md
+  s_f06d5ff9d0671e::t_a4d0a96c4a9c55 1-94
+.agents/skills/impeccable/reference/colorize.md
+  s_f06d5ff9d0671e::t_d6268898d5fbf7 1-86
+.agents/skills/impeccable/reference/component-review.md
+  s_f06d5ff9d0671e::t_1b6fe304b562bb 1-63
+.agents/skills/impeccable/reference/craft-floor.md
+  s_f06d5ff9d0671e::t_002e53c5ad5aac 1-50
+.agents/skills/impeccable/reference/craft.md
+  s_f06d5ff9d0671e::t_fd2d81be88bcb5 1-5
+.agents/skills/impeccable/reference/critique-rubric.md
+  s_f06d5ff9d0671e::t_781858e0637a15 1-496
+.agents/skills/impeccable/reference/critique.md
+  s_f06d5ff9d0671e::t_ee9df8c5dbd4a0 1-352
+.agents/skills/impeccable/reference/degraded/asset-producer.md
+  s_f06d5ff9d0671e::t_477543ba4dbca5 1-44
+.agents/skills/impeccable/reference/degraded/documenter.md
+  s_f06d5ff9d0671e::t_11ea81cd619091 1-24
+.agents/skills/impeccable/reference/degraded/finish-reviewer.md
+  s_f06d5ff9d0671e::t_1a572104e95d86 1-38
+.agents/skills/impeccable/reference/degraded/manual-edit-applier.md
+  s_f06d5ff9d0671e::t_89a11b3ea55cd7 1-93
+.agents/skills/impeccable/reference/degraded/motion-reviewer.md
+  s_f06d5ff9d0671e::t_f3a1b37bf80b64 1-29
+.agents/skills/impeccable/reference/delight.md
+  s_f06d5ff9d0671e::t_d41194c36ba423 1-70
+.agents/skills/impeccable/reference/distill.md
+  s_f06d5ff9d0671e::t_8bd75d6c708528 1-111
+.agents/skills/impeccable/reference/doctor.md
+  s_f06d5ff9d0671e::t_b67f1bc75e1de1 1-58
+.agents/skills/impeccable/reference/document.md
+  s_f06d5ff9d0671e::t_2adac4c3fa8ac7 1-418
+.agents/skills/impeccable/reference/extract.md
+  s_f06d5ff9d0671e::t_a9c883c0fa9404 1-69
+.agents/skills/impeccable/reference/foundations.md
+  s_f06d5ff9d0671e::t_48f87cc77b180b 1-44
+.agents/skills/impeccable/reference/generate.md
+  s_f06d5ff9d0671e::t_8e0808c91b675e 1-101
+.agents/skills/impeccable/reference/harden.md
+  s_f06d5ff9d0671e::t_993056a4e92adf 1-362
+.agents/skills/impeccable/reference/hooks.md
+  s_f06d5ff9d0671e::t_7c10a19a04279d 1-120
+.agents/skills/impeccable/reference/init.md
+  s_f06d5ff9d0671e::t_c1cec20f638eef 1-135
+.agents/skills/impeccable/reference/ios.md
+  s_f06d5ff9d0671e::t_986648da30a2fd 1-51
+.agents/skills/impeccable/reference/layout.md
+  s_f06d5ff9d0671e::t_a5736c598b8f61 1-84
+.agents/skills/impeccable/reference/live-setup.md
+  s_f06d5ff9d0671e::t_42451e3a988d07 1-104
+.agents/skills/impeccable/reference/live.md
+  s_f06d5ff9d0671e::t_65b197d4a08abf 1-343
+.agents/skills/impeccable/reference/mode-operate.md
+  s_f06d5ff9d0671e::t_44156e3dc9808a 1-21
+.agents/skills/impeccable/reference/mode-persuade.md
+  s_f06d5ff9d0671e::t_902b78614c441c 1-19
+.agents/skills/impeccable/reference/mode-read.md
+  s_f06d5ff9d0671e::t_5563592eba7b3b 1-21
+.agents/skills/impeccable/reference/new-work-comp.md
+  s_f06d5ff9d0671e::t_55df8d5464fad2 1-24
+.agents/skills/impeccable/reference/new-work-world.md
+  s_f06d5ff9d0671e::t_59ab7a0c20def4 1-20
+.agents/skills/impeccable/reference/new-work.md
+  s_f06d5ff9d0671e::t_fc22a7a17980e1 1-123
+.agents/skills/impeccable/reference/onboard.md
+  s_f06d5ff9d0671e::t_3e5937a0280a44 1-235
+.agents/skills/impeccable/reference/operate.md
+  s_f06d5ff9d0671e::t_594ff2044fd4d2 1-61
+.agents/skills/impeccable/reference/optimize.md
+  s_f06d5ff9d0671e::t_eec0a6cc6a778d 1-257
+.agents/skills/impeccable/reference/overdrive.md
+  s_f06d5ff9d0671e::t_01c494df910ab0 1-127
+.agents/skills/impeccable/reference/polish.md
+  s_f06d5ff9d0671e::t_7f71cfebf79cce 1-105
+.agents/skills/impeccable/reference/quieter.md
+  s_f06d5ff9d0671e::t_336f52a4a0fc80 1-99
+.agents/skills/impeccable/reference/region-map.md
+  s_f06d5ff9d0671e::t_022048c648c3ce 1-26
+.agents/skills/impeccable/reference/routing.md
+  s_f06d5ff9d0671e::t_b9f329f56d9efe 1-24
+.agents/skills/impeccable/reference/shape.md
+  s_f06d5ff9d0671e::t_d6d85209e59eec 1-59
+.agents/skills/impeccable/reference/typeset.md
+  s_f06d5ff9d0671e::t_8dc53af7b97609 1-96
+.agents/skills/impeccable/reference/visualize.md
+  s_f06d5ff9d0671e::t_c80f67a5de0ea3 1-47
+.agents/skills/impeccable/scripts/VERSION
+  s_f06d5ff9d0671e::t_f57c8298ce1ecf 1
+.agents/skills/impeccable/scripts/command-metadata.json
+  s_f06d5ff9d0671e::t_608cc3050aca83 1-98
+.agents/skills/impeccable/scripts/data/font-index-failures.json
+  s_f06d5ff9d0671e::t_91a30e05de6299 1-121
+.agents/skills/impeccable/scripts/data/font-index.json
+  s_f06d5ff9d0671e::t_a451b394d140f6 1
+.agents/skills/impeccable/scripts/engine-checksums.txt
+  s_f06d5ff9d0671e::t_425f64d123a095 1-9
+.agents/skills/impeccable/scripts/impeccable
+  s_f06d5ff9d0671e::t_7e688c24fe1077 1-319
+.agents/skills/impeccable/scripts/impeccable.cmd
+  s_f06d5ff9d0671e::t_3aa241e7b92e23 1-354
+.agents/skills/impeccable/scripts/live-browser-dom.js
+  s_f06d5ff9d0671e::t_69264d394bba1a 1-320
+.agents/skills/impeccable/scripts/live-browser-ignores.js
+  s_f06d5ff9d0671e::t_fdf1ae6e5235f5 1-246
+.agents/skills/impeccable/scripts/live-browser-session.js
+  s_f06d5ff9d0671e::t_77c45b053abcad 1-183
+.agents/skills/impeccable/scripts/live-browser.js
+  s_f06d5ff9d0671e::t_06acb6704cf6e0 1-13921
+.agents/skills/impeccable/scripts/modern-screenshot.umd.js
+  s_f06d5ff9d0671e::t_28273095489a65 1-14
+.claude/agents/impeccable-asset-producer.md
+  s_f06d5ff9d0671e::t_ec19350e95fc0c 1-46
+.claude/agents/impeccable-documenter.md
+  s_f06d5ff9d0671e::t_ce13df0cda789f 1-28
+.claude/agents/impeccable-finish-reviewer.md
+  s_f06d5ff9d0671e::t_4a086f920a481d 1-43
+.claude/agents/impeccable-manual-edit-applier.md
+  s_f06d5ff9d0671e::t_56dcf85e8a8bc4 1-97
+.claude/agents/impeccable-motion-reviewer.md
+  s_f06d5ff9d0671e::t_fde06e01763eac 1-34
+.claude/settings.local.json
+  s_f06d5ff9d0671e::t_4ca5908f164b3a 1-42
+.claude/skills/impeccable/SKILL.md
+  s_f06d5ff9d0671e::t_fa4366dc9888c8 1-90
+.claude/skills/impeccable/reference/adapt.md
+  s_f06d5ff9d0671e::t_4d7c2da9d653ce 1-318
+.claude/skills/impeccable/reference/adapt.native.md
+  s_f06d5ff9d0671e::t_cb02c6edfb0c4a 1-58
+.claude/skills/impeccable/reference/android.md
+  s_f06d5ff9d0671e::t_21b793e23ba6f1 1-46
+.claude/skills/impeccable/reference/animate.md
+  s_f06d5ff9d0671e::t_ed4b03c0da808b 1-106
+.claude/skills/impeccable/reference/audit.md
+  s_f06d5ff9d0671e::t_d9f98ced4a5119 1-157
+.claude/skills/impeccable/reference/audit.native.md
+  s_f06d5ff9d0671e::t_509a96da5d768a 1-150
+.claude/skills/impeccable/reference/bolder.md
+  s_f06d5ff9d0671e::t_e2023f8836decc 1-33
+.claude/skills/impeccable/reference/clarify.md
+  s_f06d5ff9d0671e::t_81725bf4de5390 1-94
+.claude/skills/impeccable/reference/colorize.md
+  s_f06d5ff9d0671e::t_7db2c4048fa215 1-86
+.claude/skills/impeccable/reference/component-review.md
+  s_f06d5ff9d0671e::t_1f4e6e0b4ceff4 1-63
+.claude/skills/impeccable/reference/craft-floor.md
+  s_f06d5ff9d0671e::t_a390d4bccf1c69 1-44
+.claude/skills/impeccable/reference/craft.md
+  s_f06d5ff9d0671e::t_3d9e1cd545ff51 1-5
+.claude/skills/impeccable/reference/critique-rubric.md
+  s_f06d5ff9d0671e::t_8eebbd33fc90d9 1-496
+.claude/skills/impeccable/reference/critique.md
+  s_f06d5ff9d0671e::t_07e423ff35c032 1-329
+.claude/skills/impeccable/reference/degraded/asset-producer.md
+  s_f06d5ff9d0671e::t_12a7d4edcf0d27 1-42
+.claude/skills/impeccable/reference/degraded/documenter.md
+  s_f06d5ff9d0671e::t_65bfeac0f3f134 1-24
+.claude/skills/impeccable/reference/degraded/finish-reviewer.md
+  s_f06d5ff9d0671e::t_ce6d5129454d40 1-38
+.claude/skills/impeccable/reference/degraded/manual-edit-applier.md
+  s_f06d5ff9d0671e::t_cf7e9189ae6e2b 1-93
+.claude/skills/impeccable/reference/degraded/motion-reviewer.md
+  s_f06d5ff9d0671e::t_e24c4cd0d6e563 1-29
+.claude/skills/impeccable/reference/delight.md
+  s_f06d5ff9d0671e::t_863f30f780077f 1-70
+.claude/skills/impeccable/reference/distill.md
+  s_f06d5ff9d0671e::t_bdf70a74633152 1-111
+.claude/skills/impeccable/reference/doctor.md
+  s_f06d5ff9d0671e::t_f19db149f1aa79 1-58
+.claude/skills/impeccable/reference/document.md
+  s_f06d5ff9d0671e::t_a3040ffb7e3091 1-418
+.claude/skills/impeccable/reference/extract.md
+  s_f06d5ff9d0671e::t_ce332022bb8502 1-69
+.claude/skills/impeccable/reference/foundations.md
+  s_f06d5ff9d0671e::t_bdca21bff862b3 1-44
+.claude/skills/impeccable/reference/generate.md
+  s_f06d5ff9d0671e::t_527ebb3ef0f29d 1-101
+.claude/skills/impeccable/reference/harden.md
+  s_f06d5ff9d0671e::t_b1e90b650cff4f 1-362
+.claude/skills/impeccable/reference/hooks.md
+  s_f06d5ff9d0671e::t_ce3f33dcc7e3ff 1-120
+.claude/skills/impeccable/reference/init.md
+  s_f06d5ff9d0671e::t_41dd5d05c08dd8 1-135
+.claude/skills/impeccable/reference/ios.md
+  s_f06d5ff9d0671e::t_d76710bbd58aa5 1-51
+.claude/skills/impeccable/reference/layout.md
+  s_f06d5ff9d0671e::t_3871095b62afdc 1-84
+.claude/skills/impeccable/reference/live-setup.md
+  s_f06d5ff9d0671e::t_e15611e25e2193 1-104
+.claude/skills/impeccable/reference/live.md
+  s_f06d5ff9d0671e::t_993dee42ce63aa 1-341
+.claude/skills/impeccable/reference/mode-operate.md
+  s_f06d5ff9d0671e::t_fbf3e9edc3a9e0 1-21
+.claude/skills/impeccable/reference/mode-persuade.md
+  s_f06d5ff9d0671e::t_a7396a5a095c13 1-19
+.claude/skills/impeccable/reference/mode-read.md
+  s_f06d5ff9d0671e::t_58521638ef51a2 1-21
+.claude/skills/impeccable/reference/new-work-comp.md
+  s_f06d5ff9d0671e::t_98e6e23e422ba0 1-24
+.claude/skills/impeccable/reference/new-work-world.md
+  s_f06d5ff9d0671e::t_6b634ad6924228 1-20
+.claude/skills/impeccable/reference/new-work.md
+  s_f06d5ff9d0671e::t_87301328327a4d 1-125
+.claude/skills/impeccable/reference/onboard.md
+  s_f06d5ff9d0671e::t_8836765110ea73 1-235
+.claude/skills/impeccable/reference/operate.md
+  s_f06d5ff9d0671e::t_a0d73b2174b66b 1-61
+.claude/skills/impeccable/reference/optimize.md
+  s_f06d5ff9d0671e::t_01a2262dda7bff 1-257
+.claude/skills/impeccable/reference/overdrive.md
+  s_f06d5ff9d0671e::t_b4352ff6a21b10 1-127
+.claude/skills/impeccable/reference/polish.md
+  s_f06d5ff9d0671e::t_15eda014f794cf 1-105
+.claude/skills/impeccable/reference/quieter.md
+  s_f06d5ff9d0671e::t_20a09b0cb4f343 1-99
+.claude/skills/impeccable/reference/region-map.md
+  s_f06d5ff9d0671e::t_0a4980aabe4ab2 1-26
+.claude/skills/impeccable/reference/routing.md
+  s_f06d5ff9d0671e::t_403b8f6461dde4 1-24
+.claude/skills/impeccable/reference/shape.md
+  s_f06d5ff9d0671e::t_9107b70ce2e900 1-59
+.claude/skills/impeccable/reference/typeset.md
+  s_f06d5ff9d0671e::t_7586d2990fabec 1-96
+.claude/skills/impeccable/reference/visualize.md
+  s_f06d5ff9d0671e::t_84294e16b771e5 1-47
+.claude/skills/impeccable/scripts/VERSION
+  s_f06d5ff9d0671e::t_9539ae81a78be9 1
+.claude/skills/impeccable/scripts/command-metadata.json
+  s_f06d5ff9d0671e::t_ad8e10d53557a0 1-98
+.claude/skills/impeccable/scripts/data/font-index-failures.json
+  s_f06d5ff9d0671e::t_28dd1e358e8223 1-121
+.claude/skills/impeccable/scripts/data/font-index.json
+  s_f06d5ff9d0671e::t_8d756413305afb 1
+.claude/skills/impeccable/scripts/engine-checksums.txt
+  s_f06d5ff9d0671e::t_d568f48db90261 1-9
+.claude/skills/impeccable/scripts/impeccable
+  s_f06d5ff9d0671e::t_07ec7518e6ea97 1-319
+.claude/skills/impeccable/scripts/impeccable.cmd
+  s_f06d5ff9d0671e::t_96a2a5730de390 1-354
+.claude/skills/impeccable/scripts/live-browser-dom.js
+  s_f06d5ff9d0671e::t_97ba0dc0e854c9 1-320
+.claude/skills/impeccable/scripts/live-browser-ignores.js
+  s_f06d5ff9d0671e::t_23cdef5c4dc66d 1-246
+.claude/skills/impeccable/scripts/live-browser-session.js
+  s_f06d5ff9d0671e::t_60a0b5059307aa 1-183
+.claude/skills/impeccable/scripts/live-browser.js
+  s_f06d5ff9d0671e::t_3ed0c679fe5063 1-13921
+.claude/skills/impeccable/scripts/modern-screenshot.umd.js
+  s_f06d5ff9d0671e::t_95f402a3b1cd4a 1-14
+.codex/hooks.json
+  s_0af771849cb497::t_680f437c40c131 1-31
+.github/agents/impeccable-asset-producer.agent.md
+  s_f06d5ff9d0671e::t_b0ff4bd4709554 1-43
+.github/agents/impeccable-documenter.agent.md
+  s_f06d5ff9d0671e::t_3fe235e9d5f974 1-25
+.github/agents/impeccable-finish-reviewer.agent.md
+  s_f06d5ff9d0671e::t_02bf8b13aa86cf 1-39
+.github/agents/impeccable-manual-edit-applier.agent.md
+  s_f06d5ff9d0671e::t_e05a9564f8c8c9 1-94
+.github/agents/impeccable-motion-reviewer.agent.md
+  s_f06d5ff9d0671e::t_37e9eca052c2e0 1-30
+.github/skills/impeccable/SKILL.md
+  s_f06d5ff9d0671e::t_940443512fba70 1-90
+.github/skills/impeccable/reference/adapt.md
+  s_f06d5ff9d0671e::t_60e1042a22dc16 1-318
+.github/skills/impeccable/reference/adapt.native.md
+  s_f06d5ff9d0671e::t_8b8cb9d598e16b 1-58
+.github/skills/impeccable/reference/android.md
+  s_f06d5ff9d0671e::t_74bb9b7f8599cd 1-46
+.github/skills/impeccable/reference/animate.md
+  s_f06d5ff9d0671e::t_336bde5292dd18 1-106
+.github/skills/impeccable/reference/audit.md
+  s_f06d5ff9d0671e::t_3c940aa93da54d 1-157
+.github/skills/impeccable/reference/audit.native.md
+  s_f06d5ff9d0671e::t_5d0db15e4d0495 1-150
+.github/skills/impeccable/reference/bolder.md
+  s_f06d5ff9d0671e::t_d4315a148c118a 1-33
+.github/skills/impeccable/reference/clarify.md
+  s_f06d5ff9d0671e::t_bbf9573c113d6e 1-94
+.github/skills/impeccable/reference/colorize.md
+  s_f06d5ff9d0671e::t_60a00d89650a52 1-86
+.github/skills/impeccable/reference/component-review.md
+  s_f06d5ff9d0671e::t_aec284fb9d7293 1-63
+.github/skills/impeccable/reference/craft-floor.md
+  s_f06d5ff9d0671e::t_b5c95dd7797d05 1-44
+.github/skills/impeccable/reference/craft.md
+  s_f06d5ff9d0671e::t_a72ef16317d196 1-5
+.github/skills/impeccable/reference/critique-rubric.md
+  s_f06d5ff9d0671e::t_f4457510556aaa 1-496
+.github/skills/impeccable/reference/critique.md
+  s_f06d5ff9d0671e::t_33b534c0cbaa37 1-329
+.github/skills/impeccable/reference/degraded/asset-producer.md
+  s_f06d5ff9d0671e::t_ef15ca87cd6e7c 1-42
+.github/skills/impeccable/reference/degraded/documenter.md
+  s_f06d5ff9d0671e::t_546f27741e4b90 1-24
+.github/skills/impeccable/reference/degraded/finish-reviewer.md
+  s_f06d5ff9d0671e::t_5e13373807ff06 1-38
+.github/skills/impeccable/reference/degraded/manual-edit-applier.md
+  s_f06d5ff9d0671e::t_d95bdcc1ff22ff 1-93
+.github/skills/impeccable/reference/degraded/motion-reviewer.md
+  s_f06d5ff9d0671e::t_4b8ed856d9479e 1-29
+.github/skills/impeccable/reference/delight.md
+  s_f06d5ff9d0671e::t_f523c3d5a32fb7 1-70
+.github/skills/impeccable/reference/distill.md
+  s_f06d5ff9d0671e::t_49cbaf6267f7d7 1-111
+.github/skills/impeccable/reference/doctor.md
+  s_f06d5ff9d0671e::t_35bc6724d2393c 1-58
+.github/skills/impeccable/reference/document.md
+  s_f06d5ff9d0671e::t_0adf34470478e5 1-418
+.github/skills/impeccable/reference/extract.md
+  s_f06d5ff9d0671e::t_2a7655f34976f0 1-69
+.github/skills/impeccable/reference/foundations.md
+  s_f06d5ff9d0671e::t_8ec16bf889fb73 1-44
+.github/skills/impeccable/reference/generate.md
+  s_f06d5ff9d0671e::t_af263f2a2049a1 1-101
+.github/skills/impeccable/reference/harden.md
+  s_f06d5ff9d0671e::t_673dd5ccd2279e 1-362
+.github/skills/impeccable/reference/hooks.md
+  s_f06d5ff9d0671e::t_4debde5780c36e 1-120
+.github/skills/impeccable/reference/init.md
+  s_f06d5ff9d0671e::t_096459e5e64e9e 1-135
+.github/skills/impeccable/reference/ios.md
+  s_f06d5ff9d0671e::t_023831c9c340e4 1-51
+.github/skills/impeccable/reference/layout.md
+  s_f06d5ff9d0671e::t_54e922b5131d8e 1-84
+.github/skills/impeccable/reference/live-setup.md
+  s_f06d5ff9d0671e::t_7b6be86bf9abbe 1-104
+.github/skills/impeccable/reference/live.md
+  s_f06d5ff9d0671e::t_c545f85281ea7e 1-341
+.github/skills/impeccable/reference/mode-operate.md
+  s_f06d5ff9d0671e::t_e5f53462936106 1-21
+.github/skills/impeccable/reference/mode-persuade.md
+  s_f06d5ff9d0671e::t_52f1f77eebfb79 1-19
+.github/skills/impeccable/reference/mode-read.md
+  s_f06d5ff9d0671e::t_57772257dabe0b 1-21
+.github/skills/impeccable/reference/new-work-comp.md
+  s_f06d5ff9d0671e::t_a0b58e6b8d7cf1 1-24
+.github/skills/impeccable/reference/new-work-world.md
+  s_f06d5ff9d0671e::t_0c1a597302b385 1-20
+.github/skills/impeccable/reference/new-work.md
+  s_f06d5ff9d0671e::t_99aaa61c46b17c 1-123
+.github/skills/impeccable/reference/onboard.md
+  s_f06d5ff9d0671e::t_afaf69c44b67ac 1-235
+.github/skills/impeccable/reference/operate.md
+  s_f06d5ff9d0671e::t_ee02a49b07ea98 1-61
+.github/skills/impeccable/reference/optimize.md
+  s_f06d5ff9d0671e::t_0bc30e16af2a12 1-257
+.github/skills/impeccable/reference/overdrive.md
+  s_f06d5ff9d0671e::t_d5e3af7b01a234 1-127
+.github/skills/impeccable/reference/polish.md
+  s_f06d5ff9d0671e::t_0d84fe757f3894 1-105
+.github/skills/impeccable/reference/quieter.md
+  s_f06d5ff9d0671e::t_415b5e90d7bffa 1-99
+.github/skills/impeccable/reference/region-map.md
+  s_f06d5ff9d0671e::t_6fcd25d84c28ee 1-26
+.github/skills/impeccable/reference/routing.md
+  s_f06d5ff9d0671e::t_5b0c500b4ffa6b 1-24
+.github/skills/impeccable/reference/shape.md
+  s_f06d5ff9d0671e::t_93e2371c923091 1-59
+.github/skills/impeccable/reference/typeset.md
+  s_f06d5ff9d0671e::t_5b98e3f5ba1454 1-96
+.github/skills/impeccable/reference/visualize.md
+  s_f06d5ff9d0671e::t_b4975d69db3693 1-47
+.github/skills/impeccable/scripts/VERSION
+  s_f06d5ff9d0671e::t_724a12b895dafb 1
+.github/skills/impeccable/scripts/command-metadata.json
+  s_f06d5ff9d0671e::t_726e0c0167d384 1-98
+.github/skills/impeccable/scripts/data/font-index-failures.json
+  s_f06d5ff9d0671e::t_892eaa6790afc7 1-121
+.github/skills/impeccable/scripts/data/font-index.json
+  s_f06d5ff9d0671e::t_9be3c3dcb3e43c 1
+.github/skills/impeccable/scripts/engine-checksums.txt
+  s_f06d5ff9d0671e::t_07af321b500657 1-9
+.github/skills/impeccable/scripts/impeccable
+  s_f06d5ff9d0671e::t_0911daed6dd93f 1-319
+.github/skills/impeccable/scripts/impeccable.cmd
+  s_f06d5ff9d0671e::t_03355012bdd364 1-354
+.github/skills/impeccable/scripts/live-browser-dom.js
+  s_f06d5ff9d0671e::t_036b85af982e34 1-320
+.github/skills/impeccable/scripts/live-browser-ignores.js
+  s_f06d5ff9d0671e::t_fdae734626cc3c 1-246
+.github/skills/impeccable/scripts/live-browser-session.js
+  s_f06d5ff9d0671e::t_5de521db054046 1-183
+.github/skills/impeccable/scripts/live-browser.js
+  s_f06d5ff9d0671e::t_2303c5b1e1fd88 1-13921
+.github/skills/impeccable/scripts/modern-screenshot.umd.js
+  s_f06d5ff9d0671e::t_dccc513950a9a3 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "34d5da9c7a598a30d248891b630369c260cc9f3a",
+  "prompts": {},
+  "sessions": {
+    "s_0af771849cb497": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d4b-3a03-75f1-9c51-2564cfba78b6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    },
+    "s_f06d5ff9d0671e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d49-c3a1-7390-87f0-2af1209bc0a0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
