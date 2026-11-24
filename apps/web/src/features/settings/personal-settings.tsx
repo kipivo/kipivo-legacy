@@ -61,19 +61,19 @@ export function PersonalSettings({
   return (
     <Tabs defaultValue="profile" className="min-h-0 flex-1 gap-0">
       <GitHubAuthorizationNotice />
-      <div className="shrink-0 border-b px-3 sm:px-6">
+      <div className="shrink-0 overflow-x-auto border-b px-2 sm:px-6">
         <TabsList
           aria-label="Personal settings sections"
           variant="line"
-          className="grid h-auto min-h-12 w-full grid-cols-5 gap-0 py-0 sm:flex sm:w-fit sm:gap-3"
+          className="flex h-auto min-h-12 w-max min-w-full gap-0 py-0 md:min-w-0 md:gap-3"
         >
           {sections.map(({ value, label, icon: Icon }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="min-h-12 gap-1 rounded-none px-1.5 text-xs group-data-horizontal/tabs:after:bottom-[-2px] sm:gap-2 sm:px-3 sm:text-sm"
+              className="min-h-12 flex-auto gap-1 rounded-none px-0.5 text-xs group-data-horizontal/tabs:after:bottom-0 md:gap-2 md:px-3 md:text-sm"
             >
-              <Icon aria-hidden="true" className="hidden sm:block" />
+              <Icon aria-hidden="true" className="hidden md:block" />
               {label}
             </TabsTrigger>
           ))}
@@ -127,7 +127,7 @@ export function PersonalSettingsDialog({
       <DialogContent
         finalFocus={finalFocus}
         closeLabel="Close personal settings"
-        className="flex h-[min(40rem,calc(100dvh-2rem))] max-h-none flex-col gap-0 overflow-hidden p-0 sm:h-[min(30rem,calc(100dvh-2rem))] sm:max-w-2xl"
+        className="flex h-160 w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
       >
         <DialogHeader className="shrink-0 px-4 pt-5 pb-2 pe-12 sm:px-6 sm:pe-12">
           <DialogTitle className="text-lg font-semibold tracking-tight">
