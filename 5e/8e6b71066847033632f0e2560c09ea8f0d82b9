@@ -1,0 +1,23 @@
+apps/web/src/api-proxy.server.ts
+  s_7339603d06303c::t_e3a2d6b6500b67 20,26
+apps/web/src/features/settings/personal-settings.tsx
+  s_7339603d06303c::t_0e22284bc46243 1-7,40,42,51,68,98-102
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_7339603d06303c::t_1119aaa90614f6 713-844
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5e8e6b71066847033632f0e2560c09ea8f0d82b9",
+  "prompts": {},
+  "sessions": {
+    "s_7339603d06303c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e8ae-62bf-76c1-ada3-8724d7eed8a5",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
