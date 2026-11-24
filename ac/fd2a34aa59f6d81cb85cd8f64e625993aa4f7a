@@ -1,0 +1,87 @@
+packages/db/drizzle/0007_personal_api_keys.sql
+  s_0e398b62ebac89::t_133de2082858db 1-14
+apps/api/src/routes/access.test.ts
+  s_0e398b62ebac89::t_d6d1ec8d105ee9 116-122,143
+apps/api/src/routes/procedures.ts
+  s_0e398b62ebac89::t_e5d5d8c29a9292 15,33-34,39-47
+apps/api/src/runtime/resources.test.ts
+  s_0e398b62ebac89::t_7c214168ab279a 47-57
+apps/api/src/runtime/resources.ts
+  s_0e398b62ebac89::t_19a43e690e7837 1,69
+apps/web/src/api-proxy.server.ts
+  s_0e398b62ebac89::t_aab6fac3f0b215 27-30
+apps/web/src/features/settings/api-keys.tsx
+  s_0e398b62ebac89::t_2a823b7d5d39e6 1-218
+apps/web/src/features/settings/personal-settings.tsx
+  s_0e398b62ebac89::t_28d6f604f66fd0 28,77-78
+apps/web/src/routes/api/v1/$/route.ts
+  s_0e398b62ebac89::t_0c07e4a7048d53 2,7-10
+apps/web/src/routes/rpc/$/route.ts
+  s_0e398b62ebac89::t_ab24ed08b56f99 2,7-8
+bun.lock
+  s_0e398b62ebac89::t_c8205289f9b28f 223
+docs/api.md
+  s_0e398b62ebac89::t_7392f4082905e2 19-22,37-44
+packages/account/package.json
+  s_0e398b62ebac89::t_d09c88d4898588 7
+packages/account/src/api-keys.ts
+  s_0e398b62ebac89::t_27f22882adf659 1-23
+packages/auth/package.json
+  s_0e398b62ebac89::t_aed8390e9562f0 7,26
+packages/auth/src/api-keys.test.ts
+  s_0e398b62ebac89::t_a0e7c845f31736 1-33
+packages/auth/src/api-keys.ts
+  s_0e398b62ebac89::t_3eaa0fcb0fe138 1-90
+packages/contract/src/accounts/procedures.ts
+  s_0e398b62ebac89::t_8734b2c56631e7 1,3-4,10,19-50
+packages/contract/src/auth.ts
+  s_0e398b62ebac89::t_ed5d6a7f4be533 3,5,7,21-32
+packages/contract/src/index.ts
+  s_0e398b62ebac89::t_0cb7b7e5bb84c9 19
+packages/contract/src/policies.ts
+  s_0e398b62ebac89::t_b4830750734332 8-11,44-52,54
+packages/db/drizzle/meta/0007_snapshot.json
+  s_0e398b62ebac89::t_53281f8ca60549 1-804
+packages/db/drizzle/meta/_journal.json
+  s_0e398b62ebac89::t_27e07e8f1161e3 53-59
+packages/db/src/api-keys.ts
+  s_0e398b62ebac89::t_14629805fc6a58 1-78
+packages/db/src/factory.ts
+  s_0e398b62ebac89::t_3f60674510a086 13,16,36,56
+packages/db/src/schema.ts
+  s_0e398b62ebac89::t_e7a099b62c2f14 17,42-58
+packages/orpc/src/index.ts
+  s_0e398b62ebac89::t_7824b37da4abb1 57-63
+packages/orpc/src/procedures/accounts.ts
+  s_0e398b62ebac89::t_c7c495ccf3eb1b 1,5,12,16,20-43
+packages/orpc/src/procedures/auth.ts
+  s_0e398b62ebac89::t_62556469b39e1d 10-17
+packages/orpc/src/procedures/builders.ts
+  s_0e398b62ebac89::t_e0a62d384448c9 1,3-8,15-18,28-43
+packages/orpc/src/procedures/router.ts
+  s_0e398b62ebac89::t_4ae98e53406973 14-18
+packages/orpc/src/services.ts
+  s_0e398b62ebac89::t_f2708d898b73bc 1,8
+tests/e2e/specs/integration/api.spec.ts
+  s_0e398b62ebac89::t_e1aa200d11e264 71-72,76,80-84
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_0e398b62ebac89::t_e7413a7526b858 214,516-590
+tests/e2e/specs/journeys/auth.spec.ts
+  s_0e398b62ebac89::t_1561d27c5d6c7f 566-574
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "acfd2a34aa59f6d81cb85cd8f64e625993aa4f7a",
+  "prompts": {},
+  "sessions": {
+    "s_0e398b62ebac89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a208bb-abb9-73a0-8664-7b4c848357a9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
