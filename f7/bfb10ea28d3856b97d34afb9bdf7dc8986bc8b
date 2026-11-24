@@ -1,0 +1,19 @@
+tests/e2e/specs/ui/layout-and-theme.spec.ts
+  s_4565ae34e5f73f::t_bdc4306f1e4532 71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f7bfb10ea28d3856b97d34afb9bdf7dc8986bc8b",
+  "prompts": {},
+  "sessions": {
+    "s_4565ae34e5f73f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d53-cf59-7483-86ce-0ee4959ef52d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
