@@ -1,0 +1,19 @@
+tests/e2e/specs/journeys/local-runs.spec.ts
+  s_200cf8fcb59d84::t_fc18697491eabc 76,78-80,90-92,94-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a25e7b65e1ebcc0ff245effe2575831341c13e1f",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
