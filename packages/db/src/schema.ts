@@ -493,6 +493,21 @@ export const organization = pgTable("auth_organization", {
   metadata: text("metadata"),
 });
 
+export const orgBoard = pgTable(
+  "org_board",
+  {
+    orgId: text("org_id")
+      .primaryKey()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    revision: integer("revision").notNull(),
+    tasks: jsonb("tasks").$type<PersonalBoard["tasks"]>().notNull(),
+  },
+  (table) => [
+    check("org_board_revision", sql`${table.revision} > 0`),
+    check("org_board_tasks", sql`jsonb_typeof(${table.tasks}) = 'array'`),
+  ],
+);
+
 export const member = pgTable(
   "auth_member",
   {
@@ -509,6 +524,7 @@ export const member = pgTable(
   (table) => [
     index("auth_member_organization_id_idx").on(table.organizationId),
     index("auth_member_user_id_idx").on(table.userId),
+    uniqueIndex("auth_member_org_user_uidx").on(table.organizationId, table.userId),
   ],
 );
 

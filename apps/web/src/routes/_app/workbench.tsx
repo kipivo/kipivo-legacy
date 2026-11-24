@@ -1,17 +1,26 @@
 import { m } from "@kipivo/i18n/messages";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
+import { parseOrgId } from "@/features/account/org-id";
 import { useAccountSession } from "@/features/account/session";
-import { PersonalBoard } from "@/features/workbench/personal-board";
+import { AccountBoards } from "@/features/workbench/account-boards";
 import { Board } from "@kipivo/workbench";
 
 export const Route = createFileRoute("/_app/workbench")({
   head: () => ({ meta: [{ title: "Workbench | Kipivo" }] }),
+  validateSearch: (search: Record<string, unknown>): { orgId?: string } => ({
+    orgId: parseOrgId(search.orgId),
+  }),
   component: Workbench,
 });
 function Workbench() {
   const { session, refresh } = useAccountSession();
+  const { orgId } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  if (orgId && session.status === "signed-out") {
+    return <Navigate to="/sign-in" search={{ next: "/workbench", orgId }} replace />;
+  }
   return (
     <>
       {session.status === "loading" || session.status === "unavailable" ? (
@@ -32,7 +41,12 @@ function Workbench() {
           )}
         </>
       ) : session.status === "signed-in" ? (
-        <PersonalBoard key={session.account.id} id={session.account.id} />
+        <AccountBoards
+          key={session.account.id}
+          accountId={session.account.id}
+          orgId={orgId}
+          onSelect={(id) => void navigate({ to: "/workbench", search: { orgId: id } })}
+        />
       ) : (
         <Board scope="guest" description={m.workbenchGuestStorage()} />
       )}

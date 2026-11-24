@@ -1,5 +1,6 @@
+import { m } from "@kipivo/i18n/messages";
 import { Badge } from "@kipivo/ui/components/badge";
-import { Button } from "@kipivo/ui/components/button";
+import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@kipivo/ui/components/field";
 import { Input } from "@kipivo/ui/components/input";
 import {
@@ -11,18 +12,19 @@ import {
   SelectValue,
 } from "@kipivo/ui/components/select";
 import { Separator } from "@kipivo/ui/components/separator";
+import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useId, useState, type SubmitEvent } from "react";
 import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { useAccountSession } from "@/features/account/session";
 
-type OrganizationSummary = {
+type OrgSummary = {
   id: string;
   name: string;
   slug: string;
   createdAt?: string;
 };
 
-type OrganizationMember = {
+type OrgMember = {
   id: string;
   userId: string;
   role: string;
@@ -33,7 +35,7 @@ type OrganizationMember = {
   };
 };
 
-type OrganizationInvitation = {
+type OrgInvitation = {
   id: string;
   organizationId: string;
   email: string;
@@ -43,9 +45,9 @@ type OrganizationInvitation = {
   organizationName?: string;
 };
 
-type FullOrganization = OrganizationSummary & {
-  members: OrganizationMember[];
-  invitations: OrganizationInvitation[];
+type FullOrg = OrgSummary & {
+  members: OrgMember[];
+  invitations: OrgInvitation[];
 };
 
 const inviteRoles = [
@@ -62,18 +64,19 @@ function slugify(value: string) {
     .slice(0, 48);
 }
 
-export function OrganizationsSettings({ accountId }: { accountId: string }) {
+export function OrgsSettings({ accountId }: { accountId: string }) {
   const { refresh } = useAccountSession();
   const nameId = useId();
   const slugId = useId();
   const inviteEmailId = useId();
   const inviteRoleId = useId();
 
-  const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
-  const [activeOrg, setActiveOrg] = useState<FullOrganization | null>(null);
-  const [userInvitations, setUserInvitations] = useState<OrganizationInvitation[]>([]);
+  const [orgs, setOrgs] = useState<OrgSummary[]>([]);
+  const [activeOrg, setActiveOrg] = useState<FullOrg | null>(null);
+  const [userInvitations, setUserInvitations] = useState<OrgInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string>();
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -94,18 +97,18 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
         authRequest("/organization/get-full-organization").catch(() => null),
         authRequest("/organization/list-user-invitations").catch(() => null),
       ]);
-      const listData = (await listRes.json()) as OrganizationSummary[] | null;
-      setOrganizations(Array.isArray(listData) ? listData : []);
+      const listData = (await listRes.json()) as OrgSummary[] | null;
+      setOrgs(Array.isArray(listData) ? listData : []);
 
       if (activeRes) {
-        const activeData = (await activeRes.json()) as FullOrganization | null;
+        const activeData = (await activeRes.json()) as FullOrg | null;
         setActiveOrg(activeData && typeof activeData === "object" ? activeData : null);
       } else {
         setActiveOrg(null);
       }
 
       if (invitesRes) {
-        const inviteData = (await invitesRes.json()) as OrganizationInvitation[] | null;
+        const inviteData = (await invitesRes.json()) as OrgInvitation[] | null;
         setUserInvitations(
           Array.isArray(inviteData) ? inviteData.filter((item) => item.status === "pending") : [],
         );
@@ -124,7 +127,7 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
     void load();
   }, [load]);
 
-  async function createOrganization(event: SubmitEvent<HTMLFormElement>) {
+  async function createOrg(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     const name = orgName.trim();
@@ -140,7 +143,7 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
       const response = await authRequest("/organization/create", {
         body: { name, slug },
       });
-      const created = (await response.json()) as OrganizationSummary;
+      const created = (await response.json()) as OrgSummary;
       await authRequest("/organization/set-active", {
         body: { organizationId: created.id },
       });
@@ -162,16 +165,15 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
     }
   }
 
-  async function setActive(organizationId: string | null) {
+  async function setActive(orgId: string | null) {
     if (busy) return;
-    setBusy(`active:${organizationId ?? "none"}`);
+    setConfirmDelete(undefined);
+    setBusy(`active:${orgId ?? "none"}`);
     setErrorMessage("");
     setStatusMessage("");
     try {
-      await authRequest("/organization/set-active", { body: { organizationId } });
-      setStatusMessage(
-        organizationId ? "Switched active organization." : "Cleared active organization.",
-      );
+      await authRequest("/organization/set-active", { body: { organizationId: orgId } });
+      setStatusMessage(orgId ? "Switched active organization." : "Cleared active organization.");
       await load();
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
@@ -263,13 +265,13 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
     }
   }
 
-  async function leaveOrganization(organizationId: string) {
+  async function leaveOrg(orgId: string) {
     if (busy) return;
-    setBusy(`leave:${organizationId}`);
+    setBusy(`leave:${orgId}`);
     setErrorMessage("");
     setStatusMessage("");
     try {
-      await authRequest("/organization/leave", { body: { organizationId } });
+      await authRequest("/organization/leave", { body: { organizationId: orgId } });
       setStatusMessage("Left organization.");
       await load();
     } catch (cause) {
@@ -280,13 +282,14 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
     }
   }
 
-  async function deleteOrganization(organizationId: string) {
+  async function deleteOrg(orgId: string) {
     if (busy) return;
-    setBusy(`delete:${organizationId}`);
+    setBusy(`delete:${orgId}`);
     setErrorMessage("");
     setStatusMessage("");
     try {
-      await authRequest("/organization/delete", { body: { organizationId } });
+      await authRequest("/organization/delete", { body: { organizationId: orgId } });
+      setConfirmDelete(undefined);
       setStatusMessage("Organization deleted.");
       await load();
     } catch (cause) {
@@ -318,7 +321,7 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h3 className="font-medium">Organizations</h3>
+        <h3 className="font-medium">Orgs</h3>
         <p className="mt-1 text-muted-foreground">
           Create shared workspaces, switch your active organization, and invite teammates.
         </p>
@@ -377,13 +380,13 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
         <p role="status" className="text-sm text-muted-foreground">
           Loading organizations…
         </p>
-      ) : organizations.length === 0 ? (
+      ) : orgs.length === 0 ? (
         <p className="rounded-xl border bg-muted/35 px-4 py-3 text-sm text-muted-foreground">
           You are not a member of any organization yet. Create one below to collaborate with others.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {organizations.map((org) => {
+          {orgs.map((org) => {
             const isActive = activeOrg?.id === org.id;
             return (
               <li
@@ -438,12 +441,20 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to="/workbench"
+                  search={{ orgId: activeOrg.id }}
+                  reloadDocument
+                  className={buttonVariants({ size: "sm", variant: "outline" })}
+                >
+                  {m.workbenchOpenTeamBoard()}
+                </Link>
                 {!isOwner && (
                   <Button
                     size="sm"
                     variant="outline"
                     disabled={busy !== null}
-                    onClick={() => void leaveOrganization(activeOrg.id)}
+                    onClick={() => void leaveOrg(activeOrg.id)}
                   >
                     Leave
                   </Button>
@@ -453,13 +464,37 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
                     size="sm"
                     variant="destructive"
                     disabled={busy !== null}
-                    onClick={() => void deleteOrganization(activeOrg.id)}
+                    onClick={() => setConfirmDelete(activeOrg.id)}
                   >
-                    Delete organization
+                    Delete org
                   </Button>
                 )}
               </div>
             </div>
+
+            {isOwner && confirmDelete === activeOrg.id && (
+              <div className="grid gap-2 rounded-lg border border-destructive/30 p-3 text-sm">
+                <p role="alert">{m.orgDeleteWithBoard()}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    disabled={busy !== null}
+                    onClick={() => void deleteOrg(activeOrg.id)}
+                  >
+                    {m.orgConfirmDelete()}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy !== null}
+                    onClick={() => setConfirmDelete(undefined)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <ul className="flex flex-col gap-2">
               {activeOrg.members.map((member) => (
@@ -586,11 +621,11 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
       )}
 
       <Separator />
-      <form className="flex flex-col gap-3" onSubmit={(e) => void createOrganization(e)}>
-        <h4 className="font-medium">Create organization</h4>
+      <form className="flex flex-col gap-3" onSubmit={(e) => void createOrg(e)}>
+        <h4 className="font-medium">Create org</h4>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor={nameId}>Organization name</FieldLabel>
+            <FieldLabel htmlFor={nameId}>Org name</FieldLabel>
             <Input
               id={nameId}
               value={orgName}
@@ -625,7 +660,7 @@ export function OrganizationsSettings({ accountId }: { accountId: string }) {
         </FieldGroup>
         <div>
           <Button type="submit" disabled={busy !== null}>
-            {busy === "create" ? "Creating…" : "Create organization"}
+            {busy === "create" ? "Creating…" : "Create org"}
           </Button>
         </div>
       </form>

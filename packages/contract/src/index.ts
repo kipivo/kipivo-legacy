@@ -3,6 +3,7 @@ import { accountsContract } from "./accounts/procedures";
 import { adminContract } from "./admin";
 import { authContract } from "./auth";
 import { filesContract } from "./files";
+import { orgsContract } from "./orgs";
 import { setupContract } from "./setup";
 import { systemContract } from "./system";
 
@@ -10,6 +11,7 @@ export const sessionContract = {
   accounts: accountsContract,
   admin: adminContract,
   files: filesContract,
+  orgs: orgsContract,
 };
 
 export const contract = {

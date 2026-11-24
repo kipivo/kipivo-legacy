@@ -10,6 +10,7 @@ import { passkey } from "@better-auth/passkey";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
 import type { EmailMessage } from "@kipivo/email/factory";
+import { orgAccess } from "@kipivo/rbac/org";
 import {
   changeEmailVerification,
   deleteAccountVerification,
@@ -191,6 +192,7 @@ export function createAuth(
         validateClient: (clientId) => clientId === cliDeviceClientId,
       }),
       organization({
+        ...orgAccess,
         sendInvitationEmail: async (data) => {
           if (!(await options.emailEnabled())) return;
           await deliver(

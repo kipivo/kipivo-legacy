@@ -135,6 +135,7 @@ export async function createRuntime(config: ResourceConfig) {
         apiKeys: createApiKeyService(repositories.apiKeys, authSettings),
         audit: repositories.audit,
         board: createBoardService(repositories.board),
+        orgBoard: repositories.orgBoard,
         files,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,

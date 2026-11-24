@@ -913,8 +913,9 @@ test("CLI device authorization issues a Bearer session token and revokes it on s
   ).toBeNull();
 });
 
-test("organizations support creation, invitation acceptance, and cleanup", async ({
+test("organizations support invitation acceptance and isolate shared boards", async ({
   playwright,
+  request,
 }) => {
   const slug = `org-${randomUUID().slice(0, 8)}`;
   const created = await stack.firstAdmin.post("/api/auth/organization/create", {
@@ -930,11 +931,18 @@ test("organizations support creation, invitation acceptance, and cleanup", async
     baseURL: stack.origin,
     extraHTTPHeaders: { Origin: stack.origin },
   });
+  const boardPath = `/api/v1/orgs/${org.id}/board`;
+  let otherOrgId: string | undefined;
   try {
+    expect((await request.get(`${stack.origin}${boardPath}`)).status()).toBe(401);
     const signUp = await memberContext.post("/api/auth/sign-up/email", {
       data: { name: "Org Member", email: memberEmail, password: memberPassword },
     });
     expect(signUp.status(), await signUp.text()).toBe(200);
+    expect((await memberContext.get(boardPath)).status()).toBe(404);
+    expect(
+      (await memberContext.put(boardPath, { data: { revision: 0, tasks: [] } })).status(),
+    ).toBe(404);
 
     const invited = await stack.firstAdmin.post("/api/auth/organization/invite-member", {
       data: { email: memberEmail, role: "member", organizationId: org.id },
@@ -952,11 +960,79 @@ test("organizations support creation, invitation acceptance, and cleanup", async
     expect(await orgList.json()).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: org.id, slug })]),
     );
+
+    const other = await memberContext.post("/api/auth/organization/create", {
+      data: { name: "Other Organization", slug: `org-${randomUUID().slice(0, 8)}` },
+    });
+    expect(other.ok(), await other.text()).toBe(true);
+    const otherOrg = (await other.json()) as { id: string };
+    otherOrgId = otherOrg.id;
+    const otherPath = `/api/v1/orgs/${otherOrg.id}/board`;
+    expect(
+      (
+        await memberContext.post("/api/auth/organization/set-active", {
+          data: { organizationId: otherOrg.id },
+        })
+      ).status(),
+    ).toBe(200);
+    expect((await stack.firstAdmin.get(otherPath)).status()).toBe(404);
+    expect(
+      (await stack.firstAdmin.put(otherPath, { data: { revision: 0, tasks: [] } })).status(),
+    ).toBe(404);
+
+    expect(await (await memberContext.get(boardPath)).json()).toEqual({ revision: 0, tasks: [] });
+    const task = { id: "shared", title: "Shared task", note: "Team only", stage: "todo" };
+    const [ownerWrite, memberWrite] = await Promise.all([
+      stack.firstAdmin.put(boardPath, { data: { revision: 0, tasks: [task] } }),
+      memberContext.put(boardPath, { data: { revision: 0, tasks: [task] } }),
+    ]);
+    expect([ownerWrite.status(), memberWrite.status()].sort()).toEqual([200, 409]);
+    const changed = { ...task, stage: "done" };
+    const saved = await memberContext.put(boardPath, { data: { revision: 1, tasks: [changed] } });
+    expect(saved.ok(), await saved.text()).toBe(true);
+    expect(await (await stack.firstAdmin.get(boardPath)).json()).toEqual({
+      revision: 2,
+      tasks: [changed],
+    });
+    expect(await (await memberContext.get(otherPath)).json()).toEqual({ revision: 0, tasks: [] });
+    expect(
+      (
+        await stack.firstAdmin.put(boardPath, {
+          headers: { Origin: "https://untrusted.example" },
+          data: { revision: 2, tasks: [] },
+        })
+      ).status(),
+    ).toBe(403);
+
+    const removed = await stack.firstAdmin.post("/api/auth/organization/remove-member", {
+      data: { organizationId: org.id, memberIdOrEmail: memberEmail },
+    });
+    expect(removed.ok(), await removed.text()).toBe(true);
+    expect((await memberContext.get(boardPath)).status()).toBe(404);
+    expect(
+      (await memberContext.put(boardPath, { data: { revision: 2, tasks: [] } })).status(),
+    ).toBe(404);
+    expect(await (await stack.firstAdmin.get(boardPath)).json()).toEqual({
+      revision: 2,
+      tasks: [changed],
+    });
   } finally {
+    if (otherOrgId) {
+      await memberContext.post("/api/auth/organization/delete", {
+        data: { organizationId: otherOrgId },
+      });
+    }
     await memberContext.dispose();
     const deleted = await stack.firstAdmin.post("/api/auth/organization/delete", {
       data: { organizationId: org.id },
     });
     expect(deleted.status(), await deleted.text()).toBe(200);
+  }
+  expect((await stack.firstAdmin.get(boardPath)).status()).toBe(404);
+  const sql = postgres(stack.database.url, { max: 1 });
+  try {
+    expect(await sql`select org_id from org_board where org_id = ${org.id}`).toHaveLength(0);
+  } finally {
+    await sql.end();
   }
 });

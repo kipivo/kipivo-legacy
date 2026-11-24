@@ -3,11 +3,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./org": "./src/org.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "better-auth": "1.7.25"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",

@@ -2,6 +2,7 @@ import type { NativeAuthorization } from "@kipivo/auth/native";
 import { m } from "@kipivo/i18n/messages";
 import { Link } from "@tanstack/react-router";
 import { requireInstallation } from "./install-status";
+import { parseOrgId } from "./org-id";
 
 const authDestinations = [
   "/admin",
@@ -19,6 +20,7 @@ export type AuthSearch = {
   next?: AuthDestination;
   user_code?: string;
   invitation?: string;
+  orgId?: string;
   authorize?: NativeAuthorization;
 };
 type AuthQuery = Omit<AuthSearch, "authorize"> & { authorize?: unknown };
@@ -27,16 +29,19 @@ export function authSearch({
   next,
   user_code,
   invitation,
+  orgId,
   authorize,
 }: Record<string, unknown>): AuthQuery {
   const destination = authDestinations.find((path) => path === next);
   const code = typeof user_code === "string" && user_code.trim() ? user_code.trim() : undefined;
   const inviteId =
     typeof invitation === "string" && invitation.trim() ? invitation.trim() : undefined;
+  const teamId = destination === "/workbench" ? parseOrgId(orgId) : undefined;
   return {
     next: destination,
     ...(code ? { user_code: code } : {}),
     ...(inviteId ? { invitation: inviteId } : {}),
+    ...(teamId ? { orgId: teamId } : {}),
     authorize,
   };
 }
@@ -45,7 +50,7 @@ export async function loadAuthSearch({ search }: { search: AuthQuery }): Promise
   authSearch: AuthSearch;
 }> {
   await requireInstallation();
-  const { next, user_code, invitation, authorize } = search;
+  const { next, user_code, invitation, orgId, authorize } = search;
   // validateSearch is synchronous. Parse device requests when the auth route loads.
   if (authorize !== undefined) {
     const { nativeAuthorization } = await import("@kipivo/auth/native");
@@ -58,6 +63,7 @@ export async function loadAuthSearch({ search }: { search: AuthQuery }): Promise
           next,
           ...(next === "/device" && user_code ? { user_code } : {}),
           ...(next === "/invitations" && invitation ? { invitation } : {}),
+          ...(next === "/workbench" && orgId ? { orgId } : {}),
         }
       : {},
   };
@@ -86,9 +92,10 @@ export function socialAuthSearch(
   }
 }
 
-export function afterSignIn({ next, user_code, invitation, authorize }: AuthSearch) {
+export function afterSignIn({ next, user_code, invitation, orgId, authorize }: AuthSearch) {
   if (authorize) return { to: "/authorize" as const, search: authorize };
   if (next === "/device") return { to: "/device" as const, search: user_code ? { user_code } : {} };
+  if (next === "/workbench") return { to: "/workbench" as const, search: { orgId } };
   if (next === "/invitations") {
     return invitation
       ? { to: "/invitations/$id" as const, params: { id: invitation } }

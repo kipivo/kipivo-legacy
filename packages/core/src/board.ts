@@ -27,3 +27,16 @@ export function createBoardService(boards: BoardRepository) {
 }
 
 export type BoardService = ReturnType<typeof createBoardService>;
+
+export type OrgBoardResult =
+  | { status: "ok"; value: PersonalBoard }
+  | { status: "not_found" | "forbidden" };
+
+export interface OrgBoardAccess {
+  get(actorId: string, orgId: string): Promise<OrgBoardResult>;
+  save(
+    actorId: string,
+    orgId: string,
+    snapshot: PersonalBoard,
+  ): Promise<OrgBoardResult | { status: "conflict" }>;
+}

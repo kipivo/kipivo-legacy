@@ -22,6 +22,7 @@ The Web client and API use the oRPC v2 protocol. Both builds track the public co
 | `GET`, `POST /api/v1/accounts/me/api-keys`       | `accounts.me.apiKeys.list`, `accounts.me.apiKeys.create`          | Cookie            | Lists the owner's keys or creates one. Creation requires trusted `Origin`.                                                                                                                  |
 | `DELETE /api/v1/accounts/me/api-keys/{id}`       | `accounts.me.apiKeys.revoke`                                      | Cookie            | Revokes an owned key and requires trusted `Origin`.                                                                                                                                         |
 | `GET`, `PUT /api/v1/accounts/{id}/board`         | `accounts.board.get`, `accounts.board.update`                     | Required          | Session owner only. Writes require trusted `Origin` and the current revision. A stale write returns `409`.                                                                                  |
+| `GET`, `PUT /api/v1/orgs/{orgId}/board`          | `orgs.board.get`, `orgs.board.update`                             | Required          | See the [team board contract](#team-board).                                                                                                                                                 |
 | `GET /api/v1/setup`                              | `setup.get`                                                       | None              | Returns whether installation is open.                                                                                                                                                       |
 | `POST /api/v1/setup`                             | `setup.create`                                                    | None              | Trusted `Origin`, empty installation, and open setup. Creates the first administrator.                                                                                                      |
 | `GET /api/v1/admin/accounts`                     | `admin.accounts.list`                                             | Required          | `accounts.read`. Accepts `query`, `role`, and `verification` filters. See [directory contract](admin.md#directory-contract).                                                                |
@@ -37,6 +38,10 @@ The Web client and API use the oRPC v2 protocol. Both builds track the public co
 For email settings, omitting `apiKey` preserves the stored key. A string replaces it, and `null` removes it when delivery is disabled. See [email sign-in and recovery](auth.md#email-sign-in-and-password-recovery).
 
 A new personal board starts at revision `0` with no tasks. Send the current `revision` and the complete `tasks` array when saving. The API returns the saved tasks and the next revision. After a conflict, read the current board before trying the edit again.
+
+### Team board
+
+Both operations require a signed-in member of the requested organization. A missing organization or missing membership returns `404`. Writes require a trusted `Origin` and the current `revision`. A stale revision returns `409`. The payload follows the personal board shape and the first save advances revision `0` to `1`.
 
 ### Personal files
 

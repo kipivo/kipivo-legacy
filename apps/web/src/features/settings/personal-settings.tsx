@@ -39,7 +39,7 @@ import {
 import { ApiKeySettings } from "./api-keys";
 import { ConnectedAppsSettings } from "./connected-apps";
 import { GitHubAuthorizationNotice } from "./github-authorization";
-import { OrganizationsSettings } from "./organizations";
+import { OrgsSettings } from "./orgs";
 import { SecuritySettings } from "./security";
 import { SessionSettings } from "./sessions";
 
@@ -48,7 +48,7 @@ const sections = [
   { value: "preferences", label: "Preferences", icon: SettingsIcon },
   { value: "security", label: "Security", icon: ShieldUserIcon },
   { value: "devices", label: "Devices", icon: MonitorIcon },
-  { value: "organizations", label: "Organizations", icon: DashboardIcon },
+  { value: "orgs", label: "Orgs", icon: DashboardIcon },
 ] as const;
 
 export function PersonalSettings({
@@ -98,8 +98,8 @@ export function PersonalSettings({
           <Separator className="my-5" />
           <ConnectedAppsSettings />
         </TabsContent>
-        <TabsContent value="organizations" className="px-4 py-5 sm:px-6 sm:py-6">
-          <OrganizationsSettings accountId={account.id} />
+        <TabsContent value="orgs" className="px-4 py-5 sm:px-6 sm:py-6">
+          <OrgsSettings accountId={account.id} />
         </TabsContent>
       </div>
     </Tabs>

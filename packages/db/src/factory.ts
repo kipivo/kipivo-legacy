@@ -20,6 +20,7 @@ import {
   oauthConsent,
   oauthClientAssertion,
   organization,
+  orgBoard,
   member,
   invitation,
   configUser,
@@ -35,6 +36,7 @@ import { createAuditRepository } from "./audit";
 import { createBoardRepository } from "./board";
 import { createCleanupRepository } from "./cleanup";
 import { createFileRepository } from "./files";
+import { createOrgBoardRepository } from "./org-board";
 import { createSetupRepository } from "./setup";
 
 export function createDatabase(connectionString: string) {
@@ -56,6 +58,7 @@ export function createDatabase(connectionString: string) {
       apiKeys: createApiKeyRepository(db),
       audit: createAuditRepository(db),
       board: createBoardRepository(db),
+      orgBoard: createOrgBoardRepository(db),
       cleanup: createCleanupRepository(db),
       files: createFileRepository(db),
       setup,
@@ -93,6 +96,7 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: oauthConsent.id }).from(oauthConsent))
           .unionAll(db.select({ id: oauthClientAssertion.id }).from(oauthClientAssertion))
           .unionAll(db.select({ id: organization.id }).from(organization))
+          .unionAll(db.select({ id: orgBoard.orgId }).from(orgBoard))
           .unionAll(db.select({ id: member.id }).from(member))
           .unionAll(db.select({ id: invitation.id }).from(invitation))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))

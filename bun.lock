@@ -219,6 +219,7 @@
         "@kipivo/db": "workspace:*",
         "@kipivo/email": "workspace:*",
         "@kipivo/env": "workspace:*",
+        "@kipivo/rbac": "workspace:*",
         "better-auth": "1.7.25",
         "better-call": "1.4.5",
         "jose": "6.2.17",
@@ -375,6 +376,9 @@
     },
     "packages/rbac": {
       "name": "@kipivo/rbac",
+      "dependencies": {
+        "better-auth": "1.7.25",
+      },
       "devDependencies": {
         "@kipivo/tsconfig": "workspace:*",
         "vitest": "catalog:",

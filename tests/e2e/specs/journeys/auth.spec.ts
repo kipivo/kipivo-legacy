@@ -256,15 +256,23 @@ test("the browser resolves guest and signed-in sessions without a separate accou
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
 
   await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
-  const [signedInResponse] = await Promise.all([
-    page.waitForResponse("**/rpc/auth/session/get"),
-    page.reload(),
-  ]);
-  expect(signedInResponse.status()).toBe(200);
-  expect(await signedInResponse.json()).toMatchObject({
+  let signedInAccount: unknown;
+  await page.route(
+    "**/rpc/auth/session/get",
+    async (route) => {
+      // Capture the body before the response triggers document navigation to the signed-in home.
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      signedInAccount = await response.json();
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
+  expect(signedInAccount).toMatchObject({
     json: { account: { role: "admin", permissions: expect.arrayContaining(["accounts.read"]) } },
   });
-  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
   expect(accountRequests).toEqual([]);
 
   await page.route(
@@ -959,6 +967,50 @@ test("email code, sign-in link, and password recovery work through their Web pag
     data: { enabled: false, from: null, apiKey: null },
   });
   expect(await cleared.json()).toEqual({ enabled: false, from: null, hasApiKey: false });
+});
+
+test("team board links survive sign-in and keep team tasks separate", async ({ page }) => {
+  const created = await stack.firstAdmin.post("/api/auth/organization/create", {
+    data: { name: "Team Board E2E", slug: `team-board-${randomUUID()}` },
+  });
+  expect(created.ok(), await created.text()).toBe(true);
+  const { id: organizationId } = (await created.json()) as { id: string };
+  const teamUrl = `${stack.origin}/workbench?orgId=${encodeURIComponent(organizationId)}`;
+  try {
+    await page.goto(teamUrl);
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/sign-in" && url.searchParams.get("orgId") === organizationId,
+    );
+    const { cookies } = await stack.firstAdmin.storageState();
+    await page.context().addCookies(cookies);
+    await page.reload();
+    await expect(page).toHaveURL(teamUrl);
+    await expect(page.getByText("Tasks are shared with members of Team Board E2E.")).toBeVisible();
+
+    await page.getByRole("button", { name: "New task", exact: true }).click();
+    await page.getByLabel("Title", { exact: true }).fill("Team E2E task");
+    await page.getByRole("button", { name: "Create task", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Team E2E task" })).toBeVisible();
+
+    const board = page.getByRole("combobox", { name: "Choose board" });
+    await board.click();
+    await page.getByRole("option", { name: "Personal board" }).click();
+    await expect(page).toHaveURL(`${stack.origin}/workbench`);
+    await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Team E2E task" })).toHaveCount(0);
+
+    await board.click();
+    await page.getByRole("option", { name: "Team Board E2E" }).click();
+    await expect(page).toHaveURL(teamUrl);
+    await expect(page.getByRole("button", { name: "Team E2E task" })).toBeVisible();
+
+    await page.goto(`${stack.origin}/settings`);
+    await page.getByRole("tab", { name: "Orgs" }).click();
+    await page.getByRole("link", { name: "Open team board" }).click();
+    await expect(page).toHaveURL(teamUrl);
+  } finally {
+    await stack.firstAdmin.post("/api/auth/organization/delete", { data: { organizationId } });
+  }
 });
 
 test("workbench keeps guest tasks separate and saves account tasks across browsers", async ({

@@ -166,7 +166,11 @@ Kipivo enables Better Auth's `jwt`, `@better-auth/oauth-provider`, and `oauthDev
 
 ## Organizations
 
-Kipivo enables Better Auth's `organization` plugin (`auth_organization`, `auth_member`, `auth_invitation`, and `auth_session.active_organization_id`). Signed-in users can create organizations, switch their active organization, invite teammates by email, manage members, and accept or decline invitations under **Personal settings → Organizations** or via `/invitations/<id>`. When outbound email delivery is enabled, Kipivo automatically queues a branded invitation email; when email delivery is disabled, managers can copy the `/invitations/<id>` link directly.
+Kipivo enables Better Auth's `organization` plugin (`auth_organization`, `auth_member`, `auth_invitation`, and `auth_session.active_organization_id`). Signed-in users can create organizations, switch their active organization, invite teammates by email, manage members, and accept or decline invitations under **Personal settings → Orgs** or via `/invitations/<id>`. When outbound email delivery is enabled, Kipivo automatically queues a branded invitation email; when email delivery is disabled, managers can copy the `/invitations/<id>` link directly.
+
+In the Web workbench, choose an organization from the board picker. You can also choose **Open team board** in the organization settings. Members, administrators, and owners of that organization can add and edit tasks. The API checks current membership for every request and locks the membership row when saving. Deleting the organization deletes its board and tasks.
+
+The team board migration makes each `(organization_id, user_id)` pair unique in `auth_member`. Existing installations can check for duplicate memberships before upgrading with `SELECT organization_id, user_id, count(*) FROM auth_member GROUP BY 1, 2 HAVING count(*) > 1`. Resolve any duplicates against the intended membership and role before applying the migration.
 
 ## Background maintenance
 
