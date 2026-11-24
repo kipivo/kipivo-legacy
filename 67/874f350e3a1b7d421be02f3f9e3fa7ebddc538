@@ -1,0 +1,23 @@
+.oxfmtrc.json
+  s_0af771849cb497::t_f8a9d4359da13a 10
+  s_0af771849cb497::t_1966d668722eb9 4-8,11
+  s_0af771849cb497::t_dc18dd0aa1d8d8 9
+.agents/skills/.oxfmtrc.json
+  s_0af771849cb497::t_dc18dd0aa1d8d8 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "67874f350e3a1b7d421be02f3f9e3fa7ebddc538",
+  "prompts": {},
+  "sessions": {
+    "s_0af771849cb497": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d4b-3a03-75f1-9c51-2564cfba78b6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
