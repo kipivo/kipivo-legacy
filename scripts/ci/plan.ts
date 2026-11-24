@@ -44,6 +44,7 @@ type Plan = Record<Job, boolean> & {
   baseline?: string;
 };
 type RunAffected = (tasks: string[]) => Set<string>;
+type PlanOptions = { useRailwayBuilds?: boolean; includeTopology?: boolean };
 
 const CI_JOBS = Object.keys(ciTasks) as CiJob[];
 const IMAGE_JOBS = Object.keys(imageDefinitions) as ImageJob[];
@@ -264,18 +265,24 @@ function affectedTasks(
 function selectPlan(
   base: string,
   head: string | undefined,
-  useRailwayBuilds: boolean,
+  { useRailwayBuilds = false, includeTopology = true }: PlanOptions,
   inspectTasks: (inspect: (runAffected: RunAffected) => void) => void,
 ) {
   const paths = changedPaths(base, head);
-  const topologyInputs = paths.filter(isTopologyInput);
+  const topologyInputs = includeTopology ? paths.filter(isTopologyInput) : [];
   const hostedImageInput = paths.some(isHostedImageInput);
   const includeImages =
     !useRailwayBuilds ||
     hostedImageInput ||
     paths.some((path) => !isTopologyInput(path) && path.startsWith(".railway/"));
   const full = fullRunReason(paths, head);
-  if (full) return fullPlan(full, includeImages, includeImages || topologyInputs.length > 0);
+  if (full) {
+    return fullPlan(
+      full,
+      includeImages,
+      includeTopology && (includeImages || topologyInputs.length > 0),
+    );
+  }
 
   const reasons: Reasons = { topology: topologyInputs };
   const inspectCi = paths.some(
@@ -339,28 +346,34 @@ function selectPlan(
     const directInputs = directImageInputs.get(job);
     if (directInputs?.length && (!hasImageTasks || reasons[job])) reasons[job] = directInputs;
   }
-  if (useRailwayBuilds && IMAGE_JOBS.some((job) => reasons[job]?.length)) {
+  if (includeTopology && useRailwayBuilds && IMAGE_JOBS.some((job) => reasons[job]?.length)) {
     topologyInputs.push("Image checks selected");
   }
   return makePlan(reasons, base);
 }
 
-export function planFromArgs(args: string[], { useRailwayBuilds = false } = {}) {
-  if (args.length === 1 && args[0] === "--full") return fullPlan("Full run requested");
+export function planFromArgs(args: string[], options: PlanOptions = {}) {
+  if (args.length === 1 && args[0] === "--full") {
+    return fullPlan("Full run requested", true, options.includeTopology);
+  }
   if (args.length !== 4 || args[0] !== "--base" || args[2] !== "--head") {
-    throw new Error("Usage: kpdev ci plan --base <sha> --head <sha> | --next | --full");
+    throw new Error("Usage: kpdev ci plan --base <sha> --head <sha> | --next | --canary | --full");
   }
   try {
     const head = commitRef(args[3]);
     const base = run("git", ["merge-base", "--", args[1], head]).trim();
-    return selectPlan(base, head, useRailwayBuilds, (inspect) =>
+    return selectPlan(base, head, options, (inspect) =>
       withCheckout(head, (directory, turbo, version) =>
         inspect((tasks) => affectedTasks(directory, turbo, version, base, head, tasks)),
       ),
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return fullPlan(`Cannot reliably select jobs: ${message.replace(/\s+/g, " ").slice(0, 500)}`);
+    return fullPlan(
+      `Cannot reliably select jobs: ${message.replace(/\s+/g, " ").slice(0, 500)}`,
+      true,
+      options.includeTopology,
+    );
   }
 }
 
@@ -381,33 +394,35 @@ export function planWorkingTree(ref?: string) {
   }
   const base = run("git", ["merge-base", "--", ref ?? head, head]).trim();
   const directory = process.cwd();
-  const plan = selectPlan(base, undefined, false, (inspect) => {
+  const plan = selectPlan(base, undefined, {}, (inspect) => {
     const version = turboVersion(directory);
     inspect((tasks) => affectedTasks(directory, TURBO_BIN, version, base, head, tasks));
   });
   return { ...plan, base };
 }
 
-async function findNextBaseline(env: NodeJS.ProcessEnv) {
+const commitSha = /^[0-9a-f]{40}$/;
+
+async function findSuccessfulPushAncestor(branch: "next" | "canary", env: NodeJS.ProcessEnv) {
   const {
     GITHUB_API_URL: api,
     GITHUB_REPOSITORY: repository,
     GITHUB_SHA: head,
     GITHUB_TOKEN: token,
   } = env;
-  const commitSha = /^[0-9a-f]{40}$/;
   if (!api || !repository || !token || !head || !commitSha.test(head)) return;
 
   try {
     const url = new URL(`${api}/repos/${repository}/actions/workflows/ci.yml/runs`);
     url.search = new URLSearchParams({
-      branch: "next",
+      branch,
       event: "push",
       status: "success",
       per_page: "100",
     }).toString();
     const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
     const signal = AbortSignal.timeout(10_000);
+    let hasSuccessfulPush = false;
 
     for (let page = 1; ; page++) {
       url.searchParams.set("page", String(page));
@@ -428,21 +443,24 @@ async function findNextBaseline(env: NodeJS.ProcessEnv) {
         if (
           entry?.conclusion !== "success" ||
           entry.event !== "push" ||
-          entry.head_branch !== "next" ||
+          entry.head_branch !== branch ||
           typeof sha !== "string" ||
           !commitSha.test(sha) ||
           sha === head
         ) {
           continue;
         }
+        hasSuccessfulPush = true;
         if (
           spawnSync("git", ["merge-base", "--is-ancestor", sha, head], { stdio: "ignore" })
             .status === 0
         ) {
-          return { baseline: sha, head };
+          return { baseline: sha, head, hasSuccessfulPush };
         }
       }
-      if (!response.headers.get("link")?.includes('rel="next"')) return;
+      if (!response.headers.get("link")?.includes('rel="next"')) {
+        return { baseline: null, head, hasSuccessfulPush };
+      }
     }
   } catch {
     // CI history must be verifiable before it can narrow the plan.
@@ -450,12 +468,36 @@ async function findNextBaseline(env: NodeJS.ProcessEnv) {
 }
 
 export async function planForNextPush(env = process.env) {
-  const next = await findNextBaseline(env);
-  if (!next) return fullPlan("No successful next CI ancestor available");
+  const next = await findSuccessfulPushAncestor("next", env);
+  if (!next?.baseline) return fullPlan("No successful next CI ancestor available");
   const { baseline, head } = next;
   const plan = planFromArgs(["--base", baseline, "--head", head], {
     useRailwayBuilds: true,
   });
+  return { ...plan, baseline };
+}
+
+export async function planForCanaryPush(env = process.env) {
+  const history = await findSuccessfulPushAncestor("canary", env);
+  if (!history) return fullPlan("Cannot verify canary CI history", true, false);
+  if (history.hasSuccessfulPush && !history.baseline) {
+    return fullPlan("No successful canary CI ancestor available", true, false);
+  }
+
+  const { head } = history;
+  let { baseline } = history;
+  if (!baseline) {
+    // A fresh validation branch must include the entire range since it diverged from next.
+    try {
+      baseline = run("git", ["merge-base", "--all", "--", "refs/remotes/origin/next", head]).trim();
+    } catch {
+      return fullPlan("Cannot find a common commit with origin/next", true, false);
+    }
+    if (!commitSha.test(baseline) || baseline === head) {
+      return fullPlan("Cannot identify where canary diverged from origin/next", true, false);
+    }
+  }
+  const plan = planFromArgs(["--base", baseline, "--head", head], { includeTopology: false });
   return { ...plan, baseline };
 }
 
@@ -489,9 +531,11 @@ export function writePlan(plan: Plan) {
 }
 
 export async function runPlan(args: string[]) {
-  writePlan(
-    args.length === 1 && args[0] === "--next" ? await planForNextPush() : planFromArgs(args),
-  );
+  if (args.length === 1) {
+    if (args[0] === "--next") return writePlan(await planForNextPush());
+    if (args[0] === "--canary") return writePlan(await planForCanaryPush());
+  }
+  writePlan(planFromArgs(args));
 }
 
 if (import.meta.main) await runPlan(process.argv.slice(2));

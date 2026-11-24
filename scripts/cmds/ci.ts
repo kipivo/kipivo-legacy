@@ -8,6 +8,7 @@ const plan = defineCommand({
     base: { type: "string", description: "Base Git ref", valueHint: "ref" },
     head: { type: "string", description: "Head Git ref", valueHint: "ref" },
     next: { type: "boolean", description: "Use the latest successful next CI ancestor" },
+    canary: { type: "boolean", description: "Use canary CI history or the divergence from next" },
     full: { type: "boolean", description: "Select all CI jobs" },
     help: { type: "boolean", alias: "h", description: "Show command help" },
   },

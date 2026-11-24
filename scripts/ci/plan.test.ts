@@ -15,7 +15,15 @@ import { dirname, join } from "node:path";
 import { devDependencies, packageManager } from "../../package.json";
 import { ROOT } from "../internal/root";
 import { smokeCommands } from "../smoke/targets";
-import { ciTasks, fullPlan, jobs, planForNextPush, planFromArgs, planWorkingTree } from "./plan";
+import {
+  ciTasks,
+  fullPlan,
+  jobs,
+  planForCanaryPush,
+  planForNextPush,
+  planFromArgs,
+  planWorkingTree,
+} from "./plan";
 import { validateResults } from "./result";
 
 type Plan = ReturnType<typeof planFromArgs>;
@@ -117,14 +125,19 @@ describe("CI selection", () => {
   });
   afterAll(() => rmSync(directory, { recursive: true, force: true }));
 
-  function planFor(paths: string[], options?: Parameters<typeof planFromArgs>[1]) {
-    git("checkout", "--quiet", "--detach", base);
+  function commitInputs(paths: string[]) {
     for (const path of paths) {
       mkdirSync(dirname(join(directory, path)), { recursive: true });
       writeFileSync(join(directory, path), "\n", { flag: "a" });
     }
     git("add", ".");
     git("commit", "--quiet", "-m", "Change plan inputs");
+    return git("rev-parse", "HEAD");
+  }
+
+  function planFor(paths: string[], options?: Parameters<typeof planFromArgs>[1]) {
+    git("checkout", "--quiet", "--detach", base);
+    commitInputs(paths);
     const previous = process.cwd();
     try {
       process.chdir(directory);
@@ -133,6 +146,112 @@ describe("CI selection", () => {
       process.chdir(previous);
     }
   }
+
+  test("canary pushes cover the divergence and carry failed and cancelled changes forward", async () => {
+    git("checkout", "--quiet", "--detach", base);
+    const first = commitInputs(["apps/web/src/routes/index.tsx"]);
+    const failed = commitInputs(["apps/api/src/index.ts"]);
+    const cancelled = commitInputs(["apps/mobile/src/app/index.tsx"]);
+    const head = commitInputs([".railway/topology/compose.yml", "README.md"]);
+    git("checkout", "--quiet", "--detach", base);
+    const next = commitInputs(["apps/cli/src/index.ts"]);
+    git("update-ref", "refs/remotes/origin/next", next);
+    git("checkout", "--quiet", "--detach", head);
+
+    const push = (head_sha: string, conclusion = "success") => ({
+      head_sha,
+      conclusion,
+      event: "push",
+      head_branch: "canary",
+    });
+    const newerRuns = [push(head), push(cancelled, "cancelled"), push(failed, "failure")];
+    const requests: Record<string, string>[] = [];
+    let pages = [newerRuns];
+    let status = 200;
+    const server = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      fetch(request) {
+        const url = new URL(request.url);
+        requests.push(Object.fromEntries(url.searchParams));
+        const page = Number(url.searchParams.get("page"));
+        return Response.json(
+          { workflow_runs: pages[page - 1] },
+          {
+            status,
+            headers:
+              page < pages.length ? { link: `<${url.origin}${url.pathname}>; rel="next"` } : {},
+          },
+        );
+      },
+    });
+    const previous = process.cwd();
+    try {
+      process.chdir(directory);
+      const env = {
+        GITHUB_API_URL: server.url.origin,
+        GITHUB_REPOSITORY: "fixture/project",
+        GITHUB_SHA: head,
+        GITHUB_TOKEN: "test-token",
+      };
+
+      const initial = await planForCanaryPush(env);
+      expect(initial.baseline).toBe(base);
+      expect(initial.base).toBe(base);
+      expect(selected(initial)).toEqual([
+        "check",
+        "ui",
+        "mobile",
+        "auth",
+        "e2e",
+        "web-e2e",
+        "web-ui",
+        "web-image",
+        "api-image",
+      ]);
+      expect(initial.topology).toBe(false);
+
+      pages = [
+        [...newerRuns, push(next)],
+        [push(first), push(base)],
+      ];
+      const later = await planForCanaryPush(env);
+      expect(later.baseline).toBe(first);
+      expect(later.base).toBe(first);
+      expect(selected(later)).toEqual(["check", "mobile", "auth", "e2e", "api-image"]);
+      expect(later.topology).toBe(false);
+      expect(requests).toEqual(
+        ["1", "1", "2"].map((page) => ({
+          branch: "canary",
+          event: "push",
+          status: "success",
+          per_page: "100",
+          page,
+        })),
+      );
+
+      pages = [[push(next)]];
+      const rewritten = await planForCanaryPush(env);
+      expect(rewritten).toEqual(
+        fullPlan("No successful canary CI ancestor available", true, false),
+      );
+
+      status = 403;
+      expect(await planForCanaryPush(env)).toEqual(
+        fullPlan("Cannot verify canary CI history", true, false),
+      );
+
+      git("update-ref", "-d", "refs/remotes/origin/next");
+      status = 200;
+      pages = [[]];
+      expect(await planForCanaryPush(env)).toEqual(
+        fullPlan("Cannot find a common commit with origin/next", true, false),
+      );
+    } finally {
+      server.stop(true);
+      process.chdir(previous);
+    }
+  });
 
   test("documentation is check only, including mixed workspace README and AGENTS changes", () => {
     expect(
@@ -787,6 +906,34 @@ describe("CI result", () => {
     expect(workflow.jobs.result.needs).toContain("web-e2e");
     expect(workflow.jobs.result.needs).not.toContain("web-ui");
     expect(workflow.jobs.result.needs).not.toContain("auth-ui");
+  });
+  test("canary pushes use the affected planner and leave production topology on next", () => {
+    const workflow = Bun.YAML.parse(
+      readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"),
+    ) as {
+      on: { push: { branches: string[] } };
+      jobs: {
+        changes: {
+          permissions: Record<string, string>;
+          steps: { id?: string; if?: string; env?: Record<string, string>; run?: string }[];
+        };
+        check: { steps: { run?: string }[] };
+        topology: { if: string };
+      };
+    };
+    expect(workflow.on.push.branches).toEqual(["main", "next", "canary"]);
+    expect(workflow.jobs.check.steps).toContainEqual({ run: "kpdev check" });
+    const { changes, topology } = workflow.jobs;
+    expect(changes.permissions).toEqual({ actions: "read", contents: "read" });
+    expect(changes.steps.find((step) => step.run?.includes("install-turbo.sh"))?.if).toContain(
+      "github.ref == 'refs/heads/canary'",
+    );
+    const planner = changes.steps.find((step) => step.id === "plan");
+    expect(planner?.env?.GITHUB_TOKEN).toContain("github.ref == 'refs/heads/canary'");
+    expect(planner?.run).toContain('[ "$GITHUB_REF" = refs/heads/canary ]');
+    expect(planner?.run).toContain("bun scripts/ci/plan.ts --canary");
+    expect(topology.if).toContain("github.ref == 'refs/heads/next'");
+    expect(topology.if).not.toContain("canary");
   });
   test("invalid plan and unexpected unselected executions fail", () => {
     const plan = planFromArgs(["--base", "HEAD", "--head", "HEAD"]);

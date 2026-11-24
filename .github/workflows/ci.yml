@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
   push:
-    branches: [main, next]
+    branches: [main, next, canary]
 
 permissions:
   contents: read
@@ -45,19 +45,25 @@ jobs:
         with:
           install_args: bun
       - name: Install only the pinned Turbo binary
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/next')
+        if: >-
+          github.event_name == 'pull_request' || (github.event_name == 'push' &&
+          (github.ref == 'refs/heads/next' || github.ref == 'refs/heads/canary'))
         shell: bash
         run: scripts/ci/install-turbo.sh
       - name: Select CI jobs
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GITHUB_TOKEN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/next' && github.token || '' }}
+          GITHUB_TOKEN: >-
+            ${{ github.event_name == 'push' && (github.ref == 'refs/heads/next' ||
+            github.ref == 'refs/heads/canary') && github.token || '' }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             bun scripts/ci/plan.ts --base "$BASE_SHA" --head "$GITHUB_SHA"
           elif [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/next ]; then
             bun scripts/ci/plan.ts --next
+          elif [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/canary ]; then
+            bun scripts/ci/plan.ts --canary
           else
             bun scripts/ci/plan.ts --full
           fi
