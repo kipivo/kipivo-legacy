@@ -1,0 +1,84 @@
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_11c2c599b4918f 130
+tests/e2e/specs/journeys/not-found.spec.ts
+  s_200cf8fcb59d84::t_7e77515fdc27b0 6-9,17-22
+packages/workbench/src/store.test.ts
+  s_200cf8fcb59d84::t_74d7567fcf43cc 4,10,24,56,66,75,85,88-89,98-139,147-150,155,168
+  s_200cf8fcb59d84::t_6568ec44785e1a 140-146
+  s_200cf8fcb59d84::t_08831dd845023e 151
+tests/e2e/specs/ui/layout-and-theme.spec.ts
+  s_200cf8fcb59d84::t_7e77515fdc27b0 268
+apps/docs/content/docs/terms.zh-CN.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 22
+apps/docs/content/docs/privacy.zh-CN.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 20,32
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_200cf8fcb59d84::t_dd86ecc2b58a9e 532-537,947-952
+  s_200cf8fcb59d84::t_304ddaaf57bc85 531,538,946,953
+tests/e2e/specs/journeys/auth.spec.ts
+  s_200cf8fcb59d84::t_8dccf5e51b1f8c 388
+  s_200cf8fcb59d84::t_057a819999d600 54-55,75-78,1017,1021-1030,1032-1035,1118-1120
+apps/docs/content/docs/local-runner.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 22
+PRODUCT.md
+  s_200cf8fcb59d84::t_0945414bf5b796 25
+apps/docs/content/docs/quickstart.zh-CN.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 28
+tests/e2e/specs/ui/workspace-nav.spec.ts
+  s_200cf8fcb59d84::t_ab5dd10703c4ab 139-142
+  s_200cf8fcb59d84::t_7e77515fdc27b0 3,43,88,201-203,207,209-213
+apps/web/src/features/workbench/use-remote-board.ts
+  s_200cf8fcb59d84::t_11c2c599b4918f 30,37
+tests/e2e/fixtures/workbench.ts
+  s_200cf8fcb59d84::t_3eb3182211774b 1,4-5,7,14,38
+  s_200cf8fcb59d84::t_4ef11e0de98b52 19-21
+  s_200cf8fcb59d84::t_ee28e0b6ece4b1 2-3,6,8-13,15-18,22-37,39
+tests/e2e/specs/ui/workbench-recovery.spec.ts
+  s_200cf8fcb59d84::t_357b71f738bdde 204,208-209,222-223,226,228,230,240-248,251,254
+  s_200cf8fcb59d84::t_9ab5574335faea 268-273,275-276,278,280,282
+  s_200cf8fcb59d84::t_c0ad16a2a2c221 290-297,301,303,319-320,323,360,377,380
+  s_200cf8fcb59d84::t_f63623db717a61 80-81,152-155,167,169,180,195,198
+  s_200cf8fcb59d84::t_178d62dc581482 4,6-11,50-53,61,76-79,82-83,87-90,92,96-99,103,116,119-120,124,126,129,141,143
+  s_200cf8fcb59d84::t_6568ec44785e1a 12-49,54-60,84-86,100-102,104-110,138-140,210-221
+  s_200cf8fcb59d84::t_7c18405d70798c 131-135,137,142
+tests/e2e/specs/journeys/workbench.spec.ts
+  s_200cf8fcb59d84::t_ee28e0b6ece4b1 3,18,20,60,75,93,102-104
+apps/docs/content/docs/privacy.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 20,32
+apps/web/src/features/workbench/local-check.tsx
+  s_200cf8fcb59d84::t_11c2c599b4918f 11
+apps/web/src/routes/_app/workbench.tsx
+  s_200cf8fcb59d84::t_11c2c599b4918f 3,15,20,23-33,36-43
+apps/docs/content/docs/quickstart.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 28
+apps/docs/content/docs/local-runner.zh-CN.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 22
+apps/web/src/routes/index.tsx
+  s_200cf8fcb59d84::t_11c2c599b4918f 61,98-99,105
+apps/docs/content/docs/terms.mdx
+  s_200cf8fcb59d84::t_0945414bf5b796 22
+tests/e2e/specs/journeys/local-runs.spec.ts
+  s_200cf8fcb59d84::t_ee28e0b6ece4b1 3,294,312-315
+apps/web/src/layout/destinations.ts
+  s_200cf8fcb59d84::t_11c2c599b4918f 30
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_11c2c599b4918f 122
+docs/design/README.md
+  s_200cf8fcb59d84::t_0945414bf5b796 5,69,89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b4c08185c751a46df9b62737e8699f7c729c5c36",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
