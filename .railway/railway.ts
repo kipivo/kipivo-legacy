@@ -122,7 +122,7 @@ export default defineRailway(() => {
       WEB_TERMS_URL: preserve(),
       WEB_PRIVACY_URL: preserve(),
       VITE_CLOUDFLARE_ANALYTICS_TOKEN: preserve(),
-      VITE_UMAMI_WEBSITE_ID: "2cd5f281-2351-4e31-b2ef-623552e62cb5",
+      VITE_UMAMI_WEBSITE_ID: preserve(),
     },
     healthcheck: "/healthz",
     replicas: 1,

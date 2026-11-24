@@ -15,16 +15,18 @@ When you create an account, the instance stores your name, email address, passwo
 
 The instance maintains session records so you can stay signed in and manage active devices. The browser uses a session cookie. If you authorize a native app, the instance creates a separate session for that app. Kipivo Desktop stores its session credential in the operating system's credential store.
 
-## Data stored on your device
+## Personal boards, files, and local runs
 
-The workbench saves tasks in local storage in your browser or Desktop app profile. The browser also stores preferences such as language and theme. The [local runner](/docs/local-runner) saves run history and logs on your machine, under `~/.kipivo` by default. Log output comes from the scripts you run and can include paths and other information printed by those scripts.
+The Web guest board saves tasks in the current browser, and the Desktop board saves tasks on the device. When you sign in on Web, your personal board is saved to your account on the connected Kipivo instance and is available in other browsers. If you choose to import old tasks saved for that account in this browser, Kipivo copies them to the connected instance. Personal files you upload are saved to the instance's configured object storage. An MCP app you authorize can access your personal board or read your uploaded files according to the permissions you grant.
+
+The browser also stores preferences such as language and theme. The [local runner](/docs/local-runner) saves run history and logs on your machine, under `~/.kipivo` by default. Log output comes from the scripts you run and can include paths and other information printed by those scripts.
 
 ## Logs and optional providers
 
-The instance records request metadata for operation and troubleshooting, along with audit information for changes such as role assignments. Depending on the instance configuration, it can use an email provider to deliver account messages, Cloudflare Turnstile to verify registration requests, and Cloudflare Web Analytics or Umami to measure site visits.
+The instance records request metadata for operation and troubleshooting, along with audit information for changes such as role assignments. Depending on its configuration, it can use an email provider to deliver account messages and Cloudflare Turnstile to verify registration requests. The public Kipivo homepage uses Cloudflare Web Analytics to measure performance and Umami to measure visits and referral sources for signed-out visitors. Self-hosted builds enable these homepage statistics only when the operator configures the corresponding service.
 
 ## Your settings and privacy requests
 
-In personal settings, you can update your display name, manage your password, and revoke sessions on other devices. Clearing the browser's or app's local storage can remove workbench tasks and local preferences. Contact the operator of your instance for account data requests and questions about retention. Please keep private account information out of public issues.
+In personal settings, you can update your display name, manage your password, and revoke sessions on other devices. Clearing local storage can remove guest tasks and preferences in that browser or local tasks and preferences in the Desktop app. Contact the operator of your instance for account data requests and questions about retention. Please keep private account information out of public issues.
 
 See the [Terms of Service](/docs/terms) for account and workspace use.

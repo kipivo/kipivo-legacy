@@ -24,6 +24,10 @@ railway config plan
 
 将网关作为独立服务部署，同时保留 Web 和 API 现有的公开域名。[路由指南](https://github.com/kipivo/kipivo/blob/next/docs/architecture.md#web-and-public-api)说明了域名路由和上游配置。Railway 在切换 Docs 流量前会检查 `/docs`，网关自身的健康检查路径为 `/gateway-healthz`。
 
+## 可选的首页统计
+
+自托管默认关闭两套服务。若要统计未登录访客访问公开首页（`/`）的情况，可设置 `VITE_CLOUDFLARE_ANALYTICS_TOKEN` 采集 Cloudflare 页面性能指标，或设置 `VITE_UMAMI_WEBSITE_ID` 统计 Umami 访问量和来源。Docker 使用构建参数传入这些配置，Railway 在 `web` 服务中设置这些变量，然后重新构建。使用 Cloudflare 时，在 Web Analytics 设置中选择 **Enable with JS Snippet installation**。
+
 ## 配置并验证实例
 
 1. 将 API 连接到 PostgreSQL 并应用数据库迁移。

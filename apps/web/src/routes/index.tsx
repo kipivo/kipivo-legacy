@@ -9,6 +9,7 @@ import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
 import { Assembly } from "@/features/brand/assembly";
 import { BackToTop } from "@/features/home/back-to-top";
+import { CloudflareAnalytics } from "@/features/home/cloudflare-analytics";
 import {
   HomeFooter,
   HomeHeaderActions,
@@ -124,7 +125,12 @@ function Home() {
         <WorkspaceGuide />
       </Page>
       <HomeFooter />
-      <UmamiAnalytics />
+      {session.status === "signed-out" && (
+        <>
+          <CloudflareAnalytics />
+          <UmamiAnalytics />
+        </>
+      )}
       <BackToTop hero={hero} />
     </AppFrame>
   );

@@ -14,6 +14,85 @@ import { availablePorts, healthy, launch, launchBuiltApi, repoRoot } from "../..
 
 const stack = registerAuthStack();
 
+test("production analytics stays in the signed-out homepage document", async ({ page }) => {
+  const cloudflare = Boolean(process.env.VITE_CLOUDFLARE_ANALYTICS_TOKEN?.trim());
+  const umami = Boolean(process.env.VITE_UMAMI_WEBSITE_ID?.trim());
+  const analytics =
+    /https:\/\/(?:static\.cloudflareinsights\.com|cloudflareinsights\.com|cloud\.umami\.is|gateway\.umami\.is)\//;
+  const hosts = new Set<string>();
+  await page.route(analytics, async (route) => {
+    const { hostname } = new URL(route.request().url());
+    hosts.add(hostname);
+    const body =
+      hostname === "static.cloudflareinsights.com"
+        ? 'fetch("https://cloudflareinsights.com/cdn-cgi/rum", {method: "POST"});'
+        : hostname === "cloud.umami.is"
+          ? 'window.umami = {track: (pageview) => fetch("https://gateway.umami.is/api/send", {method: "POST", body: JSON.stringify(pageview({}))})};'
+          : "";
+    await route.fulfill({
+      body,
+      contentType: "text/javascript",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  await page.clock.install();
+
+  async function expectGuestAnalytics(policy: string) {
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+    await page.clock.runFor(2_500);
+    expect(policy.includes("static.cloudflareinsights.com")).toBe(cloudflare);
+    expect(policy.includes("cloud.umami.is")).toBe(umami);
+    const expected = [
+      ...(cloudflare ? ["cloudflareinsights.com", "static.cloudflareinsights.com"] : []),
+      ...(umami ? ["cloud.umami.is", "gateway.umami.is"] : []),
+    ];
+    await expect.poll(() => [...hosts].sort()).toEqual(expected.sort());
+  }
+
+  for (const { label, path } of [
+    { label: "Sign in", path: "/sign-in" },
+    { label: "Open workbench", path: "/workbench" },
+  ]) {
+    const home = await page.goto(`${stack.origin}/`);
+    await expectGuestAnalytics(home?.headers()["content-security-policy"] ?? "");
+    hosts.clear();
+    const navigation = page.waitForResponse(
+      (response) =>
+        response.request().isNavigationRequest() && new URL(response.url()).pathname === path,
+    );
+    await page.getByRole("link", { name: label, exact: true }).click();
+    const response = await navigation;
+    expect(response.headers()["content-security-policy"]).not.toMatch(/cloudflareinsights|umami/);
+    await page.clock.runFor(2_500);
+    expect([...hosts]).toEqual([]);
+  }
+
+  const homepage = page.waitForResponse(
+    (response) =>
+      response.request().isNavigationRequest() && new URL(response.url()).pathname === "/",
+  );
+  await page
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link", { name: "Kipivo" })
+    .click();
+  await expectGuestAnalytics((await homepage).headers()["content-security-policy"] ?? "");
+  hosts.clear();
+
+  const authorization = await page.goto(`${stack.origin}/oauth/consent`);
+  expect(authorization?.headers()["content-security-policy"]).not.toMatch(
+    /cloudflareinsights|umami/,
+  );
+  await page.clock.runFor(2_500);
+  expect([...hosts]).toEqual([]);
+
+  const { cookies } = await stack.firstAdmin.storageState();
+  await page.context().addCookies(cookies);
+  await page.goto(`${stack.origin}/`);
+  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
+  await page.clock.runFor(2_500);
+  expect([...hosts]).toEqual([]);
+});
+
 test("trusted Web subdomains share sessions from password and OAuth sign-in", async ({
   page,
   request,

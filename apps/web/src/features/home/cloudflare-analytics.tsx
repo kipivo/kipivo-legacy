@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { env } from "./env";
+import { env } from "@/env";
 
 const token = env.VITE_CLOUDFLARE_ANALYTICS_TOKEN;
 
@@ -7,7 +7,7 @@ export function CloudflareAnalytics() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!import.meta.env.PROD || !token) return;
+    if (!import.meta.env.PROD || !token || window.location.pathname !== "/") return;
 
     let idle: number | undefined;
     let timer: number | undefined;
@@ -41,7 +41,7 @@ export function CloudflareAnalytics() {
       async
       src="https://static.cloudflareinsights.com/beacon.min.js"
       fetchPriority="low"
-      data-cf-beacon={JSON.stringify({ token })}
+      data-cf-beacon={JSON.stringify({ token, spa: false })}
     />
   );
 }

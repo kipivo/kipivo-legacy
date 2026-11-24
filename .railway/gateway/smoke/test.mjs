@@ -110,11 +110,8 @@ for (const [path, upstream] of [
   if (path === "/authorize") {
     assert.equal(policy, null, path);
   } else {
-    assert.match(
-      policy ?? "",
-      /(?:^|;)\s*script-src 'self' https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js https:\/\/cloud\.umami\.is\/script\.js;/,
-      path,
-    );
+    assert.match(policy ?? "", /(?:^|;)\s*script-src 'self';/, path);
+    assert.doesNotMatch(policy ?? "", /cloudflareinsights\.com|umami\.is/, path);
   }
   assert.equal(
     response.headers.get("content-security-policy"),

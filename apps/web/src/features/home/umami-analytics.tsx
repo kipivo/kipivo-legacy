@@ -19,7 +19,7 @@ function loadTracker(id: string) {
     script.fetchPriority = "low";
     script.referrerPolicy = "no-referrer";
     script.dataset.websiteId = id;
-    // The tracker lives across client-side navigation, so only send explicit pageviews.
+    // Only send an explicit homepage view with an origin-only referrer.
     script.dataset.autoTrack = "false";
     script.dataset.excludeSearch = "true";
     script.dataset.excludeHash = "true";
@@ -35,7 +35,7 @@ function loadTracker(id: string) {
 
 export function UmamiAnalytics() {
   useEffect(() => {
-    if (!import.meta.env.PROD || !websiteId) return;
+    if (!import.meta.env.PROD || !websiteId || window.location.pathname !== "/") return;
 
     let active = true;
     void loadTracker(websiteId).then((loaded) => {

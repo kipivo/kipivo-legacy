@@ -24,6 +24,10 @@ Review the plan, then run `railway config apply`. The [Railway configuration](ht
 
 Keep the existing Web and API public domains while deploying the gateway as a separate service. The [routing guide](https://github.com/kipivo/kipivo/blob/next/docs/architecture.md#web-and-public-api) explains domain routing and upstream settings. Railway checks `/docs` before switching Docs traffic. Check the gateway itself at `/gateway-healthz`.
 
+## Optional homepage analytics
+
+Both services are disabled by default. To measure signed-out visits to the public homepage (`/`), set `VITE_CLOUDFLARE_ANALYTICS_TOKEN` for Cloudflare performance metrics or `VITE_UMAMI_WEBSITE_ID` for Umami visits and referrals. Pass the values as Docker build arguments or configure them on Railway's `web` service before rebuilding. If you use Cloudflare, select **Enable with JS Snippet installation** in its Web Analytics settings.
+
 ## Configure and verify the instance
 
 1. Connect the API to PostgreSQL and apply the database migrations.

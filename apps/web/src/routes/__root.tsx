@@ -9,7 +9,6 @@ import {
 } from "@tanstack/react-router";
 import { getLocale, type Locale } from "@kipivo/i18n/runtime";
 import { useLayoutEffect, type ReactNode } from "react";
-import { CloudflareAnalytics } from "@/cloudflare-analytics";
 import type { PolicyUrls } from "@/env.server";
 import { AccountProvider } from "@/features/account/session";
 import { NotFound } from "@/features/errors/not-found";
@@ -74,7 +73,6 @@ function Document({ children }: { children: ReactNode }) {
             </LocaleProvider>
           </TooltipProvider>
         </ThemeProvider>
-        <CloudflareAnalytics />
         <Scripts />
       </body>
     </html>
