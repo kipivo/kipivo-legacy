@@ -1,0 +1,152 @@
+AGENTS.md
+  h_f0766e80fd3864 12-14,46-47
+apps/cli/AGENTS.md
+  h_f0766e80fd3864 4
+apps/cli/src/index.ts
+  h_f0766e80fd3864 3
+apps/cli/src/runner/server.ts
+  h_f0766e80fd3864 14
+apps/cli/src/runner/store.ts
+  h_f0766e80fd3864 3
+apps/cli/tests/runner.test.ts
+  h_f0766e80fd3864 2
+apps/cli/tsdown.config.ts
+  h_f0766e80fd3864 10
+apps/desktop/src/features/account/controls.tsx
+  h_f0766e80fd3864 1
+apps/desktop/src/features/preferences/dialog.tsx
+  h_f0766e80fd3864 1
+apps/desktop/src/features/workbench/sidebar.tsx
+  h_f0766e80fd3864 9
+apps/storybook/.storybook/main.ts
+  h_f0766e80fd3864 13
+apps/storybook/package.json
+  h_f0766e80fd3864 17
+apps/storybook/src/button.stories.tsx
+  h_f0766e80fd3864 2,105
+apps/storybook/src/email-preview.tsx
+  h_f0766e80fd3864 1-77
+apps/storybook/src/emails.stories.tsx
+  h_f0766e80fd3864 1-72
+apps/storybook/src/sidebar-menu.stories.tsx
+  h_f0766e80fd3864 1
+apps/web/AGENTS.md
+  h_f0766e80fd3864 11
+apps/web/src/features/account/menu.tsx
+  h_f0766e80fd3864 1
+apps/web/src/features/account/social-sign-in.tsx
+  h_f0766e80fd3864 2
+apps/web/src/features/account/user-button.tsx
+  h_f0766e80fd3864 1
+apps/web/src/features/files/space.tsx
+  h_f0766e80fd3864 2
+apps/web/src/features/home/navigation.tsx
+  h_f0766e80fd3864 3
+apps/web/src/features/home/quickstart.tsx
+  h_f0766e80fd3864 3
+apps/web/src/features/home/workspace-guide.tsx
+  h_f0766e80fd3864 2
+apps/web/src/features/runs/command.tsx
+  h_f0766e80fd3864 2
+apps/web/src/features/runs/details.tsx
+  h_f0766e80fd3864 1-2
+apps/web/src/features/runs/history.tsx
+  h_f0766e80fd3864 1
+apps/web/src/features/runs/local-runner.server.ts
+  h_f0766e80fd3864 3
+apps/web/src/features/runs/path.tsx
+  h_f0766e80fd3864 1
+apps/web/src/features/runs/status.tsx
+  h_f0766e80fd3864 1
+apps/web/src/features/runs/use-local-runs.ts
+  h_f0766e80fd3864 8
+apps/web/src/features/settings/personal-settings.tsx
+  h_f0766e80fd3864 1
+apps/web/src/features/settings/sessions.tsx
+  h_f0766e80fd3864 1
+apps/web/src/layout/destinations.ts
+  h_f0766e80fd3864 11
+apps/web/src/layout/sidebar.tsx
+  h_f0766e80fd3864 1
+apps/web/src/layout/workspace-breadcrumb.tsx
+  h_f0766e80fd3864 1
+apps/web/src/layout/workspace-nav.tsx
+  h_f0766e80fd3864 1
+apps/web/src/routes/(auth)/authorize.tsx
+  h_f0766e80fd3864 1
+apps/web/src/routes/(auth)/sign-in.tsx
+  h_f0766e80fd3864 1
+apps/web/src/routes/_app/runs.tsx
+  h_f0766e80fd3864 1
+bun.lock
+  h_f0766e80fd3864 132,415
+docs/README.md
+  h_f0766e80fd3864 17-42
+docs/architecture.md
+  h_f0766e80fd3864 30,105
+packages/auth/src/factory.ts
+  h_f0766e80fd3864 5,41-42,105,111,130-132
+packages/contract/AGENTS.md
+  h_f0766e80fd3864 5
+packages/email/package.json
+  h_f0766e80fd3864 7
+packages/email/src/factory.test.ts
+  h_f0766e80fd3864 4-9,23,32-35
+packages/email/src/factory.ts
+  h_f0766e80fd3864 5
+packages/email/src/templates.test.ts
+  h_f0766e80fd3864 1-40
+packages/email/src/templates.ts
+  h_f0766e80fd3864 1-167
+packages/runtime/AGENTS.md
+  h_f0766e80fd3864 1,4
+packages/runtime/package.json
+  h_f0766e80fd3864 7-8
+packages/ui/AGENTS.md
+  h_f0766e80fd3864 4
+packages/ui/README.md
+  h_f0766e80fd3864 115
+packages/ui/package.json
+  h_f0766e80fd3864 5-7,14,24
+packages/ui/src/components/back-to-top-button.tsx
+  h_f0766e80fd3864 1
+packages/ui/src/components/dialog.tsx
+  h_f0766e80fd3864 8
+packages/ui/src/components/dropdown-menu.tsx
+  h_f0766e80fd3864 6
+packages/ui/src/components/language-select.tsx
+  h_f0766e80fd3864 2
+packages/ui/src/components/native-select.tsx
+  h_f0766e80fd3864 3
+packages/ui/src/components/password-input.tsx
+  h_f0766e80fd3864 1
+packages/ui/src/components/select.tsx
+  h_f0766e80fd3864 4
+packages/ui/src/components/theme-selector.tsx
+  h_f0766e80fd3864 1
+packages/ui/src/components/theme-toggle.tsx
+  h_f0766e80fd3864 1
+packages/ui/src/icons.tsx
+  h_f0766e80fd3864 1,37-43,46-118
+packages/workbench/src/board.tsx
+  h_f0766e80fd3864 1
+packages/workbench/src/quick-add.tsx
+  h_f0766e80fd3864 1
+scripts/check/workspace-lint.test.ts
+  h_f0766e80fd3864 26,41
+scripts/check/workspace-lint.ts
+  h_f0766e80fd3864 25
+scripts/ci/plan.test.ts
+  h_f0766e80fd3864 28,177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d8b028ec99e1307c35a480a02cf82b3aa3e31889",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
