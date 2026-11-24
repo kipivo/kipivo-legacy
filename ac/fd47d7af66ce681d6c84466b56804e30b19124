@@ -1,0 +1,36 @@
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_eef383b3d7fc3d 174-175
+apps/web/src/features/home/quickstart.tsx
+  s_200cf8fcb59d84::t_872ccd00305374 6
+  s_200cf8fcb59d84::t_eef383b3d7fc3d 100,110,120
+apps/web/src/features/runs/command.tsx
+  s_200cf8fcb59d84::t_eef383b3d7fc3d 11-12,15
+  s_200cf8fcb59d84::t_872ccd00305374 1
+tests/e2e/specs/journeys/quickstart-copy.spec.ts
+  s_200cf8fcb59d84::t_04cef022c28c8a 51
+  s_200cf8fcb59d84::t_cc1bfca918192e 1-30,37-50,52-63
+  s_200cf8fcb59d84::t_872ccd00305374 31-36
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_eef383b3d7fc3d 182-183
+apps/web/src/features/commands/copy-commands.tsx
+  s_200cf8fcb59d84::t_872ccd00305374 1-55,57-111
+  s_200cf8fcb59d84::t_c1e4edd71e56e5 56
+tests/e2e/playwright.config.ts
+  s_200cf8fcb59d84::t_cc1bfca918192e 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "acfd47d7af66ce681d6c84466b56804e30b19124",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
