@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export const runnerInstanceHeader = "x-kipivo-runner-instance";
 export const runId = z.uuid();
 export const submitCheck = z.strictObject({ kind: z.literal("check") });
 export const submittedRun = z.object({ id: runId });

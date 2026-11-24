@@ -1,14 +1,19 @@
-import { TerminalIcon } from "@kipivo/ui/icons";
+import { runId } from "@kipivo/runtime/runs";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { TerminalIcon } from "@kipivo/ui/icons";
 import { guideLink, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useCallback } from "react";
 import { RunCommand } from "@/features/runs/command";
 import { RunDetails } from "@/features/runs/details";
 import { RunHistory } from "@/features/runs/history";
 import { useLocalRuns } from "@/features/runs/use-local-runs";
 
 export const Route = createFileRoute("/_app/runs")({
+  validateSearch: (search: Record<string, unknown>): { run?: string } => ({
+    run: runId.safeParse(search.run).data,
+  }),
   head: () => ({ meta: import.meta.env.DEV ? [{ title: "Local runs | Kipivo" }] : [] }),
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
@@ -17,17 +22,25 @@ export const Route = createFileRoute("/_app/runs")({
 });
 
 function RunsRoute() {
+  const { run } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const selectRun = useCallback(
+    (id: string) => {
+      void navigate({ search: { run: id }, resetScroll: false });
+    },
+    [navigate],
+  );
   const {
     runs,
     detail,
-    selectRun,
+    detailError,
     connection,
     connectionError,
     submitError,
     submitting,
     canSubmit,
     submit,
-  } = useLocalRuns();
+  } = useLocalRuns(run, selectRun);
   const runButton = (
     <Button
       type="button"
@@ -38,7 +51,7 @@ function RunsRoute() {
       {submitting ? "Starting check…" : "Run checks"}
     </Button>
   );
-  const hasRuns = runs.length > 0;
+  const hasRuns = runs.length > 0 || Boolean(detail);
   return (
     <>
       <WorkspacePageHeader
@@ -46,6 +59,11 @@ function RunsRoute() {
         description="Check history and logs from your local checkout."
         action={hasRuns ? runButton : undefined}
       />
+      {detailError && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {detailError}
+        </p>
+      )}
       {submitError && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           {submitError}

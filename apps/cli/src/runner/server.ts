@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runnerHome } from "@kipivo/runtime/local/connection";
-import { runId, submitCheck } from "@kipivo/runtime/runs";
+import { runId, runnerInstanceHeader, submitCheck } from "@kipivo/runtime/runs";
 import { startCheckRun } from "./check-run";
 import { openRunStore } from "./store";
 
@@ -65,6 +65,12 @@ export function startRunner({
   const connectionFile = join(home, "runner.json");
   const token = randomBytes(32).toString("hex");
   const expectedAuth = Buffer.from(`Bearer ${token}`);
+  const instance = randomUUID();
+  const runResponse = (data: unknown, status = 200) =>
+    Response.json(data, {
+      status,
+      headers: { "Cache-Control": "no-store", [runnerInstanceHeader]: instance },
+    });
   let active: ReturnType<typeof startCheckRun> | undefined;
   let closing: Promise<void> | undefined;
   let store: ReturnType<typeof openRunStore> | undefined;
@@ -88,7 +94,7 @@ export function startRunner({
         }
         if (closing) return json({ error: "runner is stopping" }, 503);
         if (url.pathname === "/v1/runs") {
-          if (request.method === "GET") return json(runs.list());
+          if (request.method === "GET") return runResponse(runs.list());
           if (request.method === "POST") {
             const input = await request.json().catch(() => null);
             if (!submitCheck.safeParse(input).success) return json({ error: "invalid check" }, 400);
@@ -104,15 +110,15 @@ export function startRunner({
             } catch {
               runs.finish(id, null, "could not start bun run check");
             }
-            return json({ id }, 202);
+            return runResponse({ id }, 202);
           }
         }
         if (request.method === "GET" && url.pathname.startsWith("/v1/runs/")) {
           const id = runId.safeParse(url.pathname.slice("/v1/runs/".length));
           const run = id.success ? runs.get(id.data) : null;
-          if (run) return json(run);
+          if (run) return runResponse(run);
         }
-        return json({ error: "not found" }, 404);
+        return runResponse({ error: "not found" }, 404);
       },
     }));
     runs.interruptUnfinished();

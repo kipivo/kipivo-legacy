@@ -1,6 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { requestRunner } from "@kipivo/runtime/local/connection";
-import { runId, submitCheck } from "@kipivo/runtime/runs";
+import { runId, runnerInstanceHeader, submitCheck } from "@kipivo/runtime/runs";
+import { isLocalRunnerHost } from "./is-local-host";
 
 const noStore = { "Cache-Control": "no-store" };
 const error = (message: string, status: number) =>
@@ -9,7 +10,7 @@ const error = (message: string, status: number) =>
 export async function proxyRuns(request: Request, id?: string) {
   if (!import.meta.env.DEV) return error("not found", 404);
   const url = new URL(request.url);
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+  if (!isLocalRunnerHost(url.hostname)) {
     return error("not found", 404);
   }
   const origin = request.headers.get("origin");
@@ -30,9 +31,12 @@ export async function proxyRuns(request: Request, id?: string) {
   try {
     const response = await requestRunner(id === undefined ? "/v1/runs" : `/v1/runs/${id}`, init);
     if (response.status === 401) return error("local runner unavailable", 503);
+    const headers = new Headers({ ...noStore, "Content-Type": "application/json" });
+    const instance = runId.safeParse(response.headers.get(runnerInstanceHeader));
+    if (instance.success) headers.set(runnerInstanceHeader, instance.data);
     return new Response(response.body, {
       status: response.status,
-      headers: { ...noStore, "Content-Type": "application/json" },
+      headers,
     });
   } catch {
     return error("Local runner unavailable. Start it with kipivo serve.", 503);
