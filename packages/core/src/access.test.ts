@@ -18,11 +18,14 @@ function setup() {
     revokeSessions: vi.fn<AccountRepository["revokeSessions"]>(),
     setRole: vi.fn<AccountRepository["setRole"]>(),
   };
+  const onSessionsRevoked = vi.fn(async () => {});
   return {
     accounts,
+    onSessionsRevoked,
     access: createAccessService(accounts, {
       enabled: async () => false,
       send: async () => false,
+      onSessionsRevoked,
     }),
   };
 }
@@ -124,5 +127,32 @@ describe("createAccessService", () => {
       status: "not_found",
     });
     expect(accounts.setRole).toHaveBeenCalledExactlyOnceWith(admin.id, "missing", "admin");
+  });
+
+  it("notifies the session cache hook only when active sessions were revoked", async () => {
+    const { accounts, access, onSessionsRevoked } = setup();
+    accounts.find.mockResolvedValue(admin);
+    accounts.revokeSessions.mockResolvedValueOnce({
+      status: "ok",
+      value: { revoked: 2 },
+      tokens: ["tok-1", "tok-2"],
+    });
+
+    await expect(access.revokeSessions(admin.id, { id: member.id })).resolves.toEqual({
+      status: "ok",
+      value: { revoked: 2 },
+    });
+    expect(onSessionsRevoked).toHaveBeenCalledExactlyOnceWith(member.id, ["tok-1", "tok-2"]);
+
+    accounts.revokeSessions.mockResolvedValueOnce({
+      status: "ok",
+      value: { revoked: 0 },
+      tokens: [],
+    });
+    await expect(access.revokeSessions(admin.id, { id: member.id })).resolves.toEqual({
+      status: "ok",
+      value: { revoked: 0 },
+    });
+    expect(onSessionsRevoked).toHaveBeenCalledTimes(1);
   });
 });

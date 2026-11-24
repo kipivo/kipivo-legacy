@@ -47,9 +47,37 @@ test("Redis persists JSON and returns misses after deletion and expiry", async (
     await cache.delete(key);
     expect(await cache.getJson(key)).toBeNull();
 
+    const rawKey = `raw:${randomUUID()}`;
+    await cache.set(rawKey, "session-payload", 30);
+    expect(await cache.get(rawKey)).toBe("session-payload");
+    expect(await cache.getAndDelete(rawKey)).toBe("session-payload");
+    expect(await cache.get(rawKey)).toBeNull();
+
+    const counterKey = `counter:${randomUUID()}`;
+    expect(await cache.increment(counterKey, 30)).toBe(1);
+    expect(await cache.increment(counterKey, 30)).toBe(2);
+    await cache.delete(counterKey);
+
     await cache.setJson(key, payload, 2);
     expect(await cache.getJson<typeof payload>(key)).toEqual(payload);
     await expect.poll(() => cache.getJson(key), { timeout: 5_000 }).toBeNull();
+
+    const rateKey = `rate:${randomUUID()}`;
+    const first = await cache.consumeRateLimit(rateKey, { max: 2, windowSeconds: 2 });
+    const second = await cache.consumeRateLimit(rateKey, { max: 2, windowSeconds: 2 });
+    const third = await cache.consumeRateLimit(rateKey, { max: 2, windowSeconds: 2 });
+    expect(first).toMatchObject({ allowed: true, count: 1, remaining: 1 });
+    expect(second).toMatchObject({ allowed: true, count: 2, remaining: 0 });
+    expect(third).toMatchObject({ allowed: false, count: 2, remaining: 0 });
+    expect(third.msBeforeNext).toBeGreaterThan(0);
+    await expect
+      .poll(
+        async () => (await cache.consumeRateLimit(rateKey, { max: 2, windowSeconds: 2 })).allowed,
+        {
+          timeout: 5_000,
+        },
+      )
+      .toBe(true);
   } finally {
     await cache.close();
   }

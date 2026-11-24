@@ -6,6 +6,7 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import { forwardAuthHeaders, isTrustedOrigin } from "../http/auth";
+import { createSessionLimit } from "../http/session-limit";
 import type { AppServices } from "../runtime/services";
 
 const binary = "application/octet-stream";
@@ -48,9 +49,15 @@ async function withStorageError(
   }
 }
 
-export function createFileContentRoutes({ authentication, procedures }: AppServices) {
+export function createFileContentRoutes({
+  authentication,
+  procedures,
+  rateLimit,
+  trustProxy,
+}: AppServices) {
   const routes = new Hono<FileEnv>();
   const files = procedures?.files;
+  const limitFiles = createSessionLimit(trustProxy, { bucket: "files", store: rateLimit });
 
   const authorize = createMiddleware<FileEnv>(async (context, next) => {
     const { method, raw } = context.req;
@@ -59,10 +66,14 @@ export function createFileContentRoutes({ authentication, procedures }: AppServi
     const outgoing = new Headers();
     let owner: string | undefined;
     try {
+      await limitFiles(raw, outgoing);
       owner = await authentication.identify(raw.headers, outgoing).getActorId();
     } catch (cause) {
       if (!(cause instanceof SessionReadError)) throw cause;
-      if (cause.status === 429) return context.json({ error: "Too many requests." }, 429);
+      if (cause.status === 429) {
+        forwardAuthHeaders(outgoing, context);
+        return context.json({ error: "Too many requests." }, 429);
+      }
       if (cause.status !== 401 && cause.status !== 403) throw cause;
     } finally {
       forwardAuthHeaders(outgoing, context);

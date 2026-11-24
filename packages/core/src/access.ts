@@ -23,7 +23,9 @@ export interface AccountRepository {
     actorId: string,
     targetId: string,
   ): Promise<
-    { status: "ok"; value: { revoked: number } } | { status: "forbidden" } | { status: "not_found" }
+    | { status: "ok"; value: { revoked: number }; tokens?: readonly string[] }
+    | { status: "forbidden" }
+    | { status: "not_found" }
   >;
   /**
    * Re-read the actor and check `accounts.roles.update` in the same transaction as the update.
@@ -42,7 +44,11 @@ export interface AccountRepository {
 
 export function createAccessService(
   accounts: AccountRepository,
-  signInLinks: { enabled(): Promise<boolean>; send(email: string): Promise<boolean> },
+  signInLinks: {
+    enabled(): Promise<boolean>;
+    send(email: string): Promise<boolean>;
+    onSessionsRevoked?(userId: string, tokens: readonly string[]): Promise<void>;
+  },
 ) {
   async function authorize(actorId: string, permission: Permission) {
     const account = await accounts.find(actorId);
@@ -77,7 +83,12 @@ export function createAccessService(
     async revokeSessions(actorId: string, { id }: { id: string }) {
       const result = await authorize(actorId, "accounts.sessions.revoke");
       if (result.status !== "ok") return result;
-      return accounts.revokeSessions(actorId, id);
+      const revoked = await accounts.revokeSessions(actorId, id);
+      if (revoked.status !== "ok") return revoked;
+      if (revoked.value.revoked > 0) {
+        await signInLinks.onSessionsRevoked?.(id, revoked.tokens ?? []);
+      }
+      return { status: "ok", value: revoked.value } as const;
     },
     async sendSignInLink(actorId: string, { id }: { id: string }) {
       const authorization = await authorize(actorId, "accounts.sign_in_links.send");

@@ -23,12 +23,29 @@ const mailPaths = new Set([
   "/reset-password",
 ]);
 
+export interface AuthRateLimitStorage {
+  consume(
+    key: string,
+    rule: { window: number; max: number },
+  ): Promise<{ allowed: boolean; retryAfter: number | null }>;
+}
+
+export interface AuthSecondaryStorage {
+  get(key: string): Promise<string | null>;
+  getAndDelete(key: string): Promise<string | null>;
+  increment(key: string, ttl: number): Promise<number>;
+  set(key: string, value: string, ttl?: number): Promise<void>;
+  delete(key: string): Promise<void>;
+}
+
 export function createAuth(
   options: Omit<AuthSettings, "socialProviders" | "trustedOrigins"> & {
     database: Database;
     isSetupOpen(): Promise<boolean | undefined>;
     emailEnabled(): Promise<boolean>;
     enqueue(message: EmailMessage): void;
+    rateLimitStorage?: AuthRateLimitStorage;
+    secondaryStorage?: AuthSecondaryStorage;
     socialProviders?: AuthSettings["socialProviders"];
     trustedOrigins?: AuthSettings["trustedOrigins"];
   },
@@ -153,6 +170,14 @@ export function createAuth(
           });
       }),
     },
+    ...(options.secondaryStorage
+      ? {
+          secondaryStorage: options.secondaryStorage,
+          // Keep PostgreSQL auth_session rows authoritative for API key checks, counts, and audits.
+          session: { storeSessionInDatabase: true },
+        }
+      : {}),
+    ...(options.rateLimitStorage ? { rateLimit: { customStorage: options.rateLimitStorage } } : {}),
     advanced: {
       cookiePrefix: sessionCookiePrefix(options.cookieDomain),
       ...(options.cookieDomain

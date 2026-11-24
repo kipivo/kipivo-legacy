@@ -1,17 +1,22 @@
 import { SessionReadError } from "@kipivo/auth/session";
-import { RateLimiterMemory, RateLimiterRes } from "rate-limiter-flexible";
 import { clientAddress } from "./client-address";
+import { createMemoryRateLimitStore, type RateLimitStore } from "./rate-limit";
+
+const sessionRule = { max: 100, windowSeconds: 10 } as const;
 
 // Match Better Auth's default production allowance for a session read.
-export function createSessionLimit(trustProxy = false) {
-  const limiter = new RateLimiterMemory({ points: 100, duration: 10 });
+export function createSessionLimit(
+  trustProxy = false,
+  {
+    bucket = "session",
+    store = createMemoryRateLimitStore(),
+  }: { bucket?: string; store?: RateLimitStore } = {},
+) {
   return async (request: Request, outgoing: Headers) => {
     const address = clientAddress(request, trustProxy);
-    try {
-      await limiter.consume(address || "unknown");
-    } catch (cause) {
-      if (!(cause instanceof RateLimiterRes)) throw cause;
-      outgoing.set("Retry-After", String(Math.max(1, Math.ceil(cause.msBeforeNext / 1000))));
+    const result = await store.consume(`${bucket}:${address || "unknown"}`, sessionRule);
+    if (!result.allowed) {
+      outgoing.set("Retry-After", String(result.retryAfterSeconds ?? 1));
       throw new SessionReadError(429);
     }
   };

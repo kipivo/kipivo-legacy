@@ -122,8 +122,11 @@ export function createAccountRepository(db: Database) {
           return { status: "forbidden" } as const;
         if (!target) return { status: "not_found" } as const;
 
-        const result = await tx.delete(session).where(activeSessions(targetId));
-        const revoked = result.count ?? 0;
+        const deleted = await tx
+          .delete(session)
+          .where(activeSessions(targetId))
+          .returning({ token: session.token });
+        const revoked = deleted.length;
         if (revoked) {
           await recordAdminAudit(tx, actorId, {
             action: "account.sessions_revoked",
@@ -131,7 +134,11 @@ export function createAccountRepository(db: Database) {
             count: revoked,
           });
         }
-        return { status: "ok", value: { revoked } } as const;
+        return {
+          status: "ok",
+          value: { revoked },
+          tokens: deleted.map((row) => row.token),
+        } as const;
       });
     },
     requestSignInLink(actorId: string, targetId: string) {

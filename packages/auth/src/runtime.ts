@@ -2,24 +2,54 @@ import { createEmailRepository } from "@kipivo/db/email";
 import type { createDatabase } from "@kipivo/db/factory";
 import { createEmailSender } from "@kipivo/email/factory";
 import type { AuthSettings } from "./env";
-import { createAuth } from "./factory";
+import { createAuth, type AuthRateLimitStorage, type AuthSecondaryStorage } from "./factory";
 
 export function createAuthRuntime(
   database: ReturnType<typeof createDatabase>,
   settings: AuthSettings,
+  options?: {
+    rateLimitStorage?: AuthRateLimitStorage;
+    secondaryStorage?: AuthSecondaryStorage;
+  },
 ) {
   const email = createEmailRepository(database.db, settings.secret);
   const sender = createEmailSender(email.delivery);
+  const secondaryStorage = options?.secondaryStorage;
   const auth = createAuth({
     ...settings,
     database: database.db,
     isSetupOpen: database.repositories.setup.isOpen,
     emailEnabled: email.enabled,
     enqueue: sender.enqueue,
+    rateLimitStorage: options?.rateLimitStorage,
+    secondaryStorage,
   });
   return {
     auth,
     email,
+    async invalidateUserSessions(userId: string, tokens: readonly string[]) {
+      if (!secondaryStorage) return;
+      const keys = new Set(tokens);
+      const cached = await secondaryStorage.get(`active-sessions-${userId}`);
+      if (cached) {
+        try {
+          const entries = JSON.parse(cached) as unknown;
+          if (Array.isArray(entries)) {
+            for (const entry of entries) {
+              if (entry && typeof entry === "object" && typeof entry.token === "string") {
+                keys.add(entry.token);
+              }
+            }
+          }
+        } catch {
+          // Ignore malformed cached list; still clear the list key and explicitly revoked tokens.
+        }
+      }
+      await Promise.all([
+        secondaryStorage.delete(`active-sessions-${userId}`),
+        ...[...keys].map((token) => secondaryStorage.delete(token)),
+      ]);
+    },
     async sendSignInLink(address: string) {
       try {
         const result = await auth.api.signInMagicLink({

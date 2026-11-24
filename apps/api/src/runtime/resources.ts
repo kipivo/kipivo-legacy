@@ -10,6 +10,8 @@ import { createDatabase } from "@kipivo/db/factory";
 import { createObjectStorage } from "@kipivo/storage/factory";
 import { createApp } from "../app";
 import type { ResourceConfig } from "../env";
+import { createAuthRateLimitStorage, createRedisRateLimitStore } from "../http/rate-limit";
+import { createAuthSecondaryStorage } from "./auth-storage";
 import type { AppServices } from "./services";
 import { cachedInstallStatus } from "./setup-status";
 
@@ -50,7 +52,22 @@ export async function createRuntime(config: ResourceConfig) {
       trustProxy: config.trustProxy,
     };
     if (database && databaseUrl && authSettings) {
-      const authRuntime = createAuthRuntime(database, authSettings);
+      const rateLimit = cache
+        ? createRedisRateLimitStore(cache, { databaseUrl, authSecret: authSettings.secret })
+        : undefined;
+      const secondaryStorage = cache
+        ? createAuthSecondaryStorage(cache, { databaseUrl, authSecret: authSettings.secret })
+        : undefined;
+      const authRuntime = createAuthRuntime(
+        database,
+        authSettings,
+        rateLimit || secondaryStorage
+          ? {
+              rateLimitStorage: rateLimit ? createAuthRateLimitStorage(rateLimit) : undefined,
+              secondaryStorage,
+            }
+          : undefined,
+      );
       const { auth, email } = authRuntime;
       closeAuth = authRuntime.close;
       const { repositories } = database;
@@ -58,8 +75,10 @@ export async function createRuntime(config: ResourceConfig) {
       const accounts = createAccessService(repositories.accounts, {
         enabled: email.enabled,
         send: authRuntime.sendSignInLink,
+        onSessionsRevoked: authRuntime.invalidateUserSessions,
       });
 
+      services.rateLimit = rateLimit;
       services.authentication = {
         handle: (request) => auth.handler(request),
         identify: (headers, outgoing) => createRequestIdentity(auth, headers, outgoing),

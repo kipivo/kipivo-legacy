@@ -59,7 +59,20 @@ beforeEach(() => {
     close: closeDatabase,
   });
   factories.auth.mockReturnValue({ auth: {}, email: {}, close: closeAuth });
-  factories.cache.mockReturnValue({ close: closeCache });
+  factories.cache.mockReturnValue({
+    get: vi.fn(async () => null),
+    getAndDelete: vi.fn(async () => null),
+    increment: vi.fn(async () => 1),
+    set: vi.fn(async () => {}),
+    delete: vi.fn(async () => {}),
+    consumeRateLimit: vi.fn(async () => ({
+      allowed: true,
+      count: 1,
+      remaining: 99,
+      msBeforeNext: 10_000,
+    })),
+    close: closeCache,
+  });
   factories.storage.mockReturnValue({ dispose: disposeStorage });
 });
 
@@ -128,16 +141,30 @@ describe("API resource lifecycle", () => {
     });
     try {
       expect(factories.database).toHaveBeenCalledWith(configuredEnv.DATABASE_URL);
-      expect(factories.auth).toHaveBeenCalledWith(factories.database.mock.results[0].value, {
-        baseURL: "https://app.example",
-        secret: configuredEnv.AUTH_SECRET,
-        trustedOrigins: ["https://app.example", "https://www.app.example"],
-        cookieDomain: "app.example",
-        socialProviders: {
-          github: { clientId: "test-github", clientSecret: "test-github-secret" },
+      expect(factories.auth).toHaveBeenCalledWith(
+        factories.database.mock.results[0].value,
+        {
+          baseURL: "https://app.example",
+          secret: configuredEnv.AUTH_SECRET,
+          trustedOrigins: ["https://app.example", "https://www.app.example"],
+          cookieDomain: "app.example",
+          socialProviders: {
+            github: { clientId: "test-github", clientSecret: "test-github-secret" },
+          },
         },
-      });
+        {
+          rateLimitStorage: expect.objectContaining({ consume: expect.any(Function) }),
+          secondaryStorage: expect.objectContaining({
+            get: expect.any(Function),
+            getAndDelete: expect.any(Function),
+            increment: expect.any(Function),
+            set: expect.any(Function),
+            delete: expect.any(Function),
+          }),
+        },
+      );
       expect(vi.mocked(createApp).mock.lastCall?.[0]).toMatchObject({
+        rateLimit: expect.objectContaining({ consume: expect.any(Function) }),
         authentication: {
           cookiePrefix: "kipivo.shared",
           trustedOrigins: ["https://app.example", "https://www.app.example"],

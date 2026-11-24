@@ -7,13 +7,18 @@ import { forwardAuthHeaders, isTrustedOrigin } from "../http/auth";
 import { createSessionLimit } from "../http/session-limit";
 import type { AppServices } from "../runtime/services";
 
-export function createProcedureRoutes({ authentication, procedures, trustProxy }: AppServices) {
+export function createProcedureRoutes({
+  authentication,
+  procedures,
+  rateLimit,
+  trustProxy,
+}: AppServices) {
   const { handlers, openApi } = createProcedureHandlers(
     authentication?.cookiePrefix ?? sessionCookiePrefix(),
     procedures,
   );
-  const limitSessionRead = createSessionLimit(trustProxy);
-  const limitApiAccess = createSessionLimit(trustProxy);
+  const limitSessionRead = createSessionLimit(trustProxy, { bucket: "session", store: rateLimit });
+  const limitApiAccess = createSessionLimit(trustProxy, { bucket: "api", store: rateLimit });
   const routes = new Hono<LoggerEnv>();
 
   function requestIdentity(request: Request, outgoing: Headers): RequestIdentity | undefined {
