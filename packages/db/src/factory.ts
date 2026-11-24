@@ -19,6 +19,9 @@ import {
   oauthAccessToken,
   oauthConsent,
   oauthClientAssertion,
+  organization,
+  member,
+  invitation,
   configUser,
   adminAuditLog,
   personalApiKey,
@@ -30,6 +33,7 @@ import { createAccountRepository } from "./access";
 import { createApiKeyRepository } from "./api-keys";
 import { createAuditRepository } from "./audit";
 import { createBoardRepository } from "./board";
+import { createCleanupRepository } from "./cleanup";
 import { createFileRepository } from "./files";
 import { createSetupRepository } from "./setup";
 
@@ -52,6 +56,7 @@ export function createDatabase(connectionString: string) {
       apiKeys: createApiKeyRepository(db),
       audit: createAuditRepository(db),
       board: createBoardRepository(db),
+      cleanup: createCleanupRepository(db),
       files: createFileRepository(db),
       setup,
       settings: createSettingsRepository(db),
@@ -67,6 +72,12 @@ export function createDatabase(connectionString: string) {
           .where(isNotNull(user.role))
           .unionAll(db.select({ id: user.id }).from(user).where(isNotNull(user.twoFactorEnabled)))
           .unionAll(db.select({ id: session.id }).from(session))
+          .unionAll(
+            db
+              .select({ id: session.id })
+              .from(session)
+              .where(isNotNull(session.activeOrganizationId)),
+          )
           .unionAll(db.select({ id: account.id }).from(account))
           .unionAll(db.select({ id: oauthWebhookDelivery.deliveryId }).from(oauthWebhookDelivery))
           .unionAll(db.select({ id: verification.id }).from(verification))
@@ -81,6 +92,9 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: oauthAccessToken.id }).from(oauthAccessToken))
           .unionAll(db.select({ id: oauthConsent.id }).from(oauthConsent))
           .unionAll(db.select({ id: oauthClientAssertion.id }).from(oauthClientAssertion))
+          .unionAll(db.select({ id: organization.id }).from(organization))
+          .unionAll(db.select({ id: member.id }).from(member))
+          .unionAll(db.select({ id: invitation.id }).from(invitation))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
           .unionAll(db.select({ id: adminAuditLog.actorId }).from(adminAuditLog))
           .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))

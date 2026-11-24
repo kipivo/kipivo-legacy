@@ -2,6 +2,7 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminAccessGate } from "@/features/admin/access-gate";
 import { DirectorySettingsForm, EmailSettingsForm } from "@/features/settings/forms";
+import { OAuthClientsSection } from "@/features/settings/oauth-clients";
 
 export const Route = createFileRoute("/_app/admin/config")({
   head: () => ({ meta: [{ title: "Configuration center | Kipivo" }] }),
@@ -20,6 +21,7 @@ function ConfigurationRoute() {
           <div key={account.id} className="divide-y divide-border">
             <DirectorySettingsForm onAccessError={onAccessError} />
             <EmailSettingsForm onAccessError={onAccessError} />
+            <OAuthClientsSection />
           </div>
         )}
       </AdminAccessGate>

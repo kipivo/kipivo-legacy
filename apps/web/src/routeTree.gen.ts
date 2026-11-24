@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
 import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as HealthzRouteRouteImport } from './routes/healthz/route'
+import { Route as McpRouteRouteImport } from './routes/mcp/route'
 import { Route as RobotsDottxtRouteRouteImport } from './routes/robots[.]txt/route'
 import { Route as authAuthorizeRouteImport } from './routes/(auth)/authorize'
 import { Route as authDeviceRouteImport } from './routes/(auth)/device'
@@ -33,6 +34,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppWorkbenchRouteImport } from './routes/_app/workbench'
 import { Route as ApiOpenapiDotjsonRouteRouteImport } from './routes/api/openapi[.]json/route'
 import { Route as RpcSplatRouteRouteImport } from './routes/rpc/$/route'
+import { Route as authInvitationsIdRouteImport } from './routes/(auth)/invitations/$id'
 import { Route as authOauthConsentRouteImport } from './routes/(auth)/oauth/consent'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
 import { Route as AppAdminAccountsRouteImport } from './routes/_app/admin/accounts'
@@ -59,6 +61,11 @@ const AppRouteRoute = AppRouteRouteImport.update({
 const HealthzRouteRoute = HealthzRouteRouteImport.update({
   id: '/healthz',
   path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRouteRoute = McpRouteRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRouteRoute = RobotsDottxtRouteRouteImport.update({
@@ -164,6 +171,11 @@ const RpcSplatRouteRoute = RpcSplatRouteRouteImport.update({
   path: '/rpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const authInvitationsIdRoute = authInvitationsIdRouteImport.update({
+  id: '/invitations/$id',
+  path: '/invitations/$id',
+  getParentRoute: () => authRouteRoute,
+} as any)
 const authOauthConsentRoute = authOauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
@@ -213,6 +225,7 @@ const ApiLocalRunsIdRouteRoute = ApiLocalRunsIdRouteRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRouteRoute
+  '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
@@ -235,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/invitations/$id': typeof authInvitationsIdRoute
   '/oauth/consent': typeof authOauthConsentRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
   '/admin/audit': typeof AppAdminAuditRoute
@@ -246,6 +260,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/healthz': typeof HealthzRouteRoute
+  '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
@@ -268,6 +283,7 @@ export interface FileRoutesByTo {
   '/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/invitations/$id': typeof authInvitationsIdRoute
   '/oauth/consent': typeof authOauthConsentRoute
   '/admin/accounts': typeof AppAdminAccountsRoute
   '/admin/audit': typeof AppAdminAuditRoute
@@ -282,6 +298,7 @@ export interface FileRoutesById {
   '/(auth)': typeof authRouteRouteWithChildren
   '/_app': typeof AppRouteRouteWithChildren
   '/healthz': typeof HealthzRouteRoute
+  '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
@@ -304,6 +321,7 @@ export interface FileRoutesById {
   '/_app/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/(auth)/invitations/$id': typeof authInvitationsIdRoute
   '/(auth)/oauth/consent': typeof authOauthConsentRoute
   '/_app/admin/accounts': typeof AppAdminAccountsRoute
   '/_app/admin/audit': typeof AppAdminAuditRoute
@@ -317,6 +335,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/healthz'
+    | '/mcp'
     | '/robots.txt'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -339,6 +358,7 @@ export interface FileRouteTypes {
     | '/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/invitations/$id'
     | '/oauth/consent'
     | '/admin/accounts'
     | '/admin/audit'
@@ -350,6 +370,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/healthz'
+    | '/mcp'
     | '/robots.txt'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -372,6 +393,7 @@ export interface FileRouteTypes {
     | '/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/invitations/$id'
     | '/oauth/consent'
     | '/admin/accounts'
     | '/admin/audit'
@@ -385,6 +407,7 @@ export interface FileRouteTypes {
     | '/(auth)'
     | '/_app'
     | '/healthz'
+    | '/mcp'
     | '/robots.txt'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
@@ -407,6 +430,7 @@ export interface FileRouteTypes {
     | '/_app/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/(auth)/invitations/$id'
     | '/(auth)/oauth/consent'
     | '/_app/admin/accounts'
     | '/_app/admin/audit'
@@ -421,6 +445,7 @@ export interface RootRouteChildren {
   authRouteRoute: typeof authRouteRouteWithChildren
   AppRouteRoute: typeof AppRouteRouteWithChildren
   HealthzRouteRoute: typeof HealthzRouteRoute
+  McpRouteRoute: typeof McpRouteRoute
   RobotsDottxtRouteRoute: typeof RobotsDottxtRouteRoute
   DotwellKnownOauthAuthorizationServerRouteRoute: typeof DotwellKnownOauthAuthorizationServerRouteRoute
   DotwellKnownOauthProtectedResourceRouteRoute: typeof DotwellKnownOauthProtectedResourceRouteRoute
@@ -461,6 +486,13 @@ declare module '@tanstack/react-router' {
       path: '/healthz'
       fullPath: '/healthz'
       preLoaderRoute: typeof HealthzRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -603,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcSplatRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(auth)/invitations/$id': {
+      id: '/(auth)/invitations/$id'
+      path: '/invitations/$id'
+      fullPath: '/invitations/$id'
+      preLoaderRoute: typeof authInvitationsIdRouteImport
+      parentRoute: typeof authRouteRoute
+    }
     '/(auth)/oauth/consent': {
       id: '/(auth)/oauth/consent'
       path: '/oauth/consent'
@@ -679,6 +718,7 @@ interface authRouteRouteChildren {
   authSetupRoute: typeof authSetupRoute
   authSignInRoute: typeof authSignInRoute
   authSignUpRoute: typeof authSignUpRoute
+  authInvitationsIdRoute: typeof authInvitationsIdRoute
   authOauthConsentRoute: typeof authOauthConsentRoute
 }
 
@@ -692,6 +732,7 @@ const authRouteRouteChildren: authRouteRouteChildren = {
   authSetupRoute: authSetupRoute,
   authSignInRoute: authSignInRoute,
   authSignUpRoute: authSignUpRoute,
+  authInvitationsIdRoute: authInvitationsIdRoute,
   authOauthConsentRoute: authOauthConsentRoute,
 }
 
@@ -732,6 +773,7 @@ const rootRouteChildren: RootRouteChildren = {
   authRouteRoute: authRouteRouteWithChildren,
   AppRouteRoute: AppRouteRouteWithChildren,
   HealthzRouteRoute: HealthzRouteRoute,
+  McpRouteRoute: McpRouteRoute,
   RobotsDottxtRouteRoute: RobotsDottxtRouteRoute,
   DotwellKnownOauthAuthorizationServerRouteRoute:
     DotwellKnownOauthAuthorizationServerRouteRoute,

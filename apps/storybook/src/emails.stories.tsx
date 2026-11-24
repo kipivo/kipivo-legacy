@@ -1,6 +1,7 @@
 import {
   changeEmailVerification,
   deleteAccountVerification,
+  organizationInvitationEmail,
   passwordResetEmail,
   signInCodeEmail,
   signInLinkEmail,
@@ -122,6 +123,37 @@ export const DeleteAccount: StoryObj<{ from: string; to: string; url: string }> 
   ),
   play: async ({ args, canvas, userEvent }) => {
     const frame = canvas.getByTitle("Confirm deleting your Kipivo account email preview");
+    await expect(frame).toHaveAttribute("srcdoc", expect.stringContaining(args.url));
+    await userEvent.click(canvas.getByRole("tab", { name: "Plain text" }));
+    await expect(canvas.getByText(escapePattern(args.url))).toBeVisible();
+  },
+};
+
+export const OrganizationInvitation: StoryObj<{
+  from: string;
+  to: string;
+  organizationName: string;
+  inviterName: string;
+  role: string;
+  url: string;
+}> = {
+  args: {
+    from: "Kipivo <auth@kipivo.example>",
+    to: "jamie@example.com",
+    organizationName: "Acme Studio",
+    inviterName: "Alex",
+    role: "admin",
+    url: "https://kipivo.example/invitations/inv-example-123",
+  },
+  render: ({ from, to, organizationName, inviterName, role, url }) => (
+    <EmailPreview
+      from={from}
+      to={to}
+      email={organizationInvitationEmail({ organizationName, inviterName, role, url })}
+    />
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const frame = canvas.getByTitle("Join Acme Studio on Kipivo email preview");
     await expect(frame).toHaveAttribute("srcdoc", expect.stringContaining(args.url));
     await userEvent.click(canvas.getByRole("tab", { name: "Plain text" }));
     await expect(canvas.getByText(escapePattern(args.url))).toBeVisible();

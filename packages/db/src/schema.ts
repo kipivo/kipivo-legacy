@@ -188,6 +188,7 @@ export const session = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    activeOrganizationId: text("active_organization_id"),
   },
   (table) => [index("auth_session_user_id_idx").on(table.userId)],
 );
@@ -482,3 +483,53 @@ export const oauthClientAssertion = pgTable("auth_oauth_client_assertion", {
   id: text("id").primaryKey(),
   expiresAt: date("expires_at").notNull(),
 });
+
+export const organization = pgTable("auth_organization", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  logo: text("logo"),
+  createdAt: createdAt(),
+  metadata: text("metadata"),
+});
+
+export const member = pgTable(
+  "auth_member",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: text("role").default("member").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("auth_member_organization_id_idx").on(table.organizationId),
+    index("auth_member_user_id_idx").on(table.userId),
+  ],
+);
+
+export const invitation = pgTable(
+  "auth_invitation",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role"),
+    status: text("status").default("pending").notNull(),
+    expiresAt: date("expires_at").notNull(),
+    createdAt: createdAt(),
+    inviterId: text("inviter_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    index("auth_invitation_organization_id_idx").on(table.organizationId),
+    index("auth_invitation_email_idx").on(table.email),
+  ],
+);

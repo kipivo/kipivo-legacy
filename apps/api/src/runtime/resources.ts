@@ -16,6 +16,8 @@ import { createAuthSecondaryStorage } from "./auth-storage";
 import type { AppServices } from "./services";
 import { cachedInstallStatus } from "./setup-status";
 
+const sweepIntervalMs = 5 * 60_000;
+
 type CloseResource = () => void | Promise<void>;
 
 async function closeResources(closers: readonly CloseResource[]) {
@@ -89,6 +91,30 @@ export async function createRuntime(config: ResourceConfig) {
       const { auth, email } = authRuntime;
       closeAuth = authRuntime.close;
       await repositories.setup.initialize();
+
+      const sweepTimer = setInterval(() => {
+        void (async () => {
+          if (files) {
+            try {
+              const result = await files.drainPendingDeletions();
+              if (result.failed) {
+                log.warn({ action: "files.pending_deletions_remaining", failed: result.failed });
+              }
+            } catch (error) {
+              log.warn({ action: "files.pending_deletions_failed", error });
+            }
+          }
+          if (repositories.cleanup) {
+            try {
+              await repositories.cleanup.purgeExpiredAuthRecords();
+            } catch (error) {
+              log.warn({ action: "auth.expired_records_purge_failed", error });
+            }
+          }
+        })();
+      }, sweepIntervalMs);
+      sweepTimer.unref?.();
+      closers.push(() => clearInterval(sweepTimer));
       const accounts = createAccessService(repositories.accounts, {
         enabled: email.enabled,
         send: authRuntime.sendSignInLink,
@@ -100,6 +126,7 @@ export async function createRuntime(config: ResourceConfig) {
         handle: (request) => auth.handler(request),
         identify: (headers, outgoing) => createRequestIdentity(auth, headers, outgoing),
         discovery: authRuntime.discovery,
+        verifyOAuthRequest: authRuntime.verifyOAuthRequest,
         trustedOrigins: authSettings.trustedOrigins,
         cookiePrefix: sessionCookiePrefix(authSettings.cookieDomain),
       };

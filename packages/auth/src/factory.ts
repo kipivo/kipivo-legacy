@@ -5,6 +5,7 @@ import {
   oauthProviderAuthServerMetadata,
   oauthProviderOpenIdConfigMetadata,
 } from "@better-auth/oauth-provider";
+import { oauthProviderResourceClient } from "@better-auth/oauth-provider/resource-client";
 import { passkey } from "@better-auth/passkey";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
@@ -12,6 +13,7 @@ import type { EmailMessage } from "@kipivo/email/factory";
 import {
   changeEmailVerification,
   deleteAccountVerification,
+  organizationInvitationEmail,
   passwordResetEmail,
   signInCodeEmail,
   signInLinkEmail,
@@ -28,6 +30,7 @@ import { captcha } from "better-auth/plugins/captcha";
 import { emailOTP } from "better-auth/plugins/email-otp";
 import { jwt } from "better-auth/plugins/jwt";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { organization } from "better-auth/plugins/organization";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { cliBearerSession } from "./cli-bearer";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
@@ -181,6 +184,20 @@ export function createAuth(
         verificationUri: "/device",
         validateClient: (clientId) => clientId === cliDeviceClientId,
       }),
+      organization({
+        sendInvitationEmail: async (data) => {
+          if (!(await options.emailEnabled())) return;
+          await deliver(
+            data.email,
+            organizationInvitationEmail({
+              organizationName: data.organization.name,
+              inviterName: data.inviter.user.name || data.inviter.user.email,
+              role: data.role,
+              url: `${options.baseURL}/invitations/${encodeURIComponent(data.id)}`,
+            }),
+          );
+        },
+      }),
       cliBearerSession(),
     ],
     disabledPaths: [
@@ -292,6 +309,50 @@ export function createAuth(
       useSecureCookies: options.baseURL.startsWith("https:"),
     },
   });
+}
+
+export type OAuthVerificationResult =
+  | { ok: true; userId: string; scopes: string[] }
+  | { ok: false; status: 401 | 403; wwwAuthenticate: string };
+
+export function createOAuthResourceVerifier(auth: ReturnType<typeof createAuth>, baseURL: string) {
+  const resourceMetadataUrl = `${baseURL}/.well-known/oauth-protected-resource`;
+  const defaultChallenge = `Bearer resource_metadata="${resourceMetadataUrl}"`;
+  const actions = oauthProviderResourceClient(auth).getActions();
+
+  return async function verifyOAuthRequest(request: Request): Promise<OAuthVerificationResult> {
+    if (!request.headers.get("authorization")) {
+      return { ok: false, status: 401, wwwAuthenticate: defaultChallenge };
+    }
+    try {
+      const payload = await actions.verifyAccessTokenRequest(request, {
+        verifyOptions: { audience: baseURL },
+      });
+      const userId = typeof payload.sub === "string" && payload.sub.trim() ? payload.sub : null;
+      if (!userId) {
+        return { ok: false, status: 401, wwwAuthenticate: defaultChallenge };
+      }
+      const scopes =
+        typeof payload.scope === "string"
+          ? payload.scope.split(/\s+/).filter(Boolean)
+          : Array.isArray(payload.scp)
+            ? payload.scp.filter((item): item is string => typeof item === "string")
+            : [];
+      return { ok: true, userId, scopes };
+    } catch (error) {
+      const status =
+        error instanceof APIError && error.statusCode === 403 ? (403 as const) : (401 as const);
+      const header =
+        error instanceof APIError && error.headers
+          ? new Headers(error.headers).get("www-authenticate")
+          : null;
+      return {
+        ok: false,
+        status,
+        wwwAuthenticate: header || defaultChallenge,
+      };
+    }
+  };
 }
 
 export function createOAuthDiscoveryHandlers(auth: ReturnType<typeof createAuth>, baseURL: string) {

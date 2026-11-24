@@ -15,6 +15,7 @@ for (const path of [
   "/api/v1/admin/accounts/example/role",
   "/api/openapi.json",
   "/readyz",
+  "/mcp",
   "/.well-known/oauth-authorization-server",
   "/.well-known/openid-configuration",
   "/.well-known/oauth-protected-resource",
@@ -35,7 +36,7 @@ for (const path of [
   "/api/locality",
 ]) {
   const name =
-    /^(\/rpc(?:\/|$)|\/api\/(?:auth|v1)(?:\/|$)|\/api\/openapi\.json$|\/readyz$|\/\.well-known\/(?:oauth-authorization-server|openid-configuration|oauth-protected-resource)$)/.test(
+    /^(\/rpc(?:\/|$)|\/api\/(?:auth|v1)(?:\/|$)|\/api\/openapi\.json$|\/readyz$|\/mcp$|\/\.well-known\/(?:oauth-authorization-server|openid-configuration|oauth-protected-resource)$)/.test(
       path,
     )
       ? "api"
@@ -161,6 +162,8 @@ for (const [method, path] of [
   ["GET", "/rpc/auth/session/get"],
   ["GET", "/healthz"],
   ["HEAD", "/readyz"],
+  ["GET", "/.well-known/oauth-authorization-server"],
+  ["POST", "/mcp"],
   ["POST", "/api/auth/sign-in/email"],
   ["POST", "/sign-in"],
   ["PUT", "/settings"],

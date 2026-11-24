@@ -54,6 +54,7 @@ export default defineConfig({
         "/email-code": { headers: { "cache-control": "no-store" } },
         "/device": { headers: { "cache-control": "no-store" } },
         "/oauth/consent": { headers: { "cache-control": "no-store" } },
+        "/invitations/**": { headers: { "cache-control": "no-store" } },
       },
     }),
     react(),

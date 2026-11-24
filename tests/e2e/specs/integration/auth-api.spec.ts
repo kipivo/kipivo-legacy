@@ -710,3 +710,135 @@ test("desktop authorization pins its callback and rejects expired grants", async
   ).toBe(400);
   expect((await request.get(`${stack.origin}/api/v1/accounts/me`)).status()).toBe(401);
 });
+
+test("OAuth 2.1 discovery, JWKS, and MCP challenge respond over Web", async ({ request }) => {
+  const authServer = await request.get(`${stack.origin}/.well-known/oauth-authorization-server`);
+  expect(authServer.status(), await authServer.text()).toBe(200);
+  expect(await authServer.json()).toMatchObject({
+    issuer: expect.any(String),
+    jwks_uri: expect.stringContaining("/api/auth/jwks"),
+  });
+
+  const oidc = await request.get(`${stack.origin}/.well-known/openid-configuration`);
+  expect(oidc.status(), await oidc.text()).toBe(200);
+
+  const protectedResource = await request.get(
+    `${stack.origin}/.well-known/oauth-protected-resource`,
+  );
+  expect(protectedResource.status(), await protectedResource.text()).toBe(200);
+  expect(await protectedResource.json()).toMatchObject({
+    resource: stack.origin,
+    authorization_servers: [stack.origin],
+  });
+
+  const jwks = await request.get(`${stack.origin}/api/auth/jwks`);
+  expect(jwks.status(), await jwks.text()).toBe(200);
+  expect(await jwks.json()).toMatchObject({ keys: expect.any(Array) });
+
+  const mcpUnauthorized = await request.post(`${stack.origin}/mcp`, {
+    data: { jsonrpc: "2.0", id: 1, method: "ping" },
+  });
+  expect(mcpUnauthorized.status()).toBe(401);
+  expect(mcpUnauthorized.headers()["www-authenticate"]).toContain(
+    `resource_metadata="${stack.origin}/.well-known/oauth-protected-resource"`,
+  );
+});
+
+test("CLI device authorization issues a Bearer session token and revokes it on sign-out", async ({
+  request,
+}) => {
+  const start = await request.post(`${stack.origin}/api/auth/device/code`, {
+    data: { client_id: "kipivo-cli", scope: "openid profile email" },
+  });
+  expect(start.status(), await start.text()).toBe(200);
+  const { device_code: deviceCode, user_code: userCode } = (await start.json()) as {
+    device_code: string;
+    user_code: string;
+  };
+  expect(deviceCode).toBeTruthy();
+  expect(userCode).toBeTruthy();
+
+  const verify = await stack.firstAdmin.get(
+    `/api/auth/device?user_code=${encodeURIComponent(userCode)}`,
+  );
+  expect(verify.status(), await verify.text()).toBe(200);
+  expect(await verify.json()).toMatchObject({ user_code: userCode, status: "pending" });
+
+  const approve = await stack.firstAdmin.post("/api/auth/device/approve", {
+    data: { userCode },
+  });
+  expect(approve.status(), await approve.text()).toBe(200);
+
+  const tokenRes = await request.post(`${stack.origin}/api/auth/device/token`, {
+    data: {
+      grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+      device_code: deviceCode,
+      client_id: "kipivo-cli",
+    },
+  });
+  expect(tokenRes.status(), await tokenRes.text()).toBe(200);
+  const { access_token: accessToken } = (await tokenRes.json()) as { access_token: string };
+  expect(accessToken).toBeTruthy();
+
+  const bearer = { Authorization: `Bearer ${accessToken}` };
+  const sessionRes = await request.get(`${stack.origin}/api/auth/get-session`, { headers: bearer });
+  expect(sessionRes.status(), await sessionRes.text()).toBe(200);
+  expect(await sessionRes.json()).toMatchObject({ user: { id: expect.any(String) } });
+
+  const signOut = await request.post(`${stack.origin}/api/auth/sign-out`, {
+    headers: bearer,
+    data: {},
+  });
+  expect(signOut.status(), await signOut.text()).toBe(200);
+  expect(
+    await (await request.get(`${stack.origin}/api/auth/get-session`, { headers: bearer })).json(),
+  ).toBeNull();
+});
+
+test("organizations support creation, invitation acceptance, and cleanup", async ({
+  playwright,
+}) => {
+  const slug = `org-${randomUUID().slice(0, 8)}`;
+  const created = await stack.firstAdmin.post("/api/auth/organization/create", {
+    data: { name: "Integration Org", slug },
+  });
+  expect(created.status(), await created.text()).toBe(200);
+  const org = (await created.json()) as { id: string; slug: string };
+  expect(org.slug).toBe(slug);
+
+  const memberEmail = `org-member-${randomUUID()}@example.com`;
+  const memberPassword = "kipivo-test-password-123";
+  const memberContext = await playwright.request.newContext({
+    baseURL: stack.origin,
+    extraHTTPHeaders: { Origin: stack.origin },
+  });
+  try {
+    const signUp = await memberContext.post("/api/auth/sign-up/email", {
+      data: { name: "Org Member", email: memberEmail, password: memberPassword },
+    });
+    expect(signUp.status(), await signUp.text()).toBe(200);
+
+    const invited = await stack.firstAdmin.post("/api/auth/organization/invite-member", {
+      data: { email: memberEmail, role: "member", organizationId: org.id },
+    });
+    expect(invited.status(), await invited.text()).toBe(200);
+    const invitation = (await invited.json()) as { id: string };
+
+    const accept = await memberContext.post("/api/auth/organization/accept-invitation", {
+      data: { invitationId: invitation.id },
+    });
+    expect(accept.status(), await accept.text()).toBe(200);
+
+    const orgList = await memberContext.get("/api/auth/organization/list");
+    expect(orgList.status(), await orgList.text()).toBe(200);
+    expect(await orgList.json()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: org.id, slug })]),
+    );
+  } finally {
+    await memberContext.dispose();
+    const deleted = await stack.firstAdmin.post("/api/auth/organization/delete", {
+      data: { organizationId: org.id },
+    });
+    expect(deleted.status(), await deleted.text()).toBe(200);
+  }
+});

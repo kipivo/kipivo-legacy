@@ -10,6 +10,7 @@ const authDestinations = [
   "/admin/config",
   "/device",
   "/files",
+  "/invitations",
   "/settings",
   "/workbench",
 ] as const;
@@ -17,21 +18,34 @@ type AuthDestination = (typeof authDestinations)[number];
 export type AuthSearch = {
   next?: AuthDestination;
   user_code?: string;
+  invitation?: string;
   authorize?: NativeAuthorization;
 };
 type AuthQuery = Omit<AuthSearch, "authorize"> & { authorize?: unknown };
 
-export function authSearch({ next, user_code, authorize }: Record<string, unknown>): AuthQuery {
+export function authSearch({
+  next,
+  user_code,
+  invitation,
+  authorize,
+}: Record<string, unknown>): AuthQuery {
   const destination = authDestinations.find((path) => path === next);
   const code = typeof user_code === "string" && user_code.trim() ? user_code.trim() : undefined;
-  return { next: destination, ...(code ? { user_code: code } : {}), authorize };
+  const inviteId =
+    typeof invitation === "string" && invitation.trim() ? invitation.trim() : undefined;
+  return {
+    next: destination,
+    ...(code ? { user_code: code } : {}),
+    ...(inviteId ? { invitation: inviteId } : {}),
+    authorize,
+  };
 }
 
 export async function loadAuthSearch({ search }: { search: AuthQuery }): Promise<{
   authSearch: AuthSearch;
 }> {
   await requireInstallation();
-  const { next, user_code, authorize } = search;
+  const { next, user_code, invitation, authorize } = search;
   // validateSearch is synchronous. Parse device requests when the auth route loads.
   if (authorize !== undefined) {
     const { nativeAuthorization } = await import("@kipivo/auth/native");
@@ -39,7 +53,13 @@ export async function loadAuthSearch({ search }: { search: AuthQuery }): Promise
     if (request.success) return { authSearch: { authorize: request.data } };
   }
   return {
-    authSearch: next ? { next, ...(next === "/device" && user_code ? { user_code } : {}) } : {},
+    authSearch: next
+      ? {
+          next,
+          ...(next === "/device" && user_code ? { user_code } : {}),
+          ...(next === "/invitations" && invitation ? { invitation } : {}),
+        }
+      : {},
   };
 }
 
@@ -66,9 +86,14 @@ export function socialAuthSearch(
   }
 }
 
-export function afterSignIn({ next, user_code, authorize }: AuthSearch) {
+export function afterSignIn({ next, user_code, invitation, authorize }: AuthSearch) {
   if (authorize) return { to: "/authorize" as const, search: authorize };
   if (next === "/device") return { to: "/device" as const, search: user_code ? { user_code } : {} };
+  if (next === "/invitations") {
+    return invitation
+      ? { to: "/invitations/$id" as const, params: { id: invitation } }
+      : { to: "/settings" as const };
+  }
   return { to: next ?? ("/" as const) };
 }
 

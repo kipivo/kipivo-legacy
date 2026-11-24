@@ -153,7 +153,16 @@ Users can also register WebAuthn passkeys (`auth_passkey`) from **Personal setti
 Kipivo enables Better Auth's `jwt`, `@better-auth/oauth-provider`, and `oauthDeviceAuthorization` plugins together:
 
 - **CLI device flow**: Run `kipivo login [--origin <url>]` to request a device code from `POST /api/auth/device/code` (`client_id: "kipivo-cli"`), approve it in the browser at `/device`, and save credentials with `0600` permissions inside `0700` `KIPIVO_HOME` (`~/.kipivo/credentials.json`). Use `kipivo whoami` to inspect the active session and `kipivo logout` to revoke the session and clear local credentials.
-- **OAuth 2.1 / MCP discovery & consent**: The API publishes `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`, and `/api/auth/jwks`. OAuth authorization flows redirect through `/sign-in` and `/oauth/consent`, with authenticated dynamic client registration (`POST /api/auth/oauth2/register`) and RFC 8628 device grants enabled for registered OAuth clients.
+- **OAuth 2.1 / MCP discovery & consent**: The API publishes `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/.well-known/oauth-protected-resource`, and `/api/auth/jwks`. OAuth authorization flows redirect through `/sign-in` and `/oauth/consent`, with authenticated dynamic client registration (`POST /api/auth/oauth2/register`) and RFC 8628 device grants enabled for registered OAuth clients. Users can review and revoke authorized apps under **Personal settings → Devices**, and administrators can register or delete OAuth / MCP clients under **Administration → Configuration center**.
+- **Kipivo MCP server (`/mcp`)**: The API exposes a stateless Streamable HTTP MCP endpoint at `POST /mcp` (`GET /mcp` returns `405`). Requests must present an OAuth 2.1 Bearer JWT issued for `AUTH_URL`; unauthenticated calls receive `401` with an RFC 9728 `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource"` challenge. Authenticated clients can invoke personal board tools (`board_get`, `board_add_task`, `board_update_task`, `board_remove_task`), read personal files (`files_list`, `files_read_text`, capped at 256 KiB), and inspect MCP resources (`kipivo://board`, `kipivo://files`).
+
+## Organizations
+
+Kipivo enables Better Auth's `organization` plugin (`auth_organization`, `auth_member`, `auth_invitation`, and `auth_session.active_organization_id`). Signed-in users can create organizations, switch their active organization, invite teammates by email, manage members, and accept or decline invitations under **Personal settings → Organizations** or via `/invitations/<id>`. When outbound email delivery is enabled, Kipivo automatically queues a branded invitation email; when email delivery is disabled, managers can copy the `/invitations/<id>` link directly.
+
+## Background maintenance
+
+The API runs a periodic 5-minute maintenance sweeper (cleared on graceful shutdown) that retries queued object-storage cleanup records in `pending_file_deletion` and purges expired `auth_device_code`, `auth_oauth_client_assertion`, and `auth_verification` rows.
 
 ## Roles and the first administrator
 

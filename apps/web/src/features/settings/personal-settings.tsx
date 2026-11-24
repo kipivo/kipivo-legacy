@@ -1,4 +1,10 @@
-import { EditIcon, MonitorIcon, SettingsIcon, ShieldUserIcon } from "@kipivo/ui/icons";
+import {
+  DashboardIcon,
+  EditIcon,
+  MonitorIcon,
+  SettingsIcon,
+  ShieldUserIcon,
+} from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import {
   Dialog,
@@ -31,7 +37,9 @@ import {
   EmailVerificationBanner,
 } from "./account-lifecycle";
 import { ApiKeySettings } from "./api-keys";
+import { ConnectedAppsSettings } from "./connected-apps";
 import { GitHubAuthorizationNotice } from "./github-authorization";
+import { OrganizationsSettings } from "./organizations";
 import { SecuritySettings } from "./security";
 import { SessionSettings } from "./sessions";
 
@@ -40,6 +48,7 @@ const sections = [
   { value: "preferences", label: "Preferences", icon: SettingsIcon },
   { value: "security", label: "Security", icon: ShieldUserIcon },
   { value: "devices", label: "Devices", icon: MonitorIcon },
+  { value: "organizations", label: "Organizations", icon: DashboardIcon },
 ] as const;
 
 export function PersonalSettings({
@@ -56,7 +65,7 @@ export function PersonalSettings({
         <TabsList
           aria-label="Personal settings sections"
           variant="line"
-          className="grid h-auto min-h-12 w-full grid-cols-4 gap-0 py-0 sm:flex sm:w-fit sm:gap-3"
+          className="grid h-auto min-h-12 w-full grid-cols-5 gap-0 py-0 sm:flex sm:w-fit sm:gap-3"
         >
           {sections.map(({ value, label, icon: Icon }) => (
             <TabsTrigger
@@ -86,6 +95,11 @@ export function PersonalSettings({
         </TabsContent>
         <TabsContent value="devices" className="px-4 py-5 sm:px-6 sm:py-6">
           <SessionSettings key={sessionId} accountId={account.id} sessionId={sessionId} />
+          <Separator className="my-5" />
+          <ConnectedAppsSettings />
+        </TabsContent>
+        <TabsContent value="organizations" className="px-4 py-5 sm:px-6 sm:py-6">
+          <OrganizationsSettings accountId={account.id} />
         </TabsContent>
       </div>
     </Tabs>

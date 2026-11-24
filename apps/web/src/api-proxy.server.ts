@@ -17,11 +17,13 @@ const requestHeaders = [
   "sec-fetch-dest",
 ];
 const responseHeaders = [
+  "allow",
   "content-disposition",
   "content-length",
   "content-type",
   "location",
   "retry-after",
+  "www-authenticate",
   "x-content-type-options",
   "x-request-id",
 ];

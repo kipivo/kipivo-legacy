@@ -5,6 +5,7 @@ import type { AuthSettings } from "./env";
 import {
   createAuth,
   createOAuthDiscoveryHandlers,
+  createOAuthResourceVerifier,
   type AuthRateLimitStorage,
   type AuthSecondaryStorage,
 } from "./factory";
@@ -61,6 +62,7 @@ export function createAuthRuntime(
   return {
     auth,
     discovery: createOAuthDiscoveryHandlers(auth, settings.baseURL),
+    verifyOAuthRequest: createOAuthResourceVerifier(auth, settings.baseURL),
     email,
     invalidateUserSessions,
     async sendSignInLink(address: string) {

@@ -221,3 +221,27 @@ export function deleteAccountVerification({ url }: { url: string }): EmailConten
     }),
   };
 }
+
+export function organizationInvitationEmail({
+  organizationName,
+  inviterName,
+  role,
+  url,
+}: {
+  organizationName: string;
+  inviterName: string;
+  role: string;
+  url: string;
+}): EmailContent {
+  return {
+    subject: `Join ${organizationName} on Kipivo`,
+    text: `${inviterName} invited you to join ${organizationName} as ${role}.\n${url}\nIf you weren't expecting this invitation, ignore this email.`,
+    html: renderEmailLayout({
+      preheader: `${inviterName} invited you to join ${organizationName} on Kipivo.`,
+      heading: `Join ${organizationName}`,
+      intro: `${inviterName} invited you to join ${organizationName} as ${role}. Open the link below to accept or decline this invitation.`,
+      bodyHtml: renderActionLink("Review invitation", url),
+      footnote: "If you weren't expecting this invitation, you can safely ignore this email.",
+    }),
+  };
+}

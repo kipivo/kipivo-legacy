@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   changeEmailVerification,
   deleteAccountVerification,
+  organizationInvitationEmail,
   passwordResetEmail,
   signInCodeEmail,
   signInLinkEmail,
@@ -67,5 +68,17 @@ describe("email templates", () => {
     expect(del.subject).toBe("Confirm deleting your Kipivo account");
     expect(del.html).toContain("#B42318");
     expect(del.html).toContain("Delete account");
+
+    const invite = organizationInvitationEmail({
+      organizationName: "Acme <Labs>",
+      inviterName: "Alex",
+      role: "admin",
+      url: "https://kipivo.example/invitations/inv-123",
+    });
+    expect(invite.subject).toBe("Join Acme <Labs> on Kipivo");
+    expect(invite.text.split("\n")[1]).toBe("https://kipivo.example/invitations/inv-123");
+    expect(invite.html).toContain("Acme &lt;Labs&gt;");
+    expect(invite.html).not.toContain("<Labs>");
+    expect(invite.html).toContain("Review invitation");
   });
 });
