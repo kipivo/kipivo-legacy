@@ -11,6 +11,8 @@ export default defineConfig({
   cookieSameSite: "lax",
   cookieSecure: "auto",
   outputStructure: "message-modules",
+  // Vite and the CLI write to the same directory used by TypeScript consumers.
+  emitTsDeclarations: true,
   emitReadme: false,
   emitPrettierIgnore: false,
 });
