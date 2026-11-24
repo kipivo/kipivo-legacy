@@ -1,0 +1,21 @@
+tests/e2e/specs/journeys/auth.spec.ts
+  s_72fd4d18dfeed2::t_7789ff9386880c 575-582
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_72fd4d18dfeed2::t_7789ff9386880c 132-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e3e08085979b6580110ef05d5847eea34eeac212",
+  "prompts": {},
+  "sessions": {
+    "s_72fd4d18dfeed2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d1a-7965-7cf0-ba18-7e9e88891090",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
