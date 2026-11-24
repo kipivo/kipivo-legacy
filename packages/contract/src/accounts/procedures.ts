@@ -1,11 +1,13 @@
+import { apiKey, apiKeyId, apiKeyInput, createdApiKey } from "@kipivo/account/api-keys";
 import { personalSettings } from "@kipivo/account/settings";
-import { sessionRead, trustedWrite } from "../policies";
+import { z } from "zod";
+import { bearerRead, sessionRead, trustedWrite } from "../policies";
 import { restRoute } from "../rest";
 import { currentAccount } from "./schemas";
 
 export const accountsContract = {
   me: {
-    get: sessionRead
+    get: bearerRead
       .meta(
         ...restRoute({
           method: "GET",
@@ -14,6 +16,38 @@ export const accountsContract = {
         }),
       )
       .output(currentAccount),
+    apiKeys: {
+      list: sessionRead
+        .meta(
+          ...restRoute({
+            method: "GET",
+            path: "/accounts/me/api-keys",
+            summary: "List your API keys",
+          }),
+        )
+        .output(z.array(apiKey)),
+      create: trustedWrite
+        .meta(
+          ...restRoute({
+            method: "POST",
+            path: "/accounts/me/api-keys",
+            summary: "Create an API key",
+          }),
+        )
+        .input(apiKeyInput)
+        .output(createdApiKey),
+      revoke: trustedWrite
+        .meta(
+          ...restRoute({
+            method: "DELETE",
+            path: "/accounts/me/api-keys/{id}",
+            summary: "Revoke an API key",
+          }),
+        )
+        .errors({ NOT_FOUND: { message: "API key not found." } })
+        .input(apiKeyId)
+        .output(z.object({ revoked: z.literal(true) })),
+    },
     settings: {
       get: sessionRead
         .meta(

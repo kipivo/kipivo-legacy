@@ -16,5 +16,5 @@ export const contract = {
 
 export type ApiClient = RouterContractClient<typeof contract>;
 
-export { requiresTrustedOrigin } from "./policies";
+export { acceptsApiToken, requiresTrustedOrigin } from "./policies";
 export { isRestProcedure } from "./rest";

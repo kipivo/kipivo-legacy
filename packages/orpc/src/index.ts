@@ -54,6 +54,13 @@ export function createProcedureHandlers(cookiePrefix: string, services?: Procedu
                 in: "cookie",
                 name: `__Secure-${cookiePrefix}.session_token`,
               },
+              apiKeyAuthorization: {
+                type: "apiKey",
+                in: "header",
+                name: "Authorization",
+                description: "Use ApiKey followed by your personal API key.",
+              },
+              apiBearer: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
             },
           },
         },

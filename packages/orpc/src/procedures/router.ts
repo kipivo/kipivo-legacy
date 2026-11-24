@@ -11,7 +11,11 @@ export function createProcedureRouter(services?: ProcedureServices) {
     auth: createAuthProcedures(services?.currentAccount),
     system: { ping: api.system.ping.handler(() => ({ ok: true })) },
     setup: createSetupProcedures(services?.setup),
-    accounts: createAccountProcedures(services?.currentAccount, services?.settings),
+    accounts: createAccountProcedures(
+      services?.currentAccount,
+      services?.settings,
+      services?.apiKeys,
+    ),
     admin: createAdminProcedures(
       services?.accounts,
       services?.settings,

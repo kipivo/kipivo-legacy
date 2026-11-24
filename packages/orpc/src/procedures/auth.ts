@@ -7,6 +7,14 @@ export function createAuthProcedures(currentAccount?: CurrentAccountQuery) {
   const { auth } = api;
 
   return auth.router({
+    token: {
+      exchange: auth.token.exchange.handler(async ({ context: { programmatic }, errors }) => {
+        if (!programmatic) throw errors.UNAUTHORIZED();
+        const token = await readSessionIdentity(programmatic.exchange);
+        if (!token) throw errors.UNAUTHORIZED();
+        return token;
+      }),
+    },
     session: {
       get: auth.session.get.handler(async ({ context: { identity }, input, errors }) => {
         if (!identity) throw errors.SERVICE_UNAVAILABLE();

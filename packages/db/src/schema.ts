@@ -14,6 +14,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uuid,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
@@ -37,6 +38,23 @@ export const user = pgTable("auth_user", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+export const personalApiKey = pgTable(
+  "personal_api_key",
+  {
+    id: uuid("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    digest: text("digest").notNull().unique(),
+    suffix: text("suffix").notNull(),
+    emailVerified: boolean("email_verified").notNull(),
+    createdAt: createdAt(),
+    expiresAt: date("expires_at").notNull(),
+  },
+  (table) => [index("personal_api_key_user_id_idx").on(table.userId)],
+);
 
 export const adminAuditLog = pgTable(
   "admin_audit_log",

@@ -44,7 +44,17 @@ beforeEach(() => {
   vi.resetAllMocks();
   factories.database.mockReturnValue({
     db,
-    repositories: { accounts: {}, setup: { initialize: vi.fn(), isOpen: vi.fn() } },
+    repositories: {
+      accounts: {},
+      apiKeys: {
+        list: vi.fn(),
+        insert: vi.fn(),
+        revoke: vi.fn(),
+        findActiveByDigest: vi.fn(),
+        isActive: vi.fn(),
+      },
+      setup: { initialize: vi.fn(), isOpen: vi.fn() },
+    },
     ready: vi.fn(),
     close: closeDatabase,
   });

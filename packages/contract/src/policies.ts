@@ -5,6 +5,10 @@ const [requireTrustedOrigin, requiresTrustedOrigin] = defineMeta(
   "kipivo/trustedOrigin",
   (required: boolean) => required,
 );
+const [allowApiToken, acceptsApiToken] = defineMeta(
+  "kipivo/apiToken",
+  (enabled: boolean) => enabled,
+);
 
 const sessionSecurity: Record<string, string[]>[] = [
   { sessionCookie: [] },
@@ -37,5 +41,14 @@ export const sessionRead = oc.meta(openapi.spec(sessionRequired)).errors({
 });
 
 export const trustedWrite = sessionRead.meta(...trustedOriginMeta);
+export const bearerRead = sessionRead
+  .meta(
+    allowApiToken(true),
+    openapi.spec((operation) => ({
+      ...operation,
+      security: [...sessionSecurity, { apiBearer: [] }],
+    })),
+  )
+  .errors({ TOO_MANY_REQUESTS: {} });
 
-export { requiresTrustedOrigin };
+export { acceptsApiToken, requiresTrustedOrigin };

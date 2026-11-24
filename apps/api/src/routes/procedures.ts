@@ -12,6 +12,7 @@ export function createProcedureRoutes({ authentication, procedures, trustProxy }
     procedures,
   );
   const limitSessionRead = createSessionLimit(trustProxy);
+  const limitApiAccess = createSessionLimit(trustProxy);
   const routes = new Hono<LoggerEnv>();
 
   function requestIdentity(request: Request, outgoing: Headers): RequestIdentity | undefined {
@@ -29,10 +30,21 @@ export function createProcedureRoutes({ authentication, procedures, trustProxy }
     routes.all(`${prefix}/*`, async (context) => {
       const request = context.req.raw;
       const outgoing = new Headers();
+      const authorization = request.headers.get("authorization");
+      const keys = procedures?.apiKeys;
       const result = await handler.handle(request, {
         prefix,
         context: {
           identity: requestIdentity(request, outgoing),
+          programmatic:
+            keys && authorization !== null
+              ? {
+                  exchange: () =>
+                    limitApiAccess(request, outgoing).then(() => keys.exchange(authorization)),
+                  getActorId: () =>
+                    limitApiAccess(request, outgoing).then(() => keys.getActorId(authorization)),
+                }
+              : undefined,
           trustedOrigin:
             authentication?.trustedOrigins.includes(request.headers.get("origin") ?? "") ?? false,
           requestId: context.var.requestId,

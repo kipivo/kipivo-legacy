@@ -10,8 +10,10 @@ import {
   verification,
   configUser,
   adminAuditLog,
+  personalApiKey,
 } from "./schema";
 import { createAccountRepository } from "./access";
+import { createApiKeyRepository } from "./api-keys";
 import { createAuditRepository } from "./audit";
 import { createSetupRepository } from "./setup";
 
@@ -31,6 +33,7 @@ export function createDatabase(connectionString: string) {
     db,
     repositories: {
       accounts: createAccountRepository(db),
+      apiKeys: createApiKeyRepository(db),
       audit: createAuditRepository(db),
       setup,
       settings: createSettingsRepository(db),
@@ -50,6 +53,7 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: verification.id }).from(verification))
           .unionAll(db.select({ id: configUser.userId }).from(configUser))
           .unionAll(db.select({ id: adminAuditLog.actorId }).from(adminAuditLog))
+          .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))
           .limit(0),
       ]);
       return open !== undefined;

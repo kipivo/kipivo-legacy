@@ -68,15 +68,20 @@ test("OpenAPI describes the cookie and Origin requirements without a session", a
   const cookie = [{ sessionCookie: [] }, { secureSessionCookie: [] }];
   const originHeader = expect.objectContaining({ in: "header", name: "Origin", required: true });
   expect(paths["/system/ping"].get.security ?? []).toEqual([]);
-  for (const path of ["/accounts/me", "/admin/accounts"]) {
+  expect(paths["/accounts/me"].get.security).toEqual([...cookie, { apiBearer: [] }]);
+  for (const path of ["/admin/accounts", "/accounts/me/api-keys"]) {
     expect(paths[path].get.security).toEqual(cookie);
     expect(paths[path].get.parameters ?? []).not.toContainEqual(originHeader);
   }
-  expect(Object.keys(paths).filter((path) => path.startsWith("/auth/"))).toEqual([]);
+  expect(paths["/auth/token"].post.security).toEqual([{ apiKeyAuthorization: [] }]);
   expect(paths["/setup"].get.security ?? []).toEqual([]);
   expect(paths["/setup"].post.security ?? []).toEqual([]);
   expect(paths["/setup"].post.parameters).toContainEqual(originHeader);
-  for (const operation of [paths["/admin/accounts/{id}/role"].put]) {
+  for (const operation of [
+    paths["/admin/accounts/{id}/role"].put,
+    paths["/accounts/me/api-keys"].post,
+    paths["/accounts/me/api-keys/{id}"].delete,
+  ]) {
     expect(operation.security).toEqual(cookie);
     expect(operation.parameters).toContainEqual(originHeader);
   }

@@ -25,6 +25,7 @@ import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { accountClient, errorStatus, type CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
+import { ApiKeySettings } from "./api-keys";
 import { GitHubAuthorizationNotice } from "./github-authorization";
 import { SecuritySettings } from "./security";
 import { SessionSettings } from "./sessions";
@@ -73,6 +74,8 @@ export function PersonalSettings({
         </TabsContent>
         <TabsContent value="security" className="px-4 py-5 sm:px-6 sm:py-6">
           <SecuritySettings account={account} />
+          <Separator className="my-5" />
+          <ApiKeySettings key={account.id} />
         </TabsContent>
         <TabsContent value="devices" className="px-4 py-5 sm:px-6 sm:py-6">
           <SessionSettings key={sessionId} accountId={account.id} sessionId={sessionId} />

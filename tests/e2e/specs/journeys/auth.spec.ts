@@ -563,6 +563,15 @@ test("personal settings update the profile, password, and active devices in plac
     await expect(dialog.getByRole("list", { name: "Linked sign-in methods" })).toHaveText(
       "Password",
     );
+    const keys = dialog.getByRole("region", { name: "API keys" });
+    await keys.getByLabel("Key name").fill("Settings integration");
+    await keys.getByRole("button", { name: "Create API key" }).click();
+    await expect(keys.getByLabel("New API key")).toHaveText(/^kp_[A-Za-z0-9_-]{43}$/);
+    await keys.getByRole("button", { name: "Done" }).click();
+    await expect(keys.getByLabel("New API key")).toHaveCount(0);
+    await keys.getByRole("button", { name: "Revoke Settings integration" }).click();
+    await keys.getByRole("button", { name: "Confirm revoke" }).click();
+    await expect(keys.getByText("Settings integration", { exact: true })).toHaveCount(0);
     await dialog.getByLabel("Current password", { exact: true }).fill(credentials.password);
     await dialog.getByLabel("New password", { exact: true }).fill(newPassword);
     await dialog.getByLabel("Confirm new password", { exact: true }).fill(newPassword);

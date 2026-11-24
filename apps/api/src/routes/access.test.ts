@@ -113,6 +113,13 @@ function stubProcedures() {
   };
   return {
     currentAccount: createCurrentAccountQuery(accounts, settings),
+    apiKeys: {
+      list: vi.fn<ProcedureServices["apiKeys"]["list"]>(),
+      create: vi.fn<ProcedureServices["apiKeys"]["create"]>(),
+      revoke: vi.fn<ProcedureServices["apiKeys"]["revoke"]>(),
+      exchange: vi.fn<ProcedureServices["apiKeys"]["exchange"]>(),
+      getActorId: vi.fn<ProcedureServices["apiKeys"]["getActorId"]>(),
+    },
     accounts,
     audit: { list: vi.fn<ProcedureServices["audit"]["list"]>() },
     settings,
@@ -133,6 +140,7 @@ function stubApp() {
 function expectNoBusinessCalls(access: ReturnType<typeof stubProcedures>) {
   for (const operation of [
     ...Object.values(access.accounts),
+    ...Object.values(access.apiKeys),
     ...Object.values(access.setup),
     ...Object.values(access.settings),
     ...Object.values(access.email),

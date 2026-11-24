@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { proxyApi } from "@/api-proxy.server";
+import { proxyProcedures } from "@/api-proxy.server";
 
 export const Route = createFileRoute("/rpc/$")({
   server: {
     handlers: {
-      GET: ({ request }) => proxyApi(request),
-      POST: ({ request }) => proxyApi(request),
+      GET: ({ request }) => proxyProcedures(request),
+      POST: ({ request }) => proxyProcedures(request),
     },
   },
 });

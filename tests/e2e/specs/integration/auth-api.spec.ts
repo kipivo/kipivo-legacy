@@ -211,7 +211,7 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
         "/system/ping": { get: { responses: { "200": expect.any(Object) } } },
         "/accounts/me": {
           get: {
-            security: [{ sessionCookie: [] }, { secureSessionCookie: [] }],
+            security: [{ sessionCookie: [] }, { secureSessionCookie: [] }, { apiBearer: [] }],
             responses: { "401": expect.any(Object) },
           },
         },
@@ -510,6 +510,81 @@ test("RPC and REST enforce roles and publish the same API contract through Web",
     expect(competingDemotions.map((response) => response.status()).sort()).toEqual([200, 403]);
   } finally {
     await member.dispose();
+  }
+});
+
+test("API keys exchange for scoped JWTs and revoke access immediately", async ({ request }) => {
+  const path = "/api/v1/accounts/me/api-keys";
+  const exchange = `${stack.origin}/api/v1/auth/token`;
+  const me = `${stack.origin}/api/v1/accounts/me`;
+  expect((await request.post(exchange)).status()).toBe(401);
+  const created = await stack.firstAdmin.post(path, { data: { name: "Report script" } });
+  expect(created.status(), await created.text()).toBe(200);
+  const { key, ...meta } = (await created.json()) as { id: string; key: string; suffix: string };
+  expect(key).toMatch(/^kp_[A-Za-z0-9_-]{43}$/);
+  expect(meta.suffix).toBe(key.slice(-4));
+  expect(await (await stack.firstAdmin.get(path)).json()).toEqual([meta]);
+
+  const apiKeyHeader = { Authorization: `ApiKey ${key}` };
+  const minted = await request.post(exchange, { headers: apiKeyHeader });
+  expect(minted.status(), await minted.text()).toBe(200);
+  expect(minted.headers()["cache-control"]).toBe("no-store");
+  expect(minted.headers()["set-cookie"]).toBeUndefined();
+  const issued = await minted.json();
+  expect(issued).toEqual({
+    access_token: expect.any(String),
+    token_type: "Bearer",
+    expires_in: 300,
+  });
+  const tokenHeaders = { Authorization: `Bearer ${issued.access_token}` };
+
+  const profile = await (await stack.firstAdmin.get("/api/v1/accounts/me")).json();
+  const scopedProfile = { ...profile, permissions: ["account.read"] };
+  expect(await (await request.get(me, { headers: tokenHeaders })).json()).toEqual(scopedProfile);
+  expect(await createApiClient(stack.origin, { headers: tokenHeaders }).accounts.me.get()).toEqual(
+    scopedProfile,
+  );
+  expect((await request.get(me, { headers: { Authorization: `Bearer ${key}` } })).status()).toBe(
+    401,
+  );
+  expect(
+    (
+      await request.get(`${stack.origin}/api/v1/admin/accounts`, { headers: tokenHeaders })
+    ).status(),
+  ).toBe(401);
+  expect((await request.get(`${stack.origin}${path}`, { headers: tokenHeaders })).status()).toBe(
+    401,
+  );
+  expect((await request.post(exchange, { headers: tokenHeaders })).status()).toBe(401);
+  const [header, payload, signature] = issued.access_token.split(".") as [string, string, string];
+  const altered = `${header}.${payload}.${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`;
+  expect(
+    (await request.get(me, { headers: { Authorization: `Bearer ${altered}` } })).status(),
+  ).toBe(401);
+
+  const sql = postgres(stack.database.url, { max: 1 });
+  try {
+    const [row] = await sql`SELECT digest FROM personal_api_key WHERE id = ${meta.id}`;
+    expect(row?.digest).toMatch(/^[a-f0-9]{64}$/);
+    expect(row?.digest).not.toBe(key);
+    expect((await stack.firstAdmin.delete(`${path}/${meta.id}`)).status()).toBe(200);
+    expect((await request.get(me, { headers: tokenHeaders })).status()).toBe(401);
+    expect((await request.post(exchange, { headers: apiKeyHeader })).status()).toBe(401);
+
+    const beforeVerification = await stack.firstAdmin.post(path, {
+      data: { name: "Verification test" },
+    });
+    expect(beforeVerification.status(), await beforeVerification.text()).toBe(200);
+    const pending = await beforeVerification.json();
+    const pendingHeader = { Authorization: `ApiKey ${pending.key}` };
+    expect((await request.post(exchange, { headers: pendingHeader })).status()).toBe(200);
+    await sql`UPDATE auth_user SET email_verified = NOT email_verified WHERE id = ${profile.id}`;
+    expect((await request.post(exchange, { headers: pendingHeader })).status()).toBe(401);
+    expect(await (await stack.firstAdmin.get(path)).json()).toMatchObject([
+      { id: pending.id, active: false },
+    ]);
+  } finally {
+    await sql.end();
   }
 });
 

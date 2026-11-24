@@ -1,3 +1,4 @@
+import { createApiKeyService } from "@kipivo/auth/api-keys";
 import { sessionCookiePrefix } from "@kipivo/auth/env";
 import { createAuthRuntime } from "@kipivo/auth/runtime";
 import { createRequestIdentity } from "@kipivo/auth/session";
@@ -65,6 +66,7 @@ export async function createRuntime(config: ResourceConfig) {
       };
       services.procedures = {
         accounts,
+        apiKeys: createApiKeyService(repositories.apiKeys, authSettings),
         audit: repositories.audit,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,

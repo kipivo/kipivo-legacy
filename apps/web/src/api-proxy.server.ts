@@ -24,6 +24,10 @@ const responseHeaders = [
   "x-request-id",
 ];
 
+export function proxyProcedures(request: Request) {
+  return proxyApi(request, { additionalRequestHeaders: ["authorization"] });
+}
+
 export async function proxyApi(
   request: Request,
   {
