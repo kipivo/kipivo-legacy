@@ -73,15 +73,11 @@ test("polling and revisiting finished runs do not reload their logs", async ({
 }) => {
   const run = completedRun(newerRunId, "2025-01-01T00:00:01Z");
   const earlier = completedRun(olderRunId, "2025-01-01T00:00:00Z");
-  let listRequests = 0;
+  let history = [run];
   let detailRequests = 0;
-  await page.route("**/api/local/runs", (route) => {
-    listRequests++;
-    return route.fulfill({
-      headers: firstRunner,
-      json: listRequests <= 2 ? [run] : [run, earlier],
-    });
-  });
+  await page.route("**/api/local/runs", (route) =>
+    route.fulfill({ headers: firstRunner, json: history }),
+  );
   await page.route(`**/api/local/runs/${run.id}`, (route) => {
     detailRequests++;
     return route.fulfill({ headers: firstRunner, json: { ...run, logs: "finished output" } });
@@ -91,10 +87,13 @@ test("polling and revisiting finished runs do not reload their logs", async ({
   );
   await openRuns(page, localWeb.origin);
   await expect(page.getByRole("log")).toHaveText("finished output");
+  const earlierButton = page.getByRole("button", { name: new RegExp(earlier.id) });
+  await expect(earlierButton).toBeHidden();
+  history = [run, earlier];
   await page.clock.fastForward(1000);
-  await expect.poll(() => listRequests).toBe(2);
-  await page.clock.fastForward(1000);
-  await page.getByRole("button", { name: new RegExp(earlier.id) }).click();
+  await expect(earlierButton).toBeVisible();
+  expect(detailRequests).toBe(1);
+  await earlierButton.click();
   await expect(page.getByRole("log")).toHaveText("earlier finished output");
   await page.getByRole("button", { name: new RegExp(run.id) }).click();
   await expect(page.getByRole("log")).toHaveText("finished output");
