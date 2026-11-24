@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { createFileRoute } from "@tanstack/react-router";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { Button } from "@kipivo/ui/components/button";
@@ -33,7 +34,7 @@ function Workbench() {
       ) : session.status === "signed-in" ? (
         <PersonalBoard key={session.account.id} id={session.account.id} />
       ) : (
-        <Board scope="guest" description="Guest board · Tasks are saved in this browser." />
+        <Board scope="guest" description={m.workbenchGuestStorage()} />
       )}
     </>
   );

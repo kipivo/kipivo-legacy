@@ -1,4 +1,5 @@
 import type { ApiClient } from "@kipivo/contract";
+import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { BoardView, type BoardModel } from "@kipivo/workbench";
 import { createBoardStore } from "@kipivo/workbench/store";
@@ -121,7 +122,7 @@ export function PersonalBoard({ id }: { id: string }) {
   const offerBackup = localTasks.length > 0 || legacy?.status === "invalid";
   return (
     <BoardView
-      description="Your tasks are saved to your account and available in other browsers."
+      description={m.workbenchAccountStorage()}
       model={{
         tasks: snapshot?.tasks ?? [],
         ready: Boolean(snapshot),
@@ -140,8 +141,8 @@ export function PersonalBoard({ id }: { id: string }) {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3">
             <p className="text-sm">
               {legacy?.status === "invalid"
-                ? "The board saved in this browser could not be opened."
-                : "You have tasks saved in this browser."}
+                ? m.workbenchImportInvalid()
+                : m.workbenchImportNotice()}
             </p>
             <div className="flex flex-wrap gap-2">
               {localTasks.length > 0 && (
@@ -151,7 +152,7 @@ export function PersonalBoard({ id }: { id: string }) {
                   disabled={saving}
                   onClick={() => void importTasks(localTasks)}
                 >
-                  Import local tasks
+                  {m.workbenchImportAccount()}
                 </Button>
               )}
               <Button

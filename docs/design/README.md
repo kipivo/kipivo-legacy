@@ -4,7 +4,7 @@
 
 Run `bun run kpdev dev --filter=web` from the repository root. Use the [Workbench](http://localhost:3000/workbench) to create and edit tasks. The guest board is saved in the current browser. When you sign in to Web, your personal board is saved to your account and loads when you open it in another browser. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/design-guide) shows the workspace palette, type scale, and interaction patterns.
 
-If you used an earlier version of the signed-in board, choose **Import local tasks** to add the tasks saved in that browser. Account tasks with matching IDs take precedence. You can download a backup before importing. If a save conflicts with another browser's changes, the board loads the latest version and keeps the current edit open.
+If you used an earlier version of the signed-in board, choose **Import into this account** to save that account's old browser tasks to the connected instance. Account tasks with matching IDs take precedence. You can download a backup before importing. If a save conflicts with another browser's changes, the board loads the latest version and keeps the current edit open.
 
 The workbench uses the Kipivo K mark, Geist, and the shared theme. The focus card shows the current task alongside board progress. The board groups tasks by stage. Moving a task to **Done** updates both the completed count and the progress bar.
 

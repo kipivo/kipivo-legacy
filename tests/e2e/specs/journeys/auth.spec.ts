@@ -1004,10 +1004,20 @@ test("workbench keeps guest tasks separate and saves account tasks across browse
       .getByRole("link", { name: "Administration" }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Import local tasks" }).click();
+  const importTasks = page.getByRole("button", { name: "Import into this account" });
+  await expect(importTasks).toBeVisible();
+  await expect(
+    page.getByText("Import tasks saved for this account in this browser", { exact: false }),
+  ).toBeVisible();
+  const beforeImport = await stack.firstAdmin.get(`/api/v1/accounts/${id}/board`);
+  expect(beforeImport.ok()).toBe(true);
+  expect((await beforeImport.json()).tasks).not.toContainEqual(
+    expect.objectContaining({ id: "legacy-task" }),
+  );
+  await importTasks.click();
   await expect(page.getByText("Local tasks imported.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Local account task/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Import local tasks" })).toHaveCount(0);
+  await expect(importTasks).toHaveCount(0);
   const second = await browser.newContext({ storageState: { cookies, origins: [] } });
   try {
     const other = await second.newPage();
