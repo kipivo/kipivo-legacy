@@ -23,10 +23,12 @@ test.describe("password authentication language", () => {
         "用看板规划任务，在本地运行检查，用日志定位问题。",
       );
       await page.getByRole("button", { name: "失败的检查" }).click();
-      if (width < 1024) await page.getByRole("button", { name: "打开导航" }).click();
+      const openMenu = page.getByRole("button", { name: "打开导航" });
+      const inDrawer = await openMenu.isVisible();
+      if (inDrawer) await openMenu.click();
       await page.getByRole("combobox", { name: "语言" }).click();
       await page.getByRole("option", { name: "English", exact: true }).click();
-      if (width < 1024) await page.getByRole("button", { name: "Close navigation" }).click();
+      if (inDrawer) await page.getByRole("button", { name: "Close navigation" }).click();
       await expect(page).toHaveTitle("Kipivo — From spark to done.");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
       await expect(description).toHaveAttribute(

@@ -257,3 +257,44 @@ for (const width of [1600, 360, 320]) {
     }
   });
 }
+
+test.describe("touchscreen homepage", () => {
+  test.use({ hasTouch: true, viewport: { width: 1024, height: 768 } });
+
+  test("hero links keep full touch targets on a narrow phone", async ({ page, localWeb }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(localWeb.origin);
+    const hero = page.getByRole("region", { name: "From spark to done." });
+    for (const name of ["Open workbench", "Explore a sample run", "Create an account"]) {
+      const link = hero.getByRole("link", { name, exact: true });
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("the brand and navigation remain usable beside a long account label", async ({
+    page,
+    localWeb,
+  }) => {
+    const user = { id: "member", name: "Board Member", email: "long-account-label@example.test" };
+    await page.route("**/rpc/auth/session/get", (route) =>
+      route.fulfill({
+        json: {
+          json: {
+            user,
+            session: { id: "session" },
+            account: { ...user, role: "member", permissions: [], settings: { menuLabel: "email" } },
+          },
+        },
+      }),
+    );
+    await page.goto(localWeb.origin);
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("button", { name: "Account menu" })).toBeVisible();
+    await header.getByRole("link", { name: "Kipivo", exact: true }).tap({ trial: true });
+
+    await header.getByRole("button", { name: "Open navigation" }).tap();
+    await page.getByRole("dialog").getByRole("link", { name: "Example run" }).tap();
+    await expect(page).toHaveURL((url) => url.hash === "#example");
+  });
+});

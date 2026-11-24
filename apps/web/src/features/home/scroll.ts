@@ -1,27 +1,58 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { homeSections, type HomeSectionId } from "./sections";
 
 export function homeScrollBehavior(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 }
 
-export function useHomeScrollProgress() {
-  const ref = useRef<HTMLElement>(null);
+export function useHomeScroll() {
+  const pageRef = useRef<HTMLElement>(null);
+  const [activeSection, setActiveSection] = useState<HomeSectionId | null>(null);
 
   useEffect(() => {
-    const page = ref.current;
+    const page = pageRef.current;
     if (!page) return;
 
+    const sectionsFromBottom = homeSections
+      .flatMap(({ id }) => {
+        const element = document.getElementById(id);
+        return element ? [{ id, element }] : [];
+      })
+      .reverse();
+    const firstSection = sectionsFromBottom.at(-1);
+    const lastSection = sectionsFromBottom[0];
+    const scrollMargin = firstSection
+      ? parseFloat(getComputedStyle(firstSection.element).scrollMarginTop) || 0
+      : 0;
     const targets = Array.from(page.querySelectorAll<HTMLElement>("[data-home-scroll]"));
     const motion = window.matchMedia(
       "(prefers-reduced-motion: no-preference) and (forced-colors: none)",
     );
     let frame: number | undefined;
+    let currentSection: HomeSectionId | null = null;
 
     function update() {
       frame = undefined;
+      const viewportHeight = window.innerHeight;
+      // Keep headings reached by an anchor jump inside the active area on shorter screens.
+      const readingLine = Math.max(viewportHeight * 0.3, scrollMargin + 1);
+      const atBottom =
+        window.scrollY > 0 &&
+        window.scrollY + viewportHeight >= document.documentElement.scrollHeight - 1;
+      const nextSection =
+        (atBottom
+          ? lastSection
+          : sectionsFromBottom.find(
+              ({ element }) => element.getBoundingClientRect().top <= readingLine,
+            )
+        )?.id ?? null;
+      if (nextSection !== currentSection) {
+        currentSection = nextSection;
+        setActiveSection(nextSection);
+      }
+
       if (!motion.matches) return;
 
-      const viewportHeight = window.innerHeight;
       const start = viewportHeight * 0.8;
       // Leave shorter panels near the center, and give taller panels room to enter on phones.
       const progress = targets.map((target) => {
@@ -39,7 +70,7 @@ export function useHomeScrollProgress() {
     }
 
     function schedule() {
-      if (frame === undefined && motion.matches) frame = requestAnimationFrame(update);
+      if (frame === undefined) frame = requestAnimationFrame(update);
     }
 
     const resize = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
@@ -59,5 +90,5 @@ export function useHomeScrollProgress() {
     };
   }, []);
 
-  return ref;
+  return { pageRef, activeSection };
 }

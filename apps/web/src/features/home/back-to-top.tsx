@@ -1,9 +1,11 @@
 import { m } from "@kipivo/i18n/messages";
 import { BackToTopButton } from "@kipivo/ui/components/back-to-top-button";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type RefObject } from "react";
 import { homeScrollBehavior } from "./scroll";
 
 export function BackToTop({ hero }: { hero: RefObject<HTMLElement | null> }) {
+  const navigate = useNavigate({ from: "/" });
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -18,6 +20,9 @@ export function BackToTop({ hero }: { hero: RefObject<HTMLElement | null> }) {
   }, [hero]);
 
   function goToTop() {
+    if (window.location.hash) {
+      void navigate({ search: true, hash: "", resetScroll: false });
+    }
     const behavior = homeScrollBehavior();
     document.getElementById("top")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior });

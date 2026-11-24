@@ -19,14 +19,15 @@ import { PolicyLinks } from "@/features/legal/links";
 import { HeaderActions } from "@/layout/header-actions";
 import { HomeLink } from "@/layout/home-link";
 import { homeScrollBehavior } from "./scroll";
+import { homeSections, type HomeSectionId } from "./sections";
+
+const sectionLinks = homeSections.map(({ id, label }) => ({ href: `#${id}`, section: id, label }));
 
 function useHomeLinks() {
   const locale = useLocale();
   return [
-    { href: "#example", label: m.homeExampleRun },
-    { href: "#quickstart", label: m.homeQuickstart },
-    { href: "#workspace-guide", label: m.homeGuide },
-    { href: locale === baseLocale ? "/docs" : `/docs/${locale}`, label: m.homeDocs },
+    ...sectionLinks,
+    { href: locale === baseLocale ? "/docs" : `/docs/${locale}`, section: null, label: m.homeDocs },
   ];
 }
 
@@ -35,60 +36,28 @@ const repositoryUrl = "https://github.com/kipivo/kipivo";
 const footerLink =
   "control-focus inline-flex min-h-8 items-center rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline pointer-coarse:min-h-11";
 
-const sectionIds = ["example", "quickstart", "workspace-guide"] as const;
+const currentLink =
+  "aria-[current=location]:bg-muted aria-[current=location]:text-foreground forced-colors:aria-[current=location]:underline";
 
-function useActiveSection() {
-  const [active, setActive] = useState<string | null>(null);
-
-  useEffect(() => {
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((element): element is HTMLElement => element !== null);
-    if (elements.length === 0) return;
-
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        const current = sectionIds.find((id) => visible.has(id)) ?? null;
-        setActive(current);
-      },
-      { rootMargin: "-20% 0px -55% 0px" },
-    );
-
-    for (const element of elements) observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return active;
-}
-
-export function HomeNavigation() {
+export function HomeNavigation({ activeSection }: { activeSection: HomeSectionId | null }) {
   const homeLinks = useHomeLinks();
-  const active = useActiveSection();
   return (
-    <nav aria-label={m.homeNavigation()} className="hidden lg:block">
+    <nav aria-label={m.homeNavigation()} className="hidden xl:block">
       <ul className="flex items-center justify-center gap-1 text-sm font-medium text-muted-foreground">
-        {homeLinks.map(({ href, label }) => {
-          const isCurrent = href.startsWith("#") && active === href.slice(1);
-          return (
-            <li key={href}>
-              <a
-                href={href}
-                aria-current={isCurrent ? "location" : undefined}
-                className={cn(
-                  "control-focus inline-flex min-h-8 items-center rounded-lg px-2 whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground xl:px-3 pointer-coarse:min-h-11",
-                  isCurrent && "bg-muted text-foreground",
-                )}
-              >
-                {label()}
-              </a>
-            </li>
-          );
-        })}
+        {homeLinks.map(({ href, section, label }) => (
+          <li key={href}>
+            <a
+              href={href}
+              aria-current={section && section === activeSection ? "location" : undefined}
+              className={cn(
+                "control-focus inline-flex min-h-8 items-center rounded-lg px-2 whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground xl:px-3 pointer-coarse:min-h-11",
+                currentLink,
+              )}
+            >
+              {label()}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -97,7 +66,7 @@ export function HomeNavigation() {
 export function HomeHeaderActions() {
   return (
     <HeaderActions>
-      <div className="theme-switch-icons hidden items-center gap-2 lg:flex xl:gap-3">
+      <div className="theme-switch-icons hidden items-center gap-3 xl:flex">
         <a
           href={repositoryUrl}
           aria-label="GitHub"
@@ -116,16 +85,16 @@ export function HomeHeaderActions() {
   );
 }
 
-export function HomeMenu() {
+export function HomeMenu({ activeSection }: { activeSection: HomeSectionId | null }) {
   const homeLinks = useHomeLinks();
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const destination = useRef<string | null>(null);
+  const destination = useRef<HomeSectionId | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    const desktop = window.matchMedia("(min-width: 64rem)");
+    const desktop = window.matchMedia("(min-width: 80rem)");
     function closeOnDesktop(event: MediaQueryListEvent) {
       if (event.matches) setOpen(false);
     }
@@ -133,26 +102,25 @@ export function HomeMenu() {
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, [open]);
 
-  function selectSection(event: MouseEvent<HTMLAnchorElement>) {
+  function selectSection(event: MouseEvent<HTMLAnchorElement>, section: HomeSectionId) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    destination.current = event.currentTarget.hash;
+    destination.current = section;
     setOpen(false);
   }
 
   function followSection(visible: boolean) {
     if (visible || !destination.current) return;
-    const hash = destination.current;
+    const sectionId = destination.current;
     // Wait for the dialog to release its focus trap and scroll lock.
     requestAnimationFrame(() => {
       destination.current = null;
-      const sectionId = hash.slice(1);
       const section = document.getElementById(sectionId);
       if (!section) return;
 
       const behavior = homeScrollBehavior();
       section.focus({ preventScroll: true });
-      if (window.location.hash === hash) {
+      if (window.location.hash === `#${sectionId}`) {
         section.scrollIntoView({ behavior });
       } else {
         void navigate({
@@ -173,7 +141,7 @@ export function HomeMenu() {
           <Button
             variant="outline"
             size="icon-lg"
-            className="rounded-full lg:hidden"
+            className="rounded-full xl:hidden"
             disabled={!hydrated}
           />
         }
@@ -197,12 +165,16 @@ export function HomeMenu() {
         </div>
         <nav aria-label={m.homeNavigation()}>
           <ul className="grid gap-1">
-            {homeLinks.map(({ href, label }) => (
+            {homeLinks.map(({ href, section, label }) => (
               <li key={href}>
                 <a
                   href={href}
-                  onClick={href.startsWith("#") ? selectSection : undefined}
-                  className="control-focus flex min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-muted"
+                  aria-current={section && section === activeSection ? "location" : undefined}
+                  onClick={section ? (event) => selectSection(event, section) : undefined}
+                  className={cn(
+                    "control-focus flex min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-muted",
+                    currentLink,
+                  )}
                 >
                   {label()}
                 </a>

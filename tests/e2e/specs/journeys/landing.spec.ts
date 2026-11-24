@@ -1,6 +1,46 @@
 import { expect } from "@playwright/test";
 import { test } from "../../fixtures/local-runs";
 
+test("desktop navigation follows the reading position and browser history", async ({
+  page,
+  localWeb,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${localWeb.origin}/?source=overview`);
+
+  const nav = page.getByRole("navigation", { name: "On this page" });
+  const currentLink = nav.locator('a[aria-current="location"]');
+  await expect(currentLink).toHaveCount(0);
+
+  await nav.getByRole("link", { name: "Example run" }).press("Enter");
+  await expect(page).toHaveURL((url) => url.hash === "#example");
+  const example = page.getByRole("region", { name: "Read a run, line by line." });
+  await expect(example).toBeFocused();
+  await expect(currentLink).toHaveText("Example run");
+
+  const quickstart = page.getByRole("region", { name: "Run it locally." });
+  await quickstart.evaluate((section) => section.scrollIntoView());
+  await expect(currentLink).toHaveText("Quickstart");
+  await expect(page).toHaveURL((url) => url.hash === "#example");
+
+  await nav.getByRole("link", { name: "Workspace guide" }).click();
+  await expect(currentLink).toHaveText("Workspace guide");
+  await page.getByRole("button", { name: "Back to top" }).press("Enter");
+  await expect(page).toHaveURL(`${localWeb.origin}/?source=overview`);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(currentLink).toHaveCount(0);
+
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.hash === "#workspace-guide");
+  await expect(currentLink).toHaveText("Workspace guide");
+
+  await page.goForward();
+  await expect(page).toHaveURL(`${localWeb.origin}/?source=overview`);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(currentLink).toHaveCount(0);
+});
+
 test.describe("with JavaScript disabled", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -49,6 +89,10 @@ test("home visitors can inspect a sample, copy local commands and read the works
   const example = page.getByRole("region", { name: "Read a run, line by line." });
   await expect(example.getByRole("heading")).toBeInViewport();
   await expect(example).toBeFocused();
+  await menu.press("Enter");
+  await expect(exampleLink).toHaveAttribute("aria-current", "location");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
   const status = example.getByRole("status");
   const failing = example.getByRole("button", { name: "Failing check" });
   const passing = example.getByRole("button", { name: "Passing check" });
@@ -90,5 +134,6 @@ test("home visitors can inspect a sample, copy local commands and read the works
   await expect(header).toBeInViewport();
   await expect(header).toBeFocused();
   await expect(backToTop).toBeHidden();
+  await expect(page).toHaveURL((url) => url.hash === "");
   expect(runnerRequests).toEqual([]);
 });

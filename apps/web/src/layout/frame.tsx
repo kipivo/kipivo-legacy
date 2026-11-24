@@ -17,7 +17,10 @@ export function AppFrame({
   actions?: ReactNode;
 }) {
   return (
-    <div data-public-frame="" className="flex min-h-svh flex-col [--page-max-width:84rem]">
+    <div
+      data-public-frame=""
+      className="flex min-h-svh flex-col [--page-max-width:84rem] max-sm:[--page-gutter:clamp(1rem,5vw,1.5rem)]"
+    >
       <SkipLink target="main-content" label={m.skipToContent()} />
       <header
         id="top"
@@ -29,7 +32,7 @@ export function AppFrame({
             className={cn(
               "flex flex-wrap items-center justify-between gap-2 border-b border-border py-3 sm:py-4",
               !menu && "@container/public-header",
-              navigation && "lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6",
+              navigation && "xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-x-6",
             )}
           >
             <div
