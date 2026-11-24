@@ -17,6 +17,7 @@ import {
 } from "@/features/home/navigation";
 import { RunExample } from "@/features/home/run-example";
 import { Quickstart } from "@/features/home/quickstart";
+import { useHomeScrollProgress } from "@/features/home/scroll";
 import { UmamiAnalytics } from "@/features/home/umami-analytics";
 import { WorkspaceGuide } from "@/features/home/workspace-guide";
 import { useLocale } from "@/features/i18n/locale";
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const page = useHomeScrollProgress();
   const locale = useLocale();
   const isZh = locale.startsWith("zh");
   const { session } = useAccountSession();
@@ -52,7 +54,7 @@ function Home() {
   const hero = useRef<HTMLElement>(null);
   return (
     <AppFrame menu={<HomeMenu />} navigation={<HomeNavigation />} actions={<HomeHeaderActions />}>
-      <Page id="main-content" tabIndex={-1} className="py-0 sm:py-0">
+      <Page ref={page} id="main-content" tabIndex={-1} className="py-0 sm:py-0">
         <section
           ref={hero}
           aria-labelledby="home-title"
@@ -65,10 +67,6 @@ function Home() {
             max-md:after:mask-size-[100%_auto] print:after:hidden forced-colors:after:hidden"
         >
           <div>
-            <p className="mb-5 flex items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground">
-              <span aria-hidden="true" className="h-px w-7 bg-primary" />
-              {m.homeWorkspace()}
-            </p>
             <PageTitle
               id="home-title"
               scale="display"
@@ -117,6 +115,7 @@ function Home() {
           </div>
           <Assembly
             fetchPriority="high"
+            sequence="hero"
             className="shadow-md shadow-black/8 dark:border-white/12 dark:shadow-black/35"
           />
         </section>

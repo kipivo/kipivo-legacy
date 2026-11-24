@@ -1,13 +1,14 @@
 import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
+import { CheckIcon, CloseIcon, TerminalIcon } from "@kipivo/ui/icons";
 import { cn } from "@kipivo/ui/lib/utils";
 import { useHydrated } from "@tanstack/react-router";
 import { useState } from "react";
-import { useLocale } from "@/features/i18n/locale";
 import { CommandLine } from "./command-line";
 
 const examples = {
   passing: {
+    label: m.homePassingCheck,
     state: m.homeSucceeded,
     exitCode: 0,
     lines: [
@@ -18,6 +19,7 @@ const examples = {
     note: m.homePassNote,
   },
   failing: {
+    label: m.homeFailingCheck,
     state: m.homeFailed,
     exitCode: 1,
     lines: [
@@ -29,134 +31,168 @@ const examples = {
   },
 } as const;
 
+const outcomes = ["passing", "failing"] as const;
+
 export function RunExample() {
-  const locale = useLocale();
-  const isZh = locale.startsWith("zh");
   const hydrated = useHydrated();
-  const [choice, setChoice] = useState<keyof typeof examples>("passing");
-  const example = examples[choice];
-  const passing = choice === "passing";
+  const [selection, setSelection] = useState<keyof typeof examples>();
+  const outcome = selection ?? "passing";
+  const example = examples[outcome];
+  const passing = outcome === "passing";
+  const FormatIcon = passing ? CheckIcon : CloseIcon;
+
   return (
     <section
       id="example"
       aria-labelledby="example-title"
       tabIndex={-1}
-      className="grid scroll-mt-24 items-center gap-7 border-t border-border py-12 md:grid-cols-[0.85fr_1.15fr] md:gap-12 lg:py-16"
+      className="scroll-mt-24 border-t border-border py-12 lg:py-18"
     >
-      <div>
-        <p className="mb-4 flex items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground">
-          <span aria-hidden="true" className="h-px w-6 bg-primary" />
-          <span>01 · {m.homeExampleRun()}</span>
-        </p>
-        <h2
-          id="example-title"
-          className={cn(
-            "text-balance text-4xl font-semibold lg:text-5xl",
-            isZh
-              ? "leading-[1.18] tracking-[-0.015em]"
-              : "max-w-[14ch] leading-tight tracking-tight",
-          )}
-        >
-          {m.homeReadRun()}
-        </h2>
-        <p className="mt-4 max-w-[38ch] leading-relaxed text-muted-foreground">
-          {m.homeReadIntro()}
-        </p>
-        <div
-          role="group"
-          aria-label={m.homeOutcome()}
-          className="mt-6 inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted p-1"
-        >
-          {(
-            [
-              ["passing", m.homePassingCheck(), "bg-emerald-500"],
-              ["failing", m.homeFailingCheck(), "bg-destructive"],
-            ] as const
-          ).map(([key, label, dot]) => (
-            <Button
-              key={key}
-              type="button"
-              variant="ghost"
-              disabled={!hydrated}
-              aria-pressed={choice === key}
-              aria-controls="example-report"
-              className="h-9 gap-2 px-3 text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs"
-              onClick={() => setChoice(key)}
-            >
-              <span aria-hidden="true" className={cn("size-2 rounded-full", dot)} />
-              {label}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <h2
+        id="example-title"
+        className="text-balance text-4xl leading-tight font-semibold tracking-tight lg:text-5xl"
+      >
+        {m.homeReadRun()}
+      </h2>
       <figure
         id="example-report"
-        className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+        data-home-scroll=""
+        aria-labelledby="example-report-title"
+        data-outcome={outcome}
+        className="mt-7 overflow-hidden rounded-2xl border border-plate-border bg-plate text-on-plate
+          data-[outcome=passing]:[--report-accent:var(--color-emerald-300)]
+          data-[outcome=failing]:[--report-accent:var(--color-brand-coral)] dark:border-white/16"
       >
-        <div
-          aria-hidden="true"
-          className={cn(
-            "h-1 w-full transition-colors",
-            passing ? "bg-emerald-500" : "bg-destructive",
-          )}
-        />
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3 sm:px-6">
-          <span className="font-medium">{m.homeReport()}</span>
-          <span className="font-mono text-xs text-muted-foreground">local / check</span>
+        <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-white/14 bg-white/5 px-4 py-3 sm:px-6">
+          <span id="example-report-title" className="flex items-center gap-2.5 font-medium">
+            <TerminalIcon size={18} aria-hidden="true" className="shrink-0 text-on-plate/65" />
+            {m.homeReport()}
+          </span>
+          <div
+            role="group"
+            aria-label={m.homeOutcome()}
+            className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-white/16 bg-black/20 p-1"
+          >
+            {outcomes.map((key) => (
+              <Button
+                key={key}
+                type="button"
+                variant="ghost"
+                disabled={!hydrated}
+                aria-pressed={outcome === key}
+                aria-controls="example-output"
+                className="min-h-9 gap-2 px-2.5 text-on-plate/75 hover:bg-white/10 hover:text-on-plate
+                  focus-visible:outline-on-plate aria-pressed:bg-white/12 aria-pressed:text-on-plate dark:hover:bg-white/10"
+                onClick={() => {
+                  if (outcome !== key) setSelection(key);
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    key === "passing" ? "bg-emerald-300" : "bg-brand-coral",
+                  )}
+                />
+                {examples[key].label()}
+              </Button>
+            ))}
+          </div>
         </figcaption>
-        <div className="p-5 sm:p-6">
-          <p role="status" className="flex flex-wrap items-center justify-between gap-2">
-            <strong
-              className={cn(
-                "inline-flex items-center gap-2.5 text-2xl tracking-tight",
-                passing ? "text-emerald-700 dark:text-emerald-400" : "text-destructive",
-              )}
+        <div
+          id="example-output"
+          className="home-report-scan relative isolate grid overflow-clip md:grid-cols-[minmax(16rem,0.63fr)_1fr]"
+        >
+          <div
+            className="grid content-start gap-5 border-b border-white/14 px-4 py-5
+              bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--report-accent)_13%,transparent),transparent_75%)]
+              sm:px-6 md:border-r md:border-b-0 md:py-6"
+          >
+            <p
+              role="status"
+              className="flex flex-wrap items-center gap-x-3 gap-y-2 text-(--report-accent)"
             >
-              <span
-                aria-hidden="true"
+              <strong className="text-2xl font-semibold tracking-tight">{example.state()}</strong>
+              <span className="rounded-md border border-current/30 bg-current/5 px-2 py-0.5 font-mono text-xs font-medium">
+                {m.homeExitCode({ code: example.exitCode })}
+              </span>
+            </p>
+            <div className="relative grid gap-3 before:absolute before:inset-y-3 before:left-[11px] before:w-px before:bg-current/25 before:text-(--report-accent)">
+              <div className="relative flex min-w-0 items-center gap-3 text-sm">
+                <span
+                  aria-hidden="true"
+                  className="grid size-6 shrink-0 place-items-center rounded-md border border-current/40 bg-plate text-(--report-accent)"
+                >
+                  <FormatIcon size={15} strokeWidth={2} />
+                </span>
+                <span>
+                  {m.homeRunFormatting()} <span className="sr-only">{example.state()}</span>
+                </span>
+              </div>
+              <div
                 className={cn(
-                  "size-2.5 rounded-full",
-                  passing ? "bg-emerald-500" : "bg-destructive",
+                  "relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm",
+                  !passing && "text-on-plate/65",
                 )}
-              />
-              {example.state()}
-            </strong>
-            <span
-              className={cn(
-                "rounded-md border px-2 py-0.5 font-mono text-xs font-medium",
-                passing
-                  ? "border-emerald-600/25 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/25 dark:text-emerald-300"
-                  : "border-destructive/25 bg-destructive/10 text-destructive",
-              )}
-            >
-              {m.homeExitCode({ code: example.exitCode })}
-            </span>
-          </p>
-          <div className="mt-4 overflow-hidden rounded-lg border border-plate-border bg-plate text-on-plate dark:border-white/12">
-            <div className="border-b border-plate-border bg-white/[0.06] px-4 py-2.5">
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid size-6 shrink-0 place-items-center rounded-md border bg-plate",
+                    passing ? "border-current/40 text-(--report-accent)" : "border-white/20",
+                  )}
+                >
+                  {passing ? (
+                    <CheckIcon size={15} strokeWidth={2} />
+                  ) : (
+                    <span className="h-px w-2 bg-current" />
+                  )}
+                </span>
+                <span>{m.homeRunVerification()}</span>
+                {passing ? (
+                  <span className="sr-only">{m.homeSucceeded()}</span>
+                ) : (
+                  <span className="rounded bg-white/8 px-1.5 py-0.5 text-xs">
+                    {m.homeRunSkipped()}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="min-w-0 bg-black/24">
+            <div className="border-b border-white/12 px-4 py-3 sm:px-6">
               <CommandLine line="bun run kpdev check" />
             </div>
             <ol
+              key={outcome}
               aria-label={m.homeSampleLogs()}
-              className="space-y-1 px-4 py-3 font-mono text-[13px]/6"
+              className="grid content-start gap-1 px-2 py-3 font-mono text-[13px]/6 sm:px-4"
             >
-              {example.lines.map((line, i) => (
-                <li
-                  key={line}
-                  className={`grid grid-cols-[2ch_minmax(0,1fr)] gap-3 text-on-plate/85 ${passing ? "last:text-emerald-300" : "last:text-brand-coral"}`}
-                >
-                  <span aria-hidden="true" className="text-on-plate/55 select-none">
-                    0{i + 1}
-                  </span>
-                  <code className="wrap-anywhere">{line}</code>
-                </li>
-              ))}
+              {example.lines.map((line, index) => {
+                const highlighted = index === (passing ? 2 : 1);
+                return (
+                  <li
+                    key={line}
+                    style={{ animationDelay: `${index * 65}ms` }}
+                    className={cn(
+                      "grid grid-cols-[2ch_minmax(0,1fr)] gap-3 rounded-md px-2 py-1 text-on-plate/85",
+                      highlighted && "bg-(--report-accent)/10 text-(--report-accent)",
+                      selection && "motion-safe:animate-home-log",
+                    )}
+                  >
+                    <span aria-hidden="true" className="text-on-plate/55 select-none">
+                      0{index + 1}
+                    </span>
+                    <code className="wrap-anywhere">{line}</code>
+                  </li>
+                );
+              })}
             </ol>
           </div>
-          <p className="mt-4 min-h-[3lh] text-sm leading-relaxed text-muted-foreground">
-            {example.note()}
-          </p>
         </div>
+        <p className="border-t border-white/14 bg-white/5 px-4 py-3 text-sm leading-relaxed text-on-plate/75 sm:px-6">
+          {example.note()}
+        </p>
       </figure>
     </section>
   );

@@ -19,7 +19,7 @@ test.describe("password authentication language", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("从灵感到完成。");
       await expect(description).toHaveAttribute(
         "content",
-        "在看板上规划任务，在本地代码库中运行检查，遇到问题时通过日志查找原因。",
+        "用看板规划任务，在本地运行检查，用日志定位问题。",
       );
       await page.getByRole("button", { name: "失败的检查" }).click();
       if (width < 1024) await page.getByRole("button", { name: "打开导航" }).click();
@@ -30,7 +30,7 @@ test.describe("password authentication language", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("From spark to done.");
       await expect(description).toHaveAttribute(
         "content",
-        "Plan tasks on your board, run checks in your local checkout, and read the logs when something fails.",
+        "Plan tasks on your board, run checks locally, and find failures in the logs.",
       );
       await expect(page.getByRole("button", { name: "Failing check" })).toHaveAttribute(
         "aria-pressed",

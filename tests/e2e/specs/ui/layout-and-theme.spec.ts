@@ -149,7 +149,7 @@ test("brand illustrations play once and respect reduced motion", async ({ page, 
     await expect(image).toBeVisible();
     await expect(image).toHaveJSProperty("fetchPriority", path === "/" ? "high" : "auto");
     await expect(art.locator("figcaption, button")).toHaveCount(0);
-    await expect.poll(currentFrame).toBe("#intro");
+    await expect.poll(currentFrame).toBe(path === "/" ? "#hero" : "#intro");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(currentFrame).toBe("");
   }

@@ -23,7 +23,7 @@
       "entry": ["src/routes/**/*.{ts,tsx}", "scripts/search.test.ts"]
     },
     "apps/web": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "src/features/brand/motion/src/scene.js"]
+      "entry": ["src/routes/**/*.{ts,tsx}", "src/features/brand/motion/src/scene.ts"]
     },
     "apps/mobile": {
       "bun": {

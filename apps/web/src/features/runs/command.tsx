@@ -47,6 +47,7 @@ export function CopyCommands({
         variant="outline"
         size="sm"
         aria-label={m.copyCommandsLabel({ title })}
+        data-copy-state={result}
         className={className}
         onClick={() => void handleCopy()}
       >
