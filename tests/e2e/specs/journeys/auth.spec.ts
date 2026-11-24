@@ -572,11 +572,14 @@ test("personal settings update the profile, password, and active devices in plac
     await keys.getByRole("button", { name: "Revoke Settings integration" }).click();
     await keys.getByRole("button", { name: "Confirm revoke" }).click();
     await expect(keys.getByText("Settings integration", { exact: true })).toHaveCount(0);
-    await dialog.getByLabel("Current password", { exact: true }).fill(credentials.password);
-    await dialog.getByLabel("New password", { exact: true }).fill(newPassword);
-    await dialog.getByLabel("Confirm new password", { exact: true }).fill(newPassword);
-    await dialog.getByRole("button", { name: "Update password" }).click();
-    await expect(dialog.getByRole("status")).toHaveText("Password updated.");
+    const passwordForm = dialog
+      .locator("form")
+      .filter({ has: page.getByRole("heading", { name: "Change password", exact: true }) });
+    await passwordForm.getByLabel("Current password", { exact: true }).fill(credentials.password);
+    await passwordForm.getByLabel("New password", { exact: true }).fill(newPassword);
+    await passwordForm.getByLabel("Confirm new password", { exact: true }).fill(newPassword);
+    await passwordForm.getByRole("button", { name: "Update password" }).click();
+    await expect(passwordForm.getByRole("status")).toHaveText("Password updated.");
     expect(
       (
         await otherDevice.post("/api/auth/sign-in/email", {

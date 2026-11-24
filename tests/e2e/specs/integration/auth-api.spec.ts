@@ -129,7 +129,13 @@ test("email authentication persists and revokes sessions through Web", async ({ 
   const current = await (await readSession()).json();
   expect(current).toEqual({
     json: {
-      user: { id: expect.any(String), name: "Kipivo E2E", email },
+      user: {
+        id: expect.any(String),
+        name: "Kipivo E2E",
+        email,
+        emailVerified: false,
+        twoFactorEnabled: false,
+      },
       session: { id: expect.any(String), expiresAt: expect.any(String) },
     },
   });
