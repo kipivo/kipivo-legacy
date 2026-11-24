@@ -528,6 +528,14 @@ test("personal board writes are owner-only and preserve the latest revision", as
   const path = (id: string) => `/api/v1/accounts/${id}/board`;
   expect((await request.get(`${stack.origin}${path(admin.id)}`)).status()).toBe(401);
   const headers = { Origin: stack.origin, "X-Forwarded-For": "198.51.100.89" };
+  expect(
+    (
+      await request.put(`${stack.origin}${path(admin.id)}`, {
+        headers,
+        data: { revision: 0, tasks: [] },
+      })
+    ).status(),
+  ).toBe(401);
   const signUp = await request.post(`${stack.origin}/api/auth/sign-up/email`, {
     headers,
     data: {
@@ -935,6 +943,14 @@ test("organizations support invitation acceptance and isolate shared boards", as
   let otherOrgId: string | undefined;
   try {
     expect((await request.get(`${stack.origin}${boardPath}`)).status()).toBe(401);
+    expect(
+      (
+        await request.put(`${stack.origin}${boardPath}`, {
+          headers: { Origin: stack.origin },
+          data: { revision: 0, tasks: [] },
+        })
+      ).status(),
+    ).toBe(401);
     const signUp = await memberContext.post("/api/auth/sign-up/email", {
       data: { name: "Org Member", email: memberEmail, password: memberPassword },
     });

@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "../../fixtures/local-runs";
+import { mockPersonalBoard } from "../../fixtures/workbench";
 
 // Install before navigation so the first poll and every subsequent timer use the same clock.
 async function openRuns(page: Page, origin: string, selectedRunId?: string) {
@@ -290,6 +291,7 @@ test("a task reopens its linked local check with the original exit code and logs
   localWeb,
   runs,
 }) => {
+  const { state } = await mockPersonalBoard(page);
   const id = (await runs.cli("run", "check")).trim();
   await runs.finish(7);
   await expect.poll(async () => JSON.parse(await runs.cli("status", id)).exitCode).toBe(7);
@@ -307,6 +309,10 @@ test("a task reopens its linked local check with the original exit code and logs
   await editor.getByRole("combobox", { name: "Choose a local check" }).selectOption(id);
   const result = editor.getByRole("link", { name: /View result and logs/ });
   await expect(result).toHaveAttribute("href", `/runs?run=${id}`);
+  expect(state.board).toEqual({
+    revision: 2,
+    tasks: [{ id: expect.any(String), title: "Check the release", note: "", stage: "todo" }],
+  });
   await page.reload();
   await task.click();
   const [output] = await Promise.all([page.waitForEvent("popup"), result.click()]);

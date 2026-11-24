@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "../../fixtures/local-runs";
+import { mockPersonalBoard } from "../../fixtures/workbench";
 
 const desktop = { width: 1280, height: 800 };
 const narrow = { width: 360, height: 640 };
@@ -39,6 +40,7 @@ test("the design guide has a shareable URL and returns to the live workbench", a
   page,
   localWeb,
 }) => {
+  await mockPersonalBoard(page);
   await page.setViewportSize(desktop);
   await page.goto(`${localWeb.origin}/workbench`);
   await workspace(page).getByRole("link", { name: "Design guide", exact: true }).click();
@@ -83,6 +85,7 @@ test("desktop sidebar preference persists across routes, reloads and mobile layo
   page,
   localWeb,
 }) => {
+  await mockPersonalBoard(page);
   await page.setViewportSize(desktop);
   await page.goto(`${localWeb.origin}/workbench`);
   const collapse = page.getByRole("button", { name: "Collapse sidebar" });
@@ -133,6 +136,10 @@ test("desktop workspace navigation is a sidebar and follows browser history", as
   await page.goto(runsUrl);
   await expectCurrentRuns(page);
   await expectSidebar(page);
+  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(workspace(page).getByRole("link", { name: "Workbench", exact: true })).toHaveCount(
+    0,
+  );
 
   await workspace(page).getByRole("link", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(`${localWeb.origin}/`);
@@ -191,10 +198,17 @@ test("narrow workspace navigation sits at the viewport bottom without horizontal
 
 test("the first tab on the homepage can skip the header", async ({ page, localWeb }) => {
   await page.goto(localWeb.origin);
+  const main = page.getByRole("main");
+  const workbench = main.getByRole("link", { name: "Sign in to workbench", exact: true });
+  await expect(workbench).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("main")).toBeFocused();
+  await expect(main).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("main").getByRole("link", { name: /Open workbench/ })).toBeFocused();
+  await expect(workbench).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
+  );
 });

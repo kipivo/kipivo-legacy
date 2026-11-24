@@ -22,7 +22,7 @@ The product centers on project-aware AI delegation. Project context informs the 
 
 Kipivo's primary workspace runs in the browser. The desktop app provides an offline task board. The iOS and Android app checks connectivity and opens the Web workspace in the device browser.
 
-- Developers plan and track tasks in Workbench. Web guest boards stay in the current browser. Signed-in personal boards follow the account across browsers. Desktop tasks are stored locally in the installed app.
+- Developers sign in to Web Workbench to plan and track tasks. Personal boards follow the account across browsers, and team boards are shared with organization members. Desktop Workbench works offline and saves tasks on the device.
 - Developers can run the checkout's `bun run check` through the local runner and inspect run status, logs, and the exit code. They can use the CLI or the development-only Local runs page.
 - Self-hosted instances use Web, API, and PostgreSQL. An administrator completes first-time setup.
 

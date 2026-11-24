@@ -23,7 +23,6 @@ export function TeamBoard({
   const save = async (snapshot: BoardSnapshot) =>
     (await accountClient()).orgs.board.update({ orgId, ...snapshot });
   const model = useRemoteBoard({
-    clearOnAccessLoss: true,
     load,
     save,
     messages: {

@@ -27,7 +27,7 @@ export type Destination = {
 };
 
 const destinations = {
-  workbench: { to: "/workbench", label: "Workbench", icon: DashboardIcon },
+  workbench: { to: "/workbench", label: "Workbench", icon: DashboardIcon, access: "signed-in" },
   files: { to: "/files", label: "Files", icon: FolderIcon, access: "signed-in" },
   runs: { to: "/runs", label: "Local runs", icon: TerminalIcon, developmentOnly: true },
   settings: { to: "/settings", label: "Settings", icon: SettingsIcon, access: "signed-in" },

@@ -1,14 +1,64 @@
 import { expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { test } from "../../fixtures/local-runs";
+import { mockPersonalBoard } from "../../fixtures/workbench";
 
-function quickAdd(page: Page, laneName: string) {
-  const lane = page.getByRole("region", { name: laneName, exact: true });
-  return {
-    lane,
-    add: lane.getByRole("button", { name: `Add task to ${laneName}`, exact: true }),
-    input: lane.getByRole("textbox", { name: "Task title", exact: true }),
-  };
+const guestKey = "kipivo.workbench.v1:guest";
+const guestTitle = "Unrelated legacy guest task";
+const guestData = JSON.stringify([{ id: "old-guest", title: guestTitle, note: "", stage: "todo" }]);
+const guestEventsKey = "workbench-test-guest-events";
+
+async function watchLegacyGuestBoard(page: Page) {
+  await page.addInitScript(
+    ({ guestKey, guestData, guestTitle, guestEventsKey }) => {
+      const { getItem, setItem, removeItem, clear } = Storage.prototype;
+      if (getItem.call(localStorage, guestKey) === null)
+        setItem.call(localStorage, guestKey, guestData);
+      const matchesGuest = (key: string) => key === guestKey || key.startsWith(`${guestKey}:`);
+      function record(event: string) {
+        const history = getItem.call(sessionStorage, guestEventsKey) ?? "";
+        setItem.call(sessionStorage, guestEventsKey, `${history}${event}\n`);
+      }
+      Storage.prototype.getItem = function (key) {
+        if (this === localStorage && matchesGuest(key)) record("read");
+        return getItem.call(this, key);
+      };
+      Storage.prototype.setItem = function (key, value) {
+        if (this === localStorage && matchesGuest(key)) record("write");
+        setItem.call(this, key, value);
+      };
+      Storage.prototype.removeItem = function (key) {
+        if (this === localStorage && matchesGuest(key)) record("remove");
+        removeItem.call(this, key);
+      };
+      Storage.prototype.clear = function () {
+        if (this === localStorage) record("clear");
+        clear.call(this);
+      };
+      new MutationObserver((mutations) => {
+        if (
+          mutations.some(({ type, target, addedNodes }) => {
+            const nodes = type === "characterData" ? [target] : Array.from(addedNodes);
+            return nodes.some((node) => node.textContent?.includes(guestTitle));
+          })
+        )
+          record("render");
+      }).observe(document, { childList: true, characterData: true, subtree: true });
+    },
+    { guestKey, guestData, guestTitle, guestEventsKey },
+  );
+}
+
+async function expectLegacyGuestBoardUntouched(page: Page) {
+  await expect(page.getByText(guestTitle, { exact: true })).toHaveCount(0);
+  const state = await page.evaluate(
+    ({ guestKey, guestEventsKey }) => ({
+      events: sessionStorage.getItem(guestEventsKey),
+      data: Object.entries(localStorage).find(([key]) => key === guestKey)?.[1],
+    }),
+    { guestKey, guestEventsKey },
+  );
+  expect(state).toEqual({ events: null, data: guestData });
 }
 
 async function restoreBoard(page: Page, value: string) {
@@ -23,59 +73,74 @@ async function restoreBoard(page: Page, value: string) {
   });
 }
 
+test("a signed-out workbench requests sign-in without opening a legacy guest board", async ({
+  page,
+  localWeb,
+}) => {
+  await mockPersonalBoard(page);
+  await page.route("**/rpc/auth/session/get", (route) => route.fulfill({ json: { json: null } }));
+  await watchLegacyGuestBoard(page);
+  await page.goto(`${localWeb.origin}/workbench`);
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
+  );
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toHaveCount(0);
+  await expectLegacyGuestBoardUntouched(page);
+});
+
 for (const failure of ["503", "network"] as const) {
-  test(`workbench session failures (${failure}) preserve account and guest boards`, async ({
+  test(`session failures (${failure}) and expiration never fall back to a guest board`, async ({
     page,
     localWeb,
   }) => {
-    const user = { id: "board-account", name: "Board Member", email: "board@example.test" };
-    const accountKey = `kipivo.workbench.v1:account:${user.id}`;
-    const guestKey = "kipivo.workbench.v1:guest";
-    const saved = (title: string) =>
-      JSON.stringify([{ id: title, title, note: "", stage: "todo" }]);
-    const accountData = saved("Local account backup");
-    const guestData = saved("Guest task");
+    const { accountId } = await mockPersonalBoard(page, [
+      { id: "account-task", title: "Account task", note: "", stage: "todo" },
+    ]);
+    const accountKey = `kipivo.workbench.v1:account:${accountId}`;
+    const accountData = JSON.stringify([
+      { id: "backup", title: "Local account backup", note: "", stage: "todo" },
+    ]);
+    await watchLegacyGuestBoard(page);
+    await page.addInitScript(
+      ({ accountKey, accountData }) => localStorage.setItem(accountKey, accountData),
+      {
+        accountKey,
+        accountData,
+      },
+    );
     let state: "signed-in" | "unavailable" | "signed-out" = "signed-in";
     await page.route("**/rpc/auth/session/get", (route) => {
       if (state === "unavailable")
         return failure === "503" ? route.fulfill({ status: 503 }) : route.abort();
       if (state === "signed-out") return route.fulfill({ status: 401 });
-      return route.fulfill({
-        json: {
-          json: {
-            user,
-            session: { id: "board-session", expiresAt: "2099-01-01T00:00:00.000Z" },
-            account: { ...user, role: "member", permissions: [], settings: { menuLabel: "name" } },
-          },
-        },
-      });
+      return route.fallback();
     });
-    await page.route("**/rpc/accounts/board/get", (route) =>
-      route.fulfill({ json: { json: { revision: 1, tasks: JSON.parse(saved("Account task")) } } }),
-    );
-    await page.addInitScript(
-      ({ accountKey, accountData, guestKey, guestData }) => {
-        localStorage.setItem(accountKey, accountData);
-        localStorage.setItem(guestKey, guestData);
-      },
-      { accountKey, accountData, guestKey, guestData },
-    );
     await page.goto(`${localWeb.origin}/workbench`);
-    await expect(page.getByRole("button", { name: "Account task", exact: true })).toBeVisible();
+    const accountTask = page.getByRole("button", { name: "Account task", exact: true });
+    await expect(accountTask).toBeVisible();
     state = "unavailable";
     await page.getByRole("button", { name: "Account menu" }).click();
     await expect(page.getByRole("alert")).toHaveText("Unable to load your account.");
-    await expect(page.getByRole("button", { name: "Account task", exact: true })).toHaveCount(0);
-    await expect(page.getByText("Guest board", { exact: false })).toHaveCount(0);
+    await expect(accountTask).toHaveCount(0);
     await expect(page.getByRole("button", { name: "New task", exact: true })).toHaveCount(0);
-    expect(await page.evaluate((key) => localStorage.getItem(key), guestKey)).toBe(guestData);
+    await expectLegacyGuestBoardUntouched(page);
     state = "signed-in";
     await page.getByRole("button", { name: "Try again", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Account task", exact: true })).toBeVisible();
+    await expect(accountTask).toBeVisible();
     expect(await page.evaluate((key) => localStorage.getItem(key), accountKey)).toBe(accountData);
+    // Expiration can first surface on a board write while the editor is already open.
+    await accountTask.click();
+    const editor = page.getByRole("dialog");
+    await editor.getByRole("textbox", { name: "Title", exact: true }).fill("Private draft");
+    await page.route("**/rpc/accounts/board/update", (route) => route.fulfill({ status: 401 }));
     state = "signed-out";
-    await page.getByRole("button", { name: "Account menu" }).click();
-    await expect(page.getByRole("button", { name: "Guest task", exact: true })).toBeVisible();
+    await editor.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
+    );
+    await expect(accountTask).toHaveCount(0);
+    await expect(editor).toHaveCount(0);
+    await expectLegacyGuestBoardUntouched(page);
   });
 }
 
@@ -84,39 +149,10 @@ for (const changedTask of ["edited", "other"] as const) {
     page,
     localWeb,
   }) => {
-    const user = { id: "board-account", name: "Board Member", email: "board@example.test" };
-    let board = {
-      revision: 1,
-      tasks: [
-        { id: "edited", title: "Release checklist", note: "", stage: "todo" },
-        { id: "other", title: "Deployment notes", note: "", stage: "todo" },
-      ],
-    };
-    await page.route("**/rpc/auth/session/get", (route) =>
-      route.fulfill({
-        json: {
-          json: {
-            user,
-            session: { id: "board-session", expiresAt: "2099-01-01T00:00:00.000Z" },
-            account: { ...user, role: "member", permissions: [], settings: { menuLabel: "name" } },
-          },
-        },
-      }),
-    );
-    await page.route("**/rpc/accounts/board/get", (route) =>
-      route.fulfill({ json: { json: board } }),
-    );
-    await page.route("**/rpc/accounts/board/update", (route) => {
-      const { json } = route.request().postDataJSON() as { json: typeof board };
-      if (json.revision !== board.revision) {
-        return route.fulfill({
-          status: 409,
-          json: { json: { defined: true, code: "CONFLICT", status: 409, message: "Conflict" } },
-        });
-      }
-      board = { revision: board.revision + 1, tasks: json.tasks };
-      return route.fulfill({ json: { json: board } });
-    });
+    const { state } = await mockPersonalBoard(page, [
+      { id: "edited", title: "Release checklist", note: "", stage: "todo" },
+      { id: "other", title: "Deployment notes", note: "", stage: "todo" },
+    ]);
 
     await page.goto(localWeb.origin);
     await page.getByRole("link", { name: "Open workbench" }).click();
@@ -128,9 +164,9 @@ for (const changedTask of ["edited", "other"] as const) {
     const save = editor.getByRole("button", { name: "Save changes" });
     await title.fill("Final release checklist");
 
-    board = {
+    state.board = {
       revision: 2,
-      tasks: board.tasks.map((task) =>
+      tasks: state.board.tasks.map((task) =>
         task.id === changedTask ? { ...task, note: "Saved in another browser" } : task,
       ),
     };
@@ -141,7 +177,7 @@ for (const changedTask of ["edited", "other"] as const) {
       await expect(editor.getByRole("alert")).toContainText("This task changed");
       await expect(save).toBeDisabled();
       await expect(editor.getByRole("button", { name: "Delete task" })).toHaveCount(0);
-      expect(board.revision).toBe(2);
+      expect(state.board.revision).toBe(2);
       await editor.getByRole("button", { name: "Cancel" }).click();
       await expect(card).toBeFocused();
       await card.click();
@@ -156,164 +192,42 @@ for (const changedTask of ["edited", "other"] as const) {
 
     await save.click();
     await expect(editor).toBeHidden();
-    expect(board.tasks).toContainEqual(
+    expect(state.board.tasks).toContainEqual(
       expect.objectContaining({ id: changedTask, note: "Saved in another browser" }),
     );
-    expect(board.tasks).toContainEqual(
+    expect(state.board.tasks).toContainEqual(
       expect.objectContaining({ id: "edited", title: "Final release checklist" }),
     );
   });
 }
 
-for (const action of ["Save changes", "Confirm delete"]) {
-  test(`guest board checks the latest task before ${action.toLowerCase()}`, async ({
-    page,
-    localWeb,
-  }) => {
-    const key = "kipivo.workbench.v1:guest";
-    const task = { id: "guest-task", title: "Release checklist", note: "", stage: "todo" };
-    await page.addInitScript(({ key, task }) => localStorage.setItem(key, JSON.stringify([task])), {
-      key,
-      task,
-    });
-    await page.goto(`${localWeb.origin}/workbench`);
-    await page.getByRole("button", { name: task.title, exact: true }).click();
-    const editor = page.getByRole("dialog");
-    const title = editor.getByRole("textbox", { name: "Title", exact: true });
-    await title.fill("Final release checklist");
-    if (action === "Confirm delete") {
-      await editor.getByRole("button", { name: "Delete task", exact: true }).click();
-    }
-    const latest = JSON.stringify([{ ...task, note: "Saved in another tab" }]);
-    // Simulate the write reaching storage before the browser delivers its storage event.
-    await page.evaluate(({ key, latest }) => localStorage.setItem(key, latest), { key, latest });
-    await editor.getByRole("button", { name: action, exact: true }).click();
-
-    await expect(editor.getByRole("alert")).toContainText("This task changed");
-    await expect(title).toHaveValue("Final release checklist");
-    await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    await expect(editor.getByRole("button", { name: "Confirm delete" })).toHaveCount(0);
-    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(latest);
-  });
-}
-
-for (const invalid of ["{invalid", '[{"id":"task","title":"Task","note":"","stage":"unknown"}]']) {
-  test(`damaged board data (${invalid.slice(0, 8)}) can be downloaded and safely reset`, async ({
-    page,
-    localWeb,
-  }) => {
-    const key = "kipivo.workbench.v1:guest";
-    await page.goto(`${localWeb.origin}/workbench`);
-    await page.evaluate(({ key, invalid }) => localStorage.setItem(key, invalid), { key, invalid });
-    await page.reload();
-    await expect(page.getByRole("alert")).toContainText("Saved board data is invalid.");
-    const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download saved data" }).click();
-    const path = await (await download).path();
-    expect(path).not.toBeNull();
-    expect(await readFile(path!, "utf8")).toBe(invalid);
-    await page.getByRole("button", { name: "Start a new board", exact: true }).click();
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(invalid);
-    await page.getByRole("button", { name: "Start a new board", exact: true }).click();
-    await page.getByRole("button", { name: "Back up and start new board" }).click();
-    await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
-    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe("[]");
-    expect(
-      await page.evaluate(
-        (key) =>
-          Object.entries(localStorage)
-            .filter(([name]) => name.startsWith(`${key}:backup:`))
-            .map(([, value]) => value),
-        key,
-      ),
-    ).toEqual([invalid]);
-    const fromBackup = { id: "backup-task", title: "Task from backup", note: "", stage: "todo" };
-    await restoreBoard(page, JSON.stringify([fromBackup]));
-    await expect(page.getByRole("button", { name: fromBackup.title, exact: true })).toBeVisible();
-    const { add, input } = quickAdd(page, "To do");
-    await add.click();
-    await input.fill("Recovered board task");
-    await input.press("Enter");
-    await page.reload();
-    await expect(
-      page.getByRole("button", { name: "Recovered board task", exact: true }),
-    ).toBeVisible();
-  });
-}
-
-test("a damaged legacy board can be repaired without losing any task", async ({
+test("an invalid legacy personal board can be downloaded, repaired and imported", async ({
   page,
   localWeb,
 }) => {
-  const key = "kipivo.workbench.v1:guest";
-  const invalidTasks = [
-    { id: "legacy", title: "First old task", note: "Keep this note", stage: "todo" },
-    { id: "legacy", title: " ", note: "Keep this one too", stage: "active" },
-  ];
-  const invalid = JSON.stringify(invalidTasks, null, 2);
-  await page.goto(`${localWeb.origin}/workbench`);
-  await page.evaluate(({ key, invalid }) => localStorage.setItem(key, invalid), { key, invalid });
-  await page.reload();
-  await expect(page.getByRole("alert")).toContainText("Saved board data is invalid.");
-
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download saved data" }).click();
-  expect(await readFile((await (await download).path())!, "utf8")).toBe(invalid);
-
-  await restoreBoard(page, invalid);
-  await expect(page.getByText("This backup could not be restored", { exact: false })).toBeVisible();
-  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(invalid);
-
-  const corrected = [
-    invalidTasks[0],
-    { ...invalidTasks[1], id: "legacy-2", title: "Second old task" },
-  ];
-  await restoreBoard(page, JSON.stringify(corrected));
-  await expect(page.getByRole("button", { name: /First old task.*Keep this note/ })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /Second old task.*Keep this one too/ }),
-  ).toBeVisible();
-  const saved = await page.evaluate(
-    (key) =>
-      Object.entries(localStorage).filter(
-        ([name]) => name === key || name.startsWith(`${key}:backup:`),
-      ),
-    key,
-  );
-  expect(saved).toContainEqual([key, JSON.stringify(corrected)]);
-  expect(saved.find(([name]) => name.startsWith(`${key}:backup:`))?.[1]).toBe(invalid);
-  await page.reload();
-  await expect(page.getByRole("button", { name: /Second old task/ })).toBeVisible();
-});
-
-test("a repaired personal board can be imported into the account", async ({ page, localWeb }) => {
-  const user = { id: "board-account", name: "Board Member", email: "board@example.test" };
-  const key = `kipivo.workbench.v1:account:${user.id}`;
-  const task = { id: "old-task", title: "Repaired account task", note: "Old note", stage: "done" };
-  const corrected = JSON.stringify([{ ...task, legacy: "Kept in this browser" }]);
-  const invalid = corrected.replace(task.title, " ");
-  await page.route("**/rpc/auth/session/get", (route) =>
-    route.fulfill({
-      json: {
-        json: {
-          user,
-          session: { id: "board-session", expiresAt: "2099-01-01T00:00:00.000Z" },
-          account: { ...user, role: "member", permissions: [], settings: { menuLabel: "name" } },
-        },
-      },
-    }),
-  );
-  await page.route("**/rpc/accounts/board/get", (route) =>
-    route.fulfill({ json: { json: { revision: 1, tasks: [] } } }),
-  );
+  const { accountId, state } = await mockPersonalBoard(page);
+  const key = `kipivo.workbench.v1:account:${accountId}`;
+  const first = {
+    id: "legacy-1",
+    title: "Repaired account task",
+    note: "First old note",
+    stage: "done",
+  };
+  const second = {
+    id: "legacy-2",
+    title: "Other repaired task",
+    note: "Second old note",
+    stage: "active",
+  };
+  const corrected = JSON.stringify([{ ...first, legacy: "Kept in this browser" }, second]);
+  const invalid = JSON.stringify([first, { ...second, id: first.id, title: " " }], null, 2);
   await page.route("**/rpc/accounts/board/update", (route) => {
     expect(route.request().postDataJSON().json).toEqual({
-      id: user.id,
+      id: accountId,
       revision: 1,
-      tasks: [task],
+      tasks: [first, second],
     });
-    return route.fulfill({ json: { json: { revision: 2, tasks: [task] } } });
+    return route.fallback();
   });
   await page.addInitScript(({ key, invalid }) => localStorage.setItem(key, invalid), {
     key,
@@ -323,11 +237,21 @@ test("a repaired personal board can be imported into the account", async ({ page
 
   const importTasks = page.getByRole("button", { name: "Import into this account" });
   await expect(importTasks).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download local backup" }).click();
+  const path = await (await download).path();
+  expect(path).not.toBeNull();
+  expect(await readFile(path!, "utf8")).toBe(invalid);
+
+  await restoreBoard(page, invalid);
+  await expect(page.getByRole("alert")).toContainText("This backup could not be restored");
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(invalid);
   await restoreBoard(page, corrected);
   await expect(importTasks).toBeVisible();
-  await expect(page.getByRole("button", { name: /Repaired account task/ })).toHaveCount(0);
+  expect(state.board.tasks).toEqual([]);
   await importTasks.click();
   await expect(page.getByRole("button", { name: /Repaired account task/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Other repaired task/ })).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(`${key}:imported`), key)).toBe("true");
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), key)).toEqual(
     JSON.parse(corrected),
@@ -341,45 +265,21 @@ test("a repaired personal board can be imported into the account", async ({ page
   ).toBe(invalid);
 });
 
-test("board recovery keeps the original data if its backup cannot be saved", async ({
-  page,
-  localWeb,
-}) => {
-  const key = "kipivo.workbench.v1:guest";
-  await page.goto(`${localWeb.origin}/workbench`);
-  await page.evaluate((key) => {
-    localStorage.setItem(key, "{invalid");
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key.includes(":backup:")) throw new DOMException("Full", "QuotaExceededError");
-      original.call(this, key, value);
-    };
-    window.dispatchEvent(new StorageEvent("storage", { key }));
-  }, key);
-  await page.getByRole("button", { name: "Start a new board", exact: true }).click();
-  await page.getByRole("button", { name: "Back up and start new board" }).click();
-  await expect(page.getByRole("alert")).toContainText("Could not start a new board.");
-  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe("{invalid");
-});
-
-test("board storage access failures can be retried without offering a reset", async ({
-  page,
-  localWeb,
-}) => {
-  await page.addInitScript(() => {
-    const original = Storage.prototype.getItem;
+test("an unreadable local backup does not block the account board", async ({ page, localWeb }) => {
+  const { accountId } = await mockPersonalBoard(page, [
+    { id: "cloud", title: "Cloud task", note: "", stage: "todo" },
+  ]);
+  await page.addInitScript((accountKey) => {
+    const getItem = Storage.prototype.getItem;
     Storage.prototype.getItem = function (key) {
-      if (key.startsWith("kipivo.workbench.v1:") && !sessionStorage.getItem("allow-board-storage"))
-        throw new DOMException("Blocked", "SecurityError");
-      return original.call(this, key);
+      if (key === accountKey) throw new DOMException("Blocked", "SecurityError");
+      return getItem.call(this, key);
     };
-  });
+  }, `kipivo.workbench.v1:account:${accountId}`);
   await page.goto(`${localWeb.origin}/workbench`);
-  await expect(page.getByRole("alert")).toContainText("Cannot access browser storage.");
-  await expect(page.getByRole("button", { name: "Start a new board", exact: true })).toHaveCount(0);
-  await page.evaluate(() => sessionStorage.setItem("allow-board-storage", "1"));
-  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Cloud task", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Import into this account" })).toHaveCount(0);
 });
 
 test("English-only screens declare their language while preserving the Chinese preference", async ({
@@ -387,15 +287,20 @@ test("English-only screens declare their language while preserving the Chinese p
   localWeb,
 }) => {
   await page.context().addCookies([{ name: "locale", value: "zh-CN", url: localWeb.origin }]);
-  for (const path of ["/workbench", "/magic-link", "/email-code", "/authorize"]) {
+  await mockPersonalBoard(page);
+  const boardResponse = await page.goto(`${localWeb.origin}/workbench`);
+  expect(await boardResponse!.text()).toMatch(/<html\b[^>]*lang="en"/);
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  await page.route("**/rpc/auth/session/get", (route) => route.fulfill({ json: { json: null } }));
+  for (const path of ["/magic-link", "/email-code", "/authorize"]) {
     const response = await page.goto(`${localWeb.origin}${path}`);
     expect(await response!.text()).toMatch(/<html\b[^>]*lang="en"/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    if (path !== "/workbench")
-      await expect(page.locator('[data-slot="theme-selector"]')).toHaveAttribute("lang", "zh-CN");
+    await expect(page.locator('[data-slot="theme-selector"]')).toHaveAttribute("lang", "zh-CN");
   }
-  await page.goto(`${localWeb.origin}/workbench`);
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.goto(`${localWeb.origin}/sign-in`);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.getByRole("heading", { name: "登录 Kipivo", exact: true })).toBeVisible();
   expect((await page.context().cookies()).find((cookie) => cookie.name === "locale")?.value).toBe(
@@ -411,15 +316,11 @@ for (const { device, viewport, placement } of [
     page,
     localWeb,
   }) => {
+    const title = "Review the release checklist";
+    await mockPersonalBoard(page, [{ id: "task", title, note: "", stage: "active" }]);
     await page.setViewportSize(viewport);
     await page.goto(`${localWeb.origin}/workbench`);
-    const { lane, add, input } = quickAdd(page, "In progress");
-    const title = "Review the release checklist";
-    await add.click();
-    await input.fill(title);
-    await input.press("Enter");
-
-    const task = lane.getByRole("button", { name: title, exact: true });
+    const task = page.getByRole("button", { name: title, exact: true });
     const dialog = page.getByRole("dialog", { name: "Edit task", exact: true });
     await task.click();
     await expect(dialog).toBeVisible();
@@ -456,6 +357,7 @@ for (const { device, viewport, placement } of [
 }
 
 test("task validation and a failed delete preserve keyboard focus", async ({ page, localWeb }) => {
+  await mockPersonalBoard(page);
   await page.goto(`${localWeb.origin}/workbench`);
   const add = page.getByRole("button", { name: "New task", exact: true });
   await expect(add).toBeEnabled();
@@ -472,17 +374,10 @@ test("task validation and a failed delete preserve keyboard focus", async ({ pag
   await title.press("Enter");
   const task = page.getByRole("button", { name: "Keep this task", exact: true });
   await task.press("Enter");
-  await page.evaluate(() => {
-    const original = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("kipivo.workbench.v1:"))
-        throw new DOMException("Full", "QuotaExceededError");
-      original.call(this, key, value);
-    };
-  });
+  await page.route("**/rpc/accounts/board/update", (route) => route.fulfill({ status: 503 }));
   await dialog.getByRole("button", { name: "Delete task" }).press("Enter");
   await dialog.getByRole("button", { name: "Confirm delete" }).press("Enter");
-  await expect(dialog.getByRole("alert")).toContainText("Could not delete");
+  await expect(dialog.getByRole("alert")).toContainText("Unable to save your board.");
   await page.keyboard.press("Escape");
   await expect(task).toBeFocused();
 });

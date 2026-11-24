@@ -265,7 +265,7 @@ test.describe("touchscreen homepage", () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(localWeb.origin);
     const hero = page.getByRole("region", { name: "From spark to done." });
-    for (const name of ["Open workbench", "Explore a sample run", "Create an account"]) {
+    for (const name of ["Sign in to workbench", "Explore a sample run", "Create an account"]) {
       const link = hero.getByRole("link", { name, exact: true });
       await expect(link).toBeInViewport({ ratio: 1 });
       expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);

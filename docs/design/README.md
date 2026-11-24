@@ -2,7 +2,7 @@
 
 ![Workbench in the light theme, with workspace navigation on the left and the current task, progress, and three-column task board on the right.](workbench.webp)
 
-Run `bun run kpdev dev --filter=web` from the repository root. Use the [Workbench](http://localhost:3000/workbench) to create and edit tasks. The guest board is saved in the current browser. When you sign in to Web, your personal board is saved to your account and loads when you open it in another browser. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/design-guide) shows the workspace palette, type scale, and interaction patterns.
+Run `bun run kpdev dev --filter=web` from the repository root and sign in to [Workbench](http://localhost:3000/workbench) to create and edit tasks. Web saves your personal board to your account so it is available across browsers. Desktop Workbench works offline and saves tasks on the device. With the local runner active, open [Local runs](http://localhost:3000/runs) to submit a check and read its logs. The [Design guide](http://localhost:3000/design-guide) shows the workspace palette, type scale, and interaction patterns.
 
 If you used an earlier version of the signed-in board, choose **Import into this account** to save that account's old browser tasks to the connected instance. Account tasks with matching IDs take precedence. You can download a backup before importing. If a save conflicts with another browser's changes, the board loads the latest version and keeps the current edit open.
 
@@ -66,7 +66,7 @@ On desktop, the header toggle switches between the full sidebar and a 4 rem icon
 
 The expanded desktop sidebar is 184–224 px wide. The workspace header shows the sidebar toggle, theme icon, and workspace name from left to right. Select the moon for dark mode or the sun for light mode. When following the system theme, the first click switches to the opposite of the current appearance and saves that choice. The account button at the bottom of the sidebar shows the avatar and display name and opens its menu upward. On mobile, place the theme icon and avatar side by side in the header with touch targets of at least 44 × 44 px. Signed-in users can open **Settings** from the account menu to display their name or email address.
 
-The **New task** button beside the workbench title is 36 px high on desktop, with 12 px horizontal padding and 14 px text. On touchscreens, use a minimum height of 44 px and 16 px horizontal padding. The **Open workbench** button in the homepage introduction is 44 px high.
+The **New task** button beside the workbench title is 36 px high on desktop, with 12 px horizontal padding and 14 px text. On touchscreens, use a minimum height of 44 px and 16 px horizontal padding. The homepage introduction gives the **Open workbench** and **Sign in to workbench** actions the same 44 px height.
 
 Use the same light keyboard focus ring for **Edit task** on the dark focus card and **Replay** in the log area.
 
@@ -86,7 +86,7 @@ Task stages use a dashed circle for **To do**, a half-filled circle that adapts 
 
 | Page                        | Actions and layout                                                                                                                                                                                                |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Homepage                    | Use the K mark and assembly illustration. Give **Open workbench** prominence in the introduction. Align the example run and quickstart with the main content.                                                     |
+| Homepage                    | Use the K mark and assembly illustration. Give the Workbench link prominence in the introduction. Align the example run and quickstart with the main content.                                                     |
 | Sign-in, sign-up, and setup | Use a narrow form, visible labels and the theme selector in the upper right. Sign-in and sign-up use a two-column card with the brand image from 768 px upward and a single column below.                         |
 | Settings and administration | Use `OperationPage`. Save settings groups independently. Put search above the account directory and start role changes from the corresponding account.                                                            |
 | Workbench and local runs    | Group tasks by stage and show progress. The local runs page shows the startup command, the action to submit a check, or run history and logs according to the connection and run state.                           |

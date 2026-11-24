@@ -58,6 +58,7 @@ function Home() {
   const isZh = locale.startsWith("zh");
   const { session } = useAccountSession();
   const member = session.status === "signed-in";
+  const signedOut = session.status === "signed-out";
   const hero = useRef<HTMLElement>(null);
   return (
     <AppFrame
@@ -94,13 +95,14 @@ function Home() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 sm:mt-7">
               <Link
-                to="/workbench"
+                to={signedOut ? "/sign-in" : "/workbench"}
+                search={signedOut ? { next: "/workbench" } : {}}
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "h-11 bg-foreground px-5 text-background shadow-xs hover:bg-foreground/90",
                 )}
               >
-                {m.homeOpenWorkbench()}
+                {signedOut ? m.homeSignInToWorkbench() : m.homeOpenWorkbench()}
                 <ChevronRightIcon
                   aria-hidden="true"
                   className="size-4 motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5"

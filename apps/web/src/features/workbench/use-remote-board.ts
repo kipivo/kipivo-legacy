@@ -11,12 +11,10 @@ export function useRemoteBoard({
   load,
   save,
   messages,
-  clearOnAccessLoss = false,
 }: {
   load(signal?: AbortSignal): Promise<BoardSnapshot>;
   save(snapshot: BoardSnapshot): Promise<BoardSnapshot>;
   messages: Record<Issue, string>;
-  clearOnAccessLoss?: boolean;
 }): BoardModel {
   const { refresh } = useAccountSession();
   const [snapshot, setSnapshot] = useState<BoardSnapshot>();
@@ -29,14 +27,14 @@ export function useRemoteBoard({
     (cause: unknown, fallback: "load" | "save") => {
       const status = errorStatus(cause);
       if (status === 401 || status === 403) void refresh();
-      if (clearOnAccessLoss && (status === 401 || status === 403 || status === 404)) {
+      if (status === 401 || status === 403 || status === 404) {
         setSnapshot(undefined);
         setIssue("unavailable");
       } else {
         setIssue(fallback);
       }
     },
-    [clearOnAccessLoss, refresh],
+    [refresh],
   );
 
   useEffect(() => {

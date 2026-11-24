@@ -8,7 +8,7 @@ import { formatRunTime } from "@/features/runs/format";
 import { isLocalRunnerHost } from "@/features/runs/is-local-host";
 import { runStatusLabels } from "@/features/runs/status";
 
-type BoardScope = ["guest"] | ["account", string] | ["team", string, string];
+type BoardScope = ["account", string] | ["team", string, string];
 const runLinkStyle =
   "control-focus inline-flex w-fit items-center gap-1 rounded-sm font-medium underline underline-offset-4";
 

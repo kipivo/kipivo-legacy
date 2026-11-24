@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "../../fixtures/local-runs";
+import { mockPersonalBoard } from "../../fixtures/workbench";
 
 function quickAdd(page: Page, laneName: string) {
   const lane = page.getByRole("region", { name: laneName, exact: true });
@@ -14,7 +15,9 @@ test("workbench tasks persist, move between lanes and delete only after confirma
   page,
   localWeb,
 }) => {
+  const { state } = await mockPersonalBoard(page);
   await page.goto(localWeb.origin);
+  await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
   await page.getByRole("link", { name: "Open workbench" }).click();
   const nav = page.getByRole("navigation", { name: "Workspace", exact: true });
   await expect(nav.getByRole("link", { name: "Workbench", exact: true })).toHaveAttribute(
@@ -54,6 +57,7 @@ test("workbench tasks persist, move between lanes and delete only after confirma
   await dialog.getByRole("button", { name: "Delete task" }).click();
   await dialog.getByRole("button", { name: "Confirm delete" }).click();
   await expect(card).toHaveCount(0);
+  expect(state.board).toEqual({ revision: 5, tasks: [] });
   await page.setViewportSize({ width: 360, height: 780 });
   await expect(nav).toBeVisible();
   const more = nav.getByRole("button", { name: "More destinations" });
@@ -68,6 +72,7 @@ for (const laneName of ["In progress", "Done"]) {
     page,
     localWeb,
   }) => {
+    const { state } = await mockPersonalBoard(page);
     await page.goto(`${localWeb.origin}/workbench`);
     const { lane, add, input } = quickAdd(page, laneName);
     const title = "Review the release checklist";
@@ -85,6 +90,7 @@ for (const laneName of ["In progress", "Done"]) {
     await expect(add).toBeFocused();
     await expect(input).toBeHidden();
     await expect(page.getByRole("button", { name: discarded, exact: true })).toHaveCount(0);
+    expect(state.board).toEqual({ revision: 1, tasks: [] });
 
     await add.click();
     await expect(input).toHaveValue("");
@@ -93,6 +99,9 @@ for (const laneName of ["In progress", "Done"]) {
     await expect(input).toBeHidden();
     await expect(lane.getByRole("button", { name: title, exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: title, exact: true })).toHaveCount(1);
+    expect(state.board.revision).toBe(2);
+    await page.reload();
+    await expect(lane.getByRole("button", { name: title, exact: true })).toBeVisible();
   });
 }
 

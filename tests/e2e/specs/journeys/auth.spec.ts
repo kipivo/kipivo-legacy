@@ -51,7 +51,8 @@ test("production analytics stays in the signed-out homepage document", async ({ 
 
   for (const { label, path } of [
     { label: "Sign in", path: "/sign-in" },
-    { label: "Open workbench", path: "/workbench" },
+    { label: "Sign in to workbench", path: "/sign-in" },
+    { label: "Workbench", path: "/workbench" },
   ]) {
     const home = await page.goto(`${stack.origin}/`);
     await expectGuestAnalytics(home?.headers()["content-security-policy"] ?? "");
@@ -71,10 +72,10 @@ test("production analytics stays in the signed-out homepage document", async ({ 
     (response) =>
       response.request().isNavigationRequest() && new URL(response.url()).pathname === "/",
   );
-  await page
-    .getByRole("navigation", { name: "Breadcrumb" })
-    .getByRole("link", { name: "Kipivo" })
-    .click();
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
+  );
+  await page.getByRole("link", { name: "Kipivo", exact: true }).click();
   await expectGuestAnalytics((await homepage).headers()["content-security-policy"] ?? "");
   hosts.clear();
 
@@ -384,7 +385,7 @@ test("account management recovers from sign-in and permission changes in the bro
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(`${stack.origin}/`);
-    await page.getByRole("link", { name: "Sign in" }).click();
+    await page.getByRole("link", { name: "Sign in", exact: true }).click();
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.route(
@@ -1013,19 +1014,25 @@ test("team board links survive sign-in and keep team tasks separate", async ({ p
   }
 });
 
-test("workbench keeps guest tasks separate and saves account tasks across browsers", async ({
+test("workbench requires sign-in and saves account tasks across browsers", async ({
   browser,
   page,
 }) => {
+  // An existing guest board must never become an account board.
+  const guestKey = "kipivo.workbench.v1:guest";
+  const guestData = JSON.stringify([
+    { id: "guest-task", title: "Guest draft", note: "", stage: "todo" },
+  ]);
+  await page.goto(stack.origin);
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    guestKey,
+    guestData,
+  ] as const);
   await page.goto(`${stack.origin}/workbench`);
-  await page.getByRole("button", { name: "New task", exact: true }).click();
-  await page.getByLabel("Title", { exact: true }).fill("Guest draft");
-  await page.getByRole("button", { name: "Create task", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Guest draft" })).toBeVisible();
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(
-    (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench",
-  );
+  const workbenchSignIn = (url: URL) =>
+    url.pathname === "/sign-in" && url.searchParams.get("next") === "/workbench";
+  await expect(page).toHaveURL(workbenchSignIn);
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toHaveCount(0);
   // Reuse the fixture session instead of consuming the suite's shared sign-up rate limit.
   const { id } = (await (await stack.firstAdmin.get("/api/v1/accounts/me")).json()) as {
     id: string;
@@ -1108,7 +1115,9 @@ test("workbench keeps guest tasks separate and saves account tasks across browse
   }
   await page.context().clearCookies();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Guest draft", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(workbenchSignIn);
+  await expect(page.getByRole("button", { name: "Guest draft", exact: true })).toHaveCount(0);
+  expect(await page.evaluate((key) => localStorage.getItem(key), guestKey)).toBe(guestData);
   await expect(
     page.getByRole("button", { name: "From the first browser", exact: true }),
   ).toHaveCount(0);
