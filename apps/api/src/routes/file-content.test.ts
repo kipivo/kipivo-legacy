@@ -19,6 +19,7 @@ function stubFileApp() {
     upload: vi.fn<FileSpace["upload"]>(),
     download: vi.fn<FileSpace["download"]>(),
     remove: vi.fn<FileSpace["remove"]>(),
+    drainPendingDeletions: vi.fn<FileSpace["drainPendingDeletions"]>(),
   };
   const getSession = vi.fn<Parameters<typeof createRequestIdentity>[0]["api"]["getSession"]>(
     async ({ headers }) => ({

@@ -71,6 +71,13 @@
       "when": 1795489566563,
       "tag": "0009_personal_files",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795499454976,
+      "tag": "0010_pending_file_deletions",
+      "breakpoints": true
     }
   ]
 }

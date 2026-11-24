@@ -7,6 +7,7 @@ import { createAccessService, createCurrentAccountQuery } from "@kipivo/core/acc
 import { createBoardService } from "@kipivo/core/board";
 import { createFileSpace } from "@kipivo/core/files";
 import { createDatabase } from "@kipivo/db/factory";
+import { log } from "@kipivo/logger";
 import { createObjectStorage } from "@kipivo/storage/factory";
 import { createApp } from "../app";
 import type { ResourceConfig } from "../env";
@@ -52,6 +53,8 @@ export async function createRuntime(config: ResourceConfig) {
       trustProxy: config.trustProxy,
     };
     if (database && databaseUrl && authSettings) {
+      const { repositories } = database;
+      const files = storage ? createFileSpace(repositories.files, storage) : undefined;
       const rateLimit = cache
         ? createRedisRateLimitStore(cache, { databaseUrl, authSecret: authSettings.secret })
         : undefined;
@@ -61,8 +64,23 @@ export async function createRuntime(config: ResourceConfig) {
       const authRuntime = createAuthRuntime(
         database,
         authSettings,
-        rateLimit || secondaryStorage
+        rateLimit || secondaryStorage || files
           ? {
+              afterDeleteUser: files
+                ? async () => {
+                    try {
+                      const result = await files.drainPendingDeletions();
+                      if (result.failed) {
+                        log.warn({
+                          action: "files.pending_deletions_remaining",
+                          failed: result.failed,
+                        });
+                      }
+                    } catch (error) {
+                      log.warn({ action: "files.pending_deletions_failed", error });
+                    }
+                  }
+                : undefined,
               rateLimitStorage: rateLimit ? createAuthRateLimitStorage(rateLimit) : undefined,
               secondaryStorage,
             }
@@ -70,7 +88,6 @@ export async function createRuntime(config: ResourceConfig) {
       );
       const { auth, email } = authRuntime;
       closeAuth = authRuntime.close;
-      const { repositories } = database;
       await repositories.setup.initialize();
       const accounts = createAccessService(repositories.accounts, {
         enabled: email.enabled,
@@ -90,7 +107,7 @@ export async function createRuntime(config: ResourceConfig) {
         apiKeys: createApiKeyService(repositories.apiKeys, authSettings),
         audit: repositories.audit,
         board: createBoardService(repositories.board),
-        files: storage ? createFileSpace(repositories.files, storage) : undefined,
+        files,
         currentAccount: createCurrentAccountQuery(accounts, repositories.settings),
         settings: repositories.settings,
         email,

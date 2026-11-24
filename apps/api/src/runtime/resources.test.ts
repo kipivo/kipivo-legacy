@@ -153,6 +153,7 @@ describe("API resource lifecycle", () => {
           },
         },
         {
+          afterDeleteUser: expect.any(Function),
           rateLimitStorage: expect.objectContaining({ consume: expect.any(Function) }),
           secondaryStorage: expect.objectContaining({
             get: expect.any(Function),

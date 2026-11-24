@@ -25,6 +25,11 @@ import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { accountClient, errorStatus, type CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
+import {
+  ChangeEmailSection,
+  DeleteAccountSection,
+  EmailVerificationBanner,
+} from "./account-lifecycle";
 import { ApiKeySettings } from "./api-keys";
 import { GitHubAuthorizationNotice } from "./github-authorization";
 import { SecuritySettings } from "./security";
@@ -76,6 +81,8 @@ export function PersonalSettings({
           <SecuritySettings account={account} />
           <Separator className="my-5" />
           <ApiKeySettings key={account.id} />
+          <Separator className="my-5" />
+          <DeleteAccountSection account={account} />
         </TabsContent>
         <TabsContent value="devices" className="px-4 py-5 sm:px-6 sm:py-6">
           <SessionSettings key={sessionId} accountId={account.id} sessionId={sessionId} />
@@ -142,7 +149,8 @@ function SaveFeedback({ state, label }: { state: SaveState; label: string }) {
 
 function ProfileSettings({ account }: { account: CurrentAccount }) {
   const nameId = useId();
-  const { refresh } = useAccountSession();
+  const { session, refresh } = useAccountSession();
+  const emailVerified = session.status === "signed-in" ? session.emailVerified : undefined;
   const [state, setState] = useState<SaveState>("idle");
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -187,6 +195,9 @@ function ProfileSettings({ account }: { account: CurrentAccount }) {
         </FieldGroup>
         <SaveFeedback state={state} label="Save profile" />
       </form>
+      <EmailVerificationBanner email={account.email} verified={emailVerified} />
+      <Separator />
+      <ChangeEmailSection account={account} verified={emailVerified} />
     </div>
   );
 }

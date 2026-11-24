@@ -1,7 +1,7 @@
 import { APIError, kAPIErrorHeaderSymbol } from "better-call/error";
 
 export type SessionSnapshot = {
-  user: { id: string; name: string; email: string };
+  user: { id: string; name: string; email: string; emailVerified?: boolean };
   session: { id: string; expiresAt: Date };
 };
 
@@ -72,7 +72,14 @@ export function createRequestIdentity(
         if (!result) return null;
         const { user, session } = result;
         return {
-          user: { id: user.id, name: user.name, email: user.email },
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            ...(typeof user.emailVerified === "boolean"
+              ? { emailVerified: user.emailVerified }
+              : {}),
+          },
           session: { id: session.id, expiresAt: session.expiresAt },
         };
       })),

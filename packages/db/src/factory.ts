@@ -13,6 +13,7 @@ import {
   personalApiKey,
   personalBoard,
   personalFile,
+  pendingFileDeletion,
 } from "./schema";
 import { createAccountRepository } from "./access";
 import { createApiKeyRepository } from "./api-keys";
@@ -62,6 +63,7 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))
           .unionAll(db.select({ id: personalBoard.userId }).from(personalBoard))
           .unionAll(db.select({ id: personalFile.userId }).from(personalFile))
+          .unionAll(db.select({ id: pendingFileDeletion.storageKey }).from(pendingFileDeletion))
           .limit(0),
       ]);
       return open !== undefined;

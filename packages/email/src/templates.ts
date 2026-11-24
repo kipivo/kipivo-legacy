@@ -96,13 +96,18 @@ function renderEmailLayout({ preheader, heading, intro, bodyHtml, footnote }: La
 </html>`;
 }
 
-function renderActionLink(label: string, url: string) {
+function renderActionLink(
+  label: string,
+  url: string,
+  variant: "default" | "destructive" = "default",
+) {
   const safeUrl = safeHttpUrl(url);
   const escapedUrl = escapeHtml(url);
+  const background = variant === "destructive" ? "#B42318" : "#343A36";
   const button = safeUrl
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
         <tr>
-          <td style="border-radius:8px;background-color:#343A36;">
+          <td style="border-radius:8px;background-color:${background};">
             <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 20px;font-size:14px;font-weight:600;line-height:1;color:#FAF9F5;text-decoration:none;border-radius:8px;">
               ${escapeHtml(label)}
             </a>
@@ -162,6 +167,57 @@ export function passwordResetEmail({ url }: { url: string }): EmailContent {
         "Use the link below to choose a new password. Existing sessions will be signed out once you save it.",
       bodyHtml: renderActionLink("Reset password", url),
       footnote: "If you didn't request a password reset, you can safely ignore this email.",
+    }),
+  };
+}
+
+export function verifyEmail({ url }: { url: string }): EmailContent {
+  return {
+    subject: "Verify your Kipivo email",
+    text: `Verify your email address using this link:\n${url}\nIf you didn't create a Kipivo account, ignore this email.`,
+    html: renderEmailLayout({
+      preheader: "Confirm your email address for Kipivo.",
+      heading: "Verify your email",
+      intro: "Confirm this email address to finish securing your Kipivo account.",
+      bodyHtml: renderActionLink("Verify email", url),
+      footnote: "If you didn't create a Kipivo account, you can safely ignore this email.",
+    }),
+  };
+}
+
+export function changeEmailVerification({
+  url,
+  newEmail,
+}: {
+  url: string;
+  newEmail: string;
+}): EmailContent {
+  return {
+    subject: "Confirm your new Kipivo email",
+    text: `Confirm changing your Kipivo email to ${newEmail} using this link:\n${url}\nIf you didn't request this change, ignore this email.`,
+    html: renderEmailLayout({
+      preheader: `Confirm changing your Kipivo email to ${newEmail}.`,
+      heading: "Confirm your email change",
+      intro: `Use the link below to confirm updating your Kipivo account email to ${newEmail}.`,
+      bodyHtml: renderActionLink("Confirm email change", url),
+      footnote:
+        "If you didn't request this change, ignore this email and review your account security.",
+    }),
+  };
+}
+
+export function deleteAccountVerification({ url }: { url: string }): EmailContent {
+  return {
+    subject: "Confirm deleting your Kipivo account",
+    text: `Confirm permanently deleting your Kipivo account using this link:\n${url}\nIf you didn't request this, ignore this email and change your password.`,
+    html: renderEmailLayout({
+      preheader: "Confirm permanent deletion of your Kipivo account.",
+      heading: "Delete your Kipivo account",
+      intro:
+        "Confirm below to permanently delete your account, personal board, files, and active sessions. This action cannot be undone.",
+      bodyHtml: renderActionLink("Delete account", url, "destructive"),
+      footnote:
+        "If you didn't request account deletion, ignore this email and change your password immediately.",
     }),
   };
 }

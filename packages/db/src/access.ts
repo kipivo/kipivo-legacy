@@ -1,4 +1,5 @@
 import type { AccountProfile } from "@kipivo/account";
+import { fileStorageKey } from "@kipivo/account/files";
 import { signInLinkRequested } from "@kipivo/admin/audit";
 import type { AccountDetails, DirectoryListInput } from "@kipivo/admin/directory";
 import {
@@ -11,7 +12,7 @@ import { and, asc, count, eq, gt, inArray, or, sql } from "drizzle-orm";
 import type { Database } from "./factory";
 import { recordAdminAudit } from "./audit";
 import { directoryConfig } from "./config";
-import { account, adminAuditLog, session, user } from "./schema";
+import { account, adminAuditLog, pendingFileDeletion, personalFile, session, user } from "./schema";
 
 type StoredAccount = AccountProfile & { role: AccountRole };
 
@@ -162,6 +163,43 @@ export function createAccountRepository(db: Database) {
         if (recent) return { status: "rate_limited" } as const;
         await recordAdminAudit(tx, actorId, { action: signInLinkRequested, targetId });
         return { status: "ok", email: target.email } as const;
+      });
+    },
+    async isLastAdmin(id: string) {
+      const admins = await db
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.role, "admin"))
+        .limit(2);
+      return admins.length === 1 && admins[0]?.id === id;
+    },
+    deleteAccount(id: string) {
+      return db.transaction(async (tx) => {
+        // Lock every administrator and the target account in ascending ID order
+        // (matching lockAccounts) so concurrent self-deletes or demotions cannot remove the last admin.
+        const locked = await tx
+          .select({ id: user.id, role: user.role })
+          .from(user)
+          .where(or(eq(user.role, "admin"), eq(user.id, id)))
+          .orderBy(asc(user.id))
+          .for("update");
+        const target = locked.find((row) => row.id === id);
+        if (!target) return "not_found" as const;
+        if (target.role === "admin" && !locked.some((row) => row.id !== id && row.role === "admin"))
+          return "last_admin" as const;
+
+        const files = await tx
+          .select({ id: personalFile.id })
+          .from(personalFile)
+          .where(eq(personalFile.userId, id));
+        if (files.length) {
+          await tx
+            .insert(pendingFileDeletion)
+            .values(files.map((row) => ({ storageKey: fileStorageKey(row.id) })))
+            .onConflictDoNothing();
+        }
+        await tx.delete(user).where(eq(user.id, id));
+        return "deleted" as const;
       });
     },
   };

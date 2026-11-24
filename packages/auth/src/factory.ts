@@ -2,8 +2,20 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import type { Database } from "@kipivo/db/factory";
 import * as schema from "@kipivo/db/schema";
 import type { EmailMessage } from "@kipivo/email/factory";
-import { passwordResetEmail, signInCodeEmail, signInLinkEmail } from "@kipivo/email/templates";
-import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
+import {
+  changeEmailVerification,
+  deleteAccountVerification,
+  passwordResetEmail,
+  signInCodeEmail,
+  signInLinkEmail,
+  verifyEmail,
+} from "@kipivo/email/templates";
+import {
+  APIError,
+  createAuthEndpoint,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { captcha } from "better-auth/plugins/captcha";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -21,6 +33,9 @@ const mailPaths = new Set([
   "/sign-in/email-otp",
   "/request-password-reset",
   "/reset-password",
+  "/send-verification-email",
+  "/change-email",
+  "/delete-user",
 ]);
 
 export interface AuthRateLimitStorage {
@@ -38,12 +53,17 @@ export interface AuthSecondaryStorage {
   delete(key: string): Promise<void>;
 }
 
+type DeleteAccountOutcome = "deleted" | "not_found" | "last_admin";
+
 export function createAuth(
   options: Omit<AuthSettings, "socialProviders" | "trustedOrigins"> & {
     database: Database;
     isSetupOpen(): Promise<boolean | undefined>;
     emailEnabled(): Promise<boolean>;
     enqueue(message: EmailMessage): void;
+    isLastAdmin(userId: string): Promise<boolean>;
+    deleteAccount(userId: string): Promise<DeleteAccountOutcome>;
+    afterDeleteUser?(userId: string): Promise<void>;
     rateLimitStorage?: AuthRateLimitStorage;
     secondaryStorage?: AuthSecondaryStorage;
     socialProviders?: AuthSettings["socialProviders"];
@@ -153,6 +173,15 @@ export function createAuth(
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path && mailPaths.has(ctx.path) && !(await options.emailEnabled()))
           throw new APIError("SERVICE_UNAVAILABLE", { message: "Email delivery is disabled." });
+        if (ctx.path === "/delete-user") {
+          const current = await getSessionFromCtx(ctx, { disableCookieCache: true });
+          if (current && (await options.isLastAdmin(current.user.id))) {
+            throw new APIError("CONFLICT", {
+              code: "LAST_ADMIN",
+              message: "Promote another administrator before deleting this account.",
+            });
+          }
+        }
         if (ctx.path === "/email-otp/send-verification-otp" && ctx.body?.type !== "sign-in")
           throw new APIError("BAD_REQUEST");
         if (
@@ -169,6 +198,35 @@ export function createAuth(
             message: "Complete administrator setup before registering.",
           });
       }),
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: ({ user, url }) => deliver(user.email, verifyEmail({ url })),
+    },
+    user: {
+      changeEmail: {
+        enabled: true,
+        sendChangeEmailConfirmation: ({ user, newEmail, url }) =>
+          deliver(user.email, changeEmailVerification({ url, newEmail })),
+      },
+      deleteUser: {
+        enabled: true,
+        sendDeleteAccountVerification: ({ user, url }) =>
+          deliver(user.email, deleteAccountVerification({ url })),
+        beforeDelete: async (user) => {
+          const outcome = await options.deleteAccount(user.id);
+          if (outcome === "last_admin") {
+            throw new APIError("CONFLICT", {
+              code: "LAST_ADMIN",
+              message: "Promote another administrator before deleting this account.",
+            });
+          }
+        },
+        afterDelete: async (user) => {
+          await options.afterDeleteUser?.(user.id);
+        },
+      },
     },
     ...(options.secondaryStorage
       ? {

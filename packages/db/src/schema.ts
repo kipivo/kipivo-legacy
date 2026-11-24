@@ -91,6 +91,15 @@ export const personalFile = pgTable(
   ],
 );
 
+export const pendingFileDeletion = pgTable(
+  "pending_file_deletion",
+  {
+    storageKey: text("storage_key").primaryKey(),
+    createdAt: createdAt(),
+  },
+  (table) => [index("pending_file_deletion_created_at_idx").on(table.createdAt)],
+);
+
 export const adminAuditLog = pgTable(
   "admin_audit_log",
   {

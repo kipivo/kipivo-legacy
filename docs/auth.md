@@ -136,6 +136,8 @@ Email codes and magic links sign in existing accounts only; they do not replace 
 
 On `/forgot-password`, enter the account email and choose **Send reset link** to set a new password or **Send sign-in link** to sign in using a one-time link. After the sign-in link is used, Kipivo returns to the page the user originally requested when available.
 
+When email delivery is enabled, Kipivo also sends verification emails on registration and supports email-confirmed address changes and account deletion from **Personal settings**. Verified accounts approve an email change from their current address before confirming the new address. Deleting an account is blocked for the last remaining administrator inside the same database transaction that records pending object-storage deletions (`pending_file_deletion`) and cascades the user's rows; stored personal files are then removed with bounded concurrency and retries.
+
 ## Roles and the first administrator
 
 Kipivo assigns the `member` role to existing accounts during migration and to new accounts at registration. Members can read their own account. Administrators can also list accounts and assign roles to other accounts. Role changes take effect on the next API call, including for existing sessions.

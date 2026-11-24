@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { passwordResetEmail, signInCodeEmail, signInLinkEmail } from "./templates";
+import {
+  changeEmailVerification,
+  deleteAccountVerification,
+  passwordResetEmail,
+  signInCodeEmail,
+  signInLinkEmail,
+  verifyEmail,
+} from "./templates";
 
 describe("email templates", () => {
   it("renders the sign-in link template with matching text and html", () => {
@@ -36,5 +43,29 @@ describe("email templates", () => {
 
     const unsafe = passwordResetEmail({ url: "javascript:alert(1)" });
     expect(unsafe.html).not.toContain("href=");
+  });
+
+  it("renders verify, change-email, and delete-account templates safely", () => {
+    const verify = verifyEmail({ url: "https://kipivo.example/api/auth/verify-email?token=v1" });
+    expect(verify.subject).toBe("Verify your Kipivo email");
+    expect(verify.text.split("\n")[1]).toBe(
+      "https://kipivo.example/api/auth/verify-email?token=v1",
+    );
+    expect(verify.html).toContain("Verify email");
+
+    const change = changeEmailVerification({
+      url: "https://kipivo.example/api/auth/verify-email?token=c1",
+      newEmail: "new+<b>@example.com",
+    });
+    expect(change.subject).toBe("Confirm your new Kipivo email");
+    expect(change.html).toContain("new+&lt;b&gt;@example.com");
+    expect(change.html).not.toContain("<b>");
+
+    const del = deleteAccountVerification({
+      url: "https://kipivo.example/api/auth/delete-user/callback?token=d1",
+    });
+    expect(del.subject).toBe("Confirm deleting your Kipivo account");
+    expect(del.html).toContain("#B42318");
+    expect(del.html).toContain("Delete account");
   });
 });

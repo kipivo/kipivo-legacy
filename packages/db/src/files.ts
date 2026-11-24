@@ -1,6 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import type { Database } from "./factory";
-import { personalFile } from "./schema";
+import { pendingFileDeletion, personalFile } from "./schema";
 
 const { id, name, size, createdAt, userId } = personalFile;
 const fields = { id, name, size, createdAt };
@@ -25,6 +25,17 @@ export function createFileRepository(db: Database) {
     },
     async remove(owner: string, file: string) {
       await db.delete(personalFile).where(owns(owner, file));
+    },
+    async listPendingDeletions(limit: number) {
+      const rows = await db
+        .select({ storageKey: pendingFileDeletion.storageKey })
+        .from(pendingFileDeletion)
+        .orderBy(asc(pendingFileDeletion.createdAt), asc(pendingFileDeletion.storageKey))
+        .limit(limit);
+      return rows.map((row) => row.storageKey);
+    },
+    async completePendingDeletion(storageKey: string) {
+      await db.delete(pendingFileDeletion).where(eq(pendingFileDeletion.storageKey, storageKey));
     },
   };
 }

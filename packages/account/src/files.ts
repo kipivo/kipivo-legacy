@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const maxFileBytes = 25 * 1024 * 1024;
+export const fileStorageKey = (id: string) => `files/${id}`;
 export const fileId = z.uuid();
 export const fileName = z
   .string()

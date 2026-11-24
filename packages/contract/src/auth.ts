@@ -33,7 +33,7 @@ export const authContract = {
     get: auth.input(z.object({ includeAccount: z.boolean().optional() }).optional()).output(
       z
         .object({
-          user: accountProfile,
+          user: accountProfile.extend({ emailVerified: z.boolean().optional() }),
           session: z.object({ id: z.string(), expiresAt: z.string() }),
           account: currentAccount.optional(),
         })
