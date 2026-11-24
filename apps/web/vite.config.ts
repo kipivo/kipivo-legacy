@@ -20,8 +20,12 @@ export default defineConfig({
       [`^${docsBase}(?:/|$)`]: { target: docsDev, ws: true },
     },
   },
-  // Bundle the lazy workspace's store with React before the first workspace route loads.
-  optimizeDeps: { include: ["zustand", "zustand/middleware"] },
+  optimizeDeps: {
+    entries: ["src/routes/**/*.tsx"],
+    include: ["zustand", "zustand/middleware"],
+    // Each glyph is standalone ESM. Adding one should not invalidate open pages.
+    exclude: ["@hugeicons/core-free-icons"],
+  },
   plugins: [
     paraglide(),
     tailwindcss(),
