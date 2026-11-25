@@ -1,0 +1,23 @@
+package.json
+  s_200cf8fcb59d84::t_82dfbbee342813 17
+  s_200cf8fcb59d84::t_835435a62d971e 64-65
+  s_200cf8fcb59d84::t_a5b8e52b561153 66-67
+bun.lock
+  s_200cf8fcb59d84::t_7ef2c4716b1734 500,502-503,511,1320,1322,1324,1326,1328,1330,1332,1334,1336,1338,1340,1342,1344,1346,1348,1350,2450-2451,2686,2950,3226-3227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1eb87ff3bf24c70bfb34e9006052d2f4f4169a05",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
