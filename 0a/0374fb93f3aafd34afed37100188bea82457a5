@@ -1,0 +1,41 @@
+packages/auth/src/factory.ts
+  s_200cf8fcb59d84::t_5c97472dc1c331 38
+  s_200cf8fcb59d84::t_fe728cac2056c8 144
+apps/web/src/features/settings/sessions.tsx
+  s_200cf8fcb59d84::t_5c97472dc1c331 85-86,89
+  s_200cf8fcb59d84::t_fe728cac2056c8 33,39,45,51,56,72-74,81-84,87,90-101,121-128,171,204
+packages/auth/src/devices.ts
+  s_200cf8fcb59d84::t_fe728cac2056c8 1-71
+apps/web/src/features/settings/account-auth.ts
+  s_200cf8fcb59d84::t_fe728cac2056c8 24-25,27-28,30
+packages/db/src/devices.ts
+  s_200cf8fcb59d84::t_fe728cac2056c8 1-31
+packages/db/package.json
+  s_200cf8fcb59d84::t_5c97472dc1c331 8
+tests/e2e/specs/journeys/auth.spec.ts
+  s_200cf8fcb59d84::t_5c97472dc1c331 756-761
+  s_200cf8fcb59d84::t_09767fe50e5653 717-743
+  s_200cf8fcb59d84::t_bc6544730ccae4 706-716,744-755,762-789
+apps/web/src/features/settings/personal-settings.tsx
+  s_200cf8fcb59d84::t_fe728cac2056c8 97
+docs/api.md
+  s_200cf8fcb59d84::t_d71b5c53e38953 17-18
+docs/auth.md
+  s_200cf8fcb59d84::t_f7d31d93a7ff91 106-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0a0374fb93f3aafd34afed37100188bea82457a5",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
