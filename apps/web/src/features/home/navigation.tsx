@@ -217,7 +217,7 @@ export function HomeFooter() {
             <p className="text-sm leading-relaxed text-muted-foreground">{m.brandTagline()}</p>
           </div>
           <nav aria-label={m.homeFooter()} className="lg:pt-1">
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm font-medium text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-2">
+            <ul className="grid grid-cols-[1fr_1fr] gap-x-6 gap-y-1 text-sm font-medium text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:gap-y-2">
               <li>
                 <Link to="/workbench" className={footerLink}>
                   {m.homeWorkbench()}
@@ -235,7 +235,7 @@ export function HomeFooter() {
                   </a>
                 </li>
               ))}
-              <FooterStatusLink className={footerLink} />
+              <FooterStatusLink />
             </ul>
           </nav>
         </div>
