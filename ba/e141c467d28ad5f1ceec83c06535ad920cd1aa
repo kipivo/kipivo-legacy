@@ -1,0 +1,51 @@
+apps/web/src/routes/(app)/-layout/frame.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 8
+apps/web/src/routes/(auth)/-components/turnstile.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 5
+apps/web/src/components/home/navigation.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 16
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_64b0760c41d09d 4
+apps/web/src/routes/(app)/-layout/sidebar.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 5
+apps/web/src/routes/(app)/runs.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 9
+apps/web/src/routes/(auth)/(forms)/forgot-password.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 1
+apps/web/src/features/i18n/theme-switch.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 2
+apps/web/src/features/legal/links.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 5
+apps/web/src/routes/(public)/index.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 24
+apps/web/src/features/i18n/language-select.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 4
+apps/web/src/routes/(auth)/(forms)/reset-password.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 1
+apps/web/src/routes/__root.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 15
+apps/web/src/routes/(app)/-layout/nav.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 23,33
+apps/web/src/components/runs/history.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 2
+apps/web/src/routes/(auth)/(credentials)/sign-up.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 1
+apps/web/src/components/workbench/team-board.tsx
+  s_200cf8fcb59d84::t_64b0760c41d09d 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bae141c467d28ad5f1ceec83c06535ad920cd1aa",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
