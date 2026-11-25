@@ -51,7 +51,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0">
         <header className="border-b bg-card md:bg-transparent">
-          <div className="page-gutter flex min-h-13 items-center justify-between gap-2 md:min-h-10 md:justify-start">
+          <div className="flex min-h-13 items-center justify-between gap-2 px-(--page-gutter) md:min-h-10 md:justify-start md:px-3">
             <div className="hidden shrink-0 items-center gap-1 md:flex">
               <SidebarToggle collapsed={collapsed} />
               <ThemeToggle />

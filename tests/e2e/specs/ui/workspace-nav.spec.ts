@@ -160,11 +160,16 @@ test("desktop sidebar preference persists across routes, reloads and mobile layo
   localWeb,
 }) => {
   await mockPersonalBoard(page);
-  await page.setViewportSize(desktop);
+  await page.setViewportSize({ width: 2560, height: desktop.height });
   await page.goto(`${localWeb.origin}/workbench`);
   const collapse = page.getByRole("button", { name: "Collapse sidebar" });
   const expand = page.getByRole("button", { name: "Expand sidebar" });
   const sidebar = page.locator("#workspace-sidebar");
+  const toggleInset = () =>
+    page.locator('button[aria-controls="workspace-sidebar"]').evaluate((button) => {
+      const sidebar = document.getElementById("workspace-sidebar")!;
+      return button.getBoundingClientRect().left - sidebar.getBoundingClientRect().right;
+    });
   const theme = page
     .getByRole("banner")
     .getByRole("button", { name: /^Switch to (light|dark) theme$/ });
@@ -172,8 +177,10 @@ test("desktop sidebar preference persists across routes, reloads and mobile layo
   await expect(workbenchLabel).toBeVisible();
   const expandedWidth = await sidebar.evaluate((element) => element.clientWidth);
   await expect(collapse).toBeEnabled();
+  await expect.poll(toggleInset).toBe(12);
   await collapse.press("Enter");
   await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(toggleInset).toBe(12);
   await page.keyboard.press("Tab");
   await expect(theme).toBeFocused();
   await expect(workbenchLabel).toBeHidden();
