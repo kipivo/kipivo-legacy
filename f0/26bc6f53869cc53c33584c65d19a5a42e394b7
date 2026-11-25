@@ -1,0 +1,28 @@
+apps/web/src/features/home/footer-status-link.tsx
+  s_200cf8fcb59d84::t_2f71b42cfa510d 1,3-5,21-22,26-35
+  s_200cf8fcb59d84::t_8aa1e71ecf15c7 2,6-20,23-25
+apps/web/src/features/home/navigation.tsx
+  s_200cf8fcb59d84::t_2f71b42cfa510d 14,21,238
+apps/docs/src/routes/(docs)/route.tsx
+  s_200cf8fcb59d84::t_2f71b42cfa510d 4
+.railway/railway.ts
+  s_200cf8fcb59d84::t_8aa1e71ecf15c7 153
+apps/docs/turbo.json
+  s_200cf8fcb59d84::t_a53014f5769132 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f026bc6f53869cc53c33584c65d19a5a42e394b7",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
