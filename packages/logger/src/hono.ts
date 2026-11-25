@@ -1,23 +1,39 @@
-import type { AuditableLogger } from "evlog";
-import { createMiddlewareLogger, shouldDeferEmitForResponse } from "evlog/toolkit";
+import type { AuditableLogger, ForkableLogger } from "evlog";
+import {
+  attachForkToLogger,
+  createMiddlewareLogger,
+  shouldDeferEmitForResponse,
+} from "evlog/toolkit";
+import { createLoggerStorage } from "evlog/toolkit/storage";
 import { createMiddleware } from "hono/factory";
 import type { RequestIdVariables } from "hono/request-id";
 
 export type LoggerEnv = {
-  Variables: RequestIdVariables & { log: AuditableLogger };
+  Variables: RequestIdVariables & { log: ForkableLogger };
 };
+
+const { storage, useLogger } = createLoggerStorage("Kipivo Hono request", "kipivo:hono");
+export { useLogger };
+
+function hasFork(logger: AuditableLogger): logger is ForkableLogger {
+  return typeof logger.fork === "function";
+}
 
 export function honoLogger() {
   return createMiddleware<LoggerEnv>(async (c, next) => {
-    const { logger, finish, finishResponse, skipped } = createMiddlewareLogger({
+    const options = {
       method: c.req.method,
       path: c.req.path,
       requestId: c.get("requestId"),
-    });
-    c.set("log", logger);
+    };
+    const { logger, finish, finishResponse, skipped } = createMiddlewareLogger(options);
+    // Skipped requests already have evlog's no-op fork, which still runs the callback.
+    const requestLogger =
+      skipped && hasFork(logger) ? logger : attachForkToLogger(storage, logger, options);
+    c.set("log", requestLogger);
 
     try {
-      await next();
+      await storage.run(requestLogger, next);
     } catch (error) {
       logger.setLevel("error");
       await finish({ status: 500 });

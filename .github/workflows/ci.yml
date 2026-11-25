@@ -37,7 +37,7 @@ jobs:
       images: ${{ steps.plan.outputs.images }}
       plan: ${{ steps.plan.outputs.plan }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -70,7 +70,7 @@ jobs:
   check:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: check
@@ -82,7 +82,7 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -93,7 +93,7 @@ jobs:
           workspace: apps/storybook
       - run: bun run turbo run 'storybook#ci:ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: ui-test-results
           path: apps/storybook/test-results/
@@ -106,7 +106,7 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -120,7 +120,7 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -143,7 +143,7 @@ jobs:
         libssl-dev
         pkg-config
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -201,7 +201,7 @@ jobs:
     env:
       IMAGE_TAG: kipivo-${{ matrix.app }}:ci
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: images-${{ matrix.app }}
@@ -263,7 +263,7 @@ jobs:
       TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -274,7 +274,7 @@ jobs:
           workspace: tests/e2e
       - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: auth-test-results
           path: tests/e2e/test-results/
@@ -305,7 +305,7 @@ jobs:
       TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -316,7 +316,7 @@ jobs:
           workspace: tests/e2e
       - run: bun run turbo run '@kipivo/e2e#ci:auth-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: auth-ui-test-results
           path: tests/e2e/test-results/
@@ -329,7 +329,7 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -337,7 +337,7 @@ jobs:
           cache-scope: e2e
       - run: bun run turbo run '@kipivo/e2e#ci:integration' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-results
           path: tests/e2e/test-results/
@@ -351,7 +351,7 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -362,7 +362,7 @@ jobs:
           workspace: tests/e2e
       - run: bun run turbo run '@kipivo/e2e#ci:web-e2e' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: web-playwright-results
           path: tests/e2e/test-results/
@@ -377,7 +377,7 @@ jobs:
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
@@ -388,7 +388,7 @@ jobs:
           workspace: tests/e2e
       - run: bun run turbo run '@kipivo/e2e#ci:web-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: web-ui-playwright-results
           path: tests/e2e/test-results/
@@ -400,7 +400,7 @@ jobs:
     needs: [changes, check, ui, cli, mobile, desktop, auth, e2e, web-e2e, images]
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
         with:
           install_args: bun

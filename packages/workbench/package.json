@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --pool=threads"
   },
   "dependencies": {
     "@kipivo/account": "workspace:*",
@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.1",
     "react": "19.3.1",
     "vite": "catalog:",
     "vitest": "catalog:"

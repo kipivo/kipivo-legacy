@@ -2,6 +2,8 @@ use std::time::Duration;
 
 use cookie::Cookie;
 use keyring::{Entry, Error::NoEntry};
+#[cfg(target_os = "linux")]
+use keyring_core as keyring;
 use reqwest::{
     header::{HeaderMap, HeaderValue, COOKIE, ORIGIN, SET_COOKIE},
     Client, StatusCode, Url,
@@ -166,11 +168,30 @@ impl SessionClient {
         action: impl FnOnce(Entry) -> keyring::Result<T> + Send + 'static,
     ) -> Result<T, AuthError> {
         let origin = self.origin.clone();
-        tauri::async_runtime::spawn_blocking(move || action(Entry::new(SERVICE, &origin)?))
+        tauri::async_runtime::spawn_blocking(move || action(credential_entry(&origin)?))
             .await
             .map_err(|_| AuthError::StorageUnavailable)?
             .map_err(|_| AuthError::StorageUnavailable)
     }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn credential_entry(origin: &str) -> keyring::Result<Entry> {
+    Entry::new(SERVICE, origin)
+}
+
+#[cfg(target_os = "linux")]
+fn credential_entry(origin: &str) -> keyring::Result<Entry> {
+    use keyring::api::CredentialStoreApi;
+    use std::collections::HashMap;
+    use zbus_secret_service_keyring_store::Store;
+
+    // Retain keyring 3's target and reconnect if Secret Service was unavailable earlier.
+    Store::new()?.build(
+        SERVICE,
+        origin,
+        Some(&HashMap::from([("target", "default")])),
+    )
 }
 
 fn web_url(origin: &str) -> Option<Url> {

@@ -15,16 +15,16 @@
   },
   "dependencies": {
     "@kipivo/env": "workspace:*",
-    "evlog": "2.35.1"
+    "evlog": "2.37.1"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@orpc/server": "2.0.0-beta.52",
-    "@types/node": "22.20.5",
+    "@orpc/server": "2.0.0-beta.53",
+    "@types/node": "22.20.6",
     "hono": "catalog:"
   },
   "peerDependencies": {
-    "@orpc/server": "2.0.0-beta.52",
+    "@orpc/server": "2.0.0-beta.53",
     "hono": "catalog:"
   },
   "peerDependenciesMeta": {

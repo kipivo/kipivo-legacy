@@ -1,10 +1,10 @@
-FROM oven/bun:1.4.4-slim AS bun
+FROM oven/bun:1.4.5-slim AS bun
 WORKDIR /app
 
 FROM bun AS prune
-RUN bun x --bun turbo@2.11.12 --version
+RUN bun x --bun turbo@2.11.13 --version
 COPY . .
-RUN bun x --bun turbo@2.11.12 prune docs --docker
+RUN bun x --bun turbo@2.11.13 prune docs --docker
 
 FROM bun AS build
 COPY --from=prune /app/out/json/ ./

@@ -14,27 +14,27 @@
     "./env": "./src/env.ts"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --pool=threads",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.25",
-    "@better-auth/oauth-provider": "1.7.25",
-    "@better-auth/passkey": "1.7.25",
+    "@better-auth/drizzle-adapter": "1.7.28",
+    "@better-auth/oauth-provider": "1.7.28",
+    "@better-auth/passkey": "1.7.28",
     "@kipivo/db": "workspace:*",
     "@kipivo/email": "workspace:*",
     "@kipivo/env": "workspace:*",
     "@kipivo/rbac": "workspace:*",
     "@kipivo/shared": "workspace:*",
-    "better-auth": "1.7.25",
-    "better-call": "1.4.5",
-    "jose": "6.2.17",
+    "better-auth": "1.7.28",
+    "better-call": "1.4.6",
+    "jose": "6.2.18",
     "tldts": "7.5.5",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@types/node": "22.20.5",
+    "@types/node": "22.20.6",
     "vitest": "catalog:"
   }
 }

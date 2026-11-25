@@ -16,15 +16,15 @@
     "@kipivo/contract": "workspace:*",
     "@kipivo/core": "workspace:*",
     "@kipivo/logger": "workspace:*",
-    "@orpc/client": "2.0.0-beta.52",
-    "@orpc/json-schema": "2.0.0-beta.52",
-    "@orpc/openapi": "2.0.0-beta.52",
-    "@orpc/server": "2.0.0-beta.52",
-    "@orpc/zod": "2.0.0-beta.52",
+    "@orpc/client": "2.0.0-beta.53",
+    "@orpc/json-schema": "2.0.0-beta.53",
+    "@orpc/openapi": "2.0.0-beta.53",
+    "@orpc/server": "2.0.0-beta.53",
+    "@orpc/zod": "2.0.0-beta.53",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@types/node": "22.20.5"
+    "@types/node": "22.20.6"
   }
 }

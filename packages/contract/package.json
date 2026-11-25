@@ -13,8 +13,8 @@
     "@kipivo/admin": "workspace:*",
     "@kipivo/email": "workspace:*",
     "@kipivo/rbac": "workspace:*",
-    "@orpc/contract": "2.0.0-beta.52",
-    "@orpc/openapi": "2.0.0-beta.52",
+    "@orpc/contract": "2.0.0-beta.53",
+    "@orpc/openapi": "2.0.0-beta.53",
     "zod": "catalog:"
   },
   "devDependencies": {

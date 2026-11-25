@@ -2,6 +2,8 @@
 
 `bun run kpdev check` runs formatting, lint, TypeScript, Knip, and the Bun and Vitest tests. `bun run kpdev lint` checks workspace import boundaries and runs the rule's examples with Bun. Web generates its route types using Vite without making a production bundle. Use `bun run kpdev knip` for the workspace usage analysis alone.
 
+Workspace unit tests run Vitest with worker threads under Bun. Vitest 5.1.1 uses Node’s IPC channel `unref()` method in its default forks pool.
+
 ## Test standards
 
 Choose the smallest test that can observe the behavior being protected. Extend a focused test that already covers the same contract when possible.
@@ -111,7 +113,7 @@ Use the Playwright page clock for browser timers. The local-run tests wait for t
 bun run kpdev test resources
 ```
 
-This command uses the Docker CLI to start temporary `redis:8-alpine` and `rustfs/rustfs:1.0.5` containers on random loopback ports. The suite provisions its own private bucket and removes the containers on exit. A container that exits before readiness reports its recent logs. CI runs the `api` and `resources` projects together in the blocking integration job.
+This command uses the Docker CLI to start temporary `redis:8-alpine` and `rustfs/rustfs:1.0.6` containers on random loopback ports. The suite provisions its own private bucket and removes the containers on exit. A container that exits before readiness reports its recent logs. CI runs the `api` and `resources` projects together in the blocking integration job.
 
 ## Database and authentication tests
 
@@ -175,7 +177,7 @@ docker build -f .railway/gateway/Dockerfile -t kipivo-gateway:ci .
 bun run kpdev smoke gateway
 ```
 
-Pass a local image tag or ID as the first argument to check another build. CI runs the same script for the gateway image matrix entry. Compose starts the built gateway and `oven/bun:1.4.4-slim` mock upstreams on an isolated network and waits for their health checks. The script runs the Bun assertions inside the mock service, prints service logs on failure, and removes the Compose project on exit. The checks cover routing boundaries, production local-route rejection, gateway health, HTTPS forwarding, HTML compression, and preservation of query strings, POST bodies, Host, Origin, cookies, Set-Cookie, and upstream security headers.
+Pass a local image tag or ID as the first argument to check another build. CI runs the same script for the gateway image matrix entry. Compose starts the built gateway and `oven/bun:1.4.5-slim` mock upstreams on an isolated network and waits for their health checks. The script runs the Bun assertions inside the mock service, prints service logs on failure, and removes the Compose project on exit. The checks cover routing boundaries, production local-route rejection, gateway health, HTTPS forwarding, HTML compression, and preservation of query strings, POST bodies, Host, Origin, cookies, Set-Cookie, and upstream security headers.
 
 ## Production topology smoke test
 

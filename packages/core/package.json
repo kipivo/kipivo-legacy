@@ -11,7 +11,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --pool=threads"
   },
   "dependencies": {
     "@kipivo/account": "workspace:*",
@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@types/node": "22.20.5",
+    "@types/node": "22.20.6",
     "vitest": "catalog:"
   }
 }

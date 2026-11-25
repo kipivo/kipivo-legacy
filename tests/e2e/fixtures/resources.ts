@@ -90,7 +90,7 @@ export async function startObjectStorage() {
         "RUSTFS_CONSOLE_ENABLE=false",
         "--env",
         "RUSTFS_OBS_LOGGER_LEVEL=error",
-        "rustfs/rustfs:1.0.5",
+        "rustfs/rustfs:1.0.6",
         "/data",
       ],
       300_000,

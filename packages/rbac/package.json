@@ -8,10 +8,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --pool=threads"
   },
   "dependencies": {
-    "better-auth": "1.7.25"
+    "better-auth": "1.7.28"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
