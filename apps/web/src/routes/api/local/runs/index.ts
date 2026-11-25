@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { proxyRuns } from "./-proxy.server";
+import { proxyRuns } from "@/server/local-runner.server";
 
 export const Route = createFileRoute("/api/local/runs/")({
   server: {

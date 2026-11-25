@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { proxyApi } from "@/routes/api/-proxy.server";
+import { proxyApi } from "@/server/api-proxy.server";
 
 const authHeaders = ["authorization", "user-agent"];
 const githubWebhookHeaders = [
