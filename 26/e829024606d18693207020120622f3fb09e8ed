@@ -1,0 +1,30 @@
+packages/client-runtime/package.json
+  h_f0766e80fd3864 1-24
+packages/client-runtime/src/connection.test.ts
+  h_f0766e80fd3864 1-53
+packages/client-runtime/src/connection.ts
+  h_f0766e80fd3864 1-104
+packages/client-runtime/src/index.ts
+  h_f0766e80fd3864 1-21
+packages/client-runtime/src/permissions.test.ts
+  h_f0766e80fd3864 1-31
+packages/client-runtime/src/permissions.ts
+  h_f0766e80fd3864 1-64
+packages/client-runtime/src/sse.test.ts
+  h_f0766e80fd3864 1-55
+packages/client-runtime/src/sse.ts
+  h_f0766e80fd3864 1-122
+packages/client-runtime/tsconfig.json
+  h_f0766e80fd3864 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "26e829024606d18693207020120622f3fb09e8ed",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
