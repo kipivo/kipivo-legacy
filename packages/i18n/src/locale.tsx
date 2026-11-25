@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { useStore } from "zustand";
+import { createStore, type StoreApi } from "zustand/vanilla";
 
 export interface LocaleRuntime<L extends string = string> {
   getLocale: () => L;
@@ -6,14 +8,14 @@ export interface LocaleRuntime<L extends string = string> {
   setLocale: (locale: L, options?: { reload?: boolean }) => void;
 }
 
-export interface LocaleProviderProps {
+export interface LocaleProviderProps<L extends string = string> {
   children?: ReactNode;
   /** The locale rendered on the server; defaults to the runtime's current locale. */
-  initialLocale?: string;
+  initialLocale?: L;
 }
 
 export interface LocaleController<L extends string = string> {
-  LocaleProvider: (props: LocaleProviderProps) => ReactNode;
+  LocaleProvider: (props: LocaleProviderProps<L>) => ReactNode;
   /** The locale this tree renders in. */
   useLocale: () => L;
   /** Change the locale without a reload; the caller persists it. */
@@ -25,34 +27,32 @@ interface LocaleState<L extends string> {
   change: (locale: L) => void;
 }
 
-/**
- * Bind Paraglide's runtime to React. Messages read the locale on every call, so a
- * re-render after `setLocale` switches the whole tree without a document reload.
- */
 export function createLocale<L extends string>(runtime: LocaleRuntime<L>): LocaleController<L> {
-  const LocaleContext = createContext<LocaleState<L> | null>(null);
+  const LocaleContext = createContext<StoreApi<LocaleState<L>> | null>(null);
 
-  function useLocaleState(): LocaleState<L> {
-    const value = useContext(LocaleContext);
-    if (value === null) throw new Error("LocaleProvider is required");
-    return value;
+  function useLocaleStore() {
+    const store = useContext(LocaleContext);
+    if (store === null) throw new Error("LocaleProvider is required");
+    return store;
   }
 
-  function LocaleProvider({ children, initialLocale }: LocaleProviderProps) {
-    const [locale, setLocaleState] = useState(
-      () => (initialLocale as L | undefined) ?? runtime.getLocale(),
+  function LocaleProvider({ children, initialLocale }: LocaleProviderProps<L>) {
+    // Each rendered tree starts from its own request or desktop window preference.
+    const [store] = useState(() =>
+      createStore<LocaleState<L>>((set) => ({
+        locale: initialLocale ?? runtime.getLocale(),
+        change(locale) {
+          runtime.setLocale(locale, { reload: false });
+          set({ locale });
+        },
+      })),
     );
-    const change = useCallback((next: L) => {
-      runtime.setLocale(next, { reload: false });
-      setLocaleState(next);
-    }, []);
-    const value = useMemo(() => ({ locale, change }), [locale, change]);
-    return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+    return <LocaleContext.Provider value={store}>{children}</LocaleContext.Provider>;
   }
 
   return {
     LocaleProvider,
-    useLocale: () => useLocaleState().locale,
-    useSetLocale: () => useLocaleState().change,
+    useLocale: () => useStore(useLocaleStore(), (state) => state.locale),
+    useSetLocale: () => useStore(useLocaleStore(), (state) => state.change),
   };
 }

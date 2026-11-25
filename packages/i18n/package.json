@@ -18,7 +18,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@inlang/paraglide-js": "^3.2.2"
+    "@inlang/paraglide-js": "^3.2.2",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@inlang/plugin-message-format": "^4.6.0",

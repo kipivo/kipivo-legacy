@@ -10,7 +10,7 @@ Kipivo’s message catalogs and the small runtime layer shared by web and deskto
 
 ## Entry points
 
-- `@kipivo/i18n` exports the React helpers only. Generated messages are not re-exported here: every app compiles the catalogs into its own directory and imports `{ m }` from there, so bundlers can tree-shake per message.
+- `@kipivo/i18n` exports the React helpers. Apps import `{ m }` from `@kipivo/i18n/messages` so bundlers can tree-shake per message.
 
 ## Compiled entries
 
@@ -22,7 +22,9 @@ The package compiles once into `generated/` (ignored by Git) and exports:
 - `@kipivo/i18n/server` — `paraglideMiddleware` for server rendering.
 - `@kipivo/i18n/vite` — `paraglide()`, the Vite plugin with the project path and output directory already set.
 
-Run `bun run kpdev i18n compile` (the package's `compile` script, which app scripts delegate to) before TypeScript, tests or builds, and `bun run kpdev i18n check` to find unused or missing message ids; the CLI also emits the `.d.ts` files. The Vite plugin recompiles on message edits. Every app and shared package imports the same files, so the locale store is one runtime instance: `setLocale` updates app and package screens together. Apps wrap the tree with `createLocale({ getLocale, setLocale })` and run `paraglideMiddleware` per request. See the [Web guide](../../docs/i18n.md).
+Run `bun run kpdev i18n compile` before TypeScript, tests or builds, and `bun run kpdev i18n check` to find unused or missing message ids. The Vite plugin recompiles on message edits.
+
+`createLocale({ getLocale, setLocale })` gives each mounted provider a Zustand store. Web initializes it with the request locale and saves explicit choices in the `locale` cookie shared with Docs. Desktop initializes it from its window preferences and saves changes under the existing `kipivo-locale` local storage key. See the [Web guide](../../docs/i18n.md).
 
 ## Adding a message
 
