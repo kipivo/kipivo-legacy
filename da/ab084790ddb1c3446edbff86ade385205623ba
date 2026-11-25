@@ -1,0 +1,18 @@
+docs/internals/architecture-invariants.md
+  h_f0766e80fd3864 1-28
+scripts/check/workspace-lint.test.ts
+  h_f0766e80fd3864 51-62,147-161
+scripts/check/workspace-lint.ts
+  h_f0766e80fd3864 19,31-34,55-56,58-59,64,71-86,90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "daab084790ddb1c3446edbff86ade385205623ba",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
