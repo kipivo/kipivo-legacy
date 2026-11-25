@@ -2,7 +2,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
-version=$(bun apps/cli/dist/kipivo.js --version)
+test -x apps/cli/dist/kipivo
+version=$(apps/cli/dist/kipivo --version)
 test -n "$version"
 for command in kipivo kpvo; do
   actual_version=$(bun run --silent "$command" --version)

@@ -10,6 +10,8 @@ export function startCheck(repo: string, timeoutMs: number, events: CheckEvents)
   const onFinish = events.onFinish.bind(events);
   const child = spawn(process.execPath, ["run", "check"], {
     cwd: repo,
+    // Run the embedded Bun CLI when process.execPath points to the compiled executable.
+    env: { ...process.env, BUN_BE_BUN: "1" },
     detached: true,
     stdio: ["ignore", "pipe", "pipe"],
   });

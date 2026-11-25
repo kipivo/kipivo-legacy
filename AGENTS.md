@@ -37,7 +37,7 @@ Use the directory guide for Kipivo conventions and the linked skill for framewor
 
 ## Workspace boundaries
 
-- Keep app code in `apps/<app>` and reusable code in `packages/<package>`. App package names use their directory names, with `apps/cli` named `kipivo`. The CLI exposes `kipivo` and `kpvo` and builds with tsdown.
+- Keep app code in `apps/<app>` and reusable code in `packages/<package>`. App package names use their directory names, with `apps/cli` named `kipivo`. The CLI exposes `kipivo` and `kpvo` and builds a standalone executable with `bun build --compile`.
 - Keep Rust libraries in `crates/<domain>/`. The root Cargo workspace includes `crates/*` and `apps/desktop/src-tauri`. Commit the shared `Cargo.lock` at the repository root.
 - Keep repository tooling in the private `kpdev` workspace. Use `scripts/kpdev.ts` for the CLI entry, `scripts/cmds/` for command definitions, `scripts/internal/` for shared implementation, `scripts/check/` for repository checks, `scripts/ci/` for CI planning, and `scripts/smoke/` for smoke tests.
 - Import another workspace's code through its package exports. Keep single-app features in their app. Extract shared rules when a second app needs them.

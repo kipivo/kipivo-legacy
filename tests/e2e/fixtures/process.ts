@@ -48,8 +48,13 @@ export async function availablePort() {
   return port;
 }
 
-export function launch(args: string[], cwd: string, env: NodeJS.ProcessEnv = {}) {
-  const child = spawn("bun", args, {
+export function launch(
+  args: string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv = {},
+  executable = "bun",
+) {
+  const child = spawn(executable, args, {
     cwd,
     env: { ...process.env, ...env },
     detached: true,
@@ -102,7 +107,7 @@ export function launch(args: string[], cwd: string, env: NodeJS.ProcessEnv = {})
         if (await ready().catch(() => false)) return;
         await delay(100);
       }
-      throw new Error(`Process not ready: bun ${args.join(" ")}\n${output}`);
+      throw new Error(`Process not ready: ${executable} ${args.join(" ")}\n${output}`);
     },
     async stop() {
       if (!exited) {

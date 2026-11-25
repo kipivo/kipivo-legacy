@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { availablePort, healthy, launch, repoRoot } from "./process";
 
 const exec = promisify(execFile);
-const cliFile = join(repoRoot, "apps/cli/dist/kipivo.js");
+const cliFile = join(repoRoot, "apps/cli/dist/kipivo");
 const sharedWebOrigin = process.env.E2E_LOCAL_WEB_ORIGIN;
 const sharedRunnerHome = process.env.E2E_LOCAL_WEB_HOME;
 
@@ -62,7 +62,7 @@ export const test = base.extend<{ runs: RunsFixture }, { localWeb: LocalWebFixtu
     let runner: ReturnType<typeof launch> | undefined;
     let port: number;
     async function start() {
-      runner = launch([cliFile, "serve", "--port", "0"], checkout, env);
+      runner = launch(["serve", "--port", "0"], checkout, env, cliFile);
       await runner.waitFor(async () => {
         ({ port } = JSON.parse(await readFile(join(home, "runner.json"), "utf8")));
         const reply = await fetch(`http://127.0.0.1:${port}/v1/runs`, {
@@ -90,7 +90,7 @@ export const test = base.extend<{ runs: RunsFixture }, { localWeb: LocalWebFixtu
         runnerOrigin: () => `http://127.0.0.1:${port}`,
         async cli(...args) {
           return (
-            await exec("bun", [cliFile, ...args], {
+            await exec(cliFile, args, {
               cwd: checkout,
               env: { ...process.env, ...env },
             })

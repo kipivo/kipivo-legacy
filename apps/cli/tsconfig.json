@@ -4,5 +4,5 @@
     "types": ["bun", "node"],
     "resolveJsonModule": true
   },
-  "include": ["src", "tests", "tsdown.config.ts"]
+  "include": ["src", "tests"]
 }
