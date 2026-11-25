@@ -1,0 +1,58 @@
+apps/web/src/features/settings/orgs/create.tsx
+  s_200cf8fcb59d84::t_7b22e98ff97217 42-51
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-41,52-106
+apps/web/src/components/files/list.tsx
+  s_200cf8fcb59d84::t_12a9be49ef759f 1-18,54,72-73
+  s_200cf8fcb59d84::t_a27d35942153d7 19-53,55-71
+apps/web/src/features/settings/orgs/active.tsx
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-131,133-137
+  s_200cf8fcb59d84::t_7b22e98ff97217 132
+apps/web/src/features/settings/orgs/incoming-invitations.tsx
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-64
+apps/web/src/features/settings/orgs/outgoing-invitations.tsx
+  s_200cf8fcb59d84::t_7b22e98ff97217 55-57,90-136,149
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-54,58-89,137-148,150-175
+apps/web/src/features/settings/orgs/use-organizations.ts
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-85
+apps/web/src/features/files/use-file-space.ts
+  s_200cf8fcb59d84::t_12a9be49ef759f 1-156
+apps/web/src/routes/(app)/files.tsx
+  s_200cf8fcb59d84::t_12a9be49ef759f 5
+apps/web/src/features/settings/personal-settings.tsx
+  s_200cf8fcb59d84::t_1979fe1aa63648 42
+apps/web/src/components/files/space.tsx
+  s_200cf8fcb59d84::t_12a9be49ef759f 1-103,105-119
+  s_200cf8fcb59d84::t_a27d35942153d7 104
+apps/web/src/components/files/quota.tsx
+  s_200cf8fcb59d84::t_12a9be49ef759f 1-36
+apps/web/src/features/settings/orgs/members.tsx
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-64
+apps/web/src/features/settings/orgs/settings.tsx
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-53
+apps/web/src/features/settings/orgs/selection.tsx
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-85
+apps/web/src/features/settings/orgs/types.ts
+  s_200cf8fcb59d84::t_cf031fffda3a26 8
+  s_200cf8fcb59d84::t_1979fe1aa63648 1-7,9-32
+tests/e2e/specs/journeys/auth.spec.ts
+  s_200cf8fcb59d84::t_9aa56586e300b0 995-999
+  s_200cf8fcb59d84::t_c0012d3d69bbe3 976-994,1000-1006
+apps/web/src/components/files/format-size.ts
+  s_200cf8fcb59d84::t_12a9be49ef759f 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "611b8db0b6a8d8db12e82271cd49f8f8b42de41b",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
