@@ -1,0 +1,19 @@
+apps/web/src/features/home/footer-status-link.tsx
+  s_200cf8fcb59d84::t_bcd475128428a7 3,32-34,36,40,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "36be90134fcc43e1c516587578ff00c903484e89",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
