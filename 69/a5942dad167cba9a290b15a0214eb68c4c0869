@@ -1,0 +1,28 @@
+apps/status/package.json
+  s_200cf8fcb59d84::t_0f929fe26fb038 9,15
+apps/status/src/provider.ts
+  s_200cf8fcb59d84::t_0f929fe26fb038 77
+apps/status/src/provider.test.ts
+  s_200cf8fcb59d84::t_0f929fe26fb038 29
+apps/status/tests/runtime.test.mjs
+  s_200cf8fcb59d84::t_0f929fe26fb038 1-11,35-38,41-45,50-62
+  s_200cf8fcb59d84::t_1188040687c82a 12-34,39-40,46-49
+bun.lock
+  s_200cf8fcb59d84::t_0082e6012ba4ac 135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "69a5942dad167cba9a290b15a0214eb68c4c0869",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
