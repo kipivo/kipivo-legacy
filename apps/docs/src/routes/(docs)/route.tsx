@@ -1,9 +1,9 @@
 import { m } from "@kipivo/i18n/messages";
-import { readStatusPageUrl } from "@kipivo/shared/site";
+import { resolveStatusPageUrl } from "@kipivo/shared/site";
 import { Wordmark } from "@kipivo/ui";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { cn } from "@kipivo/ui/lib/utils";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useHydrated } from "@tanstack/react-router";
 import { LinkItem } from "fumadocs-ui/layouts/shared";
 import { DocsLayout, useSpaciousLayout } from "fumadocs-ui/layouts/spacious";
 import type { ComponentProps } from "react";
@@ -13,8 +13,6 @@ import { useGuideLocation } from "../../link";
 import { GuidePreferences } from "../../preferences";
 
 export const Route = createFileRoute("/(docs)")({ component: GuidesLayout });
-
-const statusPageUrl = readStatusPageUrl(import.meta.env.VITE_STATUS_URL);
 
 function DocsActions({ className, ...props }: ComponentProps<"div">) {
   const { menuItems } = useSpaciousLayout();
@@ -40,6 +38,12 @@ function DocsActions({ className, ...props }: ComponentProps<"div">) {
 
 function GuidesLayout() {
   const { language } = useGuideLocation();
+  const hydrated = useHydrated();
+  // Prerendered guides are shared across hosts, so only the browser knows the public hostname.
+  const statusPageUrl = resolveStatusPageUrl(
+    import.meta.env.VITE_STATUS_URL,
+    hydrated ? window.location.hostname : undefined,
+  );
   return (
     <DocsLayout
       tree={source.getPageTree(language)}

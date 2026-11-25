@@ -44,3 +44,7 @@
 ## Proposals
 
 - [Web internationalization](i18n.md) describes English and Simplified Chinese password sign-in.
+
+## Service status
+
+The Kipivo homepage and Docs sidebar link to the [public status page on Better Stack](https://status.kipivo.com/). To link to your own status page on a self-hosted instance, set `VITE_STATUS_URL` when building both Web and Docs. Leave it unset to hide the link on your own domain.

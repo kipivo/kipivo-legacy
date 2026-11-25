@@ -1,5 +1,7 @@
 const origin = "https://kipivo.com";
+const hostname = new URL(origin).hostname;
 const sitemapPath = "/sitemap.xml";
+const hostedStatusPageUrl = "https://status.kipivo.com/";
 
 export const site = {
   origin,
@@ -7,7 +9,13 @@ export const site = {
   sitemapUrl: `${origin}${sitemapPath}`,
 } as const;
 
-export function readStatusPageUrl(value: string | undefined) {
+export function resolveStatusPageUrl(value: string | undefined, requestHostname?: string) {
+  return (
+    readStatusPageUrl(value) ?? (requestHostname === hostname ? hostedStatusPageUrl : undefined)
+  );
+}
+
+function readStatusPageUrl(value: string | undefined) {
   const href = value?.trim();
   if (!href || !/^https?:\/\//i.test(href)) return undefined;
 

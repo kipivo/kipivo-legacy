@@ -1,5 +1,6 @@
 import { guideUrl } from "docs/language";
 import { m } from "@kipivo/i18n/messages";
+import { resolveStatusPageUrl } from "@kipivo/shared/site";
 import { ArrowUpRightIcon, CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/ui/icons";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import {
@@ -12,7 +13,7 @@ import {
 import { cn } from "@kipivo/ui/lib/utils";
 import { env } from "@/env";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
-import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
+import { Link, useHydrated, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useLocale } from "@/features/i18n/locale";
 import { LanguageSelect } from "@/features/i18n/language-select";
@@ -196,6 +197,8 @@ export function HomeMenu({ activeSection }: { activeSection: HomeSectionId | nul
 export function HomeFooter() {
   const homeLinks = useHomeLinks();
   const workspaceGuide = guideUrl(["workspace-guide"], useLocale());
+  const { origin } = useRouter();
+  const statusPageUrl = resolveStatusPageUrl(env.VITE_STATUS_URL, new URL(origin).hostname);
 
   useEffect(() => {
     // Fragments never reach the server. Forward bookmarks for the former homepage guide.
@@ -235,9 +238,9 @@ export function HomeFooter() {
                   </a>
                 </li>
               ))}
-              {env.VITE_STATUS_URL && (
+              {statusPageUrl && (
                 <li>
-                  <a href={env.VITE_STATUS_URL} className={footerLink}>
+                  <a href={statusPageUrl} className={footerLink}>
                     {m.systemStatus()}
                   </a>
                 </li>
