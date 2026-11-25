@@ -6,7 +6,7 @@ Kipivo (/kɪˈpiːvoʊ/) gives developers AI bots that understand their projects
 
 ## Development
 
-Install [mise](https://mise.jdx.dev/getting-started.html) and run these commands from the repository root.
+Bun is the workspace's JavaScript runtime. Install [mise](https://mise.jdx.dev/getting-started.html) and run these commands from the repository root to use the pinned Bun version.
 
 ```sh
 mise install --locked
@@ -31,6 +31,6 @@ Run `bun run kpdev clean --dry-run` to preview ignored build outputs, caches, an
 
 Run `bun run kpdev dev desktop` to open the offline task board in a Tauri window. See the [desktop guide](apps/desktop/AGENTS.md) for native prerequisites and packaging.
 
-The [full end-to-end suite](docs/testing.md#end-to-end-tests) requires Docker. Prefix commands with `mise exec --` to use the pinned toolchain. Use `kpdev turbo` to pass arguments to the repository's Turbo executable, for example `bun run kpdev turbo run build --filter=web`. When Turbo is on your `PATH`, you can also run `turbo run build --filter=web` directly.
+The [full end-to-end suite](docs/testing.md#end-to-end-tests) requires Docker. Prefix commands with `mise exec --` to use the pinned Bun version. Use `kpdev turbo` to pass arguments to the repository's Turbo executable, for example `bun run kpdev turbo run build --filter=web`.
 
 Pass the smoke target and its arguments directly, as in `bun run kpdev smoke web kipivo-web:ci`. Run `bun run kpdev smoke --help` for usage and options.

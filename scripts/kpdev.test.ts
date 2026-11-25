@@ -113,14 +113,18 @@ beforeAll(() => {
   );
   writeFileSync(
     join(root, "node_modules/.bin/turbo"),
-    `#!/bin/sh
-if [ "$3" = "--wait-for-signal" ]; then
-  trap 'exit 0' INT TERM
-  printf 'ready\n'
-  while :; do sleep 1; done
-fi
-printf '%s\\0' "$(pwd -P)" "$@"
-exit 23
+    `#!/usr/bin/env node
+if (!process.versions.bun) throw new Error("Expected Bun to run the Turbo launcher");
+const args = process.argv.slice(2);
+if (args.includes("--wait-for-signal")) {
+  process.on("SIGINT", () => process.exit(0));
+  process.on("SIGTERM", () => process.exit(0));
+  setInterval(() => {}, 1000);
+  console.log("ready");
+} else {
+  process.stdout.write([process.cwd(), ...args, ""].join("\\0"));
+  process.exitCode = 23;
+}
 `,
     {
       mode: 0o755,

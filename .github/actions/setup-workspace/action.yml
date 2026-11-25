@@ -19,8 +19,6 @@ runs:
   using: composite
   steps:
     - uses: jdx/mise-action@v5
-      with:
-        install_args: ${{ (inputs.install-dependencies == 'false' || inputs.install-filter != '') && 'bun' || '' }}
     - name: Read the Bun version for cache keys
       if: inputs.install-dependencies == 'true' || inputs.cache-build == 'true'
       id: bun
