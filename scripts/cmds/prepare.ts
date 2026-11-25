@@ -1,27 +1,17 @@
 import { existsSync } from "node:fs";
-import { defineCommand, renderUsage } from "citty";
+import { defineStrictCommand } from "../internal/command";
 import { execute } from "../internal/execute";
+import { compileI18n } from "./i18n";
 
-export default defineCommand({
+export default defineStrictCommand({
   meta: {
     name: "kpdev prepare",
     description: "Compile installed catalogs and set up local Git hooks",
   },
-  args: { help: { type: "boolean", alias: "h", description: "Show command help" } },
-  async run({ cmd, args }) {
-    if (args.help) {
-      console.log(await renderUsage(cmd));
-      return;
-    }
-
-    const compile = Bun.spawnSync(
-      [process.execPath, "scripts/kpdev.ts", "i18n", "compile", "--if-installed"],
-      {
-        stdio: ["inherit", "inherit", "inherit"],
-      },
-    );
-    if (compile.exitCode !== 0) {
-      process.exitCode = compile.exitCode;
+  run() {
+    const status = compileI18n({ ifInstalled: true });
+    if (status !== 0) {
+      process.exitCode = status;
       return;
     }
 

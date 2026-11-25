@@ -1,4 +1,4 @@
-import { defineCommand, renderUsage } from "citty";
+import { defineStrictCommand } from "../internal/command";
 import { execute } from "../internal/execute";
 
 const outputPaths = [
@@ -18,23 +18,15 @@ const workspaceOutputs = new Bun.Glob(
   "{apps,packages,tests}/*/{.DS_Store,.nitro,.output,.tanstack,.turbo,.vitest,coverage,dist}",
 );
 
-export default defineCommand({
+export default defineStrictCommand({
   meta: {
     name: "kpdev clean",
     description: "Remove ignored build outputs, caches, and test reports",
   },
   args: {
-    "dry-run": { type: "boolean", alias: "n", description: "Preview paths to remove" },
-    help: { type: "boolean", alias: "h", description: "Show command help" },
+    "dry-run": { type: "boolean", short: "n", description: "Preview paths to remove" },
   },
-  async run({ cmd, args, rawArgs }) {
-    if (args.help) {
-      console.log(await renderUsage(cmd));
-      return;
-    }
-    const unknown = rawArgs.find((arg) => arg !== "--dry-run" && arg !== "-n");
-    if (unknown !== undefined) throw new Error(`Unknown clean argument "${unknown}".`);
-
+  run(args) {
     const git = Bun.which("git");
     if (!git) throw new Error("Install Git to run kpdev clean.");
 

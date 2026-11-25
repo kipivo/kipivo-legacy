@@ -1,7 +1,6 @@
 import lint from "@commitlint/lint";
 import { $ } from "bun";
-import { defineCommand, renderUsage } from "citty";
-import { parseArgs } from "node:util";
+import { defineStrictCommand } from "../../internal/command";
 
 type LintOptions = NonNullable<Parameters<typeof lint>[2]>;
 type CommitRule = NonNullable<LintOptions["plugins"]>[string]["rules"][string];
@@ -45,13 +44,6 @@ const PARSER_OPTIONS = {
   issuePrefixes: ["#"],
 };
 
-const ARGS = {
-  edit: { type: "string", description: "Read a commit message from a file", valueHint: "file" },
-  from: { type: "string", description: "Check commits after this Git ref", valueHint: "ref" },
-  to: { type: "string", description: "Check commits up to this Git ref", valueHint: "ref" },
-  help: { type: "boolean", alias: "h", short: "h", description: "Show command help" },
-} as const;
-
 async function readInput({ edit, from, to }: { edit?: string; from?: string; to?: string }) {
   if (edit !== undefined) {
     if (from !== undefined || to !== undefined) {
@@ -88,18 +80,15 @@ async function readInput({ edit, from, to }: { edit?: string; from?: string; to?
   return { messages: [message] };
 }
 
-export default defineCommand({
+export default defineStrictCommand({
   meta: { name: "kpdev commit lint", description: "Check Conventional Commit messages" },
-  args: ARGS,
-  async run({ cmd, rawArgs }) {
+  args: {
+    edit: { type: "string", description: "Read a commit message from a file", valueHint: "file" },
+    from: { type: "string", description: "Check commits after this Git ref", valueHint: "ref" },
+    to: { type: "string", description: "Check commits up to this Git ref", valueHint: "ref" },
+  },
+  async run(values) {
     try {
-      // Validate leaf options strictly, including unknown flags and missing values.
-      const { values } = parseArgs({ args: rawArgs, options: ARGS });
-      if (values.help) {
-        console.log(await renderUsage(cmd));
-        return;
-      }
-
       const { messages, commentChar } = await readInput(values);
       const options = {
         parserOpts: { ...PARSER_OPTIONS, commentChar },

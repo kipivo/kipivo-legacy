@@ -43,23 +43,23 @@ Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/au
 
 The `ci:image:*` tasks in [scripts/turbo.json](../scripts/turbo.json) declare Dockerfiles, image smoke scripts, and gateway configuration as inputs. `.dockerignore` selects all four images. The Web, API, and Docs image tasks also follow their corresponding build tasks. These tasks are used for selection. GitHub Actions and the local smoke runner build and test the selected images.
 
-Pushes to `next` compare against the most recent ancestor with a successful `next` push CI run so that changes from failed or cancelled runs are included in the comparison. For ordinary changes, CI runs the selected tests and Railway builds the deployment images after CI succeeds. Changes to deployment Dockerfiles, `.dockerignore`, `.railway/`, or image smoke scripts also run the selected GitHub image checks. `next` runs the full suite when the workflow history is unavailable or no successful ancestor is found. Pushes to `main` and manual `workflow_dispatch` runs also run the full suite.
+Pushes to `next` select affected tests and image checks using the push’s `before` commit and the new head. Changes from earlier failed or cancelled pushes are outside that range. Pushes to `canary` select affected tests and image checks from the merge base with `origin/next`. A missing ref or comparison error triggers a full run, including on a first `next` push with an all-zero `before` SHA. Pushes to `main` and manual `workflow_dispatch` runs always use the full plan. Automatic topology smoke and Railway deployment run only on `next`.
 
-Pushes to `canary` run `check`, affected tests, and affected image checks. The planner compares against the most recent ancestor with a successful `canary` push CI run. Before the first successful run, it uses the merge base of `canary` and `origin/next` to cover the full branch diff. Unavailable workflow history, an unverifiable merge base, or successful runs outside the current ancestry trigger the full test and image suite. Automatic topology smoke and Railway deployment are exclusive to `next`.
-
-A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the baseline when available and explains which jobs were selected.
+A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the base commit when available and explains which jobs were selected.
 
 Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth` gates CI on core database/API and browser authentication journeys, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
 
 Reproduce and test the plan locally:
 
 ```sh
-bun run kpdev ci plan --base <base-sha> --head <head-sha>
-bun run kpdev ci plan --full
-bun run kpdev ci test
+bun scripts/ci/plan.ts --base <base-sha> --head <head-sha>
+bun scripts/ci/plan.ts --full
+bun test scripts/ci/plan.test.ts
 ```
 
-`kpdev ci test` also runs as part of `bun run kpdev check`. The planner job installs the pinned Turbo binary without installing workspace dependencies. When replaying a different head or working from a dirty tree, the planner checks out the committed head in a temporary clone with Git history. It installs that revision’s pinned Turbo into a temporary directory if needed.
+The planner tests also run as part of `bun run kpdev check`. The `changes` job installs the pinned Turbo binary without installing workspace dependencies. The planner uses the task graph in the current checkout, so check out the target head before reproducing a CI plan. Use `bun run kpdev smoke plan` to include local edits in a smoke plan.
+
+For a local iteration, `bun run kpdev check --changed` checks formatting and validates affected workspaces and their dependents. It uses the local upstream merge base when available, or accepts `--base <ref>` to compare against a specific branch or commit. Changes to shared tooling and the lockfile run the full suite.
 
 ## CI caches
 

@@ -1,7 +1,5 @@
 import { defineCommand, runCommand } from "citty";
-import { spawnSync } from "node:child_process";
-import { constants } from "node:os";
-import { execute } from "../internal/execute";
+import { execute, runSync } from "../internal/execute";
 import { createTaskCommands, splitTaskArgs } from "../internal/task-commands";
 import turbo from "./turbo";
 
@@ -28,14 +26,13 @@ function playwrightTest({
 }): TestTask {
   return (args) => {
     if (build.length) {
-      const { error, signal, status } = spawnSync(
-        process.execPath,
-        ["run", "build", ...build.map((name) => `--filter=${name}`)],
-        { stdio: "inherit" },
-      );
-      if (error) throw error;
+      const status = runSync(process.execPath, [
+        "run",
+        "build",
+        ...build.map((name) => `--filter=${name}`),
+      ]);
       if (status !== 0) {
-        process.exitCode = status ?? (signal ? 128 + constants.signals[signal] : 1);
+        process.exitCode = status;
         return;
       }
     }

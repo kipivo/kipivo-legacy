@@ -1,11 +1,8 @@
-import { defineCommand, renderUsage } from "citty";
+import { defineGroupCommand } from "../internal/command";
 
-export default defineCommand({
-  meta: { name: "kpdev commit", description: "Work with Git commit messages" },
-  subCommands: Object.assign(Object.create(null), {
+export default defineGroupCommand(
+  { name: "kpdev commit", description: "Work with Git commit messages" },
+  {
     lint: () => import("./commit/lint").then((module) => module.default),
-  }),
-  async run({ cmd, rawArgs }) {
-    if (rawArgs.every((arg) => arg.startsWith("-"))) console.log(await renderUsage(cmd));
   },
-});
+);

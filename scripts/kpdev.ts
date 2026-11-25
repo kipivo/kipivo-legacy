@@ -21,7 +21,6 @@ function listRunnableScripts(scripts: Record<string, string>, builtIns: object) 
 async function main(argv: string[]) {
   const commands = {
     check: () => import("./cmds/check").then((module) => module.default),
-    ci: () => import("./cmds/ci").then((module) => module.default),
     clean: () => import("./cmds/clean").then((module) => module.default),
     commit: () => import("./cmds/commit").then((module) => module.default),
     e2e: () => import("./cmds/test").then((module) => module.e2e),

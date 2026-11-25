@@ -46,9 +46,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "check": "kpdev check",
-    "e2e": "kpdev e2e",
-    "ci:plan": "kpdev ci plan",
-    "ci:test": "kpdev ci test"
+    "e2e": "kpdev e2e"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",

@@ -19,9 +19,6 @@ concurrency:
 jobs:
   changes:
     runs-on: ubuntu-26.04
-    permissions:
-      actions: read
-      contents: read
     outputs:
       base: ${{ steps.plan.outputs.base }}
       ui: ${{ steps.plan.outputs.ui }}
@@ -54,16 +51,14 @@ jobs:
         id: plan
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          GITHUB_TOKEN: >-
-            ${{ github.event_name == 'push' && (github.ref == 'refs/heads/next' ||
-            github.ref == 'refs/heads/canary') && github.token || '' }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             bun scripts/ci/plan.ts --base "$BASE_SHA" --head "$GITHUB_SHA"
           elif [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/next ]; then
-            bun scripts/ci/plan.ts --next
+            bun scripts/ci/plan.ts --base "$BEFORE_SHA" --head "$GITHUB_SHA"
           elif [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/canary ]; then
-            bun scripts/ci/plan.ts --canary
+            bun scripts/ci/plan.ts --base origin/next --head "$GITHUB_SHA"
           else
             bun scripts/ci/plan.ts --full
           fi

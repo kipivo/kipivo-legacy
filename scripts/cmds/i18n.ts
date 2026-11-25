@@ -1,58 +1,45 @@
 import { existsSync } from "node:fs";
-import { defineCommand, renderUsage } from "citty";
-import { execute } from "../internal/execute";
+import { defineGroupCommand, defineStrictCommand } from "../internal/command";
+import { execute, runSync } from "../internal/execute";
 
-const helpArg = {
-  help: { type: "boolean", alias: "h", description: "Show command help" },
-} as const;
+export function compileI18n({ ifInstalled = false } = {}) {
+  if (
+    ifInstalled &&
+    (!existsSync("packages/i18n/project.inlang/settings.json") ||
+      !Bun.which("./packages/i18n/node_modules/.bin/paraglide-js"))
+  ) {
+    return 0;
+  }
+  return runSync(process.execPath, ["run", "--cwd", "packages/i18n", "compile"]);
+}
 
-const compile = defineCommand({
+const compile = defineStrictCommand({
   meta: {
     name: "kpdev i18n compile",
     description: "Compile the message catalogs into packages/i18n/generated",
   },
   args: {
-    ...helpArg,
     "if-installed": {
       type: "boolean",
       description: "Skip compilation when the i18n project or compiler is absent",
     },
   },
-  async run({ cmd, args }) {
-    if (args.help) {
-      console.log(await renderUsage(cmd));
-      return;
-    }
-    if (
-      args["if-installed"] &&
-      (!existsSync("packages/i18n/project.inlang/settings.json") ||
-        !Bun.which("./packages/i18n/node_modules/.bin/paraglide-js"))
-    )
-      return;
-
-    execute(process.execPath, ["run", "--cwd", "packages/i18n", "compile"]);
+  run(args) {
+    process.exitCode = compileI18n({ ifInstalled: args["if-installed"] });
   },
 });
 
-const check = defineCommand({
+const check = defineStrictCommand({
   meta: {
     name: "kpdev i18n check",
     description: "Report unused and missing message ids",
   },
-  args: helpArg,
-  async run({ cmd, args }) {
-    if (args.help) {
-      console.log(await renderUsage(cmd));
-      return;
-    }
+  run() {
     execute(process.execPath, ["scripts/check/i18n-messages.ts"]);
   },
 });
 
-export default defineCommand({
-  meta: { name: "kpdev i18n", description: "Compile and check the message catalogs" },
-  subCommands: Object.assign(Object.create(null), { compile, check }),
-  async run({ cmd, rawArgs }) {
-    if (rawArgs.every((arg) => arg.startsWith("-"))) console.log(await renderUsage(cmd));
-  },
-});
+export default defineGroupCommand(
+  { name: "kpdev i18n", description: "Compile and check the message catalogs" },
+  { compile, check },
+);

@@ -41,6 +41,7 @@
     "scripts": {
       "entry": [
         "check/i18n-messages.ts",
+        "ci/{plan,result}.ts",
         "smoke/{api-image,changed,compose,http-image,turbo,web}.ts"
       ],
       "bun": {

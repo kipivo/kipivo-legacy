@@ -51,6 +51,14 @@
         "$TURBO_ROOT$/scripts/smoke/docs.ts",
         "$TURBO_ROOT$/packages/shared/src/site.ts"
       ]
+    },
+    "ci:topology": {
+      "dependsOn": ["ci:smoke:shared"],
+      "inputs": [
+        "$TURBO_ROOT$/.railway/topology/**",
+        "$TURBO_ROOT$/scripts/smoke/compose.ts",
+        "$TURBO_ROOT$/.github/workflows/topology-smoke.yml"
+      ]
     }
   }
 }

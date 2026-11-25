@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import {
   chmodSync,
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -11,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 
@@ -25,34 +26,13 @@ beforeAll(() => {
     mkdirSync(dirname(destination), { recursive: true });
     symlinkSync(fileURLToPath(new URL("../", import.meta.resolve(name))), destination, "junction");
   }
-  for (const file of [
-    "kpdev.ts",
-    "check/run.ts",
-    "cmds/check.ts",
-    "cmds/ci.ts",
-    "cmds/clean.ts",
-    "cmds/commit.ts",
-    "cmds/commit/lint.ts",
-    "cmds/i18n.ts",
-    "cmds/prepare.ts",
-    "cmds/run.ts",
-    "cmds/runner.ts",
-    "cmds/smoke.ts",
-    "cmds/test.ts",
-    "cmds/turbo.ts",
-    "internal/execute.ts",
-    "internal/root.ts",
-    "internal/smoke-process.ts",
-    "internal/task-commands.ts",
-    "ci/plan.ts",
-    "smoke/targets.ts",
-    "smoke/turbo.ts",
-    "turbo.json",
-  ]) {
-    const destination = join(root, "scripts", file);
-    mkdirSync(dirname(destination), { recursive: true });
-    copyFileSync(new URL(`./${file}`, import.meta.url), destination);
-  }
+  cpSync(fileURLToPath(new URL(".", import.meta.url)), join(root, "scripts"), {
+    recursive: true,
+    filter: (source) => {
+      const name = basename(source);
+      return name !== ".turbo" && name !== "node_modules" && !name.endsWith(".test.ts");
+    },
+  });
   chmodSync(join(root, "scripts/kpdev.ts"), 0o755);
   symlinkSync("../../scripts/kpdev.ts", join(root, "node_modules/.bin/kpdev"), "file");
   writeFileSync(
@@ -187,6 +167,70 @@ test("shows built-in check help without running the check suite", () => {
   expect(run("check", "-h").out).toBe(help.out);
 });
 
+test("changed checks pass only local paths and include downstream workspaces", () => {
+  function git(...args: string[]) {
+    const result = Bun.spawnSync(["git", ...args], { cwd: root });
+    expect(result.exitCode, result.stderr.toString()).toBe(0);
+  }
+  const scripts = ["oxfmt", "oxlint"];
+  const manifest = join(root, "packages/shared/package.json");
+  try {
+    mkdirSync(dirname(manifest), { recursive: true });
+    writeFileSync(manifest, '{"name":"@kipivo/shared"}');
+    writeFileSync(join(root, ".gitignore"), "/node_modules/\n");
+    for (const name of scripts) {
+      writeFileSync(
+        join(root, "node_modules/.bin", name),
+        `#!/usr/bin/env bun\nconsole.log(JSON.stringify([${JSON.stringify(name)}, ...process.argv.slice(2)]));\n`,
+        { mode: 0o755 },
+      );
+    }
+    git("init", "-q");
+    git("-c", "core.hooksPath=/dev/null", "add", ".");
+    git(
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "user.name=Kipivo",
+      "-c",
+      "user.email=test@example.test",
+      "commit",
+      "-qm",
+      "Baseline",
+    );
+    expect(run("check", "--changed").out).toContain("No changes to check.");
+    writeFileSync(join(root, "packages/shared/new.ts"), "export {};\n");
+    const result = run("check", "--changed", "--base", "HEAD");
+    expect(result.code, result.err).toBe(23);
+    const [format, lint, turbo] = result.out.trim().split("\n");
+    expect(JSON.parse(format)).toEqual([
+      "oxfmt",
+      "--check",
+      "--no-error-on-unmatched-pattern",
+      "--",
+      "packages/shared/new.ts",
+    ]);
+    expect(JSON.parse(lint)).toEqual([
+      "oxlint",
+      "--deny-warnings",
+      "--no-error-on-unmatched-pattern",
+      "--",
+      "packages/shared/new.ts",
+    ]);
+    expect(turbo.split("\0").slice(1, -1)).toEqual([
+      "run",
+      "typecheck",
+      "test",
+      "--filter=...@kipivo/shared",
+    ]);
+  } finally {
+    rmSync(join(root, ".git"), { recursive: true, force: true });
+    rmSync(join(root, ".gitignore"), { force: true });
+    rmSync(dirname(manifest), { recursive: true, force: true });
+    for (const name of scripts) rmSync(join(root, "node_modules/.bin", name), { force: true });
+  }
+});
+
 test("shows i18n help for the command and its subcommands without running them", () => {
   const help = run("i18n", "--help");
   expect(help.code).toBe(0);
@@ -208,17 +252,6 @@ test("skips an unavailable i18n workspace only when requested", () => {
 test("prepare is available in a checkout without optional install tools", () => {
   expect(run("prepare", "--help").out).toContain("kpdev prepare");
   expect(run("prepare").code).toBe(0);
-});
-
-test("runs the built-in CI planner and shows its nested help", () => {
-  const help = run("ci", "plan", "--help");
-  expect(help.code).toBe(0);
-  expect(help.out).toContain("kpdev ci plan");
-  expect(help.out).toContain("--full");
-
-  const plan = run("ci", "plan", "--full");
-  expect(plan.code).toBe(0);
-  expect(JSON.parse(plan.out)).toMatchObject({ check: true, topology: true });
 });
 
 test("commit lint handles nested help and message paths relative to the repository", () => {
