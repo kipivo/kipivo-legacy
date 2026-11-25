@@ -1,0 +1,33 @@
+apps/status/public/status.js
+  s_200cf8fcb59d84::t_bb8bb9d5839d33 208
+apps/status/package.json
+  s_200cf8fcb59d84::t_bb8bb9d5839d33 7
+docs/status.md
+  s_200cf8fcb59d84::t_bb8bb9d5839d33 19-20
+apps/status/tsconfig.json
+  s_200cf8fcb59d84::t_bb8bb9d5839d33 4
+apps/status/demo/style.css
+  s_200cf8fcb59d84::t_bb8bb9d5839d33 1-37
+apps/status/demo/server.ts
+  s_200cf8fcb59d84::t_fb91fced5a993a 38-42
+  s_200cf8fcb59d84::t_bb8bb9d5839d33 1-4,7-28,32,43-46,48-51,61-64,67-80
+  s_200cf8fcb59d84::t_d440b6578835f2 29-31,33-37
+  s_200cf8fcb59d84::t_78c7526ef59c93 5-6,47,55
+  s_200cf8fcb59d84::t_dd8f04adaa371b 52-54,56-60,65-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bf32a8a68d0bcee7c032968e8c0fabecb3deea98",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
