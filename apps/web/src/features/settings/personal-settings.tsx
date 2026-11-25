@@ -39,7 +39,7 @@ import {
 import { ApiKeySettings } from "./api-keys";
 import { ConnectedAppsSettings } from "./connected-apps";
 import { GitHubAuthorizationNotice } from "./github-authorization";
-import { OrgsSettings } from "./orgs";
+import { OrgsSettings } from "./orgs/settings";
 import { SecuritySettings } from "./security";
 import { SessionSettings } from "./sessions";
 
