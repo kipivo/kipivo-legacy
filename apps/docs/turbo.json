@@ -14,7 +14,8 @@
       ]
     },
     "build": {
-      "inputs": ["$TURBO_EXTENDS$", "!Dockerfile", "!src/routeTree.gen.ts"],
+      "env": ["VITE_STATUS_URL"],
+      "inputs": ["$TURBO_EXTENDS$", ".env*", "!Dockerfile", "!src/routeTree.gen.ts"],
       "outputs": [".output/**", "src/routeTree.gen.ts"]
     },
     "typecheck": {

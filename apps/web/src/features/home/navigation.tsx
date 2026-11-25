@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@kipivo/ui/components/dialog";
 import { cn } from "@kipivo/ui/lib/utils";
+import { env } from "@/env";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -234,6 +235,13 @@ export function HomeFooter() {
                   </a>
                 </li>
               ))}
+              {env.VITE_STATUS_URL && (
+                <li>
+                  <a href={env.VITE_STATUS_URL} className={footerLink}>
+                    {m.systemStatus()}
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
         </div>

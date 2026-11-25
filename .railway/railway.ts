@@ -126,6 +126,7 @@ export default defineRailway(() => {
       WEB_PRIVACY_URL: preserve(),
       VITE_CLOUDFLARE_ANALYTICS_TOKEN: preserve(),
       VITE_UMAMI_WEBSITE_ID: preserve(),
+      VITE_STATUS_URL: preserve(),
     },
     healthcheck: "/healthz",
     replicas: 1,
@@ -149,7 +150,7 @@ export default defineRailway(() => {
         "/apps/docs/**",
       ],
     },
-    env: { HOST: "::", PORT: "4321" },
+    env: { HOST: "::", PORT: "4321", VITE_STATUS_URL: preserve() },
     healthcheck: "/docs",
     replicas: 1,
   });

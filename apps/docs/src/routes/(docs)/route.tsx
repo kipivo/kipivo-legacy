@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { readStatusPageUrl } from "@kipivo/shared/site";
 import { Wordmark } from "@kipivo/ui";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { cn } from "@kipivo/ui/lib/utils";
@@ -11,6 +13,8 @@ import { useGuideLocation } from "../../link";
 import { GuidePreferences } from "../../preferences";
 
 export const Route = createFileRoute("/(docs)")({ component: GuidesLayout });
+
+const statusPageUrl = readStatusPageUrl(import.meta.env.VITE_STATUS_URL);
 
 function DocsActions({ className, ...props }: ComponentProps<"div">) {
   const { menuItems } = useSpaciousLayout();
@@ -44,6 +48,18 @@ function GuidesLayout() {
         title: <Wordmark logo={logo} name="Kipivo" variant="framed" />,
       }}
       githubUrl="https://github.com/kipivo/kipivo"
+      links={
+        statusPageUrl
+          ? [
+              {
+                text: m.systemStatus({}, { locale: language }),
+                url: statusPageUrl,
+                on: "menu",
+                external: true,
+              },
+            ]
+          : undefined
+      }
       slots={{ actions: DocsActions, themeSwitch: GuidePreferences }}
     >
       <Outlet />

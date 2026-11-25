@@ -13,6 +13,8 @@ tests/e2e/test-results
 tests/e2e/playwright-report
 **/.env
 **/.env.*
+**/.dev.vars*
+**/.wrangler
 apps/web/src/routeTree.gen.ts
 apps/mobile/android
 apps/mobile/ios

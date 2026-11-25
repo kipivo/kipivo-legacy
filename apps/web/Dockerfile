@@ -15,6 +15,7 @@ COPY --from=prune /app/out/full/ ./
 COPY assets/logo.svg ./assets/logo.svg
 ARG VITE_CLOUDFLARE_ANALYTICS_TOKEN
 ARG VITE_UMAMI_WEBSITE_ID
+ARG VITE_STATUS_URL
 RUN bun run build --filter=web
 
 FROM bun AS runtime

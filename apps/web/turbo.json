@@ -11,7 +11,7 @@
       ]
     },
     "build": {
-      "env": ["VITE_CLOUDFLARE_ANALYTICS_TOKEN", "VITE_UMAMI_WEBSITE_ID"],
+      "env": ["VITE_CLOUDFLARE_ANALYTICS_TOKEN", "VITE_UMAMI_WEBSITE_ID", "VITE_STATUS_URL"],
       "inputs": ["$TURBO_EXTENDS$", ".env*", "!Dockerfile", "!src/routeTree.gen.ts"],
       "outputs": [".output/**", "src/routeTree.gen.ts"]
     },
