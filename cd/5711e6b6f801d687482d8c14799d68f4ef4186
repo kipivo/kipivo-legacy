@@ -1,0 +1,64 @@
+packages/runtime/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 5
+tests/e2e/playwright.config.ts
+  s_6830f4b55174b5::t_9f91a975f5d88e 2-4,8-9
+scripts/cmds/test.ts
+  s_6830f4b55174b5::t_9f91a975f5d88e 22,27,43,49-52
+  s_6830f4b55174b5::t_4a06f7df063491 112-113
+  s_6830f4b55174b5::t_4dd7242bca0485 47-48,53-54,59-66,76,83-107,109-111,115
+apps/api/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 6
+AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 63-64
+packages/orpc/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 9
+scripts/kpdev.test.ts
+  s_6830f4b55174b5::t_9f91a975f5d88e 98,311-312
+  s_6830f4b55174b5::t_6d4718c169864e 278-286,290
+  s_6830f4b55174b5::t_5612c12bb67e40 287-289,291-293
+  s_6830f4b55174b5::t_98bda8b6bdb6dc 294-295
+apps/web/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 14
+docs/testing.md
+  s_6830f4b55174b5::t_9f91a975f5d88e 104
+  s_6830f4b55174b5::t_bf61339b2b8458 106
+  s_6830f4b55174b5::t_bdb505d9290782 91,99-101,122
+  s_6830f4b55174b5::t_4f828469ccfd61 105
+tests/e2e/package.json
+  s_6830f4b55174b5::t_9f91a975f5d88e 7
+apps/web/vite.config.ts
+  s_6830f4b55174b5::t_9f91a975f5d88e 17
+packages/contract/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 6
+README.md
+  s_6830f4b55174b5::t_bdb505d9290782 24
+package.json
+  s_6830f4b55174b5::t_4dd7242bca0485 49
+scripts/kpdev.ts
+  s_6830f4b55174b5::t_4dd7242bca0485 27
+tests/e2e/run-all.sh
+  s_6830f4b55174b5::t_9f91a975f5d88e 46
+  s_6830f4b55174b5::t_3acfedd8b4b649 6
+tests/e2e/fixtures/with-local-web.ts
+  s_6830f4b55174b5::t_9f91a975f5d88e 14
+apps/cli/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 5
+packages/logger/AGENTS.md
+  s_6830f4b55174b5::t_bdb505d9290782 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cd5711e6b6f801d687482d8c14799d68f4ef4186",
+  "prompts": {},
+  "sessions": {
+    "s_6830f4b55174b5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21272-a872-7653-b074-9d82ac80e9d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
