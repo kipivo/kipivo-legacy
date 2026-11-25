@@ -35,6 +35,7 @@ import { organization } from "better-auth/plugins/organization";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { decodeJwt } from "jose";
 import { cliBearerSession } from "./cli-bearer";
+import { accountDevices } from "./devices";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
 import { nativeLogin } from "./native/plugin";
@@ -140,6 +141,7 @@ export function createAuth(
     database: drizzleAdapter(options.database, { provider: "pg", schema, transaction: true }),
     plugins: [
       nativeLogin(trustedOrigins),
+      accountDevices(options.database, trustedOrigins),
       githubAuthorization(
         options.database,
         github && options.githubWebhookSecret

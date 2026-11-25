@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./access": "./src/access.ts",
+    "./devices": "./src/devices.ts",
     "./factory": "./src/factory.ts",
     "./env": "./src/env.ts",
     "./migrate": "./src/migrate.ts",

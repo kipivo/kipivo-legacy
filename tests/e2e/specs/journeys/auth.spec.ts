@@ -703,6 +703,90 @@ test("personal settings update the profile, password, and active devices in plac
   }
 });
 
+test("devices stay visible after the recent-login window and revocation requires signing in again", async ({
+  page,
+  request,
+}) => {
+  const origin = stack.origin;
+  const credentials = {
+    email: `devices-${randomUUID()}@example.test`,
+    name: "Device owner",
+    password: randomUUID(),
+  };
+  const headers = { Origin: origin, "X-Forwarded-For": "198.51.100.119" };
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": headers["X-Forwarded-For"] });
+  const listUrl = `${origin}/api/auth/devices`;
+  const revokeUrl = `${listUrl}/revoke`;
+  expect((await page.request.get(listUrl)).status()).toBe(401);
+  expect(
+    (
+      await page.request.post(`${origin}/api/auth/sign-up/email`, { headers, data: credentials })
+    ).status(),
+  ).toBe(200);
+  expect(
+    (
+      await request.post(`${origin}/api/auth/sign-in/email`, { headers, data: credentials })
+    ).status(),
+  ).toBe(200);
+
+  const readDevices = await page.request.get(listUrl);
+  expect(readDevices.status()).toBe(200);
+  const devices = await readDevices.json();
+  expect(devices).toHaveLength(2);
+  for (const device of devices)
+    expect(Object.keys(device).sort()).toEqual(["expiresAt", "id", "userAgent"]);
+  const [{ id: currentSessionId }, { id: otherId }] = devices;
+  const revoke = (body: object) =>
+    page.request.post(revokeUrl, { headers, data: { currentSessionId, ...body } });
+  expect(
+    (await page.request.post(revokeUrl, { data: { type: "other", currentSessionId } })).status(),
+  ).toBe(403);
+  const [adminDevice] = await (await stack.firstAdmin.get(listUrl)).json();
+  expect((await revoke({ type: "single", id: adminDevice.id })).status()).toBe(404);
+  expect((await revoke({ type: "single", id: currentSessionId })).status()).toBe(400);
+  expect((await revoke({ type: "other", currentSessionId: otherId })).status()).toBe(409);
+
+  const sql = postgres(stack.database.url, { max: 1 });
+  try {
+    await sql`update auth_session set created_at = now() - interval '25 hours' where id = ${currentSessionId}`;
+  } finally {
+    await sql.end();
+  }
+
+  for (const [path, data] of [
+    ["/devices/revoke", { type: "other", currentSessionId }],
+    ["/revoke-other-sessions", {}],
+    ["/revoke-sessions", {}],
+    ["/revoke-session", { token: "unused" }],
+  ] as const) {
+    const response = await page.request.post(`${origin}/api/auth${path}`, { headers, data });
+    expect(response.status()).toBe(403);
+    expect(await response.json()).toMatchObject({ code: "SESSION_NOT_FRESH" });
+  }
+
+  await page.goto(`${origin}/settings`);
+  await page.getByRole("tab", { name: "Devices" }).click();
+  const list = page.getByRole("list", { name: "Signed-in devices" });
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  await expect(list.getByText("This device")).toBeVisible();
+  await list.getByRole("button", { name: /^Sign out/ }).click();
+  await page.getByRole("button", { name: "Confirm sign out" }).click();
+  await expect(page.getByText("Sign in again before signing out other devices.")).toBeVisible();
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  expect((await request.get(listUrl)).status()).toBe(200);
+  await page.getByRole("button", { name: "Sign out and sign in again" }).click();
+  await expect(page).toHaveURL(`${origin}/sign-in?next=/settings`);
+  await page.getByLabel("Email", { exact: true }).fill(credentials.email);
+  await page.getByLabel("Password", { exact: true }).fill(credentials.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(`${origin}/settings`);
+  await page.getByRole("tab", { name: "Devices" }).click();
+  await page.getByRole("button", { name: "Sign out all other devices" }).click();
+  await page.getByRole("button", { name: "Confirm sign out" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  expect((await request.get(listUrl)).status()).toBe(401);
+});
+
 test("email code, sign-in link, and password recovery work through their Web pages", async ({
   page,
   request,

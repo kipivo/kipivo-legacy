@@ -30,39 +30,30 @@ function deviceLabel({ userAgent = "" }: LoginSession) {
 
 type Revocation = { type: "other" } | { type: "single"; id: string };
 
-export function SessionSettings({
-  accountId,
-  sessionId,
-}: {
-  accountId: string;
-  sessionId: string;
-}) {
+export function SessionSettings({ sessionId }: { sessionId: string }) {
   const { refresh } = useAccountSession();
   const [sessions, setSessions] = useState<LoginSession[]>();
   const [attempt, retry] = useState(0);
   const [pending, setPending] = useState<Revocation>();
   const [busy, setBusy] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
     const request = new AbortController();
-    void readLoginSessions(accountId, sessionId, request.signal).then(
+    void readLoginSessions(sessionId, request.signal).then(
       (result) => {
         if (!request.signal.aborted) setSessions(result);
       },
       (failure) => {
         if (request.signal.aborted) return;
-        setError(
-          authErrorCode(failure) === "SESSION_NOT_FRESH"
-            ? "Sign out and sign in again to view your active devices."
-            : "Could not load your devices.",
-        );
+        setError("Could not load your devices.");
         if (authErrorStatus(failure) === 401) void refresh();
       },
     );
     return () => request.abort();
-  }, [accountId, sessionId, attempt, refresh]);
+  }, [sessionId, attempt, refresh]);
 
   function reload() {
     setSessions(undefined);
@@ -74,27 +65,40 @@ export function SessionSettings({
 
   async function revoke() {
     if (!pending || !sessions || busy) return;
-    const target =
-      pending.type === "single" ? sessions.find(({ id }) => id === pending.id) : undefined;
-    if (pending.type === "single" && (!target || target.id === sessionId)) return;
     setBusy(true);
     setError("");
     setFeedback("");
     try {
-      if (target) {
-        await authRequest("/revoke-session", { body: { token: target.token } });
-        setSessions(sessions.filter(({ id }) => id !== target.id));
+      await authRequest("/devices/revoke", { body: { ...pending, currentSessionId: sessionId } });
+      if (pending.type === "single") {
+        setSessions(sessions.filter(({ id }) => id !== pending.id));
         setFeedback("Device signed out.");
       } else {
-        await authRequest("/revoke-other-sessions", { body: {} });
         setSessions(sessions.filter(({ id }) => id === sessionId));
         setFeedback("Other devices signed out.");
       }
-      setPending(undefined);
     } catch (failure) {
-      setError("Could not sign out the device. Try again.");
-      if (authErrorStatus(failure) === 401) await refresh();
+      if (authErrorCode(failure) === "SESSION_NOT_FRESH") {
+        setNeedsSignIn(true);
+      } else {
+        setError("Could not sign out the device. Refresh the list and try again.");
+        const status = authErrorStatus(failure);
+        if (status === 401 || status === 409) await refresh();
+      }
     } finally {
+      setPending(undefined);
+      setBusy(false);
+    }
+  }
+
+  async function signInAgain() {
+    setBusy(true);
+    setError("");
+    try {
+      await authRequest("/sign-out", { body: {} });
+      window.location.replace("/sign-in?next=/settings");
+    } catch {
+      setError("Could not sign out of this device. Try again.");
       setBusy(false);
     }
   }
@@ -114,6 +118,14 @@ export function SessionSettings({
           </Button>
         )}
       </div>
+      {needsSignIn && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+          <p role="status">Sign in again before signing out other devices.</p>
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => void signInAgain()}>
+            Sign out and sign in again
+          </Button>
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-destructive">
           {error}
@@ -156,7 +168,7 @@ export function SessionSettings({
                     variant="outline"
                     size="sm"
                     aria-label={`Sign out ${deviceLabel(session)}`}
-                    disabled={!!pending}
+                    disabled={!!pending || needsSignIn}
                     onClick={() => setPending({ type: "single", id: session.id })}
                   >
                     Sign out
@@ -189,7 +201,7 @@ export function SessionSettings({
             </Button>
           </div>
         </div>
-      ) : sessions && sessions.length > 1 ? (
+      ) : !needsSignIn && sessions && sessions.length > 1 ? (
         <Button
           variant="outline"
           className="self-start"

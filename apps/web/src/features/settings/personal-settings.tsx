@@ -94,7 +94,7 @@ export function PersonalSettings({
           <DeleteAccountSection account={account} />
         </TabsContent>
         <TabsContent value="devices" className="px-4 py-5 sm:px-6 sm:py-6">
-          <SessionSettings key={sessionId} accountId={account.id} sessionId={sessionId} />
+          <SessionSettings key={sessionId} sessionId={sessionId} />
           <Separator className="my-5" />
           <ConnectedAppsSettings />
         </TabsContent>

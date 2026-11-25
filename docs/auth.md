@@ -103,6 +103,12 @@ Kipivo forms and integrations can call Better Auth under `/api/auth/*` on the sa
 
 Use browser `fetch` with JSON content headers and the default same-origin credentials. The session endpoint returns the current user and session, or `null` for a signed-out browser. Server-side API handlers use the request identity from `@kipivo/auth/session`. Explicit session reads can refresh cookies. Actor lookups for protected operations skip refresh.
 
+### Device management
+
+**Settings → Devices** uses `GET /api/auth/devices`. Any active account session can read its own device list. Each entry contains `id`, `userAgent`, and `expiresAt`. Only the server handles the target session tokens.
+
+`POST /api/auth/devices/revoke` accepts `{ "type": "single", "currentSessionId": "…", "id": "…" }` or `{ "type": "other", "currentSessionId": "…" }`. The server checks the Web origin, verifies the current session, and limits revocation to the caller’s other active sessions. After the 24-hour recent-login window, revocation returns `403 SESSION_NOT_FRESH`. The Devices panel offers sign-in before another revocation attempt. The same recent-login requirement applies to Better Auth's built-in session revocation endpoints. Signing out the current device through `/api/auth/sign-out` is available throughout its session.
+
 ### Cloudflare Turnstile
 
 To protect email registration, create a Managed widget in [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/). Add the hostname from `AUTH_URL` and any additional interactive hostnames from `AUTH_TRUSTED_ORIGINS` to the widget. Set both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the API service and redeploy it. On Railway, the infrastructure configuration preserves both variables. Keep the secret key in the API's secret store. Leaving both variables unset disables the check.
