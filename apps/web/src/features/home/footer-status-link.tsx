@@ -1,7 +1,7 @@
 import { m } from "@kipivo/i18n/messages";
 import { site } from "@kipivo/shared/site";
 import { Badge } from "@kipivo/ui/components/badge";
-import { ArrowUpRightIcon, PulseIcon } from "@kipivo/ui/icons";
+import { PulseIcon } from "@kipivo/ui/icons";
 import { useRouter } from "@tanstack/react-router";
 import { env } from "@/env";
 
@@ -31,14 +31,10 @@ export function FooterStatusLink() {
     <li>
       <Badge
         render={<a href={href} />}
-        className="h-7 gap-2 px-3 transition-colors pointer-coarse:min-h-11 [&>svg:first-child]:size-4!"
+        className="h-7 gap-2 px-3 transition-colors pointer-coarse:min-h-11 [&>svg]:size-4!"
       >
         <PulseIcon aria-hidden="true" strokeWidth={1.8} />
         {m.systemStatus()}
-        <ArrowUpRightIcon
-          aria-hidden="true"
-          className="motion-safe:transition-transform motion-safe:group-hover/badge:translate-x-0.5 motion-safe:group-hover/badge:-translate-y-0.5"
-        />
       </Badge>
     </li>
   );
