@@ -27,6 +27,8 @@ The browser also stores preferences such as language and theme. The [local runne
 
 The instance records request metadata for operation and troubleshooting, along with audit information for changes such as role assignments. Depending on its configuration, it can use an email provider to deliver account messages and Cloudflare Turnstile to verify registration requests. The public Kipivo homepage uses Cloudflare Web Analytics to measure performance and Umami to measure visits and referral sources for signed-out visitors. Self-hosted builds enable these homepage statistics only when the operator configures the corresponding service.
 
+When the homepage footer shows Kipivo's live service status, your browser requests it from Better Stack at `status.kipivo.com` as you approach the footer. Better Stack receives your IP address with that request. The request omits cookies and the referring page URL.
+
 ## Your settings and privacy requests
 
 In personal settings, you can update your display name, manage your password, and revoke sessions on other devices. Clearing browser storage can remove preferences and any old tasks still stored there. Clearing the Desktop app's local data can remove its tasks and preferences. Contact the operator of your instance for account data requests and questions about retention. Please keep private account information out of public issues.

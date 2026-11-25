@@ -1,4 +1,5 @@
 import { createEnv, parseHttpOrigin, z, type Preset, type RuntimeEnv } from "@kipivo/env";
+import { site } from "@kipivo/shared/site";
 import { createServerOnlyFn } from "@tanstack/react-start";
 
 function optionalEnvValue(value: string | undefined) {
@@ -13,6 +14,19 @@ export const env = {
   VITE_STATUS_URL: import.meta.env.VITE_STATUS_URL,
 };
 
+const kipivoHostname = new URL(site.origin).hostname;
+export const kipivoStatusPage = "https://status.kipivo.com/";
+export const kipivoStatusFeed = new URL("index.json", kipivoStatusPage).href;
+const configuredStatusUrl = env.VITE_STATUS_URL?.trim();
+const statusPage =
+  configuredStatusUrl && /^https?:\/\//i.test(configuredStatusUrl)
+    ? parseWebUrl(configuredStatusUrl)
+    : null;
+
+export function getStatusPageUrl(origin: string) {
+  return statusPage ?? (new URL(origin).hostname === kipivoHostname ? kipivoStatusPage : null);
+}
+
 const webEnv = {
   id: "web",
   server: {
@@ -22,7 +36,7 @@ const webEnv = {
   },
 } as const satisfies Preset;
 
-function parsePolicyUrl(value: string | undefined) {
+function parseWebUrl(value: string | undefined) {
   const url = value === undefined ? null : URL.parse(value.trim());
   if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     return null;
@@ -39,8 +53,8 @@ export const getServerEnv = createServerOnlyFn(
     return {
       apiOrigin: parseHttpOrigin(API_ORIGIN ?? (development ? "http://127.0.0.1:3001" : "")),
       policyLinks: {
-        terms: parsePolicyUrl(WEB_TERMS_URL),
-        privacy: parsePolicyUrl(WEB_PRIVACY_URL),
+        terms: parseWebUrl(WEB_TERMS_URL),
+        privacy: parseWebUrl(WEB_PRIVACY_URL),
       },
     };
   },

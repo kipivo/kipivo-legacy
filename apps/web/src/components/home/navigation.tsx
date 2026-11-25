@@ -1,6 +1,6 @@
 import { guideUrl } from "docs/language";
 import { m } from "@kipivo/i18n/messages";
-import { ArrowUpRightIcon, CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/ui/icons";
+import { CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/ui/icons";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import {
   Dialog,
@@ -33,6 +33,7 @@ const repositoryUrl = "https://github.com/kipivo/kipivo";
 
 const footerLink =
   "control-focus inline-flex min-h-8 items-center rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline pointer-coarse:min-h-11";
+const footerUtilityLink = cn(footerLink, "gap-1.5 text-xs font-medium text-muted-foreground");
 
 const currentLink =
   "aria-[current=location]:bg-muted aria-[current=location]:text-foreground forced-colors:aria-[current=location]:underline";
@@ -235,7 +236,6 @@ export function HomeFooter() {
                   </a>
                 </li>
               ))}
-              <FooterStatusLink />
             </ul>
           </nav>
         </div>
@@ -245,14 +245,11 @@ export function HomeFooter() {
           </small>
           <div className="flex flex-wrap items-center gap-x-4">
             <PolicyLinks />
-            <a
-              href={repositoryUrl}
-              className={cn(footerLink, "gap-1.5 text-xs font-medium text-muted-foreground")}
-            >
+            <a href={repositoryUrl} className={footerUtilityLink}>
               <GitHubIcon strokeWidth={1.8} aria-hidden="true" className="size-3.5" />
               GitHub
-              <ArrowUpRightIcon strokeWidth={2} aria-hidden="true" className="size-3" />
             </a>
+            <FooterStatusLink className={footerUtilityLink} />
           </div>
         </div>
       </div>

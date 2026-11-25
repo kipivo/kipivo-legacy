@@ -7,7 +7,7 @@ import {
   defaultStreamHandler,
 } from "@tanstack/react-start/server";
 import { config as configureZod } from "zod";
-import { env, getServerEnv } from "./env";
+import { env, getServerEnv, getStatusPageUrl, kipivoStatusFeed, kipivoStatusPage } from "./env";
 
 configureZod({ jitless: true });
 
@@ -17,9 +17,13 @@ const handle = createStartHandler((context) => {
   const { request, router, responseHeaders } = context;
   const nonce = router.options.ssr?.nonce;
   if (nonce) {
-    const homepage = new URL(request.url).pathname === "/";
+    const url = new URL(request.url);
+    const homepage = url.pathname === "/";
     const scripts = ["'self'", `'nonce-${nonce}'`, "https://challenges.cloudflare.com"];
     const connections = ["'self'"];
+    if (homepage && getStatusPageUrl(url.origin) === kipivoStatusPage) {
+      connections.push(kipivoStatusFeed);
+    }
     if (homepage && env.VITE_CLOUDFLARE_ANALYTICS_TOKEN) {
       scripts.push("https://static.cloudflareinsights.com/beacon.min.js");
       connections.push("https://cloudflareinsights.com");
