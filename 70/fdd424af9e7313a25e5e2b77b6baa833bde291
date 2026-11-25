@@ -1,0 +1,25 @@
+packages/db/drizzle.config.ts
+  s_b6cca6f1a7b4ed::t_06e6f12d19fd27 5
+packages/db/package.json
+  s_b6cca6f1a7b4ed::t_995c22fff9efcb 13
+packages/db/src/schema/index.ts
+  s_b6cca6f1a7b4ed::t_165d4be2ea2593 1-6
+packages/db/src/schema/org.ts
+  s_b6cca6f1a7b4ed::t_8114143e3266d3 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "70fdd424af9e7313a25e5e2b77b6baa833bde291",
+  "prompts": {},
+  "sessions": {
+    "s_b6cca6f1a7b4ed": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1eda7-e0c5-7900-b6e3-8ccc341cbe07",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
