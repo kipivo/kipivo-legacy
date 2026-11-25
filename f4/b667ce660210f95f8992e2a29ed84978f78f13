@@ -1,0 +1,48 @@
+apps/web/Dockerfile
+  s_200cf8fcb59d84::t_c836ccf10c52d5 18
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_c836ccf10c52d5 141
+packages/shared/src/site.ts
+  s_200cf8fcb59d84::t_c836ccf10c52d5 9-13,20
+  s_200cf8fcb59d84::t_e9032f43e108f4 14-19
+apps/docs/Dockerfile
+  s_200cf8fcb59d84::t_c836ccf10c52d5 16
+apps/docs/turbo.json
+  s_200cf8fcb59d84::t_c836ccf10c52d5 17-18
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_c836ccf10c52d5 133
+apps/docs/src/routes/(docs)/route.tsx
+  s_200cf8fcb59d84::t_c836ccf10c52d5 1-2,17-18,51-62
+apps/web/turbo.json
+  s_200cf8fcb59d84::t_c836ccf10c52d5 14
+apps/web/src/env.ts
+  s_200cf8fcb59d84::t_c836ccf10c52d5 1-2,12
+apps/web/src/features/home/navigation.tsx
+  s_200cf8fcb59d84::t_c836ccf10c52d5 13,238-244
+.railway/railway.ts
+  s_200cf8fcb59d84::t_21a66c877ed529 129,153
+.dockerignore
+  s_200cf8fcb59d84::t_17838b722d270b 16-17
+package.json
+  s_200cf8fcb59d84::t_596550aed8ccf8 24
+.gitignore
+  s_200cf8fcb59d84::t_af547dd369c7e9 105-108
+bun.lock
+  s_200cf8fcb59d84::t_d29fc350a78fd8 1543
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f4b667ce660210f95f8992e2a29ed84978f78f13",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
