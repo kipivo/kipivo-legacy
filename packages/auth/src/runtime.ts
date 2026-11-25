@@ -1,6 +1,7 @@
 import { createEmailRepository } from "@kipivo/db/email";
 import type { createDatabase } from "@kipivo/db/factory";
-import { createEmailSender } from "@kipivo/email/factory";
+import { createEmailQueue } from "@kipivo/email/factory";
+import { startJobWorker } from "@kipivo/shared/job-worker";
 import type { AuthSettings } from "./env";
 import {
   createAuth,
@@ -17,11 +18,22 @@ export function createAuthRuntime(
     afterDeleteUser?: (userId: string) => Promise<void>;
     rateLimitStorage?: AuthRateLimitStorage;
     secondaryStorage?: AuthSecondaryStorage;
+    manageEmailJobs?: boolean;
+    notifyEmailJobs?: () => void;
   },
 ) {
   const email = createEmailRepository(database.db, settings.secret);
-  const sender = createEmailSender(email.delivery);
   const secondaryStorage = options?.secondaryStorage;
+  let worker: ReturnType<typeof startJobWorker> | undefined;
+  const emailJobs = createEmailQueue({
+    jobs: database.repositories.jobs,
+    secret: settings.secret,
+    load: email.delivery,
+    notify() {
+      worker?.wake();
+      options?.notifyEmailJobs?.();
+    },
+  });
 
   async function invalidateUserSessions(userId: string, tokens: readonly string[]) {
     if (!secondaryStorage) return;
@@ -52,18 +64,25 @@ export function createAuthRuntime(
     database: database.db,
     isSetupOpen: database.repositories.setup.isOpen,
     emailEnabled: email.enabled,
-    enqueue: sender.enqueue,
+    enqueue: emailJobs.enqueue,
     isLastAdmin: database.repositories.accounts.isLastAdmin,
     deleteAccount: database.repositories.accounts.deleteAccount,
     afterDeleteUser: options?.afterDeleteUser,
     rateLimitStorage: options?.rateLimitStorage,
     secondaryStorage,
   });
+  if (options?.manageEmailJobs !== false) {
+    worker = startJobWorker(emailJobs.drain, {
+      intervalMs: 2_500,
+      onError: () => console.error("Authentication email queue could not be processed."),
+    });
+  }
   return {
     auth,
     discovery: createOAuthDiscoveryHandlers(auth, settings.baseURL),
     verifyOAuthRequest: createOAuthResourceVerifier(auth, settings.baseURL),
     email,
+    emailJobs,
     invalidateUserSessions,
     async sendSignInLink(address: string) {
       try {
@@ -77,6 +96,8 @@ export function createAuthRuntime(
         return false;
       }
     },
-    close: sender.close,
+    async close() {
+      await worker?.close();
+    },
   };
 }

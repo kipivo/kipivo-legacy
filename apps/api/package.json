@@ -18,6 +18,7 @@
     "@kipivo/env": "workspace:*",
     "@kipivo/logger": "workspace:*",
     "@kipivo/orpc": "workspace:*",
+    "@kipivo/shared": "workspace:*",
     "@kipivo/storage": "workspace:*",
     "hono": "catalog:",
     "ip-address": "10.7.6",

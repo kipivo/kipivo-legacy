@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@kipivo/cache": "workspace:*",
+    "@kipivo/db": "workspace:*",
     "@kipivo/orpc": "workspace:*",
     "@kipivo/storage": "workspace:*",
     "@kipivo/tsconfig": "workspace:*",

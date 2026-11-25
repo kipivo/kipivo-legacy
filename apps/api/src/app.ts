@@ -7,12 +7,15 @@ import { createAuthRoutes } from "./routes/auth";
 import { createFileContentRoutes } from "./routes/file-content";
 import { createHealthRoutes } from "./routes/health";
 import { createMcpRoutes } from "./routes/mcp";
+import { createMetricsRoutes } from "./routes/metrics";
 import { createProcedureRoutes } from "./routes/procedures";
 import { createWellKnownRoutes } from "./routes/well-known";
 import type { AppServices } from "./runtime/services";
 
 export function createApp(services: AppServices = {}) {
   const app = new Hono<LoggerEnv>();
+  // Scrapes use an operator credential and stay outside application request logging.
+  if (services.metrics?.token) app.route("/", createMetricsRoutes(services.metrics));
   app.use(requestId({ limitLength: 128 }));
   app.use(honoLogger());
   app.use(setSecurityHeaders);

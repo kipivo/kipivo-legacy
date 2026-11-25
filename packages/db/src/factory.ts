@@ -1,4 +1,4 @@
-import { isNotNull } from "drizzle-orm";
+import { isNotNull, sql as expression } from "drizzle-orm";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres, { type Sql } from "postgres";
 import { createSettingsRepository } from "./config";
@@ -29,6 +29,8 @@ import {
   personalBoard,
   personalFile,
   pendingFileDeletion,
+  personalFileUpload,
+  authEmailJob,
 } from "./schema";
 import { createAccountRepository } from "./access";
 import { createApiKeyRepository } from "./api-keys";
@@ -36,6 +38,7 @@ import { createAuditRepository } from "./audit";
 import { createBoardRepository } from "./board";
 import { createCleanupRepository } from "./cleanup";
 import { createFileRepository } from "./files";
+import { createJobRepository } from "./jobs";
 import { createOrgBoardRepository } from "./org-board";
 import { createSetupRepository } from "./setup";
 
@@ -61,6 +64,7 @@ export function createDatabase(connectionString: string) {
       orgBoard: createOrgBoardRepository(db),
       cleanup: createCleanupRepository(db),
       files: createFileRepository(db),
+      jobs: createJobRepository(db),
       setup,
       settings: createSettingsRepository(db),
     },
@@ -104,7 +108,20 @@ export function createDatabase(connectionString: string) {
           .unionAll(db.select({ id: personalApiKey.userId }).from(personalApiKey))
           .unionAll(db.select({ id: personalBoard.userId }).from(personalBoard))
           .unionAll(db.select({ id: personalFile.userId }).from(personalFile))
-          .unionAll(db.select({ id: pendingFileDeletion.storageKey }).from(pendingFileDeletion))
+          .unionAll(
+            db
+              .select({ id: expression<string>`${personalFileUpload.id}::text` })
+              .from(personalFileUpload),
+          )
+          .unionAll(
+            db
+              .select({ id: pendingFileDeletion.storageKey })
+              .from(pendingFileDeletion)
+              .where(isNotNull(pendingFileDeletion.availableAt)),
+          )
+          .unionAll(
+            db.select({ id: expression<string>`${authEmailJob.id}::text` }).from(authEmailJob),
+          )
           .limit(0),
       ]);
       return open !== undefined;

@@ -18,8 +18,14 @@ export interface Authentication {
   cookiePrefix: string;
 }
 
+export interface MetricsEndpoint {
+  token: string;
+  render(): Promise<string>;
+}
+
 export interface AppServices {
   authentication?: Authentication;
+  metrics?: MetricsEndpoint;
   procedures?: ProcedureServices;
   rateLimit?: RateLimitStore;
   ready?(): Promise<boolean>;

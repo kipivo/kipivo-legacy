@@ -24,7 +24,10 @@ export interface AuthStackState {
   assignAdminRole(id: string): Promise<void>;
 }
 
-export function registerAuthStack({ objectStorage = false } = {}): AuthStackState {
+export function registerAuthStack({
+  objectStorage = false,
+  fileQuotaBytes,
+}: { objectStorage?: boolean; fileQuotaBytes?: number } = {}): AuthStackState {
   let api: ReturnType<typeof launch> | undefined;
   let web: ReturnType<typeof launch> | undefined;
   let origin = "";
@@ -58,6 +61,7 @@ export function registerAuthStack({ objectStorage = false } = {}): AuthStackStat
         GITHUB_AUTH_MODE: "github-app",
         GITHUB_WEBHOOK_SECRET: githubWebhookSecret,
         E2E_MAIL_FILE: join(inbox, "last.json"),
+        ...(fileQuotaBytes === undefined ? {} : { FILE_QUOTA_BYTES: String(fileQuotaBytes) }),
         ...(storage && {
           S3_ENDPOINT: storage.settings.endpoint,
           S3_BUCKET: storage.settings.bucket,

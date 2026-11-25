@@ -81,10 +81,10 @@ for (const path of [
     path,
   );
 }
-for (const path of ["/api/local", "/api/local/", "/api/local/runs/123"]) {
+for (const path of ["/api/local", "/api/local/", "/api/local/runs/123", "/metrics", "/metrics/"]) {
   const response = await fetch(`${base}${path}`);
   assert.equal(response.status, 404, path);
-  assert.equal(response.headers.get("x-upstream"), null, "local routes never reach an upstream");
+  assert.equal(response.headers.get("x-upstream"), null, "private routes never reach an upstream");
 }
 const compressed = await fetch(`${base}/compression`, { headers: { "Accept-Encoding": "gzip" } });
 assert.equal(compressed.headers.get("content-encoding"), "gzip", "SSR HTML is compressed");
@@ -159,6 +159,7 @@ for (const [method, path] of [
   ["GET", "/rpc/auth/session/get"],
   ["GET", "/healthz"],
   ["HEAD", "/readyz"],
+  ["GET", "/metrics"],
   ["GET", "/.well-known/oauth-authorization-server"],
   ["POST", "/mcp"],
   ["POST", "/api/auth/sign-in/email"],

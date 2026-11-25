@@ -11,6 +11,14 @@ Set the same private `REDIS_URL` on each API replica to deliver live updates to 
 
 Build the images from the repository root so Docker can access the workspace lockfile and shared assets. Follow the [authentication guide](https://github.com/kipivo/kipivo/blob/next/docs/auth.md#docker-and-railway) to run Web and API containers with PostgreSQL. Find build commands and image smoke tests for [Web and Docs](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#web-and-docs-production-image-smoke-tests), the [API](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#api-production-image-smoke-test), and the [gateway](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#gateway-production-image-smoke-test).
 
+## Background work and file limits
+
+Authentication email and file cleanup resume from PostgreSQL after a restart. With Redis enabled, grant the API publish and subscribe access to `kipivo:jobs:v1:*` and `kipivo:board:v1:*`. Workers also poll the database if a wake-up is missed.
+
+Each account has 1 GiB of file space by default. Set `FILE_QUOTA_BYTES` to the same positive byte count on all API replicas to change the limit. Files shows storage usage and space reserved by uploads. The limit for a single file is 25 MiB.
+
+Set a random `METRICS_TOKEN` on the API to enable Prometheus scraping. Send it as a Bearer token to `GET /metrics` on each replica's private address. The endpoint reports board notification health, background job outcomes and queue age. The public gateway keeps this endpoint private.
+
 ## Railway
 
 Create an empty Railway project named `kipivo` and grant the Railway GitHub App access to `kipivo/kipivo`. Install [Railway CLI](https://docs.railway.com/cli) 5.42.1 or newer. Run the following commands from the repository root and select the project's `next` environment when linking.

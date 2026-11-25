@@ -25,6 +25,7 @@
     "@kipivo/email": "workspace:*",
     "@kipivo/env": "workspace:*",
     "@kipivo/rbac": "workspace:*",
+    "@kipivo/shared": "workspace:*",
     "better-auth": "1.7.25",
     "better-call": "1.4.5",
     "jose": "6.2.17",

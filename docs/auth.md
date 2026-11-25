@@ -4,7 +4,7 @@
 
 Email/password authentication uses database-backed sessions. Passwords require at least 12 characters. Better Auth checks request origins and writes HttpOnly cookies, with Secure enabled for HTTPS deployments.
 
-`@kipivo/db` exports `database` from `DATABASE_URL`. `@kipivo/auth` exports `auth` from the authentication environment and uses that same database pool. For standalone use, await `closeAuth()` from `@kipivo/auth` before `database.close()`. Applications that own their resources can call `createAuthRuntime(database, settings)` from `@kipivo/auth/runtime` and await its `close()` before closing the pool. The sender allows up to 15 seconds for pending mail during graceful shutdown. Pending deliveries live in process memory.
+`@kipivo/db` exports `database` from `DATABASE_URL`. `@kipivo/auth` exports `auth` from the authentication environment and uses that same database pool. For standalone use, await `closeAuth()` from `@kipivo/auth` before `database.close()`. Applications that own their resources can call `createAuthRuntime(database, settings)` from `@kipivo/auth/runtime` and await its `close()` before closing the pool. Authentication emails enter a PostgreSQL queue before the handler returns. An API replica or standalone auth process can resume delivery after a restart. Graceful shutdown waits for its current batch.
 
 Web forms call Better Auth under `/api/auth`. The Web account provider reads the current session, permissions, and personal settings with `api.auth.session.get`. See [authentication and session reads](api.md#authentication-and-session-reads).
 
@@ -174,7 +174,9 @@ The team board migration makes each `(organization_id, user_id)` pair unique in 
 
 ## Background maintenance
 
-The API runs a periodic 5-minute maintenance sweeper (cleared on graceful shutdown) that retries queued object-storage cleanup records in `pending_file_deletion` and purges expired `auth_device_code`, `auth_oauth_client_assertion`, and `auth_verification` rows.
+Authentication email workers claim due rows with a 45-second lease. Each delivery attempt uses the same provider idempotency key and encrypted message body. Delivery stops when the credential expires, after 15 minutes, or after five attempts, whichever comes first. Terminal jobs discard the encrypted body and retain the result for seven days. Keep `AUTH_SECRET` stable across replicas and restarts.
+
+Every five minutes the API checks for expired device codes, OAuth client assertions and verification rows. A PostgreSQL transaction lock coordinates concurrent sweeps. File deletion uses its own persistent queue. [Storage and background workers](resources.md) · [Operational metrics](telemetry.md)
 
 ## Roles and the first administrator
 

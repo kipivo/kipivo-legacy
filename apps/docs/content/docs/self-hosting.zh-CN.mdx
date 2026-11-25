@@ -11,6 +11,14 @@ Kipivo 需要 Web 服务、API 服务和 PostgreSQL。
 
 在代码库根目录构建镜像，以便 Docker 读取工作区锁文件和共享资源。按[认证部署指南](https://github.com/kipivo/kipivo/blob/next/docs/auth.md#docker-and-railway)启动 Web、API 和 PostgreSQL。各服务的构建命令和镜像冒烟测试见 [Web 与 Docs](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#web-and-docs-production-image-smoke-tests)、[API](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#api-production-image-smoke-test) 和[网关](https://github.com/kipivo/kipivo/blob/next/docs/testing.md#gateway-production-image-smoke-test)。
 
+## 后台任务和文件容量
+
+认证邮件和文件清理任务保存在 PostgreSQL 中，服务重启后可继续处理。启用 Redis 时，为 API 授予 `kipivo:jobs:v1:*` 和 `kipivo:board:v1:*` 频道的发布和订阅权限。错过唤醒通知时，后台任务会通过轮询数据库继续执行。
+
+每个账号默认拥有 1 GiB 文件空间。要调整上限，请在所有 API 副本上将 `FILE_QUOTA_BYTES` 设为相同的正整数，单位为字节。文件页显示已使用容量和上传预留的空间。单个文件上限为 25 MiB。
+
+在 API 上设置随机生成的 `METRICS_TOKEN` 可启用 Prometheus 采集。使用 Bearer 令牌访问各副本私网地址的 `GET /metrics`，即可查看看板通知、后台任务执行结果和队列等待时间。公网网关不开放该接口。
+
 ## Railway
 
 新建名为 `kipivo` 的空 Railway 项目，授权 Railway GitHub App 访问 `kipivo/kipivo`。安装 [Railway CLI](https://docs.railway.com/cli) 5.42.1 或更高版本。在代码库根目录运行以下命令，关联项目时选择 `next` 环境。

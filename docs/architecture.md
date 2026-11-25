@@ -13,7 +13,7 @@ Applications assemble their runtime behavior. Shared workspaces expose explicit 
 
 The root Bun catalog pins Hono, Zod, Vite, and Vitest for the workspaces that use them. Each consumer declares `catalog:` in its own manifest so Turbo and the CI planner can follow the dependency graph.
 
-For changes local to a feature, start with the module that owns the behavior and its tests. The workbench store owns browser data, backups and recovery. Its hook owns browser events and UI state. For authentication, the runtime binds the setup check and email operations once for both the API and the standalone entry. Change delivery and shutdown in the email sender. Core use cases depend on domain operations, and the workspace lint rule checks production imports of database and HTTP adapters.
+For changes local to a feature, start with the module that owns the behavior and its tests. The workbench store owns browser data, backups and recovery. Its hook owns browser events and UI state. For authentication, the runtime binds the setup check and email operations once for both the API and the standalone entry. Authentication email jobs persist in PostgreSQL. The API and standalone auth runtime share the worker scheduler and delivery implementation. Core use cases depend on domain operations, and the workspace lint rule checks production imports of database and HTTP adapters.
 
 ## Workspace exports
 
@@ -54,7 +54,7 @@ The public contract lives in `@kipivo/contract`. Callers can use the typed clien
 
 Web and API each prune and build their own workspace dependencies from the repository root. Railway deploys them as separate services with independent app-specific watch paths. Changes to shared build inputs may deploy both.
 
-A separate Caddy gateway image lives in `.railway/gateway/`. It forwards `/rpc`, `/api/auth`, and `/api/v1` with their descendants and the exact `/api/openapi.json` and `/readyz` paths to `API_UPSTREAM`. When `DOCS_UPSTREAM` is configured, `/docs` and its descendants reach the Docs service with authentication headers excluded. Other requests reach `WEB_UPSTREAM`, including Web’s `/healthz`. Production `/api/local` routes return `404` at the gateway. `/gateway-healthz` checks the gateway itself. Railway terminates external TLS, and the gateway forwards `X-Forwarded-Proto: https`.
+A separate Caddy gateway image lives in `.railway/gateway/`. It forwards `/rpc`, `/api/auth`, and `/api/v1` with their descendants and the exact `/api/openapi.json` and `/readyz` paths to `API_UPSTREAM`. When `DOCS_UPSTREAM` is configured, `/docs` and its descendants reach the Docs service with authentication headers excluded. Other requests reach `WEB_UPSTREAM`, including Web’s `/healthz`. Production `/api/local` routes and the private API `/metrics` endpoint return `404` at the gateway. `/gateway-healthz` checks the gateway itself. Railway terminates external TLS, and the gateway forwards `X-Forwarded-Proto: https`.
 
 Set `WEB_ALIAS_HOST` for a navigation-only hostname. The gateway redirects its pages to the configured `AUTH_URL` and rejects API requests on the alias. Interactive domains use the [authentication domain configuration](auth.md#web-origins-and-shared-sessions).
 

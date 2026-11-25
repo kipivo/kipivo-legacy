@@ -44,6 +44,12 @@
 		default ""
 	}
 
+	# Operational metrics are available on the private API listener only.
+	@metrics path /metrics /metrics/*
+	handle @metrics {
+		respond 404
+	}
+
 	@webAlias expression `{env.WEB_ALIAS_HOST} != "" && {http.request.host}.lowerAscii() == {env.WEB_ALIAS_HOST}.lowerAscii()`
 	handle @webAlias {
 		@aliasPage {

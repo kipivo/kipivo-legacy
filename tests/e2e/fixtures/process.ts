@@ -144,6 +144,8 @@ export function launchBuiltApi(port: number, env: NodeJS.ProcessEnv = {}, preloa
       TURNSTILE_SITE_KEY: "",
       TURNSTILE_SECRET_KEY: "",
       REDIS_URL: "",
+      METRICS_TOKEN: "",
+      FILE_QUOTA_BYTES: "",
       S3_ENDPOINT: "",
       S3_BUCKET: "",
       S3_REGION: "",

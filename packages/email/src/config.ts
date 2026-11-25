@@ -1,19 +1,20 @@
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { emailSettingsInput, type EmailSettingsInput } from "./settings";
-// Domain-separated encryption for the write-only Resend credential in config_app.
-function emailKeyCipher(secret: string) {
-  const key = Buffer.from(hkdfSync("sha256", secret, "kipivo", "email/resend/api-key/v1", 32));
+export function createEmailCipher(secret: string, scope: string) {
+  const key = Buffer.from(hkdfSync("sha256", secret, "kipivo", scope, 32));
   return {
-    seal(value: string) {
+    seal(value: string, context?: string) {
       const iv = randomBytes(12);
       const cipher = createCipheriv("aes-256-gcm", key, iv);
+      if (context !== undefined) cipher.setAAD(Buffer.from(context));
       const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
       return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
     },
-    open(value: string) {
+    open(value: string, context?: string) {
       const bytes = Buffer.from(value, "base64url");
       const cipher = createDecipheriv("aes-256-gcm", key, bytes.subarray(0, 12));
+      if (context !== undefined) cipher.setAAD(Buffer.from(context));
       cipher.setAuthTag(bytes.subarray(12, 28));
       return Buffer.concat([cipher.update(bytes.subarray(28)), cipher.final()]).toString("utf8");
     },
@@ -33,7 +34,7 @@ export const redactEmailSettings = (value: StoredSettings) => ({
 });
 
 export function createEmailConfig(secret: string) {
-  const cipher = emailKeyCipher(secret);
+  const cipher = createEmailCipher(secret, "email/resend/api-key/v1");
   return {
     delivery(value: StoredSettings) {
       return value.enabled && value.from && value.sealedKey

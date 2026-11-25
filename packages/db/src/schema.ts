@@ -92,13 +92,37 @@ export const personalFile = pgTable(
   ],
 );
 
+export const personalFileUpload = pgTable(
+  "personal_file_upload",
+  {
+    id: uuid("id").primaryKey(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    size: integer("size").notNull(),
+    expiresAt: date("expires_at").notNull(),
+  },
+  (table) => [
+    index("personal_file_upload_user_expiry_idx").on(table.userId, table.expiresAt),
+    index("personal_file_upload_expiry_idx").on(table.expiresAt, table.id),
+    check(
+      "personal_file_upload_size",
+      sql`${table.size} between 0 and ${sql.raw(String(maxFileBytes))}`,
+    ),
+  ],
+);
+
 export const pendingFileDeletion = pgTable(
   "pending_file_deletion",
   {
     storageKey: text("storage_key").primaryKey(),
     createdAt: createdAt(),
+    availableAt: date("available_at").defaultNow().notNull(),
+    leaseToken: uuid("lease_token"),
+    attempts: integer("attempts").default(0).notNull(),
   },
-  (table) => [index("pending_file_deletion_created_at_idx").on(table.createdAt)],
+  (table) => [
+    index("pending_file_deletion_created_at_idx").on(table.createdAt),
+    index("pending_file_deletion_available_idx").on(table.availableAt, table.storageKey),
+  ],
 );
 
 export const adminAuditLog = pgTable(
@@ -547,5 +571,48 @@ export const invitation = pgTable(
   (table) => [
     index("auth_invitation_organization_id_idx").on(table.organizationId),
     index("auth_invitation_email_idx").on(table.email),
+  ],
+);
+
+export const authEmailJob = pgTable(
+  "auth_email_job",
+  {
+    id: uuid("id").primaryKey(),
+    payload: text("payload"),
+    status: text("status", { enum: ["pending", "sent", "failed"] })
+      .notNull()
+      .default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: date("expires_at").notNull(),
+    availableAt: date("available_at").notNull().defaultNow(),
+    leaseToken: uuid("lease_token"),
+    leaseUntil: date("lease_until"),
+    createdAt: createdAt(),
+    finishedAt: date("finished_at"),
+    failure: text("failure", { enum: ["expired", "attempts", "provider", "disabled", "payload"] }),
+  },
+  (table) => [
+    index("auth_email_job_available_idx")
+      .on(table.availableAt, table.id)
+      .where(sql`${table.status} = 'pending'`),
+    index("auth_email_job_expires_idx")
+      .on(table.expiresAt)
+      .where(sql`${table.status} = 'pending'`),
+    index("auth_email_job_finished_idx")
+      .on(table.finishedAt)
+      .where(sql`${table.finishedAt} is not null`),
+    check("auth_email_job_status", sql`${table.status} in ('pending', 'sent', 'failed')`),
+    check("auth_email_job_attempts", sql`${table.attempts} >= 0`),
+    check(
+      "auth_email_job_lease",
+      sql`(${table.leaseToken} is null) = (${table.leaseUntil} is null)`,
+    ),
+    check(
+      "auth_email_job_lifecycle",
+      sql`
+      (${table.status} = 'pending' and ${table.payload} is not null and ${table.finishedAt} is null)
+      or (${table.status} <> 'pending' and ${table.payload} is null and ${table.finishedAt} is not null and ${table.leaseToken} is null)
+    `,
+    ),
   ],
 );

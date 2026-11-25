@@ -1,6 +1,6 @@
 import { maxFileBytes } from "@kipivo/account/files";
 import { createRequestIdentity } from "@kipivo/auth/session";
-import { FileStorageError, type FileSpace } from "@kipivo/core/files";
+import { FileQuotaExceededError, FileStorageError, type FileSpace } from "@kipivo/core/files";
 import { configureLogger } from "@kipivo/logger";
 import type { ProcedureServices } from "@kipivo/orpc";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -159,6 +159,23 @@ describe("file content routes", () => {
     expect(get.headers.get("content-disposition")).toMatch(/^attachment; .*filename\*=UTF-8''/);
     expect(get.headers.get("cache-control")).toBe("no-store");
     expect(new Uint8Array(await get.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4]));
+  });
+
+  it("returns the quota error separately from the per-file limit", async () => {
+    const { app, files } = stubFileApp();
+    vi.mocked(files.upload).mockRejectedValueOnce(new FileQuotaExceededError());
+    const response = await app.request("/api/v1/files?name=a.bin", {
+      method: "POST",
+      headers: {
+        Cookie: sessionCookie,
+        Origin: trustedOrigin,
+        "Content-Type": "application/octet-stream",
+      },
+      body: new Uint8Array([1]),
+    });
+    expect(response.status).toBe(409);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toMatchObject({ code: "FILE_QUOTA_EXCEEDED" });
   });
 
   it("maps FileStorageError to 503 on both upload and download", async () => {

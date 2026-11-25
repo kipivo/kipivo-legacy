@@ -27,6 +27,7 @@
         "@kipivo/env": "workspace:*",
         "@kipivo/logger": "workspace:*",
         "@kipivo/orpc": "workspace:*",
+        "@kipivo/shared": "workspace:*",
         "@kipivo/storage": "workspace:*",
         "hono": "catalog:",
         "ip-address": "10.7.6",
@@ -221,6 +222,7 @@
         "@kipivo/email": "workspace:*",
         "@kipivo/env": "workspace:*",
         "@kipivo/rbac": "workspace:*",
+        "@kipivo/shared": "workspace:*",
         "better-auth": "1.7.25",
         "better-call": "1.4.5",
         "jose": "6.2.17",
@@ -400,6 +402,7 @@
       "name": "@kipivo/shared",
       "devDependencies": {
         "@kipivo/tsconfig": "workspace:*",
+        "@types/node": "22.20.5",
       },
     },
     "packages/storage": {
@@ -481,6 +484,7 @@
       "name": "@kipivo/e2e",
       "devDependencies": {
         "@kipivo/cache": "workspace:*",
+        "@kipivo/db": "workspace:*",
         "@kipivo/orpc": "workspace:*",
         "@kipivo/storage": "workspace:*",
         "@kipivo/tsconfig": "workspace:*",

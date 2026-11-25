@@ -46,6 +46,12 @@ beforeEach(() => {
     db,
     repositories: {
       accounts: {},
+      jobs: { oldestPendingEmailSeconds: vi.fn(async () => 0) },
+      files: {
+        queueExpiredUploads: vi.fn(async () => 0),
+        claimPendingDeletions: vi.fn(async () => []),
+      },
+      cleanup: { purgeExpiredAuthRecords: vi.fn(async () => {}) },
       apiKeys: {
         list: vi.fn(),
         insert: vi.fn(),
@@ -58,10 +64,17 @@ beforeEach(() => {
     ready: vi.fn(),
     close: closeDatabase,
   });
-  factories.auth.mockReturnValue({ auth: {}, email: {}, close: closeAuth });
+  factories.auth.mockReturnValue({
+    auth: {},
+    email: {},
+    emailJobs: { drain: vi.fn(async () => {}) },
+    close: closeAuth,
+  });
   factories.cache.mockReturnValue({
     get: vi.fn(async () => null),
     getAndDelete: vi.fn(async () => null),
+    subscribeSignal: vi.fn(async () => () => {}),
+    publishSignal: vi.fn(async () => {}),
     increment: vi.fn(async () => 1),
     set: vi.fn(async () => {}),
     delete: vi.fn(async () => {}),
@@ -159,6 +172,8 @@ describe("API resource lifecycle", () => {
           },
         },
         {
+          manageEmailJobs: false,
+          notifyEmailJobs: expect.any(Function),
           afterDeleteUser: expect.any(Function),
           rateLimitStorage: expect.objectContaining({ consume: expect.any(Function) }),
           secondaryStorage: expect.objectContaining({
@@ -211,6 +226,7 @@ describe("API resource lifecycle", () => {
     factories.auth.mockReturnValue({
       auth: { api: { getSession }, handler },
       email: {},
+      emailJobs: { drain: vi.fn(async () => {}) },
       close: closeAuth,
     });
     const runtime = await createConfiguredRuntime();

@@ -33,6 +33,7 @@ import { jwt } from "better-auth/plugins/jwt";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { organization } from "better-auth/plugins/organization";
 import { twoFactor } from "better-auth/plugins/two-factor";
+import { decodeJwt } from "jose";
 import { cliBearerSession } from "./cli-bearer";
 import { sessionCookiePrefix, validateAuthSecret, type AuthSettings } from "./env";
 import { installationRequired } from "./errors";
@@ -42,6 +43,9 @@ import { mcpScopes, oauthIdentityScopes, oauthScopes } from "./oauth/scopes";
 
 const registrationAction = "sign_up";
 const cliDeviceClientId = "kipivo-cli";
+const signInMailSeconds = 300;
+const resetPasswordSeconds = 3600;
+const deleteAccountSeconds = 86400;
 const mcpDataScopes = new Set<string>(Object.values(mcpScopes));
 const mailPaths = new Set([
   "/sign-in/magic-link",
@@ -72,12 +76,21 @@ export interface AuthSecondaryStorage {
 
 type DeleteAccountOutcome = "deleted" | "not_found" | "last_admin";
 
+function opaqueTokenExpiry(seconds: number) {
+  // The callbacks run after token creation. Leave headroom for the credential write.
+  return new Date(Date.now() + (seconds - 15) * 1000);
+}
+
+function verificationExpiry(token: string) {
+  return new Date((decodeJwt(token).exp ?? NaN) * 1000);
+}
+
 export function createAuth(
   options: Omit<AuthSettings, "socialProviders" | "trustedOrigins"> & {
     database: Database;
     isSetupOpen(): Promise<boolean | undefined>;
     emailEnabled(): Promise<boolean>;
-    enqueue(message: EmailMessage): void;
+    enqueue(message: EmailMessage, expiresAt: Date): Promise<void>;
     isLastAdmin(userId: string): Promise<boolean>;
     deleteAccount(userId: string): Promise<DeleteAccountOutcome>;
     afterDeleteUser?(userId: string): Promise<void>;
@@ -91,11 +104,24 @@ export function createAuth(
   const trustedOrigins = options.trustedOrigins ?? [new URL(options.baseURL).origin];
   const { turnstile } = options;
   const github = options.socialProviders?.github;
-  // Auth responses must not wait for delivery to a particular mailbox.
-  const deliver = (to: string, content: Omit<EmailMessage, "to">) => {
-    options.enqueue({ to, ...content });
-    return Promise.resolve();
-  };
+  function submitMail(
+    to: string,
+    content: Omit<EmailMessage, "to">,
+    expiresAt: Date,
+    availability?: "if-enabled",
+  ) {
+    const submitted = (async () => {
+      if (availability === "if-enabled" && !(await options.emailEnabled())) return;
+      await options.enqueue({ to, ...content }, expiresAt);
+    })().catch(() => {
+      throw new APIError("SERVICE_UNAVAILABLE", {
+        message: "Could not queue the email. Try again.",
+      });
+    });
+    pendingMail.add(submitted);
+    return submitted;
+  }
+  const pendingMail = new WeakSet<Promise<unknown>>();
   return betterAuth({
     appName: "Kipivo",
     baseURL: options.baseURL,
@@ -133,6 +159,19 @@ export function createAuth(
         : []),
       {
         id: "kipivo-auth-methods",
+        init(context) {
+          const runInBackgroundOrAwait = context.runInBackgroundOrAwait;
+          // Better Auth awaits background callbacks by default but logs and swallows failures.
+          // Return a failure to callers only for mail that could not be queued.
+          return {
+            context: {
+              async runInBackgroundOrAwait(promise) {
+                if (promise instanceof Promise && pendingMail.has(promise)) await promise;
+                else await runInBackgroundOrAwait(promise);
+              },
+            },
+          };
+        },
         endpoints: {
           emailMethods: createAuthEndpoint("/email-methods", { method: "GET" }, async (ctx) =>
             ctx.json({ enabled: await options.emailEnabled() }),
@@ -156,13 +195,17 @@ export function createAuth(
       magicLink({
         disableSignUp: true,
         storeToken: "hashed",
-        sendMagicLink: ({ email, url }) => deliver(email, signInLinkEmail({ url })),
+        expiresIn: signInMailSeconds,
+        sendMagicLink: ({ email, url }) =>
+          submitMail(email, signInLinkEmail({ url }), opaqueTokenExpiry(signInMailSeconds)),
       }),
       emailOTP({
         disableSignUp: true,
         storeOTP: "hashed",
         allowedAttempts: 3,
-        sendVerificationOTP: ({ email, otp }) => deliver(email, signInCodeEmail({ code: otp })),
+        expiresIn: signInMailSeconds,
+        sendVerificationOTP: ({ email, otp }) =>
+          submitMail(email, signInCodeEmail({ code: otp }), opaqueTokenExpiry(signInMailSeconds)),
       }),
       twoFactor({
         issuer: "Kipivo",
@@ -193,9 +236,8 @@ export function createAuth(
       }),
       organization({
         ...orgAccess,
-        sendInvitationEmail: async (data) => {
-          if (!(await options.emailEnabled())) return;
-          await deliver(
+        sendInvitationEmail: (data) =>
+          submitMail(
             data.email,
             organizationInvitationEmail({
               organizationName: data.organization.name,
@@ -203,8 +245,9 @@ export function createAuth(
               role: data.role,
               url: `${options.baseURL}/invitations/${encodeURIComponent(data.id)}`,
             }),
-          );
-        },
+            data.invitation.expiresAt,
+            "if-enabled",
+          ),
       }),
       cliBearerSession(),
     ],
@@ -222,13 +265,15 @@ export function createAuth(
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 12,
+      resetPasswordTokenExpiresIn: resetPasswordSeconds,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, token }) =>
-        deliver(
+        submitMail(
           user.email,
           passwordResetEmail({
             url: `${options.baseURL}/reset-password#${encodeURIComponent(token)}`,
           }),
+          opaqueTokenExpiry(resetPasswordSeconds),
         ),
     },
     hooks: {
@@ -270,18 +315,28 @@ export function createAuth(
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
-      sendVerificationEmail: ({ user, url }) => deliver(user.email, verifyEmail({ url })),
+      sendVerificationEmail: ({ user, url, token }) =>
+        submitMail(user.email, verifyEmail({ url }), verificationExpiry(token), "if-enabled"),
     },
     user: {
       changeEmail: {
         enabled: true,
-        sendChangeEmailConfirmation: ({ user, newEmail, url }) =>
-          deliver(user.email, changeEmailVerification({ url, newEmail })),
+        sendChangeEmailConfirmation: ({ user, newEmail, url, token }) =>
+          submitMail(
+            user.email,
+            changeEmailVerification({ url, newEmail }),
+            verificationExpiry(token),
+          ),
       },
       deleteUser: {
         enabled: true,
+        deleteTokenExpiresIn: deleteAccountSeconds,
         sendDeleteAccountVerification: ({ user, url }) =>
-          deliver(user.email, deleteAccountVerification({ url })),
+          submitMail(
+            user.email,
+            deleteAccountVerification({ url }),
+            opaqueTokenExpiry(deleteAccountSeconds),
+          ),
         beforeDelete: async (user) => {
           const outcome = await options.deleteAccount(user.id);
           if (outcome === "last_admin") {

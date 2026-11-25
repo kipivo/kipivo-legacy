@@ -15,7 +15,8 @@ import { Input } from "@kipivo/ui/components/input";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { accountClient, errorStatus } from "@/features/account/client";
 
-type PersonalFile = Awaited<ReturnType<ApiClient["files"]["list"]>>["items"][number];
+type FileList = Awaited<ReturnType<ApiClient["files"]["list"]>>;
+type PersonalFile = FileList["items"][number];
 type Operation = "list" | "upload" | "delete";
 
 const endpoint = "/api/v1/files";
@@ -26,31 +27,71 @@ function listErrorMessage(cause: unknown) {
 
 function formatSize(bytes: number) {
   const unit =
-    bytes >= 1024 * 1024
-      ? { size: bytes / (1024 * 1024), label: "MiB" }
-      : bytes >= 1024
-        ? { size: bytes / 1024, label: "KiB" }
-        : { size: bytes, label: "B" };
+    bytes >= 1024 ** 3
+      ? { size: bytes / 1024 ** 3, label: "GiB" }
+      : bytes >= 1024 ** 2
+        ? { size: bytes / 1024 ** 2, label: "MiB" }
+        : bytes >= 1024
+          ? { size: bytes / 1024, label: "KiB" }
+          : { size: bytes, label: "B" };
   const count = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(unit.size);
   return `${count} ${unit.label}`;
+}
+
+function StorageQuota({ quota }: { quota: FileList["quota"] }) {
+  const { usedBytes, reservedBytes, limitBytes } = quota;
+  return (
+    <section
+      aria-labelledby="files-quota-title"
+      className="grid gap-2 rounded-xl border bg-card px-4 py-3 sm:px-5"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="files-quota-title" className="text-sm font-medium">
+          {m.filesQuotaTitle()}
+        </h2>
+        <p id="files-quota-usage" className="text-sm text-muted-foreground tabular-nums">
+          {m.filesQuotaUsage({ used: formatSize(usedBytes), limit: formatSize(limitBytes) })}
+        </p>
+      </div>
+      <progress
+        aria-labelledby="files-quota-title"
+        aria-describedby={
+          reservedBytes ? "files-quota-usage files-quota-reserved" : "files-quota-usage"
+        }
+        max={limitBytes}
+        value={Math.min(usedBytes + reservedBytes, limitBytes)}
+        className="block h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+      />
+      {reservedBytes > 0 && (
+        <p id="files-quota-reserved" className="text-xs text-muted-foreground">
+          {m.filesQuotaReserved({ size: formatSize(reservedBytes) })}
+        </p>
+      )}
+    </section>
+  );
 }
 
 export function FileSpace() {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [items, setItems] = useState<PersonalFile[]>();
+  const [space, setSpace] = useState<FileList>();
   const [busy, setBusy] = useState<Operation | null>("list");
   const [feedback, setFeedback] = useState<{ text: string; error?: true }>();
   const [selected, setSelected] = useState<PersonalFile>();
   const [deleteError, setDeleteError] = useState(false);
+  const items = space?.items;
+
+  async function readSpace(signal?: AbortSignal) {
+    const api = await accountClient();
+    const result = await api.files.list(undefined, { signal });
+    if (!signal?.aborted) setSpace(result);
+  }
 
   async function load(signal?: AbortSignal) {
     setBusy("list");
     setFeedback(undefined);
     try {
-      const api = await accountClient();
-      const result = await api.files.list(undefined, { signal });
-      if (!signal?.aborted) setItems(result.items);
+      await readSpace(signal);
     } catch (cause) {
       if (!signal?.aborted) setFeedback({ text: listErrorMessage(cause), error: true });
     } finally {
@@ -82,20 +123,33 @@ export function FileSpace() {
       if (!response.ok) {
         setFeedback({
           text:
-            response.status === 413
-              ? m.filesTooLarge()
-              : response.status === 503
-                ? m.filesStorageUnavailable()
-                : m.filesUploadFailed(),
+            response.status === 409
+              ? m.filesQuotaExceeded()
+              : response.status === 413
+                ? m.filesTooLarge()
+                : response.status === 503
+                  ? m.filesStorageUnavailable()
+                  : m.filesUploadFailed(),
           error: true,
         });
+        if (response.status === 409) await readSpace().catch(() => {});
         return;
       }
       const uploaded: PersonalFile = await response.json();
-      setItems((current) => [uploaded, ...(current ?? [])]);
+      setSpace(
+        (current) =>
+          current && {
+            items: [uploaded, ...current.items],
+            quota: current.quota && {
+              ...current.quota,
+              usedBytes: current.quota.usedBytes + uploaded.size,
+            },
+          },
+      );
       if (input.current) input.current.value = "";
       setFile(null);
       setFeedback({ text: m.filesUploaded() });
+      await readSpace().catch(() => {});
     } catch {
       setFeedback({ text: m.filesUploadFailed(), error: true });
     } finally {
@@ -112,9 +166,19 @@ export function FileSpace() {
       await api.files.delete({ id: selected.id }).catch((cause) => {
         if (errorStatus(cause) !== 404) throw cause;
       });
-      setItems((current) => current?.filter(({ id }) => id !== selected.id));
+      setSpace(
+        (current) =>
+          current && {
+            items: current.items.filter(({ id }) => id !== selected.id),
+            quota: current.quota && {
+              ...current.quota,
+              usedBytes: Math.max(0, current.quota.usedBytes - selected.size),
+            },
+          },
+      );
       setSelected(undefined);
       setFeedback({ text: m.filesDeleted() });
+      await readSpace().catch(() => {});
     } catch {
       setDeleteError(true);
     } finally {
@@ -126,6 +190,7 @@ export function FileSpace() {
 
   return (
     <div className="flex flex-col gap-5">
+      {space?.quota && <StorageQuota quota={space.quota} />}
       <form
         onSubmit={(event) => void upload(event)}
         className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5"
@@ -137,7 +202,9 @@ export function FileSpace() {
               ref={input}
               type="file"
               disabled={!items || busy !== null}
-              aria-describedby="files-upload-limit"
+              aria-describedby={
+                space?.quota ? "files-upload-limit files-quota-usage" : "files-upload-limit"
+              }
               onChange={(event) => {
                 setFile(event.currentTarget.files?.item(0) ?? null);
                 setFeedback(undefined);

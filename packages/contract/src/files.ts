@@ -7,7 +7,9 @@ const storageUnavailable = { message: "File storage is unavailable." };
 
 export const filesContract = {
   list: sessionRead
-    .meta(restRoute({ method: "GET", path: "/files", summary: "List your files" }))
+    .meta(
+      restRoute({ method: "GET", path: "/files", summary: "List your files and account quota" }),
+    )
     .errors({ SERVICE_UNAVAILABLE: storageUnavailable })
     .output(fileList),
   delete: trustedWrite

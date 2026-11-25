@@ -6,6 +6,8 @@
       "dependsOn": ["api#build", "web#build"],
       "inputs": [
         "specs/integration/auth-api.spec.ts",
+        "specs/integration/cloud-files.spec.ts",
+        "specs/integration/email-jobs.spec.ts",
         "specs/journeys/setup.spec.ts",
         "specs/journeys/auth.spec.ts",
         "specs/journeys/files.spec.ts",

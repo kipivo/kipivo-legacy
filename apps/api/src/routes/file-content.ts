@@ -1,6 +1,6 @@
 import { fileId, fileName, maxFileBytes } from "@kipivo/account/files";
 import { SessionReadError } from "@kipivo/auth/session";
-import { FileStorageError, type FileSpace } from "@kipivo/core/files";
+import { FileQuotaExceededError, FileStorageError, type FileSpace } from "@kipivo/core/files";
 import type { LoggerEnv } from "@kipivo/logger/hono";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -41,6 +41,9 @@ async function withStorageError(
   try {
     return await action();
   } catch (cause) {
+    if (cause instanceof FileQuotaExceededError) {
+      return context.json({ code: "FILE_QUOTA_EXCEEDED", error: cause.message }, 409);
+    }
     if (cause instanceof FileStorageError) {
       context.var.log.error(cause);
       return context.json(unavailable, 503);
