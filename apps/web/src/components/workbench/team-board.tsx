@@ -2,7 +2,7 @@ import { m } from "@kipivo/i18n/messages";
 import { BoardView } from "@kipivo/workbench";
 import { useCallback, type ReactNode } from "react";
 import { accountClient } from "@/features/account/client";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import { BoardLoading } from "./board-loading";
 import { BoardHeader } from "./board-header";
 import { useRemoteBoard, type BoardSnapshot } from "@/features/workbench/use-remote-board";

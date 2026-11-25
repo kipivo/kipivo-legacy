@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { FieldError } from "@kipivo/ui/components/field";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import { authRequest } from "@/features/account/auth-client";
 
 const widgetLanguages = { en: "en", "zh-CN": "zh-cn" } as const;

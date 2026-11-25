@@ -13,7 +13,7 @@ import { cn } from "@kipivo/ui/lib/utils";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import { LanguageSelect } from "@/features/i18n/language-select";
 import { PolicyLinks } from "@/features/legal/links";
 import { HeaderActions } from "@/components/header-actions";

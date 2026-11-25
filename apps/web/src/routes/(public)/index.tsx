@@ -21,7 +21,7 @@ import { RunExample } from "@/components/home/run-example";
 import { Quickstart } from "@/components/home/quickstart";
 import { useHomeScroll } from "@/features/home/use-home-scroll";
 import { UmamiAnalytics } from "./-home/umami-analytics";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import { AppFrame } from "@/components/app-frame";
 
 const canonicalUrl = `${site.origin}/`;

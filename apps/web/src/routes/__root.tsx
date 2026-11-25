@@ -12,7 +12,7 @@ import { useLayoutEffect, type ReactNode } from "react";
 import type { PolicyUrls } from "@/env";
 import { AccountProvider } from "@/features/account/session";
 import { NotFound } from "@/features/errors/not-found";
-import { LocaleProvider, useLocale } from "@/features/i18n/locale";
+import { LocaleProvider, useLocale } from "@/store/locale";
 import "@/styles/globals.css";
 
 export const Route = createRootRouteWithContext<{ policyLinks: PolicyUrls }>()({

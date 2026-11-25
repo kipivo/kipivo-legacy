@@ -6,7 +6,7 @@ import { guideLink, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { guideUrl } from "docs/language";
 import { useCallback } from "react";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import { RunCommand } from "@/components/runs/command";
 import { RunDetails } from "@/components/runs/details";
 import { RunHistory } from "@/components/runs/history";

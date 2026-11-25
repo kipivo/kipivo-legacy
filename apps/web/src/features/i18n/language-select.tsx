@@ -1,7 +1,7 @@
 import type { Locale } from "@kipivo/i18n/runtime";
 import { LanguageSelect as SharedLanguageSelect } from "@kipivo/ui/components/language-select";
 import { useRouter } from "@tanstack/react-router";
-import { useLocale, useSetLocale } from "./locale";
+import { useLocale, useSetLocale } from "@/store/locale";
 
 export function LanguageSelect() {
   const locale = useLocale();

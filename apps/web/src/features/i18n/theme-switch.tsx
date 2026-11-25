@@ -1,5 +1,5 @@
 import { ThemeSwitch as SharedThemeSwitch } from "@kipivo/ui/components/theme-provider";
-import { useLocale } from "./locale";
+import { useLocale } from "@/store/locale";
 
 export function ThemeSwitch() {
   const locale = useLocale();

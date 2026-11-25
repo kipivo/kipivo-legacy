@@ -20,7 +20,7 @@ import { cn } from "@kipivo/ui/lib/utils";
 import { Link, useHydrated, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useAccountSession } from "@/features/account/session";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import {
   administrativeDestinations,
   destinationLink,
@@ -30,7 +30,7 @@ import {
   workspaceDestinations,
   type NavigationDestination,
 } from "@/features/workspace/destinations";
-import { useSidebarStore } from "./sidebar-store";
+import { useSidebarStore } from "@/store/sidebar";
 
 const mobileLinkLimit = 4;
 const desktopGroupClass = "max-md:hidden md:mt-3 md:border-t md:pt-2 sidebar-collapsed:mt-2";

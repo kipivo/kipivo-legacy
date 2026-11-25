@@ -2,7 +2,7 @@ import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "@kipivo/ui/icons";
 import { Button } from "@kipivo/ui/components/button";
 import { useHydrated } from "@tanstack/react-router";
 import { useState } from "react";
-import { useSidebarStore } from "./sidebar-store";
+import { useSidebarStore } from "@/store/sidebar";
 
 export function SidebarToggle({ collapsed }: { collapsed: boolean }) {
   const hydrated = useHydrated();

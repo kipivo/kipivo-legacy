@@ -2,7 +2,7 @@ import { m } from "@kipivo/i18n/messages";
 import { cn } from "@kipivo/ui/lib/utils";
 import { useRouteContext } from "@tanstack/react-router";
 import { guideUrl } from "docs/language";
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 
 const linkClass =
   "control-focus inline-flex min-h-8 items-center rounded-sm underline-offset-4 transition-colors hover:text-foreground hover:underline pointer-coarse:min-h-11";

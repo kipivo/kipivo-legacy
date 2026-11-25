@@ -1,4 +1,4 @@
-import { useLocale } from "@/features/i18n/locale";
+import { useLocale } from "@/store/locale";
 import { PageTitle } from "@kipivo/ui/blocks/page";
 import { m } from "@kipivo/i18n/messages";
 import { createFileRoute } from "@tanstack/react-router";
