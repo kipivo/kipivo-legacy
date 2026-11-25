@@ -1,0 +1,45 @@
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_295ad9314e1d2e 7-8
+apps/web/src/routeTree.gen.ts
+  s_200cf8fcb59d84::t_c4f3927daefbfc 13,19-22,37-40,53-54,57-58,81-100,174,177,179,182,184,187,189,192-202,236-239,251-253,256,271-274,286-288,291,298,309-312,324-326,329,346-349,364-365,381-384,399-400,407,418-421,433-435,438,445,471-472,475,478-479,482,513-540,639-666,712-737,772
+apps/web/src/routes/(app)/admin/accounts.tsx
+  s_200cf8fcb59d84::t_69ed484e26e5d4 7
+apps/web/src/routes/(app)/admin/audit.tsx
+  s_200cf8fcb59d84::t_cc06a12485715a 7
+apps/web/src/routes/(app)/admin/config.tsx
+  s_200cf8fcb59d84::t_9550269bed90f2 8
+apps/web/src/routes/(app)/admin/index.tsx
+  s_200cf8fcb59d84::t_912063f25b0f6b 8
+apps/web/src/routes/(app)/files.tsx
+  s_200cf8fcb59d84::t_bbe65f4f357023 8
+apps/web/src/routes/(app)/route.tsx
+  s_200cf8fcb59d84::t_16913a668c2182 5
+apps/web/src/routes/(app)/runs.tsx
+  s_200cf8fcb59d84::t_d6d2a3f27be69d 16
+apps/web/src/routes/(app)/settings.tsx
+  s_200cf8fcb59d84::t_f285444d05ec21 9
+apps/web/src/routes/(app)/workbench.tsx
+  s_200cf8fcb59d84::t_90abc7fca88142 12
+apps/web/src/routes/__root.tsx
+  s_200cf8fcb59d84::t_bffd102696ffd6 59
+docs/design/README.md
+  s_200cf8fcb59d84::t_427ba1958fa42b 95
+docs/file-naming.md
+  s_200cf8fcb59d84::t_7145581782525d 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "155f5056ed0afef68dd29cd35a9be9042f03db33",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
