@@ -1,6 +1,6 @@
 import { ChevronRightIcon, FolderIcon } from "@kipivo/ui/icons";
 import { Link, useLocation } from "@tanstack/react-router";
-import { destinationLink, workspaceBreadcrumbs } from "@/layout/destinations";
+import { destinationLink, workspaceBreadcrumbs } from "@/features/workspace/destinations";
 
 export function WorkspaceBreadcrumb() {
   const pathname = useLocation({ select: (location) => location.pathname });

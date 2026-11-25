@@ -16,11 +16,11 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useLocale } from "@/features/i18n/locale";
 import { LanguageSelect } from "@/features/i18n/language-select";
 import { PolicyLinks } from "@/features/legal/links";
-import { HeaderActions } from "@/layout/header-actions";
-import { HomeLink } from "@/layout/home-link";
+import { HeaderActions } from "@/components/header-actions";
+import { HomeLink } from "@/components/home-link";
 import { FooterStatusLink } from "./footer-status-link";
-import { homeScrollBehavior } from "./scroll";
-import { homeSections, type HomeSectionId } from "./sections";
+import { homeScrollBehavior } from "@/features/home/use-home-scroll";
+import { homeSections, type HomeSectionId } from "@/features/home/sections";
 
 const sectionLinks = homeSections.map(({ id, label }) => ({ href: `#${id}`, section: id, label }));
 

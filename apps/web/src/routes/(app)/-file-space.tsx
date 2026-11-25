@@ -14,7 +14,7 @@ import {
 import { Input } from "@kipivo/ui/components/input";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { accountClient, errorStatus } from "@/features/account/client";
-import { WorkspaceLoading } from "@/routes/(app)/-layout/loading";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 
 type FileList = Awaited<ReturnType<ApiClient["files"]["list"]>>;
 type PersonalFile = FileList["items"][number];

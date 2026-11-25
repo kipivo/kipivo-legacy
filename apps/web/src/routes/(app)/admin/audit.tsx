@@ -2,7 +2,7 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminAccessGate } from "./-access-gate";
 import { AuditLog } from "./-audit-log";
-import { workspacePending } from "@/routes/(app)/-layout/loading";
+import { workspacePending } from "@/routes/(app)/-layout/pending";
 
 export const Route = createFileRoute("/(app)/admin/audit")({
   ...workspacePending,

@@ -6,7 +6,7 @@ import logo from "@assets/logo.svg?no-inline";
 import { UserButton } from "@/features/account/user-button";
 import { SidebarToggle } from "./sidebar";
 import { useSidebarStore } from "./sidebar-store";
-import { SkipLink } from "@/layout/skip-link";
+import { SkipLink } from "@/components/skip-link";
 import { WorkspaceBreadcrumb } from "./breadcrumb";
 import { WorkspaceNav } from "./nav";
 

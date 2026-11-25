@@ -3,7 +3,7 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminAccessGate } from "./-access-gate";
-import { workspacePending } from "@/routes/(app)/-layout/loading";
+import { workspacePending } from "@/routes/(app)/-layout/pending";
 
 export const Route = createFileRoute("/(app)/admin/")({
   ...workspacePending,

@@ -1,7 +1,7 @@
 import type { RunSummary } from "@kipivo/runtime/runs";
 import { useLocale } from "@/features/i18n/locale";
 import { sectionHeader, workspacePanel } from "@kipivo/ui/lib/workspace-styles";
-import { formatRunTime } from "./format";
+import { formatRunTime } from "@/features/runs/format";
 import { RunStatus } from "./status";
 
 export function RunHistory({

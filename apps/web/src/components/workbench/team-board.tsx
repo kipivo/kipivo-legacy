@@ -5,7 +5,7 @@ import { accountClient } from "@/features/account/client";
 import { useLocale } from "@/features/i18n/locale";
 import { BoardLoading } from "./board-loading";
 import { BoardHeader } from "./board-header";
-import { useRemoteBoard, type BoardSnapshot } from "./use-remote-board";
+import { useRemoteBoard, type BoardSnapshot } from "@/features/workbench/use-remote-board";
 import { localCheckDetails } from "./local-check";
 
 export function TeamBoard({

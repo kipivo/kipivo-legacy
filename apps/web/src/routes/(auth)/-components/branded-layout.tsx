@@ -1,7 +1,7 @@
 import { m } from "@kipivo/i18n/messages";
 import { Assembly } from "@kipivo/ui/components/assembly";
 import { Outlet } from "@tanstack/react-router";
-import { HomeLink } from "@/layout/home-link";
+import { HomeLink } from "@/components/home-link";
 import { AuthPreferences } from "./preferences";
 
 export function BrandedLayout({ languageSwitch = false }: { languageSwitch?: boolean }) {

@@ -11,7 +11,11 @@ import {
 } from "@kipivo/ui/components/dropdown-menu";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useRef, useState, type ComponentProps, type ReactElement } from "react";
-import { accountDestinations, destinationLink, visibleDestinations } from "@/layout/destinations";
+import {
+  accountDestinations,
+  destinationLink,
+  visibleDestinations,
+} from "@/features/workspace/destinations";
 import type { CurrentAccount } from "./client";
 import { authRequest } from "./auth-client";
 import { roleLabel } from "./access-labels";

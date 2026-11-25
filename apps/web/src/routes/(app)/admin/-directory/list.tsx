@@ -7,7 +7,7 @@ import {
   type CurrentAccount,
   type ListedAccount,
 } from "@/features/account/client";
-import { WorkspaceLoading } from "@/routes/(app)/-layout/loading";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 import { AccountDirectoryRow } from "./row";
 
 import { DirectorySearch, type DirectoryFilters } from "./search";

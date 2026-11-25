@@ -5,7 +5,7 @@ import { NativeSelect, NativeSelectOption } from "@kipivo/ui/components/native-s
 import { useEffect, useState } from "react";
 import { roleLabel } from "@/features/account/access-labels";
 import { accountClient, errorStatus } from "@/features/account/client";
-import { WorkspaceLoading } from "@/routes/(app)/-layout/loading";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 
 const actionLabel: Record<AuditAction, string> = {
   "account.role_changed": "Account role changed",

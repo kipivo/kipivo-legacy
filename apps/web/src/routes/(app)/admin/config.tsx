@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminAccessGate } from "./-access-gate";
 import { DirectorySettingsForm, EmailSettingsForm } from "./-forms";
 import { OAuthClientsSection } from "./-oauth-clients";
-import { workspacePending } from "@/routes/(app)/-layout/loading";
+import { workspacePending } from "@/routes/(app)/-layout/pending";
 
 export const Route = createFileRoute("/(app)/admin/config")({
   ...workspacePending,

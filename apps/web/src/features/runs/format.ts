@@ -1,3 +1,10 @@
+export const runStatusLabels = {
+  queued: "Queued",
+  running: "Running",
+  succeeded: "Passed",
+  failed: "Failed",
+};
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 /** Format a run timestamp in the active locale, always in UTC. */

@@ -1,11 +1,5 @@
 import type { RunSummary } from "@kipivo/runtime/runs";
-
-export const runStatusLabels = {
-  queued: "Queued",
-  running: "Running",
-  succeeded: "Passed",
-  failed: "Failed",
-};
+import { runStatusLabels } from "@/features/runs/format";
 
 const markers = {
   queued:

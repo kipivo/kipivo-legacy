@@ -40,7 +40,7 @@ Kipivo's primary workspace runs in the browser. The desktop app provides an offl
 ## Evidence on Hand
 
 - The [quickstart](apps/docs/content/docs/quickstart.mdx) and [local runner guide](apps/docs/content/docs/local-runner.mdx) document a reproducible check and how to inspect its output.
-- The [workbench screenshot](docs/design/workbench.webp) shows the task board and progress. The [homepage run example](<apps/web/src/routes/(public)/-home/run-example.tsx>) illustrates passing and failing checks with sample output.
+- The [workbench screenshot](docs/design/workbench.webp) shows the task board and progress. The [homepage run example](apps/web/src/components/home/run-example.tsx) illustrates passing and failing checks with sample output.
 
 ## Product Principles
 

@@ -1,7 +1,7 @@
 import { Page, PageTitle } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { Link } from "@tanstack/react-router";
-import { AppFrame } from "@/layout/frame";
+import { AppFrame } from "@/components/app-frame";
 
 // An open circuit: the two board traces stop just short of connecting.
 function OpenCircuit() {

@@ -29,7 +29,7 @@ import {
   visibleDestinations,
   workspaceDestinations,
   type NavigationDestination,
-} from "@/layout/destinations";
+} from "@/features/workspace/destinations";
 import { useSidebarStore } from "./sidebar-store";
 
 const mobileLinkLimit = 4;

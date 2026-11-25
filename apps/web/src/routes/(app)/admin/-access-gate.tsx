@@ -5,7 +5,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import type { CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
-import { WorkspaceLoading } from "@/routes/(app)/-layout/loading";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 
 type AdminAccessGateProps = {
   returnTo: Extract<keyof FileRoutesByTo, `/admin${string}`>;

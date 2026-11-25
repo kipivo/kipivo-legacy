@@ -1,9 +1,9 @@
 @import "@kipivo/ui/globals.css";
 @import "@kipivo/ui/theme-transition.css";
 @import "@kipivo/workbench/styles.css";
-@import "../routes/(public)/-home/styles.css";
+@import "../components/home/styles.css";
 @import "../routes/(app)/-layout/styles.css";
-@import "../routes/(app)/-runs/styles.css";
+@import "../components/runs/styles.css";
 
 @source "..";
 

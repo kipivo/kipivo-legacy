@@ -2,7 +2,7 @@ import { m } from "@kipivo/i18n/messages";
 import { BackToTopButton } from "@kipivo/ui/components/back-to-top-button";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type RefObject } from "react";
-import { homeScrollBehavior } from "./scroll";
+import { homeScrollBehavior } from "@/features/home/use-home-scroll";
 
 export function BackToTop({ hero }: { hero: RefObject<HTMLElement | null> }) {
   const navigate = useNavigate({ from: "/" });

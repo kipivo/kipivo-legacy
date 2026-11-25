@@ -4,10 +4,10 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { parseOrgId } from "@/features/account/org-id";
 import { useAccountSession } from "@/features/account/session";
-import { AccountBoards } from "@/routes/(app)/-workbench/account-boards";
-import { BoardHeader } from "@/routes/(app)/-workbench/board-header";
-import { BoardLoading } from "@/routes/(app)/-workbench/board-loading";
-import { workspacePending } from "./-layout/loading";
+import { AccountBoards } from "@/components/workbench/account-boards";
+import { BoardHeader } from "@/components/workbench/board-header";
+import { BoardLoading } from "@/components/workbench/board-loading";
+import { workspacePending } from "./-layout/pending";
 
 export const Route = createFileRoute("/(app)/workbench")({
   ...workspacePending,

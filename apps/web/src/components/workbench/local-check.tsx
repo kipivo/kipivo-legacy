@@ -4,9 +4,8 @@ import { NativeSelect, NativeSelectOption } from "@kipivo/ui/components/native-s
 import { ArrowUpRightIcon } from "@kipivo/ui/icons";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { formatRunTime } from "@/routes/(app)/-runs/format";
+import { formatRunTime, runStatusLabels } from "@/features/runs/format";
 import { isLocalRunnerHost } from "@/features/runs/is-local-host";
-import { runStatusLabels } from "@/routes/(app)/-runs/status";
 
 type BoardScope = ["account", string] | ["team", string, string];
 const runLinkStyle =

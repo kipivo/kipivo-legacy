@@ -3,7 +3,8 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
 import { FileSpace } from "./-file-space";
-import { WorkspaceLoading, workspacePending } from "./-layout/loading";
+import { WorkspaceLoading } from "@/components/workspace-loading";
+import { workspacePending } from "./-layout/pending";
 
 export const Route = createFileRoute("/(app)/files")({
   ...workspacePending,

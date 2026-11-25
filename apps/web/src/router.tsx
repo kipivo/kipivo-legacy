@@ -2,7 +2,7 @@ import { createRouter } from "@tanstack/react-router";
 import { getGlobalStartContext } from "@tanstack/react-start";
 import type { Locale } from "@kipivo/i18n/runtime";
 import type { PolicyUrls } from "./env";
-import { createWebHistory } from "./routes/(public)/-home/history";
+import { createWebHistory } from "@/features/home/history";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {

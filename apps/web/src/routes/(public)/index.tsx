@@ -9,15 +9,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { requireInstallation } from "@/features/account/install-status";
 import { useAccountSession } from "@/features/account/session";
-import { BackToTop } from "./-home/back-to-top";
+import { BackToTop } from "@/components/home/back-to-top";
 import { CloudflareAnalytics } from "./-home/cloudflare-analytics";
-import { HomeFooter, HomeHeaderActions, HomeMenu, HomeNavigation } from "./-home/navigation";
-import { RunExample } from "./-home/run-example";
-import { Quickstart } from "./-home/quickstart";
-import { useHomeScroll } from "./-home/scroll";
+import {
+  HomeFooter,
+  HomeHeaderActions,
+  HomeMenu,
+  HomeNavigation,
+} from "@/components/home/navigation";
+import { RunExample } from "@/components/home/run-example";
+import { Quickstart } from "@/components/home/quickstart";
+import { useHomeScroll } from "@/features/home/use-home-scroll";
 import { UmamiAnalytics } from "./-home/umami-analytics";
 import { useLocale } from "@/features/i18n/locale";
-import { AppFrame } from "@/layout/frame";
+import { AppFrame } from "@/components/app-frame";
 
 const canonicalUrl = `${site.origin}/`;
 const heroLink =
