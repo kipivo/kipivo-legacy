@@ -206,7 +206,7 @@ After setup closes, only a signed-in administrator can promote another account, 
 
 ## Schema changes
 
-After changing `packages/db/src/schema.ts`, generate and review the SQL and snapshot files, then apply them to the intended database.
+After changing tables under `packages/db/src/schema/`, generate and review the SQL and snapshot files, then apply them to the intended database.
 
 ```sh
 bun run kpdev db generate --name=describe_change

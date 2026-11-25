@@ -10,7 +10,7 @@
     "./env": "./src/env.ts",
     "./migrate": "./src/migrate.ts",
     "./oauth-authorization": "./src/oauth-authorization.ts",
-    "./schema": "./src/schema.ts",
+    "./schema": "./src/schema/index.ts",
     "./setup": "./src/setup.ts",
     "./email": "./src/email.ts"
   },
