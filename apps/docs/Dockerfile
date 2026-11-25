@@ -13,7 +13,6 @@ COPY bunfig.toml ./
 RUN bun install --frozen-lockfile
 COPY --from=prune /app/out/full/ ./
 COPY assets/logo.svg ./assets/logo.svg
-ARG VITE_STATUS_URL
 RUN bun run build --filter=docs
 
 FROM bun AS runtime

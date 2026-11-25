@@ -1,6 +1,5 @@
 import { guideUrl } from "docs/language";
 import { m } from "@kipivo/i18n/messages";
-import { resolveStatusPageUrl } from "@kipivo/shared/site";
 import { ArrowUpRightIcon, CloseIcon, GitHubIcon, MenuIcon } from "@kipivo/ui/icons";
 import { Button, buttonVariants } from "@kipivo/ui/components/button";
 import {
@@ -11,15 +10,15 @@ import {
   DialogTrigger,
 } from "@kipivo/ui/components/dialog";
 import { cn } from "@kipivo/ui/lib/utils";
-import { env } from "@/env";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
-import { Link, useHydrated, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useLocale } from "@/features/i18n/locale";
 import { LanguageSelect } from "@/features/i18n/language-select";
 import { PolicyLinks } from "@/features/legal/links";
 import { HeaderActions } from "@/layout/header-actions";
 import { HomeLink } from "@/layout/home-link";
+import { FooterStatusLink } from "./footer-status-link";
 import { homeScrollBehavior } from "./scroll";
 import { homeSections, type HomeSectionId } from "./sections";
 
@@ -197,8 +196,6 @@ export function HomeMenu({ activeSection }: { activeSection: HomeSectionId | nul
 export function HomeFooter() {
   const homeLinks = useHomeLinks();
   const workspaceGuide = guideUrl(["workspace-guide"], useLocale());
-  const { origin } = useRouter();
-  const statusPageUrl = resolveStatusPageUrl(env.VITE_STATUS_URL, new URL(origin).hostname);
 
   useEffect(() => {
     // Fragments never reach the server. Forward bookmarks for the former homepage guide.
@@ -238,13 +235,7 @@ export function HomeFooter() {
                   </a>
                 </li>
               ))}
-              {statusPageUrl && (
-                <li>
-                  <a href={statusPageUrl} className={footerLink}>
-                    {m.systemStatus()}
-                  </a>
-                </li>
-              )}
+              <FooterStatusLink className={footerLink} />
             </ul>
           </nav>
         </div>

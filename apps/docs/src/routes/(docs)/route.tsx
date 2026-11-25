@@ -1,9 +1,7 @@
-import { m } from "@kipivo/i18n/messages";
-import { resolveStatusPageUrl } from "@kipivo/shared/site";
 import { Wordmark } from "@kipivo/ui";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { cn } from "@kipivo/ui/lib/utils";
-import { createFileRoute, Outlet, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { LinkItem } from "fumadocs-ui/layouts/shared";
 import { DocsLayout, useSpaciousLayout } from "fumadocs-ui/layouts/spacious";
 import type { ComponentProps } from "react";
@@ -38,12 +36,6 @@ function DocsActions({ className, ...props }: ComponentProps<"div">) {
 
 function GuidesLayout() {
   const { language } = useGuideLocation();
-  const hydrated = useHydrated();
-  // Prerendered guides are shared across hosts, so only the browser knows the public hostname.
-  const statusPageUrl = resolveStatusPageUrl(
-    import.meta.env.VITE_STATUS_URL,
-    hydrated ? window.location.hostname : undefined,
-  );
   return (
     <DocsLayout
       tree={source.getPageTree(language)}
@@ -52,18 +44,6 @@ function GuidesLayout() {
         title: <Wordmark logo={logo} name="Kipivo" variant="framed" />,
       }}
       githubUrl="https://github.com/kipivo/kipivo"
-      links={
-        statusPageUrl
-          ? [
-              {
-                text: m.systemStatus({}, { locale: language }),
-                url: statusPageUrl,
-                on: "menu",
-                external: true,
-              },
-            ]
-          : undefined
-      }
       slots={{ actions: DocsActions, themeSwitch: GuidePreferences }}
     >
       <Outlet />

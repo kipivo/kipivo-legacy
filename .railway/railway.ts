@@ -150,7 +150,7 @@ export default defineRailway(() => {
         "/apps/docs/**",
       ],
     },
-    env: { HOST: "::", PORT: "4321", VITE_STATUS_URL: preserve() },
+    env: { HOST: "::", PORT: "4321" },
     healthcheck: "/docs",
     replicas: 1,
   });
