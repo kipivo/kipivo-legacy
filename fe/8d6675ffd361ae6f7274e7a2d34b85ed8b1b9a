@@ -1,0 +1,65 @@
+apps/web/src/routes/(app)/admin/audit.tsx
+  s_200cf8fcb59d84::t_24f8f95b571a4b 5
+apps/web/src/styles/globals.css
+  s_200cf8fcb59d84::t_ef3822cb8f9027 5
+apps/web/src/routes/(app)/admin/accounts.tsx
+  s_200cf8fcb59d84::t_24f8f95b571a4b 5
+apps/web/src/layouts/auth/branded.tsx
+  s_200cf8fcb59d84::t_44bb845bd6791b 1-43
+apps/web/src/routes/(app)/runs.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 15
+apps/web/src/routes/(app)/admin/index.tsx
+  s_200cf8fcb59d84::t_24f8f95b571a4b 6
+apps/web/src/routes/(app)/workbench.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 10
+AGENTS.md
+  s_200cf8fcb59d84::t_d7de0bd517d5f1 45
+apps/web/src/routes/(auth)/(credentials)/route.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 3
+  s_200cf8fcb59d84::t_44bb845bd6791b 1,8-12
+apps/web/src/routes/(app)/admin/config.tsx
+  s_200cf8fcb59d84::t_24f8f95b571a4b 6
+apps/web/src/routes/(auth)/(forms)/route.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 2,10,12,15-17
+apps/web/src/routes/(public)/index.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 25,63,139
+apps/web/src/routes/(app)/files.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 7
+apps/web/src/routes/(app)/route.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 3
+apps/web/src/routes/(auth)/(approval)/route.tsx
+  s_200cf8fcb59d84::t_44bb845bd6791b 1,8-12
+  s_200cf8fcb59d84::t_ef3822cb8f9027 3
+apps/web/src/layouts/document.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 1-2,4-53
+  s_200cf8fcb59d84::t_d7de0bd517d5f1 3
+apps/web/src/routes/(app)/settings.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 8
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_d7de0bd517d5f1 3,9
+apps/web/src/layouts/auth/form.tsx
+  s_200cf8fcb59d84::t_d7de0bd517d5f1 17
+  s_200cf8fcb59d84::t_ef3822cb8f9027 1-16,18-21
+apps/web/src/features/errors/not-found.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 4,34,58
+apps/web/src/routes/__root.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 1,4,21
+apps/web/src/layouts/public.tsx
+  s_200cf8fcb59d84::t_ef3822cb8f9027 1-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fe8d6675ffd361ae6f7274e7a2d34b85ed8b1b9a",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
