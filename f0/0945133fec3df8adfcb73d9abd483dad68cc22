@@ -1,0 +1,41 @@
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_97c693ffa86c4b 8,11
+apps/web/src/routes/[.]well-known/oauth-authorization-server/route.ts
+  s_200cf8fcb59d84::t_0c0c14c51365ce 2
+apps/web/src/routes/[.]well-known/oauth-protected-resource/route.ts
+  s_200cf8fcb59d84::t_c084ffe317a157 2
+apps/web/src/routes/[.]well-known/openid-configuration/route.ts
+  s_200cf8fcb59d84::t_02ddb5a9a41e90 2
+apps/web/src/routes/api/auth/$/route.ts
+  s_200cf8fcb59d84::t_b567351ebe13d9 2
+apps/web/src/routes/api/local/runs/$id/route.ts
+  s_200cf8fcb59d84::t_b58a7621cfe176 2
+apps/web/src/routes/api/local/runs/index.ts
+  s_200cf8fcb59d84::t_3942d64c0dbd9b 2
+apps/web/src/routes/api/openapi[.]json/route.ts
+  s_200cf8fcb59d84::t_c068da0d7ab59b 2
+apps/web/src/routes/api/v1/$/route.ts
+  s_200cf8fcb59d84::t_1c164ebb5af3bc 2
+apps/web/src/routes/mcp/route.ts
+  s_200cf8fcb59d84::t_a68cbb6412897c 2
+apps/web/src/routes/rpc/$/route.ts
+  s_200cf8fcb59d84::t_f28dcf6107a103 2
+docs/file-naming.md
+  s_200cf8fcb59d84::t_feee8498170a59 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f00945133fec3df8adfcb73d9abd483dad68cc22",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
