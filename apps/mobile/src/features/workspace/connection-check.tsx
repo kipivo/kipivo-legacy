@@ -1,5 +1,6 @@
+import { createConnectionSupervisor } from "@kipivo/client-runtime";
 import { fetch } from "expo/fetch";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -50,22 +51,33 @@ function describeCheck(result: CheckState) {
 
 export function ConnectionCheck({ origin }: { origin: string }) {
   const [state, setState] = useState<CheckState>({ status: "idle" });
-  const active = useRef<AbortController | null>(null);
-  useEffect(() => () => active.current?.abort(), []);
-
-  async function testConnection() {
-    if (active.current) return;
-    const controller = new AbortController();
-    active.current = controller;
-    setState({ status: "checking" });
-    const result = await checkConnection(origin, fetch, { signal: controller.signal });
-    if (controller.signal.aborted) return;
-    active.current = null;
-    setState(result);
-    if (Platform.OS === "ios") {
-      AccessibilityInfo.announceForAccessibility(describeCheck(result).join(". "));
-    }
-  }
+  const supervisor = useMemo(
+    () =>
+      createConnectionSupervisor({
+        mode: "once",
+        onState(current) {
+          if (current.status === "connecting") setState({ status: "checking" });
+        },
+        async run({ signal, connected }) {
+          const result = await checkConnection(origin, fetch, { signal });
+          if (signal.aborted) return;
+          setState(result);
+          if (Platform.OS === "ios") {
+            AccessibilityInfo.announceForAccessibility(describeCheck(result).join(". "));
+          }
+          if (result.status === "reachable") connected();
+          else
+            return {
+              status:
+                result.status === "unreachable" || result.status === "timeout"
+                  ? "offline"
+                  : "error",
+            };
+        },
+      }),
+    [origin],
+  );
+  useEffect(() => () => supervisor.stop(), [supervisor]);
 
   const [title, message] = describeCheck(state);
   const checking = state.status === "checking";
@@ -103,7 +115,7 @@ export function ConnectionCheck({ origin }: { origin: string }) {
                 ? "Retry connection"
                 : "Test connection"
         }
-        onPress={() => void testConnection()}
+        onPress={supervisor.start}
         busy={checking}
       />
     </View>

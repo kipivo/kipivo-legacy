@@ -11,8 +11,14 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { runnerHome } from "@kipivo/runtime/local/connection";
-import { runId, runnerInstanceHeader, submitCheck } from "@kipivo/runtime/runs";
+import {
+  runId,
+  runnerInstanceHeader,
+  runnerLogSequenceHeader,
+  submitCheck,
+} from "@kipivo/runtime/runs";
 import { startCheckRun } from "./check-run";
+import { createEventHub } from "./event-hub";
 import { openRunStore } from "./store";
 
 const host = "127.0.0.1";
@@ -26,7 +32,7 @@ function assertKipivoRoot(repo: string) {
       ? manifest.workspaces
       : manifest.workspaces?.packages;
     if (
-      manifest.name === "kipivo" &&
+      manifest.name === "@kipivo/monorepo" &&
       Array.isArray(packages) &&
       packages.includes("apps/*") &&
       typeof manifest.scripts?.check === "string" &&
@@ -66,10 +72,10 @@ export function startRunner({
   const token = randomBytes(32).toString("hex");
   const expectedAuth = Buffer.from(`Bearer ${token}`);
   const instance = randomUUID();
-  const runResponse = (data: unknown, status = 200) =>
+  const runResponse = (data: unknown, status = 200, headers?: Record<string, string>) =>
     Response.json(data, {
       status,
-      headers: { "Cache-Control": "no-store", [runnerInstanceHeader]: instance },
+      headers: { "Cache-Control": "no-store", [runnerInstanceHeader]: instance, ...headers },
     });
   let active: ReturnType<typeof startCheckRun> | undefined;
   let closing: Promise<void> | undefined;
@@ -77,8 +83,9 @@ export function startRunner({
   let server: ReturnType<typeof Bun.serve> | undefined;
   const tempConnection = join(home, `runner-${randomUUID()}.tmp`);
 
+  const events = createEventHub();
   try {
-    const runs = (store = openRunStore(join(home, "runs.sqlite")));
+    const runs = (store = openRunStore(join(home, "runs.sqlite"), events.publish));
     const listener = (server = Bun.serve({
       hostname: host,
       port,
@@ -93,6 +100,18 @@ export function startRunner({
           return json({ error: "unauthorized" }, 401);
         }
         if (closing) return json({ error: "runner is stopping" }, 503);
+        if (request.method === "GET" && url.pathname === "/v1/runs/events") {
+          const stream = events.subscribe(runs.list(), request.signal);
+          if (!stream) return runResponse({ error: "too many event subscribers" }, 503);
+          listener.timeout(request, 0);
+          return new Response(stream, {
+            headers: {
+              "Content-Type": "text/event-stream; charset=utf-8",
+              "Cache-Control": "no-store",
+              [runnerInstanceHeader]: instance,
+            },
+          });
+        }
         if (url.pathname === "/v1/runs") {
           if (request.method === "GET") return runResponse(runs.list());
           if (request.method === "POST") {
@@ -116,7 +135,8 @@ export function startRunner({
         if (request.method === "GET" && url.pathname.startsWith("/v1/runs/")) {
           const id = runId.safeParse(url.pathname.slice("/v1/runs/".length));
           const run = id.success ? runs.get(id.data) : null;
-          if (run) return runResponse(run);
+          if (run)
+            return runResponse(run.detail, 200, { [runnerLogSequenceHeader]: String(run.seq) });
         }
         return runResponse({ error: "not found" }, 404);
       },
@@ -132,6 +152,7 @@ export function startRunner({
       port: listener.port,
       close() {
         return (closing ??= Promise.resolve().then(async () => {
+          events.close();
           await listener.stop(true);
           try {
             active?.stop();

@@ -257,7 +257,7 @@ test("slow workspace data uses the same content skeleton while the sidebar stays
       json: { json: { items: [], quota: { usedBytes: 0, reservedBytes: 0, limitBytes: 8 } } },
     });
   });
-  await page.route("**/api/local/runs", async (route) => {
+  await page.route("**/api/local/runs/events", async (route) => {
     await runsResponse.pending;
     await route.fulfill({ status: 503, json: { error: "Local runner is offline." } });
   });
@@ -282,7 +282,7 @@ test("slow workspace data uses the same content skeleton while the sidebar stays
     expect(await sidebar.evaluate((element) => element.isConnected)).toBe(true);
 
     // Leave Files while its list request is still unresolved.
-    await Promise.all([page.waitForRequest("**/api/local/runs"), runs.click()]);
+    await Promise.all([page.waitForRequest("**/api/local/runs/events"), runs.click()]);
     await expectCurrentRuns(page);
     await expect(skeleton).toBeVisible();
     await expect(expand).toHaveAttribute("aria-expanded", "false");

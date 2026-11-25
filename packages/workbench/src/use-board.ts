@@ -2,7 +2,7 @@ import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { UpdateTasks } from "./tasks";
-import { createBoardStore } from "./store";
+import { createBrowserBoard, downloadBackup, subscribeToBoard } from "./browser";
 
 const storageErrors = {
   download: m.workbenchDownloadError,
@@ -12,7 +12,7 @@ const storageErrors = {
 
 // The parent remounts this hook on identity changes, so one account never sees another board.
 export function useBoard(scope: string, locale: Locale) {
-  const store = useMemo(() => createBoardStore(scope), [scope]);
+  const store = useMemo(() => createBrowserBoard(scope), [scope]);
   const [board, setBoard] = useState<ReturnType<typeof store.load> | null>(null);
   const [error, setError] = useState<keyof typeof storageErrors>();
   const load = useCallback(() => {
@@ -20,17 +20,13 @@ export function useBoard(scope: string, locale: Locale) {
     setError(undefined);
   }, [store]);
   useEffect(() => {
-    function sync(event: StorageEvent) {
-      if (event.key === null || event.key === store.key) load();
-    }
     load();
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    return subscribeToBoard(store.key, load);
   }, [store, load]);
 
   function download() {
     try {
-      store.download();
+      downloadBackup(store.raw());
     } catch {
       setError("download");
     }

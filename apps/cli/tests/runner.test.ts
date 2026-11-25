@@ -14,7 +14,7 @@ async function isolatedRepo() {
   await writeFile(
     join(dir, "package.json"),
     JSON.stringify({
-      name: "kipivo",
+      name: "@kipivo/monorepo",
       workspaces: ["apps/*"],
       scripts: { check: "bun check.mjs" },
     }),
@@ -72,7 +72,7 @@ test("closing the runner persists an active check as interrupted", async () => {
 
     const store = openRunStore(join(home, "runs.sqlite"));
     try {
-      const result = runDetail.parse(store.get(id));
+      const result = runDetail.parse(store.get(id)?.detail);
       expect(result).toMatchObject({ status: "failed", error: "interrupted" });
       expect(result.startedAt).toBe(running.startedAt);
       expect(result.finishedAt).not.toBeNull();

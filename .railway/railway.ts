@@ -118,6 +118,7 @@ export default defineRailway(() => {
         "/packages/workbench/**",
         "/packages/i18n/**",
         "/packages/runtime/**",
+        "/packages/client-runtime/**",
       ],
     },
     env: {

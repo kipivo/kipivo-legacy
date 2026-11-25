@@ -44,6 +44,7 @@ import { Route as authapprovalInvitationsIdRouteImport } from './routes/(auth)/(
 import { Route as authapprovalOauthConsentRouteImport } from './routes/(auth)/(approval)/oauth/consent'
 import { Route as ApiLocalRunsIndexRouteImport } from './routes/api/local/runs/index'
 import { Route as ApiLocalRunsIdRouteRouteImport } from './routes/api/local/runs/$id/route'
+import { Route as ApiLocalRunsEventsRouteImport } from './routes/api/local/runs/events'
 
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
@@ -219,6 +220,11 @@ const ApiLocalRunsIdRouteRoute = ApiLocalRunsIdRouteRouteImport.update({
   path: '/api/local/runs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLocalRunsEventsRoute = ApiLocalRunsEventsRouteImport.update({
+  id: '/api/local/runs/events',
+  path: '/api/local/runs/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof publicIndexRoute
@@ -251,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/invitations/$id': typeof authapprovalInvitationsIdRoute
   '/oauth/consent': typeof authapprovalOauthConsentRoute
+  '/api/local/runs/events': typeof ApiLocalRunsEventsRoute
   '/api/local/runs/': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/invitations/$id': typeof authapprovalInvitationsIdRoute
   '/oauth/consent': typeof authapprovalOauthConsentRoute
+  '/api/local/runs/events': typeof ApiLocalRunsEventsRoute
   '/api/local/runs': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRoutesById {
@@ -322,6 +330,7 @@ export interface FileRoutesById {
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/(auth)/(approval)/invitations/$id': typeof authapprovalInvitationsIdRoute
   '/(auth)/(approval)/oauth/consent': typeof authapprovalOauthConsentRoute
+  '/api/local/runs/events': typeof ApiLocalRunsEventsRoute
   '/api/local/runs/': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRouteTypes {
@@ -357,6 +366,7 @@ export interface FileRouteTypes {
     | '/api/local/runs/$id'
     | '/invitations/$id'
     | '/oauth/consent'
+    | '/api/local/runs/events'
     | '/api/local/runs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -390,6 +400,7 @@ export interface FileRouteTypes {
     | '/api/local/runs/$id'
     | '/invitations/$id'
     | '/oauth/consent'
+    | '/api/local/runs/events'
     | '/api/local/runs'
   id:
     | '__root__'
@@ -427,6 +438,7 @@ export interface FileRouteTypes {
     | '/api/local/runs/$id'
     | '/(auth)/(approval)/invitations/$id'
     | '/(auth)/(approval)/oauth/consent'
+    | '/api/local/runs/events'
     | '/api/local/runs/'
   fileRoutesById: FileRoutesById
 }
@@ -446,6 +458,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRouteRoute: typeof ApiAuthSplatRouteRoute
   ApiV1SplatRouteRoute: typeof ApiV1SplatRouteRoute
   ApiLocalRunsIdRouteRoute: typeof ApiLocalRunsIdRouteRoute
+  ApiLocalRunsEventsRoute: typeof ApiLocalRunsEventsRoute
   ApiLocalRunsIndexRoute: typeof ApiLocalRunsIndexRoute
 }
 
@@ -696,6 +709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLocalRunsIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/local/runs/events': {
+      id: '/api/local/runs/events'
+      path: '/api/local/runs/events'
+      fullPath: '/api/local/runs/events'
+      preLoaderRoute: typeof ApiLocalRunsEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -791,6 +811,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRouteRoute: ApiAuthSplatRouteRoute,
   ApiV1SplatRouteRoute: ApiV1SplatRouteRoute,
   ApiLocalRunsIdRouteRoute: ApiLocalRunsIdRouteRoute,
+  ApiLocalRunsEventsRoute: ApiLocalRunsEventsRoute,
   ApiLocalRunsIndexRoute: ApiLocalRunsIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -21,3 +21,17 @@ export const runDetail = runSummary.extend({ logs: z.string() });
 
 export type RunSummary = z.infer<typeof runSummary>;
 export type RunDetail = z.infer<typeof runDetail>;
+
+export const runnerLogSequenceHeader = "x-kipivo-run-log-sequence";
+export const runnerStreamEvent = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("snapshot"), runs: runList }),
+  z.object({ type: z.literal("run.updated"), run: runSummary }),
+  z.object({
+    type: z.literal("run.log"),
+    id: runId,
+    seq: z.int().positive(),
+    chunk: z.string(),
+    truncated: z.boolean(),
+  }),
+]);
+export type RunnerStreamEvent = z.infer<typeof runnerStreamEvent>;

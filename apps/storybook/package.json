@@ -17,8 +17,8 @@
     "@kipivo/email": "workspace:*",
     "@kipivo/i18n": "workspace:*",
     "@kipivo/ui": "workspace:*",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
@@ -27,10 +27,10 @@
     "@storybook/addon-themes": "11.0.0-rc.0",
     "@storybook/addon-vitest": "11.0.0-rc.0",
     "@storybook/react-vite": "11.0.0-rc.0",
-    "@tailwindcss/vite": "4.3.5",
+    "@tailwindcss/vite": "catalog:",
     "@types/node": "22.20.6",
-    "@types/react": "19.3.1",
-    "@types/react-dom": "19.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "storybook": "11.0.0-rc.0",

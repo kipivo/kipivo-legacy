@@ -15,19 +15,19 @@
     "@kipivo/i18n": "workspace:*",
     "@kipivo/ui": "workspace:*",
     "@kipivo/workbench": "workspace:*",
-    "@tanstack/react-router": "1.170.46",
-    "@tanstack/react-start": "1.169.7",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
     "@tauri-apps/api": "2.12.5",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@tailwindcss/vite": "4.3.5",
+    "@tailwindcss/vite": "catalog:",
     "@tauri-apps/cli": "2.12.6",
-    "@types/react": "19.3.1",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
     "vite": "catalog:"
   }
 }

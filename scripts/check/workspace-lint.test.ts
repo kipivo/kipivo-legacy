@@ -9,10 +9,23 @@ const resolveFromRoot = createRequire(join(ROOT, "package.json")).resolve;
 const OXLINT = join(dirname(resolveFromRoot("oxlint/package.json")), "bin/oxlint");
 const connection = 'import "@kipivo/runtime/local/connection";';
 
-type Fixture = { filename: string; code: string; errors?: number };
+type Fixture = { filename: string; code: string; errors?: number; rule?: string };
 
-const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
+const cases: { valid: Fixture[]; invalid: (Fixture & { errors: number })[] } = {
   valid: [
+    { filename: "apps/web/src/features/runs/client.ts", code: 'fetch("/api/local/runs");' },
+    {
+      filename: "apps/web/src/page.ts",
+      code: 'fetch("/api/v1/public"); fetch("/rpc2"); client.fetch("/rpc/custom");',
+    },
+    {
+      filename: "packages/ui/src/dialog.tsx",
+      code: 'import { Dialog } from "@base-ui/react/dialog";',
+    },
+    {
+      filename: "apps/desktop/src/dialog.tsx",
+      code: 'export { Dialog } from "@kipivo/ui/components/dialog";',
+    },
     {
       filename: "packages/core/src/access.test.ts",
       code: 'import "vitest"; import "hono/testing";',
@@ -50,6 +63,30 @@ const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
     },
   ],
   invalid: [
+    {
+      filename: "apps/web/src/page.tsx",
+      code: 'fetch("/api/local/runs"); globalThis.fetch(new Request(`/rpc/${id}`));',
+      errors: 2,
+      rule: "no-raw-local-fetch",
+    },
+    {
+      filename: "apps/web/src/features/runs/client.ts",
+      code: 'window["fetch"]("/rpc/" + path);',
+      errors: 1,
+      rule: "no-raw-local-fetch",
+    },
+    {
+      filename: "apps/desktop/src/page.tsx",
+      code: 'export * from "@base-ui/react/menu";',
+      errors: 1,
+      rule: "ui-primitive-boundary",
+    },
+    {
+      filename: "packages/workbench/src/board.tsx",
+      code: 'import type { Menu } from "@base-ui/react"; import("@base-ui/react/dialog");',
+      errors: 2,
+      rule: "ui-primitive-boundary",
+    },
     {
       filename: "packages/core/src/access.ts",
       code: 'import "hono"; export * from "drizzle-orm/pg-core"; import("postgres"); type Router = import("@orpc/server").Router;',
@@ -135,8 +172,11 @@ const cases: { valid: Fixture[]; invalid: Required<Fixture>[] } = {
   ],
 };
 
-describe("workspace-imports", () => {
-  for (const { filename, code, errors = 0 } of [...cases.valid, ...cases.invalid]) {
+describe("workspace lint", () => {
+  for (const { filename, code, errors = 0, rule = "workspace-imports" } of [
+    ...cases.valid,
+    ...cases.invalid,
+  ]) {
     test(`${filename} · ${code}`, () => {
       const cwd = mkdtempSync(join(tmpdir(), "kipivo-workspace-lint-"));
       try {
@@ -166,7 +206,7 @@ describe("workspace-imports", () => {
         };
         expect(report.number_of_files).toBe(1);
         expect(report.diagnostics.map(({ code }) => code)).toEqual(
-          Array(errors).fill("kipivo(workspace-imports)"),
+          Array(errors).fill(`kipivo(${rule})`),
         );
       } finally {
         rmSync(cwd, { recursive: true, force: true });

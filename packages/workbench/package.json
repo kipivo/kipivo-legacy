@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/board.tsx",
+    "./browser": "./src/browser.ts",
     "./restore": "./src/restore.tsx",
     "./store": "./src/store.ts",
     "./styles.css": "./src/styles.css"
@@ -19,8 +20,8 @@
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@types/react": "19.3.1",
-    "react": "19.3.1",
+    "@types/react": "catalog:",
+    "react": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },

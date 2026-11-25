@@ -30,7 +30,7 @@ function RunsRoute() {
   const locale = useLocale();
   const { run } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const selectRun = useCallback(
+  const navigateToRun = useCallback(
     (id: string) => {
       void navigate({ search: { run: id }, resetScroll: false });
     },
@@ -40,13 +40,14 @@ function RunsRoute() {
     runs,
     detail,
     detailError,
+    selectRun,
     connection,
     connectionError,
     submitError,
     submitting,
     canSubmit,
     submit,
-  } = useLocalRuns(run, selectRun);
+  } = useLocalRuns(run, navigateToRun);
   const runButton = (
     <Button
       type="button"

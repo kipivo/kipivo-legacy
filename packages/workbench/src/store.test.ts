@@ -1,13 +1,17 @@
 import { personalBoard } from "@kipivo/account/board";
 import { expect, it, vi } from "vitest";
 import { createBoardStore } from "./store";
+
+function openBoard(scope: string, storage: Parameters<typeof createBoardStore>[1]) {
+  return createBoardStore(scope, storage, () => "test-backup");
+}
 import { getDraftIssue, type Task } from "./tasks";
 
 const task = { id: "1", title: "Saved task", note: "", stage: "todo" } satisfies Task;
 
 it("loads existing task data using the same normalization as the account API", () => {
   const tasks = [{ ...task, title: "  Saved task  ", note: " Keep note spacing " }];
-  const board = createBoardStore("desktop", () => ({
+  const board = openBoard("desktop", () => ({
     getItem: () => JSON.stringify(tasks),
     setItem: vi.fn(),
   }));
@@ -21,7 +25,7 @@ it("keeps legacy metadata through task edits and keeps the account API shape", (
   const existing = { ...task, legacy: { labels: ["launch"] } };
   const sibling = { ...existing, id: "2", title: "Another task" };
   let raw = JSON.stringify([existing, sibling]);
-  const board = createBoardStore("desktop", () => ({
+  const board = openBoard("desktop", () => ({
     getItem: () => raw,
     setItem: (_key, value) => {
       raw = value;
@@ -53,7 +57,7 @@ it.each([
 ])("rejects %s in storage and on the account API", (_name, tasks) => {
   const setItem = vi.fn();
   const stored = JSON.stringify(tasks);
-  const board = createBoardStore("desktop", () => ({ getItem: () => stored, setItem }));
+  const board = openBoard("desktop", () => ({ getItem: () => stored, setItem }));
   expect(personalBoard.safeParse({ revision: 1, tasks }).success).toBe(false);
   expect(board.load().status).toBe("invalid");
   expect(board.raw()).toBe(stored);
@@ -63,7 +67,7 @@ it.each([
 
 it("rejects replacing a populated board and validates local write results", () => {
   const setItem = vi.fn();
-  const board = createBoardStore("desktop", () => ({
+  const board = openBoard("desktop", () => ({
     getItem: () => JSON.stringify([task]),
     setItem,
   }));
@@ -82,7 +86,7 @@ it("keeps the original board when a reset or restore cannot save its backup", ()
       values.set(key, value);
     },
   };
-  const board = createBoardStore("desktop", () => storage);
+  const board = openBoard("desktop", () => storage);
   values.set(board.key, "");
   expect(board.load().status).toBe("invalid");
   expect(() => board.reset()).toThrow("Blocked");
@@ -99,7 +103,7 @@ it.each(["{invalid", JSON.stringify([{ ...task, stage: "unknown" }])])(
   "can back up and reset invalid desktop data %s before applying a repaired copy",
   (invalid) => {
     const values = new Map<string, string>();
-    const board = createBoardStore("desktop", () => ({
+    const board = openBoard("desktop", () => ({
       getItem: (key) => values.get(key) ?? null,
       setItem: (key, value) => values.set(key, value),
     }));
@@ -119,7 +123,7 @@ it.each(["{invalid", JSON.stringify([{ ...task, stage: "unknown" }])])(
 
 it("can reopen the desktop board after storage access returns", () => {
   let blocked = true;
-  const board = createBoardStore("desktop", () => {
+  const board = openBoard("desktop", () => {
     if (blocked) throw new DOMException("Blocked", "SecurityError");
     return { getItem: () => JSON.stringify([task]), setItem: vi.fn() };
   });
@@ -131,7 +135,7 @@ it("can reopen the desktop board after storage access returns", () => {
 it("passes the latest saved task into the desktop draft guard before writing", () => {
   let raw = JSON.stringify([task]);
   const setItem = vi.fn();
-  const board = createBoardStore("desktop", () => ({ getItem: () => raw, setItem }));
+  const board = openBoard("desktop", () => ({ getItem: () => raw, setItem }));
   const draft = board.load();
   if (draft.status !== "ready") throw new Error("Expected a loaded board");
   const latest = { ...task, note: "Saved in another window" };
@@ -152,7 +156,7 @@ it("passes the latest saved task into the desktop draft guard before writing", (
 it("leaves saved tasks untouched when an update is declined", () => {
   const tasks: Task[] = [{ id: "1", title: "Saved task", note: "", stage: "todo" }];
   const storage = { getItem: () => JSON.stringify(tasks), setItem: vi.fn() };
-  const board = createBoardStore("desktop", () => storage);
+  const board = openBoard("desktop", () => storage);
   expect(board.change(() => undefined)).toBeUndefined();
   expect(storage.setItem).not.toHaveBeenCalled();
   expect(board.change((current) => current)).toEqual(tasks);
@@ -165,7 +169,7 @@ it("keeps a board repaired in another tab while reset confirmation was open", ()
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
   };
-  const board = createBoardStore("desktop", () => storage);
+  const board = openBoard("desktop", () => storage);
   values.set(board.key, "{broken");
   expect(board.load().status).toBe("invalid");
   const tasks = [{ id: "1", title: "Recovered task", note: "", stage: "todo" }];

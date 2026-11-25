@@ -1,0 +1,16 @@
+{
+  "name": "@kipivo/client-runtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/supervisor.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@kipivo/tsconfig": "workspace:*",
+    "@types/bun": "1.4.5"
+  }
+}

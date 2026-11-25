@@ -14,7 +14,28 @@ export function runnerHome() {
   return resolve(KIPIVO_HOME ?? join(homedir(), ".kipivo"));
 }
 
-export async function requestRunner(path: `/v1/runs${string}`, init?: RequestInit) {
+export function requestRunner(path: `/v1/runs${string}`, init?: RequestInit) {
+  const timeout = AbortSignal.timeout(5000);
+  return connect(path, {
+    ...init,
+    signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+  });
+}
+
+export async function openRunnerStream(signal: AbortSignal) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    return await connect("/v1/runs/events", {
+      headers: { Accept: "text/event-stream" },
+      signal: AbortSignal.any([signal, controller.signal]),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function connect(path: `/v1/runs${string}`, init?: RequestInit) {
   const connection = connectionSchema.parse(
     JSON.parse(await readFile(join(runnerHome(), "runner.json"), "utf8")),
   );
@@ -25,6 +46,5 @@ export async function requestRunner(path: `/v1/runs${string}`, init?: RequestIni
     ...init,
     headers,
     redirect: "error",
-    signal: AbortSignal.timeout(5000),
   });
 }

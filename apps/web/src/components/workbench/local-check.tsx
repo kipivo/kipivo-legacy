@@ -1,9 +1,10 @@
-import { runId, runList, type RunSummary } from "@kipivo/runtime/runs";
+import { runId, type RunSummary } from "@kipivo/runtime/runs";
 import { Button } from "@kipivo/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@kipivo/ui/components/native-select";
 import { ArrowUpRightIcon } from "@kipivo/ui/icons";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { localRuns } from "@/features/runs/client";
 import { formatRunTime, runStatusLabels } from "@/features/runs/format";
 import { isLocalRunnerHost } from "@/features/runs/is-local-host";
 
@@ -31,10 +32,8 @@ function RunPicker({ linked, onLink }: { linked?: string; onLink(id: string): vo
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch("/api/local/runs", { signal: controller.signal });
-        if (!response.ok) throw new Error("Runner unavailable");
-        const list = runList.parse(await response.json());
-        if (!controller.signal.aborted) setRuns(list);
+        const { runs } = await localRuns.listRuns(controller.signal);
+        if (!controller.signal.aborted) setRuns(runs);
       } catch {
         if (!controller.signal.aborted) setRuns("error");
       }

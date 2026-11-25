@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
+import { createRunnerClient, RunnerRequestError } from "@kipivo/runtime/client";
 import { requestRunner } from "@kipivo/runtime/local/connection";
-import { runDetail, runId, runnerError, submittedRun } from "@kipivo/runtime/runs";
+import { runId } from "@kipivo/runtime/runs";
 import { defineCommand, renderUsage, runCommand, runMain } from "citty";
 import { version } from "../package.json";
 import { loginWithDeviceFlow, logout, whoami } from "./auth";
@@ -8,18 +9,11 @@ import { startRunner } from "./runner/server";
 
 const invalidArguments = "Invalid arguments. Run `kipivo --help` for usage.";
 
-async function callRunner(path: `/v1/runs${string}`, init?: RequestInit) {
-  const response = await requestRunner(path, init).catch(() => {
+const runner = createRunnerClient((suffix, init) =>
+  requestRunner(`/v1/runs${suffix}`, init).catch(() => {
     throw new Error("Local runner unavailable. Start it with kipivo serve.");
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    const result = runnerError.safeParse(data);
-    const error = result.success ? result.data.error : "unexpected runner response";
-    throw new Error(`Runner request failed (${response.status}): ${error}`);
-  }
-  return data;
-}
+  }),
+);
 
 const serve = defineCommand({
   meta: { name: "kipivo serve", description: "Start the local runner from the Kipivo repository" },
@@ -52,13 +46,7 @@ const check = defineCommand({
   meta: { name: "kipivo run check", description: "Submit the repository check" },
   async run({ rawArgs }) {
     if (rawArgs.length) throw new Error(invalidArguments);
-    const result = submittedRun.parse(
-      await callRunner("/v1/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "check" }),
-      }),
-    );
+    const result = await runner.submitCheck();
     console.log(result.id);
   },
 });
@@ -68,10 +56,11 @@ function inspectRun(command: "status" | "logs", description: string) {
     meta: { name: `kipivo ${command}`, description },
     args: { id: { type: "positional", description: "Run ID" } },
     async run({ args, rawArgs }) {
-      if (rawArgs.length !== 1 || !runId.safeParse(args.id).success) {
+      const id = runId.safeParse(args.id);
+      if (rawArgs.length !== 1 || !id.success) {
         throw new Error(invalidArguments);
       }
-      const { logs, ...status } = runDetail.parse(await callRunner(`/v1/runs/${args.id}`));
+      const { logs, ...status } = await runner.getRun(id.data);
       if (command === "logs") process.stdout.write(logs);
       else console.log(JSON.stringify(status, null, 2));
     },
@@ -176,6 +165,8 @@ async function main(rawArgs: string[]) {
 try {
   await main(process.argv.slice(2));
 } catch (error) {
-  console.error(error instanceof Error ? error.message : "Kipivo command failed.");
+  if (error instanceof RunnerRequestError)
+    console.error(`Runner request failed (${error.status}): ${error.message}`);
+  else console.error(error instanceof Error ? error.message : "Kipivo command failed.");
   process.exitCode = 1;
 }

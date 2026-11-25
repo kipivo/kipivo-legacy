@@ -45,7 +45,7 @@ function isWebServerModule(file: string, context: RuleContext) {
   );
 }
 
-function create(context: RuleContext): Visitor {
+function workspaceImports(context: RuleContext): Visitor {
   const importer = repoPath(context.filename);
   const webServer = isWebServerModule(importer, context);
   const webClient = importer.startsWith("apps/web/src/") && !webServer;
@@ -127,6 +127,10 @@ function create(context: RuleContext): Visitor {
     });
   }
 
+  return dependencyVisitors(check);
+}
+
+function dependencyVisitors(check: (node: Node | null | undefined) => void): Visitor {
   const checkSource = (node: Node) => {
     if ("source" in node) check(node.source);
   };
@@ -144,7 +148,66 @@ function create(context: RuleContext): Visitor {
   };
 }
 
+function staticPath(node: Node | undefined): string {
+  if (node?.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node?.type === "TemplateLiteral") return node.quasis[0].value.cooked ?? "";
+  if (node?.type === "BinaryExpression" && node.operator === "+") return staticPath(node.left);
+  if (
+    node?.type === "NewExpression" &&
+    node.callee.type === "Identifier" &&
+    node.callee.name === "Request"
+  ) {
+    return staticPath(node.arguments[0]);
+  }
+  return "";
+}
+
+function noRawLocalFetch(context: RuleContext): Visitor {
+  const file = repoPath(context.filename);
+  if (!file.startsWith("apps/web/src/") || isWebServerModule(file, context)) return {};
+  return {
+    CallExpression(node) {
+      const { callee } = node;
+      const fetchCall =
+        (callee.type === "Identifier" && callee.name === "fetch") ||
+        (callee.type === "MemberExpression" &&
+          callee.object.type === "Identifier" &&
+          ["window", "globalThis", "self"].includes(callee.object.name) &&
+          (callee.computed
+            ? staticPath(callee.property) === "fetch"
+            : callee.property.type === "Identifier" && callee.property.name === "fetch"));
+      if (!fetchCall) return;
+      const path = staticPath(node.arguments[0]);
+      if (
+        /^\/api\/local(?:[/?#]|$)/.test(path) &&
+        file !== "apps/web/src/features/runs/client.ts"
+      ) {
+        context.report({
+          node,
+          message: "Call local runner endpoints through the Web runner client.",
+        });
+      } else if (/^\/rpc(?:[/?#]|$)/.test(path)) {
+        context.report({ node, message: "Call RPC endpoints through @kipivo/orpc/client." });
+      }
+    },
+  };
+}
+
+function uiPrimitiveBoundary(context: RuleContext): Visitor {
+  const file = repoPath(context.filename);
+  if (!/^(?:apps\/(?:web|desktop)|packages\/workbench)\/src\//.test(file)) return {};
+  return dependencyVisitors((node) => {
+    if (node && /^@base-ui\/react(?:[/#?]|$)/.test(staticPath(node))) {
+      context.report({ node, message: "Use the shared primitives from @kipivo/ui." });
+    }
+  });
+}
+
 export default {
   meta: { name: "kipivo" },
-  rules: { "workspace-imports": { create } },
+  rules: {
+    "workspace-imports": { create: workspaceImports },
+    "no-raw-local-fetch": { create: noRawLocalFetch },
+    "ui-primitive-boundary": { create: uiPrimitiveBoundary },
+  },
 };

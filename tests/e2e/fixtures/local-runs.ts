@@ -78,7 +78,7 @@ export const test = base.extend<{ runs: RunsFixture }, { localWeb: LocalWebFixtu
       await writeFile(
         join(checkout, "package.json"),
         JSON.stringify({
-          name: "kipivo",
+          name: "@kipivo/monorepo",
           workspaces: { packages: ["apps/*"] },
           scripts: { check: "bun check.mjs" },
         }),

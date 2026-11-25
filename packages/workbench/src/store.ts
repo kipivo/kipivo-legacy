@@ -1,7 +1,10 @@
 import { storedBoardTasks } from "@kipivo/account/board";
 import type { Task, UpdateTasks } from "./tasks";
 
-type BoardStorage = Pick<Storage, "getItem" | "setItem">;
+interface BoardStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
 type Snapshot = { status: "ready"; tasks: Task[] } | { status: "invalid" | "unavailable" };
 export type BoardRestoreResult = "restored" | "invalid" | "occupied";
 
@@ -9,14 +12,17 @@ function readTasks(value: string | null) {
   return value === null ? [] : storedBoardTasks.parse(JSON.parse(value));
 }
 
-// Accessing window.localStorage itself can throw when browser storage is blocked.
-export function createBoardStore(scope: string, storage: () => BoardStorage = () => localStorage) {
+export function createBoardStore(
+  scope: string,
+  storage: () => BoardStorage,
+  createBackupId: () => string,
+) {
   const key = `kipivo.workbench.v1:${scope}`;
   const raw = () => storage().getItem(key);
 
   function write(tasks: Task[], backup?: string) {
     const target = storage();
-    if (backup !== undefined) target.setItem(`${key}:backup:${crypto.randomUUID()}`, backup);
+    if (backup !== undefined) target.setItem(`${key}:backup:${createBackupId()}`, backup);
     target.setItem(key, JSON.stringify(tasks));
   }
 
@@ -38,14 +44,6 @@ export function createBoardStore(scope: string, storage: () => BoardStorage = ()
     key,
     raw,
     change,
-    download() {
-      const url = URL.createObjectURL(new Blob([raw() ?? "[]"], { type: "application/json" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "kipivo-board-backup.json";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
-    },
     load(): Snapshot {
       let value: string | null;
       try {
