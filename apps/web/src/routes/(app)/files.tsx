@@ -4,7 +4,7 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
 import { FileSpace } from "@/components/files/space";
 import { WorkspaceLoading } from "@/components/workspace-loading";
-import { workspacePending } from "./-layout/pending";
+import { workspacePending } from "./-pending";
 
 export const Route = createFileRoute("/(app)/files")({
   ...workspacePending,

@@ -2,7 +2,7 @@
 @import "@kipivo/ui/theme-transition.css";
 @import "@kipivo/workbench/styles.css";
 @import "../components/home/styles.css";
-@import "../routes/(app)/-layout/styles.css";
+@import "../layouts/workspace/styles.css";
 @import "../components/runs/styles.css";
 
 @source "..";

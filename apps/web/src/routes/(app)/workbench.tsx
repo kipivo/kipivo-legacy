@@ -7,7 +7,7 @@ import { useAccountSession } from "@/features/account/session";
 import { AccountBoards } from "@/components/workbench/account-boards";
 import { BoardHeader } from "@/components/workbench/board-header";
 import { BoardLoading } from "@/components/workbench/board-loading";
-import { workspacePending } from "./-layout/pending";
+import { workspacePending } from "./-pending";
 
 export const Route = createFileRoute("/(app)/workbench")({
   ...workspacePending,

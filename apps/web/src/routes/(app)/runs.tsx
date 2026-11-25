@@ -12,7 +12,7 @@ import { RunDetails } from "@/components/runs/details";
 import { RunHistory } from "@/components/runs/history";
 import { useLocalRuns } from "@/features/runs/use-local-runs";
 import { WorkspaceLoading } from "@/components/workspace-loading";
-import { workspacePending } from "./-layout/pending";
+import { workspacePending } from "./-pending";
 
 export const Route = createFileRoute("/(app)/runs")({
   ...workspacePending,

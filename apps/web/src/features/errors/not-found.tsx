@@ -1,7 +1,7 @@
 import { Page, PageTitle } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { Link } from "@tanstack/react-router";
-import { AppFrame } from "@/components/app-frame";
+import { PublicFrame } from "@/layouts/public";
 
 // An open circuit: the two board traces stop just short of connecting.
 function OpenCircuit() {
@@ -31,7 +31,7 @@ function OpenCircuit() {
 
 export function NotFound() {
   return (
-    <AppFrame>
+    <PublicFrame>
       <title>404: Page not found | Kipivo</title>
       <Page
         id="main-content"
@@ -55,6 +55,6 @@ export function NotFound() {
           </Link>
         </div>
       </Page>
-    </AppFrame>
+    </PublicFrame>
   );
 }

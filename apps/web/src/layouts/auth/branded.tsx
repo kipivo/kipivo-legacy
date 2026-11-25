@@ -1,10 +1,16 @@
 import { m } from "@kipivo/i18n/messages";
 import { Assembly } from "@kipivo/ui/components/assembly";
-import { Outlet } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { HomeLink } from "@/components/home-link";
 import { AuthPreferences } from "./preferences";
 
-export function BrandedLayout({ languageSwitch = false }: { languageSwitch?: boolean }) {
+export function BrandedLayout({
+  children,
+  languageSwitch = false,
+}: {
+  children: ReactNode;
+  languageSwitch?: boolean;
+}) {
   return (
     <main className="flex min-h-svh flex-col bg-[radial-gradient(ellipse_at_65%_0%,color-mix(in_oklab,var(--color-brand-coral)_8%,transparent),transparent_60%)]">
       <div className="flex items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))]">
@@ -14,9 +20,7 @@ export function BrandedLayout({ languageSwitch = false }: { languageSwitch?: boo
       <div className="mx-auto flex w-full max-w-[71rem] flex-1 items-center px-6 pt-8 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-8 md:pt-10 md:pb-16 lg:px-10">
         <div className="mx-auto grid w-full max-w-[25rem] md:max-w-none md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:rounded-[1.5rem] md:border md:bg-card md:p-2.5 md:shadow-xl md:shadow-black/5 dark:md:shadow-black/20">
           <div className="flex items-center justify-center md:px-7 md:py-9 lg:px-10 lg:py-12">
-            <div className="w-full max-w-[23rem]">
-              <Outlet />
-            </div>
+            <div className="w-full max-w-[23rem]">{children}</div>
           </div>
           <aside
             aria-label={m.brandAbout()}

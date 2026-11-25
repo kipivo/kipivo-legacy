@@ -1,11 +1,11 @@
 import { m } from "@kipivo/i18n/messages";
 import { cn } from "@kipivo/ui/lib/utils";
 import type { ReactNode } from "react";
-import { HeaderActions } from "./header-actions";
-import { HomeLink } from "./home-link";
-import { SkipLink } from "./skip-link";
+import { HeaderActions } from "@/components/header-actions";
+import { HomeLink } from "@/components/home-link";
+import { SkipLink } from "@/components/skip-link";
 
-export function AppFrame({
+export function PublicFrame({
   children,
   menu,
   navigation,

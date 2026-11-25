@@ -22,7 +22,7 @@ import { Quickstart } from "@/components/home/quickstart";
 import { useHomeScroll } from "@/features/home/use-home-scroll";
 import { UmamiAnalytics } from "./-home/umami-analytics";
 import { useLocale } from "@/store/locale";
-import { AppFrame } from "@/components/app-frame";
+import { PublicFrame } from "@/layouts/public";
 
 const canonicalUrl = `${site.origin}/`;
 const heroLink =
@@ -60,7 +60,7 @@ function Home() {
   const signedOut = session.status === "signed-out";
   const hero = useRef<HTMLElement>(null);
   return (
-    <AppFrame
+    <PublicFrame
       menu={<HomeMenu activeSection={activeSection} />}
       navigation={<HomeNavigation activeSection={activeSection} />}
       actions={<HomeHeaderActions />}
@@ -136,6 +136,6 @@ function Home() {
         </>
       )}
       <BackToTop hero={hero} />
-    </AppFrame>
+    </PublicFrame>
   );
 }
