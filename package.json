@@ -1,5 +1,5 @@
 {
-  "name": "kipivo",
+  "name": "@kipivo/monorepo",
   "private": true,
   "workspaces": {
     "packages": [
