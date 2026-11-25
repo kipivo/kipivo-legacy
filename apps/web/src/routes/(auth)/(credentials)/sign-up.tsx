@@ -1,0 +1,46 @@
+import { useLocale } from "@/features/i18n/locale";
+import { PageTitle } from "@kipivo/ui/blocks/page";
+import { renderMarkup } from "@kipivo/i18n";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { afterSignIn } from "@/routes/(auth)/-navigation";
+import { CredentialsForm } from "@/routes/(auth)/-components/credentials-form";
+import { useAccountSession } from "@/features/account/session";
+import { SocialSignIn } from "./-social-sign-in";
+import { PolicyLinks } from "@/features/legal/links";
+import { m } from "@kipivo/i18n/messages";
+
+export const Route = createFileRoute("/(auth)/(credentials)/sign-up")({
+  head: () => ({ meta: [{ title: m.signUpDocumentTitle() }] }),
+  component: SignUp,
+});
+
+function SignUp() {
+  useLocale();
+  const error = Route.useSearch({ select: (query) => query.error });
+  const search = Route.useRouteContext({ select: (context) => context.authSearch });
+  const { session } = useAccountSession();
+  if (session.status === "signed-in") return <Navigate {...afterSignIn(search)} replace />;
+  return (
+    <>
+      <PageTitle className="text-[clamp(2rem,4vw,2.5rem)] leading-[1.08]">
+        {m.signUpHeading()}
+      </PageTitle>
+      <CredentialsForm creating />
+      <SocialSignIn returnTo="/sign-up" search={search} callbackError={error} />
+      <p className="mt-6 border-t border-border pt-5 text-center text-sm leading-relaxed text-muted-foreground">
+        {renderMarkup(m.signUpSignInPrompt(), {
+          link: (chunks) => (
+            <Link
+              to="/sign-in"
+              search={search}
+              className="control-focus rounded-sm font-medium text-foreground underline underline-offset-4"
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
+      <PolicyLinks className="mt-3 justify-center" />
+    </>
+  );
+}

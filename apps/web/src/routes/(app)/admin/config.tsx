@@ -1,9 +1,9 @@
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
-import { AdminAccessGate } from "@/features/admin/access-gate";
-import { DirectorySettingsForm, EmailSettingsForm } from "@/features/settings/forms";
-import { OAuthClientsSection } from "@/features/settings/oauth-clients";
-import { workspacePending } from "@/layout/workspace-loading";
+import { AdminAccessGate } from "./-access-gate";
+import { DirectorySettingsForm, EmailSettingsForm } from "./-forms";
+import { OAuthClientsSection } from "./-oauth-clients";
+import { workspacePending } from "@/routes/(app)/-layout/loading";
 
 export const Route = createFileRoute("/(app)/admin/config")({
   ...workspacePending,

@@ -1,0 +1,24 @@
+@custom-variant sidebar-collapsed {
+  @media (width >= 48rem) {
+    &:where([data-sidebar-collapsed], [data-sidebar-collapsed] *) {
+      @slot;
+    }
+  }
+}
+
+/* Text shared by the wordmark, navigation items and account control in the icon rail. */
+@utility sidebar-label {
+  @apply sidebar-collapsed:invisible sidebar-collapsed:opacity-0;
+  @variant motion-safe {
+    transition:
+      opacity var(--sidebar-fade, 0s),
+      visibility var(--sidebar-fade, 0s);
+  }
+}
+
+@media (width < 48rem) {
+  html:has(.workspace-shell) {
+    --workspace-nav-clearance: calc(4.75rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: var(--workspace-nav-clearance);
+  }
+}

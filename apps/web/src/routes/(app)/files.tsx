@@ -2,8 +2,8 @@ import { m } from "@kipivo/i18n/messages";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
-import { FileSpace } from "@/features/files/space";
-import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
+import { FileSpace } from "./-file-space";
+import { WorkspaceLoading, workspacePending } from "./-layout/loading";
 
 export const Route = createFileRoute("/(app)/files")({
   ...workspacePending,

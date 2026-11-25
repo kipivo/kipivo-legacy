@@ -2,8 +2,8 @@ import { ActionCard } from "@kipivo/ui/blocks/action-card";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AdminAccessGate } from "@/features/admin/access-gate";
-import { workspacePending } from "@/layout/workspace-loading";
+import { AdminAccessGate } from "./-access-gate";
+import { workspacePending } from "@/routes/(app)/-layout/loading";
 
 export const Route = createFileRoute("/(app)/admin/")({
   ...workspacePending,

@@ -7,11 +7,11 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { guideUrl } from "docs/language";
 import { useCallback } from "react";
 import { useLocale } from "@/features/i18n/locale";
-import { RunCommand } from "@/features/runs/command";
-import { RunDetails } from "@/features/runs/details";
-import { RunHistory } from "@/features/runs/history";
-import { useLocalRuns } from "@/features/runs/use-local-runs";
-import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
+import { RunCommand } from "@/routes/(app)/-runs/command";
+import { RunDetails } from "@/routes/(app)/-runs/details";
+import { RunHistory } from "@/routes/(app)/-runs/history";
+import { useLocalRuns } from "@/routes/(app)/-runs/use-local-runs";
+import { WorkspaceLoading, workspacePending } from "./-layout/loading";
 
 export const Route = createFileRoute("/(app)/runs")({
   ...workspacePending,

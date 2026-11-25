@@ -21,7 +21,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    entries: ["src/routes/**/*.tsx"],
+    entries: ["src/routes/**/*.tsx", "!src/routes/**/-*/**", "!src/routes/**/-*"],
     include: ["zustand", "zustand/middleware"],
     // Each glyph is standalone ESM. Adding one should not invalidate open pages.
     exclude: ["@hugeicons/core-free-icons"],

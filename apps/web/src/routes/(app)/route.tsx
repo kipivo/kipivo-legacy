@@ -1,6 +1,6 @@
 import { requireInstallation } from "@/features/account/install-status";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { WorkspaceFrame } from "@/layout/workspace-frame";
+import { WorkspaceFrame } from "./-layout/frame";
 
 export const Route = createFileRoute("/(app)")({
   staticData: { lang: "en" },

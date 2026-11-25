@@ -4,7 +4,7 @@ import { buttonVariants } from "@kipivo/ui/components/button";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
 import { PersonalSettings } from "@/features/settings/personal-settings";
-import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
+import { WorkspaceLoading, workspacePending } from "./-layout/loading";
 
 export const Route = createFileRoute("/(app)/settings")({
   ...workspacePending,

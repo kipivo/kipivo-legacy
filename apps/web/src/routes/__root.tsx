@@ -57,7 +57,7 @@ function Document({ children }: { children: ReactNode }) {
   return (
     <html
       lang={lang}
-      className={`${defaultTheme} bg-background font-sans text-foreground has-data-[public-frame]:scrollbar-gutter-stable`}
+      className={`${defaultTheme} bg-background font-sans text-foreground`}
       suppressHydrationWarning
     >
       <head>

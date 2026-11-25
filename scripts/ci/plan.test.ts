@@ -149,7 +149,7 @@ describe("CI selection", () => {
 
   test("canary pushes cover the divergence and carry failed and cancelled changes forward", async () => {
     git("checkout", "--quiet", "--detach", base);
-    const first = commitInputs(["apps/web/src/routes/index.tsx"]);
+    const first = commitInputs(["apps/web/src/routes/(public)/index.tsx"]);
     const failed = commitInputs(["apps/api/src/index.ts"]);
     const cancelled = commitInputs(["apps/mobile/src/app/index.tsx"]);
     const head = commitInputs([".railway/topology/compose.yml", "README.md"]);
@@ -537,7 +537,7 @@ describe("CI selection", () => {
     expect(plan.reasons["web-e2e"]).toEqual([ciTasks["web-e2e"]]);
   });
   test("entry points select their declared jobs", () => {
-    expect(selected(planFor(["apps/web/src/routes/index.tsx"]))).toEqual([
+    expect(selected(planFor(["apps/web/src/routes/(public)/index.tsx"]))).toEqual([
       "check",
       "ui",
       "auth",
