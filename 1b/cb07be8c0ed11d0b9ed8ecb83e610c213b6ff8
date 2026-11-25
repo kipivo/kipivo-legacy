@@ -1,0 +1,19 @@
+bun.lock
+  s_200cf8fcb59d84::t_6abc3bb07ad126 1740,2216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1bcb07be8c0ed11d0b9ed8ecb83e610c213b6ff8",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
