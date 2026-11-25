@@ -542,11 +542,12 @@ test("clean previews and removes only ignored outputs at known paths", () => {
   const outputs = [
     ".DS_Store",
     ".turbo/cache/artifact",
+    "apps/desktop/.mygo/dev/Kipivo",
     "apps/desktop/dist/index.html",
     "apps/web[old]/.output/server/index.mjs",
     "apps/web/dist/bundle.js",
     "packages/old/.turbo/build.log",
-    "target/debug/kipivo",
+    "apps/desktop/build/darwin-arm64/Kipivo.app/Contents/MacOS/Kipivo",
     "tests/e2e/test-results/report.json",
   ];
   const tracked = "apps/web/dist/tracked.txt";

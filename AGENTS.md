@@ -31,14 +31,14 @@ Use the directory guide for Kipivo conventions and the linked skill for framewor
 
 ## Toolchain
 
-- Use the Bun version pinned in root `mise.toml`. Keep the Bun pin aligned with `packageManager` in `package.json` and the Web and API Docker base images. Run `mise install --locked` and `mise exec -- bun install --frozen-lockfile` from the repository root.
+- Use the Bun and Go versions pinned in root `mise.toml`. Keep the Bun pin aligned with `packageManager` in `package.json` and the Web and API Docker base images. Run `mise install --locked` and `mise exec -- bun install --frozen-lockfile` from the repository root.
 - Declare dependencies in the workspace that imports them. Use `workspace:*` for local packages and `catalog:` for Hono, Zod, Vite, and Vitest. Edit catalog versions in the root manifest and update `bun.lock` when dependencies change.
 - Use `kpdev` for repository workflows such as `bun run kpdev check`. Run workspace builds with Turbo, for example `bun run kpdev turbo run build --filter=api`. Use `bun x oxfmt <paths>` to format changed files with the root Oxfmt configuration, including SVGs under `assets/`.
 
 ## Workspace boundaries
 
 - Keep app code in `apps/<app>` and reusable code in `packages/<package>`. App package names use their directory names, with `apps/cli` named `kipivo`. The CLI exposes `kipivo` and `kpvo` and builds a standalone executable with `bun build --compile`.
-- Keep Rust libraries in `crates/<domain>/`. The root Cargo workspace includes `crates/*` and `apps/desktop/src-tauri`. Commit the shared `Cargo.lock` at the repository root.
+- Keep the native Desktop Go module in `apps/desktop/`. Use `internal/<domain>/` for native services and commit `go.sum` and the generated `src/mygo.ts` bindings.
 - Keep repository tooling in the private `kpdev` workspace. Use `scripts/kpdev.ts` for the CLI entry, `scripts/cmds/` for command definitions, `scripts/internal/` for shared implementation, `scripts/check/` for repository checks, `scripts/ci/` for CI planning, and `scripts/smoke/` for smoke tests.
 - Import another workspace's code through its package exports. Keep single-app features in their app. Extract shared rules when a second app needs them.
 - Use `@kipivo/orpc/client` and `@kipivo/orpc/errors` in browser code. Server-only exports in Web belong in `.server.ts` or `.server.tsx` modules with a side-effect import of `@tanstack/react-start/server-only`. Public contracts use shared schemas, and core use cases receive repository operations through interfaces. The [workspace lint rule](scripts/check/workspace-lint.ts) checks these direct imports and re-exports, including type-only dependencies.

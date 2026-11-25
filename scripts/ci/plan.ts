@@ -91,9 +91,6 @@ function fullRunReason(paths: string[]) {
     if (
       /^README\.md$/i.test(path) ||
       /^docs\/.*\.md$/i.test(path) ||
-      path === "Cargo.toml" ||
-      path === "Cargo.lock" ||
-      path.startsWith("crates/") ||
       path.startsWith("scripts/cmds/") ||
       knownRootInputs.has(path) ||
       declaredTurboInputs.some((glob) => glob.match(path))

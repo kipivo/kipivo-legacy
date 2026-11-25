@@ -35,7 +35,7 @@ This is a first-party session handoff, not a general OAuth provider. Native clie
 
 Choose **Sign in with Web** in the workbench, sign in and authorize Kipivo Desktop in your browser, then open Kipivo Desktop when prompted. Desktop stores the session cookie in the system credential store. On Linux, it uses a Secret Service provider such as GNOME Keyring or KWallet. **Sign out** ends the desktop session.
 
-The desktop build uses `https://kipivo.com` by default. Set `KIPIVO_DESKTOP_WEB_ORIGIN` when building to use a self-hosted HTTPS origin or a local HTTP loopback origin such as `http://localhost:3000`. For macOS callback testing, build and open the bundled `Kipivo.app` so Launch Services can register the desktop scheme.
+The desktop build uses `https://kipivo.com` by default. Set `KIPIVO_DESKTOP_WEB_ORIGIN` when launching the app to use a self-hosted HTTPS origin or a local HTTP loopback origin such as `http://localhost:3000`. To ship a different default, set `MYGO_LDFLAGS` to `-X main.webOrigin=https://your-kipivo.example` when bundling. For macOS callback testing, build and open the bundled `Kipivo.app` so Launch Services can register the desktop scheme.
 
 PKCE binds redemption to the initiating app's verifier even if the operating system delivers the callback to another handler.
 

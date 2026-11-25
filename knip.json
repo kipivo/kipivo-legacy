@@ -17,7 +17,8 @@
       "entry": ["src/server.ts", "src/plugins/*.ts"]
     },
     "apps/desktop": {
-      "entry": ["src/router.tsx", "src/routes/**/*.{ts,tsx}"]
+      "entry": ["mygo.config.ts", "src/routes/**/*.{ts,tsx}"],
+      "ignoreBinaries": ["go"]
     },
     "apps/docs": {
       "entry": ["src/routes/**/*.{ts,tsx}", "scripts/search.test.ts"]

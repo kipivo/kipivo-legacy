@@ -1,9 +1,10 @@
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
-import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { isCallError, isMyGo } from "mygo-runtime";
 import { useEffect, useState } from "react";
+import { Auth, events, type Account } from "../../mygo";
 
-export type DesktopAccount = { name: string; email: string };
+export type DesktopAccount = Account;
 export type DesktopSession =
   | { status: "checking" }
   | { status: "unavailable" }
@@ -34,13 +35,14 @@ const errorMessages = {
 type AccountError = keyof typeof errorMessages;
 
 function errorCode(error: unknown): AccountError {
-  return typeof error === "string" && Object.hasOwn(errorMessages, error)
-    ? (error as AccountError)
-    : "actionFailed";
+  if (isCallError(error) && Object.hasOwn(errorMessages, error.message)) {
+    return error.message as AccountError;
+  }
+  return "actionFailed";
 }
 
 export function useDesktopSession(locale: Locale) {
-  const native = isTauri();
+  const native = isMyGo();
   const [session, setSession] = useState<DesktopSession>(() =>
     native ? { status: "checking" } : { status: "ready", account: null },
   );
@@ -51,7 +53,7 @@ export function useDesktopSession(locale: Locale) {
   useEffect(() => {
     if (!native) return;
     let active = true;
-    void invoke<DesktopAccount | null>("auth_session").then(
+    void Auth.session().then(
       (account) => {
         if (active) setSession({ status: "ready", account });
       },
@@ -73,13 +75,16 @@ export function useDesktopSession(locale: Locale) {
     }
     setActivity("opening");
     setError(undefined);
-    const progress = new Channel<SignInProgress>(setActivity);
+    const stopProgress = events.authProgress.on((progress) => {
+      if (progress === "waiting" || progress === "finishing") setActivity(progress);
+    });
     try {
-      const account = await invoke<DesktopAccount | null>("auth_sign_in", { progress });
+      const account = await Auth.signIn();
       setSession({ status: "ready", account });
     } catch (cause) {
       setError(errorCode(cause));
     } finally {
+      stopProgress();
       setActivity("idle");
     }
   }
@@ -89,7 +94,7 @@ export function useDesktopSession(locale: Locale) {
     setActivity("signing-out");
     setError(undefined);
     try {
-      await invoke("auth_sign_out");
+      await Auth.signOut();
       setSession({ status: "ready", account: null });
     } catch (cause) {
       setError(errorCode(cause));
@@ -100,7 +105,7 @@ export function useDesktopSession(locale: Locale) {
 
   function cancelSignIn() {
     if (!native) return;
-    void invoke("auth_cancel_sign_in").catch((cause) => setError(errorCode(cause)));
+    void Auth.cancelSignIn().catch((cause) => setError(errorCode(cause)));
   }
 
   function retry() {

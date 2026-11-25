@@ -4,9 +4,9 @@ import { execute } from "../internal/execute";
 const outputPaths = [
   ".DS_Store",
   ".turbo",
-  "target",
   "scripts/.turbo",
-  "apps/desktop/src-tauri/target",
+  "apps/desktop/build",
+  "apps/desktop/.mygo",
   "apps/storybook/playwright-report",
   "apps/storybook/test-results",
   "packages/i18n/project.inlang/cache",

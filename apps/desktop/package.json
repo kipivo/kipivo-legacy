@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tauri dev",
+    "start": "mygo dev",
     "serve": "bun run paraglide:compile && vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "bun run paraglide:compile && vite build",
-    "bundle": "tauri build -- --locked",
-    "ci:desktop": "cargo fmt --manifest-path ../../Cargo.toml --all -- --check && cargo clippy --manifest-path ../../Cargo.toml --workspace --all-targets --locked -- -D warnings && cargo test --manifest-path ../../Cargo.toml --workspace --locked",
+    "bundle": "mygo build",
+    "generate": "mygo generate",
+    "ci:desktop": "go vet ./... && go test ./... && mygo build -skip-build-command -skip-dmg -skip-installer -platform linux/amd64",
     "paraglide:compile": "bun run --cwd ../../packages/i18n compile",
     "typecheck": "tsc --noEmit"
   },
@@ -17,17 +18,17 @@
     "@kipivo/workbench": "workspace:*",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
-    "@tauri-apps/api": "2.12.5",
+    "mygo-runtime": "0.10.0",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
     "@tailwindcss/vite": "catalog:",
-    "@tauri-apps/cli": "2.12.6",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "mygo-cli": "0.10.0",
     "vite": "catalog:"
   }
 }

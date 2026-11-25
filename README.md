@@ -29,7 +29,7 @@ Use `bun run kpdev run --list` to list available scripts. Run a script by its `p
 
 Run `bun run kpdev clean --dry-run` to preview ignored build outputs, caches, and test reports. Run `bun run kpdev clean` to remove them.
 
-Run `bun run kpdev dev desktop` to open the offline task board in a Tauri window. See the [desktop guide](apps/desktop/AGENTS.md) for native prerequisites and packaging.
+Run `bun run kpdev dev desktop` to open the offline task board in a native MyGo window. See the [desktop guide](apps/desktop/AGENTS.md) for native prerequisites and packaging.
 
 The [full end-to-end suite](docs/testing.md#end-to-end-tests) requires Docker. Prefix commands with `mise exec --` to use the pinned Bun version. Use `kpdev turbo` to pass arguments to the repository's Turbo executable, for example `bun run kpdev turbo run build --filter=web`.
 

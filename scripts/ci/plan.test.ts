@@ -141,7 +141,9 @@ describe("CI selection", () => {
   test.each([
     ["apps/storybook/src/example.ts", ["ui"]],
     ["apps/mobile/src/app/index.tsx", ["mobile"]],
-    ["crates/runner/src/lib.rs", ["desktop"]],
+    ["apps/desktop/internal/auth/auth.go", ["desktop"]],
+    ["apps/desktop/go.sum", ["desktop"]],
+    ["apps/desktop/mygo.config.ts", ["desktop"]],
     ["tests/e2e/specs/journeys/landing.spec.ts", ["web-e2e"]],
     ["tests/e2e/specs/ui/workspace-nav.spec.ts", ["web-ui"]],
     ["tests/e2e/specs/integration/api.spec.ts", ["e2e", "api-image"]],

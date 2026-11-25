@@ -1,1 +1,0 @@
-//! Kipivo Rust library.

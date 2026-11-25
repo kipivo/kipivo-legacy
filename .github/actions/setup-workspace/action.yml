@@ -5,6 +5,9 @@ inputs:
   cache-scope:
     description: Job-specific scope for task, Vite, and Storybook caches.
     required: true
+  install-tools:
+    description: Mise tools to install from mise.toml.
+    default: bun
   install-dependencies:
     description: Restore the Bun package cache and install workspace dependencies.
     default: "true"
@@ -19,6 +22,8 @@ runs:
   using: composite
   steps:
     - uses: jdx/mise-action@v5
+      with:
+        install_args: ${{ inputs.install-tools }}
     - name: Read the Bun version for cache keys
       if: inputs.install-dependencies == 'true' || inputs.cache-build == 'true'
       id: bun

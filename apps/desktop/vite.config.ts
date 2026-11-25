@@ -12,5 +12,5 @@ export default defineConfig({
     tanstackStart({ spa: { enabled: true, prerender: { outputPath: "/index.html" } } }),
     react(),
   ],
-  server: { watch: { ignored: ["**/src-tauri/**"] } },
+  server: { watch: { ignored: ["**/build/**"] } },
 });

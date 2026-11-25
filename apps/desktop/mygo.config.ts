@@ -1,0 +1,15 @@
+export default {
+  name: "Kipivo",
+  identifier: "com.kipivo.desktop",
+  version: "0.0.1",
+  devUrl: "http://127.0.0.1:1420",
+  devCommand: "bun run serve",
+  buildCommand: "bun run build",
+  frontendDist: "dist/client",
+  bindings: "src/mygo.ts",
+  out: "build",
+  icon: "resources/icon.png",
+  macos: { icon: "resources/icon.icns" },
+  resourcesExclude: ["icon.png", "icon.icns", "tray.png"],
+  urlSchemes: ["kipivo-desktop"],
+};
