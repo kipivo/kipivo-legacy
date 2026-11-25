@@ -1,0 +1,57 @@
+apps/status/package.json
+  s_200cf8fcb59d84::t_373474d724cd1b 8
+  s_200cf8fcb59d84::t_c632881063a8f6 27
+  s_200cf8fcb59d84::t_a6cd7d9c503216 7,10,14-19,22,24-25,28
+apps/status/vite.config.ts
+  s_200cf8fcb59d84::t_a6cd7d9c503216 1-9,24-26
+  s_200cf8fcb59d84::t_43314b1e93137c 10-23
+apps/status/tsconfig.json
+  s_200cf8fcb59d84::t_d01c0620170676 3
+  s_200cf8fcb59d84::t_a6cd7d9c503216 2,4
+apps/status/demo/server.ts
+  s_200cf8fcb59d84::t_a6cd7d9c503216 4,155
+knip.json
+  s_200cf8fcb59d84::t_a6cd7d9c503216 26,28-29,31
+  s_200cf8fcb59d84::t_43314b1e93137c 27,30,32-34
+apps/status/ui/preferences.css
+  s_200cf8fcb59d84::t_f0b3f489db9745 49
+  s_200cf8fcb59d84::t_89bcd85d28abde 62,98-100,124-127,134-135
+  s_200cf8fcb59d84::t_efdf38bd809d1a 5,12,14-18,46,143
+  s_200cf8fcb59d84::t_cfe13e3e78af3d 1-4,6-11,13,19-45,47-48,50-61,63-97,101-123,128-133,136-142,144-154
+apps/status/public/appearance.js
+  s_200cf8fcb59d84::t_9d2ef1cea36d9e 1,3-7,9-12
+apps/status/public/styles.css
+  s_200cf8fcb59d84::t_cfe13e3e78af3d 108,463
+  s_200cf8fcb59d84::t_efdf38bd809d1a 29,32
+  s_200cf8fcb59d84::t_f0b3f489db9745 666-677
+  s_200cf8fcb59d84::t_867351730891c8 114-116,119-121
+apps/status/public/status.js
+  s_200cf8fcb59d84::t_9d2ef1cea36d9e 146,531,573-575,582-583,659
+  s_200cf8fcb59d84::t_e526907019904c 584-594,600-601,660
+  s_200cf8fcb59d84::t_50dd573f5050ef 595-599
+apps/status/wrangler.jsonc
+  s_200cf8fcb59d84::t_373474d724cd1b 6
+  s_200cf8fcb59d84::t_a6cd7d9c503216 7
+apps/status/public/index.html
+  s_200cf8fcb59d84::t_9d2ef1cea36d9e 40
+apps/status/ui/preferences.tsx
+  s_200cf8fcb59d84::t_9d2ef1cea36d9e 1-25
+bun.lock
+  s_200cf8fcb59d84::t_f9661caddb37e9 132-137,140,142-143,145-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c1a52b50761091553e1139e5b362ddacb852fb6f",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
