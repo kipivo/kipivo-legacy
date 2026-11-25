@@ -14,6 +14,8 @@
 
 ## Workspace layout
 
+The independently hosted [public service status app](status.md) reports the website, API and documentation through UptimeRobot.
+
 | Workspace                                   | Purpose                                                              |
 | ------------------------------------------- | -------------------------------------------------------------------- |
 | [`apps/web`](../apps/web)                   | TanStack Start web app                                               |

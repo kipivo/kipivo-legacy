@@ -1,0 +1,55 @@
+.demo,
+.demo div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.demo {
+  justify-content: flex-start;
+  padding: 0 0 46px;
+  gap: 2px 14px;
+  font-size: 0.8rem;
+  color: #e0e6ee;
+}
+
+.site-header .header-content {
+  padding-block-end: 4px;
+}
+
+.demo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 6px;
+  color: #c4cedc;
+  text-decoration: none;
+}
+.demo a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.demo a[aria-current] {
+  color: #fff;
+  font-weight: 650;
+  background: #354252;
+}
+
+@media (max-width: 34rem) {
+  .demo {
+    padding-block-end: 40px;
+  }
+}
+
+.source {
+  display: none;
+}
+
+html:lang(en) .demo [lang="zh-CN"],
+html:lang(zh) .demo [lang="en"] {
+  display: none;
+}

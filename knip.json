@@ -22,6 +22,17 @@
     "apps/docs": {
       "entry": ["src/routes/**/*.{ts,tsx}", "scripts/search.test.ts"]
     },
+    "apps/status": {
+      "entry": [
+        "demo/style.css",
+        "public/appearance.js",
+        "public/status.js",
+        "public/*.css",
+        "src/*.test.ts",
+        "tests/*.test.mjs"
+      ],
+      "ignoreUnresolved": ["/ui/preferences.js"]
+    },
     "apps/web": {
       "entry": ["src/routes/**/*.{ts,tsx}"]
     },

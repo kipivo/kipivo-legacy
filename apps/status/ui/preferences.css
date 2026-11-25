@@ -1,0 +1,154 @@
+@layer theme, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "@kipivo/ui/theme-transition.css";
+
+@source "../../../packages/ui/src/components/button.tsx";
+@source "../../../packages/ui/src/components/language-select.tsx";
+@source "../../../packages/ui/src/components/select.tsx";
+@source "../../../packages/ui/src/components/theme-selector.tsx";
+
+@custom-variant dark (&:where(.dark *));
+
+@theme static {
+  --color-brand-coral: #ff6b4a;
+  --color-brand-amber: #ffb02e;
+}
+
+@theme inline {
+  --color-background: var(--preferences-background);
+  --color-foreground: var(--preferences-foreground);
+  --color-muted: var(--preferences-muted);
+  --color-muted-foreground: var(--preferences-muted-foreground);
+  --color-border: var(--preferences-border);
+  --color-input: var(--preferences-border);
+  --color-ring: var(--preferences-focus);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-accent: var(--preferences-accent);
+  --color-accent-foreground: var(--ink);
+}
+
+@utility control-focus {
+  &:focus-visible {
+    outline: 2px solid var(--preferences-focus);
+    outline-offset: 2px;
+  }
+}
+
+#preferences {
+  --preferences-background: #1c2735;
+  --preferences-foreground: #fff;
+  --preferences-muted: #354252;
+  --preferences-muted-foreground: #d0dae5;
+  --preferences-border: #6a798c;
+  --preferences-focus: var(--color-brand-amber);
+  --preferences-selected: #e7edf5;
+  --preferences-selected-ink: #152030;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#preferences [data-slot="button"],
+#preferences [data-slot="theme-selector"] {
+  border-style: solid;
+  border-color: var(--preferences-border);
+  background-color: var(--preferences-background);
+}
+
+#preferences [data-slot="button"] {
+  padding: 0;
+  cursor: pointer;
+  transition-property: none;
+}
+
+#preferences [data-slot="button"]:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--preferences-muted);
+}
+
+#preferences [data-slot="button"]:is(:hover, [aria-expanded="true"]) svg {
+  color: var(--preferences-foreground);
+}
+
+#preferences [data-slot="theme-selector"] {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+#preferences [data-slot="theme-selector"] input {
+  margin: 0;
+}
+
+#preferences [data-slot="theme-selector"] input:checked + span {
+  color: var(--preferences-selected-ink);
+}
+
+#preferences [data-slot="theme-indicator"] {
+  background-color: var(--preferences-selected);
+  box-shadow: none;
+}
+
+#preferences svg {
+  display: block;
+}
+
+body:has(#preferences) [data-slot="select-content"] {
+  --preferences-accent: light-dark(#e8eef5, #354252);
+  --preferences-enter-y: -3px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 8px 22px #0b121d35;
+}
+
+body:has(#preferences) [data-slot="select-content"][data-side="top"] {
+  --preferences-enter-y: 3px;
+}
+
+body:has(#preferences) [data-slot="select-content"]:focus-visible {
+  outline: none;
+}
+
+body:has(#preferences) [data-slot="select-item"] {
+  min-block-size: 36px;
+  padding-inline-start: 10px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  body:has(#preferences) [data-slot="select-item"] {
+    min-block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #preferences [data-slot="button"] {
+    transition-property: background-color;
+  }
+
+  body:has(#preferences) [data-slot="select-content"] {
+    transition:
+      opacity 120ms ease-out,
+      translate 120ms ease-out;
+  }
+
+  body:has(#preferences)
+    [data-slot="select-content"]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    translate: 0 var(--preferences-enter-y);
+  }
+}
+
+@media (forced-colors: active) {
+  #preferences [data-slot="theme-selector"] input:checked + span {
+    border: 1px solid Highlight;
+  }
+
+  body:has(#preferences) [data-slot="select-content"] {
+    border: 1px solid CanvasText;
+  }
+
+  body:has(#preferences) [data-slot="select-item"][data-highlighted] {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+}

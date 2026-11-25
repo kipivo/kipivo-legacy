@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kipivo-status",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "build": { "command": "bun run assets:build", "watch_dir": ["public", "ui"] },
+  "assets": { "directory": "./dist/public", "run_worker_first": ["/api/*"] },
+  "vars": { "UPTIMEROBOT_STATUS_PAGE_ID": "h2WEcrMApk" },
+  "kv_namespaces": [{ "binding": "SNAPSHOTS" }],
+  "triggers": { "crons": ["*/5 * * * *"] },
+}

@@ -1,0 +1,31 @@
+{
+  "name": "status",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "demo": "bun run assets:build && bun demo/server.ts",
+    "build": "wrangler deploy --dry-run --outdir dist/worker",
+    "deploy": "wrangler deploy",
+    "assets:build": "vite build",
+    "test": "bun test src tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kipivo/i18n": "workspace:*",
+    "@kipivo/ui": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@kipivo/tsconfig": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/bun": "1.4.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "miniflare": "5.20261123.1-beta",
+    "tailwindcss": "4.3.5",
+    "vite": "catalog:",
+    "wrangler": "4.168.0"
+  }
+}

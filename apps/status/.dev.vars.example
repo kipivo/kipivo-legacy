@@ -1,0 +1,9 @@
+# Override the public page ID from wrangler.jsonc when needed.
+# UPTIMEROBOT_STATUS_PAGE_ID=h2WEcrMApk
+
+# Set just the read-only key to get v3 states for monitors on the public page.
+UPTIMEROBOT_API_KEY=
+# Optionally set all three IDs to publish only these private monitors' states.
+STATUS_WEBSITE_MONITOR_ID=
+STATUS_API_MONITOR_ID=
+STATUS_DOCS_MONITOR_ID=
