@@ -1,0 +1,81 @@
+apps/status/.dev.vars.example
+  s_200cf8fcb59d84::t_9222405718e39a 1-9
+apps/status/.gitignore
+  s_200cf8fcb59d84::t_71295db4fad1b3 1-4
+apps/status/demo/server.ts
+  s_200cf8fcb59d84::t_39b7087290782f 1-173
+apps/status/demo/style.css
+  s_200cf8fcb59d84::t_0cd386ea6e4043 1-55
+apps/status/package.json
+  s_200cf8fcb59d84::t_43d4b57b8df179 1-31
+apps/status/public/_redirects
+  s_200cf8fcb59d84::t_1a33335c68ed8b 1-2
+apps/status/public/appearance.js
+  s_200cf8fcb59d84::t_f51c11c621a77a 1-13
+apps/status/public/detail.css
+  s_200cf8fcb59d84::t_098afe0dfccbda 1-395
+apps/status/public/detail.js
+  s_200cf8fcb59d84::t_383c13329b1783 1-724
+apps/status/public/favicon.svg
+  s_200cf8fcb59d84::t_9c710cbc721bfe 1-11
+apps/status/public/geist-license.txt
+  s_200cf8fcb59d84::t_b7dd3c87855ba2 1-93
+apps/status/public/history.js
+  s_200cf8fcb59d84::t_318eb69ec6a8c4 1-93
+apps/status/public/index.html
+  s_200cf8fcb59d84::t_6bb9e2764b2936 1-141
+apps/status/public/status.js
+  s_200cf8fcb59d84::t_723b85ba817c9a 1-662
+apps/status/public/styles.css
+  s_200cf8fcb59d84::t_d971e6363a7065 1-698
+apps/status/src/detail.ts
+  s_200cf8fcb59d84::t_4daf05c43807f5 1-364
+apps/status/src/provider.test.ts
+  s_200cf8fcb59d84::t_36b1867f626b9d 1-587
+apps/status/src/provider.ts
+  s_200cf8fcb59d84::t_1bebdb80ebd68d 1-214
+apps/status/src/public-page.ts
+  s_200cf8fcb59d84::t_ca23c02e84c48f 1-131
+apps/status/src/worker.test.ts
+  s_200cf8fcb59d84::t_e97a964d7f5a47 1-177
+apps/status/src/worker.ts
+  s_200cf8fcb59d84::t_817bbc99d462b6 1-94
+apps/status/tests/runtime.test.mjs
+  s_200cf8fcb59d84::t_8a21854b1d34ff 1-148
+apps/status/tsconfig.json
+  s_200cf8fcb59d84::t_367e2a37c97fd6 1-5
+apps/status/ui/preferences.css
+  s_200cf8fcb59d84::t_ef53839fb95174 1-154
+apps/status/ui/preferences.tsx
+  s_200cf8fcb59d84::t_fc4446006de74f 1-25
+apps/status/vite.config.ts
+  s_200cf8fcb59d84::t_af467f64e67405 1-26
+apps/status/wrangler.jsonc
+  s_200cf8fcb59d84::t_2c04c7dd872779 1-11
+bun.lock
+  s_200cf8fcb59d84::t_ef0dbb25b4fcf6 130-149,729-744,763-764,927-980,1341-1346,1473-1474,1477-1478,1635-1636,1647,1755-1756,1767-1768,1807-1808,1869-1870,1907-1908,1923-1924,1983-1984,2001-2002,2019-2020,2041-2044,2049-2052,2087-2088,2171-2174,2177-2178,2203-2204,2209-2210,2219-2220,2229-2232,2269-2270,2423-2424,2575-2576,2605-2608,2681-2682,2881-2882,2925-2926,3005-3006,3045-3046,3131-3134,3139-3140,3147-3150,3179-3182,3213-3218,3255-3256,3263-3264,3273-3274,3321-3322,3391-3392,3453-3454,3467-3468,3571-3572,3747-3798
+docs/README.md
+  s_200cf8fcb59d84::t_8fe4f330e5d574 17-18
+docs/status.md
+  s_200cf8fcb59d84::t_c8fe24828aeef4 1-81
+knip.json
+  s_200cf8fcb59d84::t_c014ba33fbe1fb 25-35
+package.json
+  s_200cf8fcb59d84::t_1745c64c6e7278 24,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bbf1e910414d0fe12284908251f7c57c6d8a4a07",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
