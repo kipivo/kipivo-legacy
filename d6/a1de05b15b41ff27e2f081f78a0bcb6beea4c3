@@ -1,0 +1,28 @@
+apps/web/src/features/home/navigation.tsx
+  s_200cf8fcb59d84::t_5b2616d8c09ebc 3,16,200-201,241,243
+docs/README.md
+  s_200cf8fcb59d84::t_da5f7bcb799866 47-50
+packages/shared/src/site.ts
+  s_200cf8fcb59d84::t_5b2616d8c09ebc 2,4,12,16-18
+  s_200cf8fcb59d84::t_165461b3e9a10b 13-15
+apps/web/src/env.ts
+  s_200cf8fcb59d84::t_5b2616d8c09ebc 10
+apps/docs/src/routes/(docs)/route.tsx
+  s_200cf8fcb59d84::t_5b2616d8c09ebc 2,6,41-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d6a1de05b15b41ff27e2f081f78a0bcb6beea4c3",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
