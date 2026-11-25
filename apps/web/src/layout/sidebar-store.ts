@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { sidebarStorageKey } from "./sidebar-head";
 
 interface SidebarState {
   collapsed: boolean;
@@ -14,7 +13,7 @@ export const useSidebarStore = create<SidebarState>()(
       toggle: () => set((state) => ({ collapsed: !state.collapsed })),
     }),
     {
-      name: sidebarStorageKey,
+      name: "kipivo-sidebar",
       partialize: ({ collapsed }) => ({ collapsed }),
       merge: (persisted, state) => ({
         ...state,

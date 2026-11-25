@@ -1,27 +1,21 @@
 import { Wordmark } from "@kipivo/ui";
 import { ThemeToggle } from "@kipivo/ui/components/theme-toggle";
 import { Link } from "@tanstack/react-router";
-import { useLayoutEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import logo from "@assets/logo.svg?no-inline";
 import { UserButton } from "@/features/account/user-button";
 import { SidebarToggle } from "./sidebar";
-import { sidebarCollapsedAttribute } from "./sidebar-head";
 import { useSidebarStore } from "./sidebar-store";
 import { SkipLink } from "./skip-link";
 import { WorkspaceBreadcrumb } from "./workspace-breadcrumb";
 import { WorkspaceNav } from "./workspace-nav";
 
 export function WorkspaceFrame({ children }: { children: ReactNode }) {
-  useLayoutEffect(() => {
-    const sync = ({ collapsed }: ReturnType<typeof useSidebarStore.getState>) =>
-      document.documentElement.toggleAttribute(sidebarCollapsedAttribute, collapsed);
-    // The persisted client snapshot is available even during the hydration render.
-    sync(useSidebarStore.getState());
-    return useSidebarStore.subscribe(sync);
-  }, []);
+  const collapsed = useSidebarStore((state) => state.collapsed);
 
   return (
     <div
+      data-sidebar-collapsed={collapsed ? "" : undefined}
       className="workspace-shell min-h-svh bg-background text-foreground
         [--page-max-width:var(--container-workspace)] [--page-gutter:clamp(1rem,4vw,1.5rem)]
         max-md:pb-(--workspace-nav-clearance) md:grid
@@ -59,7 +53,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
         <header className="border-b bg-card md:bg-transparent">
           <div className="page-gutter flex min-h-13 items-center justify-between gap-2 md:min-h-10 md:justify-start">
             <div className="hidden shrink-0 items-center gap-1 md:flex">
-              <SidebarToggle />
+              <SidebarToggle collapsed={collapsed} />
               <ThemeToggle />
             </div>
             <WorkspaceBreadcrumb />

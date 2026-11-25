@@ -13,7 +13,6 @@ import type { PolicyUrls } from "@/env.server";
 import { AccountProvider } from "@/features/account/session";
 import { NotFound } from "@/features/errors/not-found";
 import { LocaleProvider, useLocale } from "@/features/i18n/locale";
-import { SidebarHead } from "@/layout/sidebar-head";
 import "@/styles/globals.css";
 
 export const Route = createRootRouteWithContext<{ policyLinks: PolicyUrls }>()({
@@ -55,9 +54,6 @@ function Document({ children }: { children: ReactNode }) {
   const locale = getLocale();
   const lang = useLang(locale);
   const nonce = useRouter().options.ssr?.nonce;
-  const inWorkspace = useMatches({
-    select: (matches) => matches.some((m) => m.routeId === "/(app)"),
-  });
   return (
     <html
       lang={lang}
@@ -67,7 +63,6 @@ function Document({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <ThemeHead nonce={nonce} />
-        {inWorkspace && <SidebarHead nonce={nonce} />}
       </head>
       <body className="min-h-svh">
         <ThemeProvider>

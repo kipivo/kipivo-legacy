@@ -4,11 +4,10 @@ import { useHydrated } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSidebarStore } from "./sidebar-store";
 
-export function SidebarToggle() {
+export function SidebarToggle({ collapsed }: { collapsed: boolean }) {
   const hydrated = useHydrated();
-  // Restoring the saved width on first render should be instantaneous.
+  // Enable the width transition on the first user toggle.
   const [motionReady, setMotionReady] = useState(false);
-  const collapsed = useSidebarStore((state) => state.collapsed);
   const toggle = useSidebarStore((state) => state.toggle);
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
 

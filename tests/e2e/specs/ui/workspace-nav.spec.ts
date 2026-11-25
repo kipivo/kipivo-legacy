@@ -126,6 +126,35 @@ test("the skip link moves keyboard focus to workspace content", async ({ page, l
   await expect(page.getByRole("main")).toBeFocused();
 });
 
+test("the workspace restores an existing sidebar preference after hydration", async ({
+  page,
+  localWeb,
+}) => {
+  await mockPersonalBoard(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "kipivo-sidebar",
+      JSON.stringify({ state: { collapsed: true }, version: 0 }),
+    );
+  });
+  const scripts = deferredResponse();
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() === "script") await scripts.pending;
+    await route.fallback();
+  });
+  const shell = page.locator(".workspace-shell");
+  try {
+    await page.goto(`${localWeb.origin}/workbench`, { waitUntil: "commit" });
+    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeDisabled();
+    await expect(shell).not.toHaveAttribute("data-sidebar-collapsed");
+  } finally {
+    scripts.release();
+  }
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeEnabled();
+  await expect(shell).toHaveAttribute("data-sidebar-collapsed", "");
+  await expect(page.locator("html")).not.toHaveAttribute("data-sidebar-collapsed");
+});
+
 test("desktop sidebar preference persists across routes, reloads and mobile layouts", async ({
   page,
   localWeb,
