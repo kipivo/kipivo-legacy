@@ -2,7 +2,7 @@ import { m } from "@kipivo/i18n/messages";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
-import { FileSpace } from "./-file-space";
+import { FileSpace } from "@/components/files/space";
 import { WorkspaceLoading } from "@/components/workspace-loading";
 import { workspacePending } from "./-layout/pending";
 

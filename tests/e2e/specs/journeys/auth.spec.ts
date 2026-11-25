@@ -973,6 +973,37 @@ test("email code, sign-in link, and password recovery work through their Web pag
   expect(await cleared.json()).toEqual({ enabled: false, from: null, hasApiKey: false });
 });
 
+test("organization settings keep selection and invitations in sync", async ({ page }) => {
+  const name = `Workspace ${randomUUID().slice(0, 8)}`;
+  const email = `invite-${randomUUID()}@example.test`;
+  await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
+  await page.goto(`${stack.origin}/settings`);
+  await page.getByRole("tab", { name: "Orgs" }).click();
+  const panel = page.getByRole("tabpanel", { name: "Orgs" });
+
+  await panel.getByLabel("Org name").fill(name);
+  await expect(panel.getByLabel("URL slug")).toHaveValue(name.toLowerCase().replace(" ", "-"));
+  await panel.getByRole("button", { name: "Create org", exact: true }).click();
+  await expect(panel.getByRole("heading", { name, exact: true })).toBeVisible();
+  await panel.getByLabel("Email address").fill(email);
+  await panel.getByRole("button", { name: "Send invitation" }).click();
+  const invitation = panel.getByRole("listitem").filter({ hasText: email });
+  await expect(invitation).toBeVisible();
+
+  await panel.getByRole("button", { name: "Use personal" }).click();
+  await expect(invitation).toHaveCount(0);
+  await panel
+    .getByRole("listitem")
+    .filter({ hasText: name })
+    .getByRole("button", { name: "Set active" })
+    .click();
+  await invitation.getByRole("button", { name: "Cancel" }).click();
+  await expect(invitation).toHaveCount(0);
+  await panel.getByRole("button", { name: "Delete org" }).click();
+  await panel.getByRole("button", { name: "Confirm deletion" }).click();
+  await expect(panel.getByText("Organization deleted.", { exact: true })).toBeVisible();
+});
+
 test("team board links survive sign-in and keep team tasks separate", async ({ page }) => {
   const created = await stack.firstAdmin.post("/api/auth/organization/create", {
     data: { name: "Team Board E2E", slug: `team-board-${randomUUID()}` },
