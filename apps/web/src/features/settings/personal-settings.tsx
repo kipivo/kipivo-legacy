@@ -48,7 +48,7 @@ const sections = [
   { value: "preferences", label: "Preferences", icon: SettingsIcon },
   { value: "security", label: "Security", icon: ShieldUserIcon },
   { value: "devices", label: "Devices", icon: MonitorIcon },
-  { value: "orgs", label: "Orgs", icon: DashboardIcon },
+  { value: "orgs", label: "Organizations", icon: DashboardIcon },
 ] as const;
 
 export function PersonalSettings({

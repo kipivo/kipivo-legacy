@@ -92,7 +92,7 @@ export function ActiveOrganization({
                 disabled={busy !== null}
                 onClick={() => setConfirmDelete(activeOrg.id)}
               >
-                Delete org
+                Delete organization
               </Button>
             )}
           </div>

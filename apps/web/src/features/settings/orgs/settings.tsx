@@ -14,7 +14,7 @@ export function OrgsSettings({ accountId }: { accountId: string }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h3 className="font-medium">Orgs</h3>
+        <h3 className="font-medium">Organizations</h3>
         <p className="mt-1 text-muted-foreground">
           Create shared workspaces, switch your active organization, and invite teammates.
         </p>

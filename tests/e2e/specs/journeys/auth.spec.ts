@@ -978,12 +978,13 @@ test("organization settings keep selection and invitations in sync", async ({ pa
   const email = `invite-${randomUUID()}@example.test`;
   await page.context().addCookies((await stack.firstAdmin.storageState()).cookies);
   await page.goto(`${stack.origin}/settings`);
-  await page.getByRole("tab", { name: "Orgs" }).click();
-  const panel = page.getByRole("tabpanel", { name: "Orgs" });
+  await page.getByRole("tab", { name: "Organizations" }).click();
+  const panel = page.getByRole("tabpanel", { name: "Organizations" });
+  await expect(panel.getByRole("heading", { name: "Organizations", exact: true })).toBeVisible();
 
-  await panel.getByLabel("Org name").fill(name);
+  await panel.getByLabel("Organization name").fill(name);
   await expect(panel.getByLabel("URL slug")).toHaveValue(name.toLowerCase().replace(" ", "-"));
-  await panel.getByRole("button", { name: "Create org", exact: true }).click();
+  await panel.getByRole("button", { name: "Create organization", exact: true }).click();
   await expect(panel.getByRole("heading", { name, exact: true })).toBeVisible();
   await panel.getByLabel("Email address").fill(email);
   await panel.getByRole("button", { name: "Send invitation" }).click();
@@ -999,7 +1000,7 @@ test("organization settings keep selection and invitations in sync", async ({ pa
     .click();
   await invitation.getByRole("button", { name: "Cancel" }).click();
   await expect(invitation).toHaveCount(0);
-  await panel.getByRole("button", { name: "Delete org" }).click();
+  await panel.getByRole("button", { name: "Delete organization" }).click();
   await panel.getByRole("button", { name: "Confirm deletion" }).click();
   await expect(panel.getByText("Organization deleted.", { exact: true })).toBeVisible();
 });
@@ -1041,7 +1042,7 @@ test("team board links survive sign-in and keep team tasks separate", async ({ p
     await expect(page.getByRole("button", { name: "Team E2E task" })).toBeVisible();
 
     await page.goto(`${stack.origin}/settings`);
-    await page.getByRole("tab", { name: "Orgs" }).click();
+    await page.getByRole("tab", { name: "Organizations" }).click();
     await page.getByRole("link", { name: "Open team board" }).click();
     await expect(page).toHaveURL(teamUrl);
     const teamTask = page.getByRole("button", { name: "Team E2E task" });

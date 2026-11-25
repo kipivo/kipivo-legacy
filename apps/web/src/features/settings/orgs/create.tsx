@@ -60,10 +60,10 @@ export function CreateOrganization({
 
   return (
     <form className="flex flex-col gap-3" onSubmit={(e) => void createOrg(e)}>
-      <h4 className="font-medium">Create org</h4>
+      <h4 className="font-medium">Create organization</h4>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={nameId}>Org name</FieldLabel>
+          <FieldLabel htmlFor={nameId}>Organization name</FieldLabel>
           <Input
             id={nameId}
             value={orgName}
@@ -98,7 +98,7 @@ export function CreateOrganization({
       </FieldGroup>
       <div>
         <Button type="submit" disabled={busy !== null}>
-          {busy === "create" ? "Creating…" : "Create org"}
+          {busy === "create" ? "Creating…" : "Create organization"}
         </Button>
       </div>
     </form>
