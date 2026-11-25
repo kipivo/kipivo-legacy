@@ -1,0 +1,28 @@
+README.md
+  s_6830f4b55174b5::t_2f4d5ced8e7c2d 9
+  s_6830f4b55174b5::t_8cd2a4091e08f5 34
+scripts/smoke/turbo.ts
+  s_6830f4b55174b5::t_2f4d5ced8e7c2d 9
+scripts/kpdev.test.ts
+  s_6830f4b55174b5::t_2f4d5ced8e7c2d 116-127
+scripts/cmds/turbo.ts
+  s_6830f4b55174b5::t_4741e6bf49c98c 11-12
+AGENTS.md
+  s_6830f4b55174b5::t_2f4d5ced8e7c2d 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8d5746638ce1aa688fef3cf67534f4e4cba5dae4",
+  "prompts": {},
+  "sessions": {
+    "s_6830f4b55174b5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21272-a872-7653-b074-9d82ac80e9d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
