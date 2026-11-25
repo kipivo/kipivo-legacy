@@ -1,0 +1,38 @@
+packages/i18n/messages/en.json
+  s_7d6a969ab4a814::t_ff251387a7e07f 142-145
+apps/web/src/components/home/navigation.tsx
+  s_7d6a969ab4a814::t_ff251387a7e07f 36,248,252
+  s_7d6a969ab4a814::t_0cf47f6558ceec 3
+apps/web/src/server.ts
+  s_7d6a969ab4a814::t_ff251387a7e07f 10,20-21,24-26
+packages/i18n/messages/zh-CN.json
+  s_7d6a969ab4a814::t_ff251387a7e07f 134-137
+apps/docs/content/docs/privacy.mdx
+  s_7d6a969ab4a814::t_2c7b9d32b1d268 30-31
+apps/docs/content/docs/privacy.zh-CN.mdx
+  s_7d6a969ab4a814::t_2c7b9d32b1d268 30-31
+apps/web/src/env.ts
+  s_7d6a969ab4a814::t_81e1ff3844d683 21-24
+  s_7d6a969ab4a814::t_ff251387a7e07f 2,17-20,25-28
+  s_7d6a969ab4a814::t_ebf3cd3e4eb05f 39,56-57
+  s_7d6a969ab4a814::t_8d83fd753483ca 29
+apps/web/src/components/home/footer-status-link.tsx
+  s_7d6a969ab4a814::t_ff251387a7e07f 3-5,7-13,15,17-18,21,23-42,46-52,61-73,75-78
+  s_7d6a969ab4a814::t_81e1ff3844d683 43-45,54-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4b73a1280a5508080cbe8fb270c65fdaae4287a7",
+  "prompts": {},
+  "sessions": {
+    "s_7d6a969ab4a814": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a210d4-44b3-7ea3-b890-f31b015a859f",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
