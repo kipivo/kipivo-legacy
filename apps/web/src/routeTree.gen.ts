@@ -10,6 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as appRouteRouteImport } from './routes/(app)/route'
+import { Route as DesignGuideRouteRouteImport } from './routes/design-guide/route'
+import { Route as HealthzRouteRouteImport } from './routes/healthz/route'
+import { Route as McpRouteRouteImport } from './routes/mcp/route'
+import { Route as RobotsDottxtRouteRouteImport } from './routes/robots[.]txt/route'
 import { Route as appFilesRouteImport } from './routes/(app)/files'
 import { Route as appRunsRouteImport } from './routes/(app)/runs'
 import { Route as appSettingsRouteImport } from './routes/(app)/settings'
@@ -17,11 +21,12 @@ import { Route as appWorkbenchRouteImport } from './routes/(app)/workbench'
 import { Route as authapprovalRouteRouteImport } from './routes/(auth)/(approval)/route'
 import { Route as authcredentialsRouteRouteImport } from './routes/(auth)/(credentials)/route'
 import { Route as authformsRouteRouteImport } from './routes/(auth)/(forms)/route'
-import { Route as httpDesignGuideRouteRouteImport } from './routes/(http)/design-guide/route'
-import { Route as httpHealthzRouteRouteImport } from './routes/(http)/healthz/route'
-import { Route as httpMcpRouteRouteImport } from './routes/(http)/mcp/route'
-import { Route as httpRobotsDottxtRouteRouteImport } from './routes/(http)/robots[.]txt/route'
 import { Route as publicIndexRouteImport } from './routes/(public)/index'
+import { Route as DotwellKnownOauthAuthorizationServerRouteRouteImport } from './routes/[.]well-known/oauth-authorization-server/route'
+import { Route as DotwellKnownOauthProtectedResourceRouteRouteImport } from './routes/[.]well-known/oauth-protected-resource/route'
+import { Route as DotwellKnownOpenidConfigurationRouteRouteImport } from './routes/[.]well-known/openid-configuration/route'
+import { Route as ApiOpenapiDotjsonRouteRouteImport } from './routes/api/openapi[.]json/route'
+import { Route as RpcSplatRouteRouteImport } from './routes/rpc/$/route'
 import { Route as appAdminIndexRouteImport } from './routes/(app)/admin/index'
 import { Route as appAdminAccountsRouteImport } from './routes/(app)/admin/accounts'
 import { Route as appAdminAuditRouteImport } from './routes/(app)/admin/audit'
@@ -35,20 +40,35 @@ import { Route as authformsForgotPasswordRouteImport } from './routes/(auth)/(fo
 import { Route as authformsMagicLinkRouteImport } from './routes/(auth)/(forms)/magic-link'
 import { Route as authformsResetPasswordRouteImport } from './routes/(auth)/(forms)/reset-password'
 import { Route as authformsSetupRouteImport } from './routes/(auth)/(forms)/setup'
-import { Route as httpDotwellKnownOauthAuthorizationServerRouteRouteImport } from './routes/(http)/[.]well-known/oauth-authorization-server/route'
-import { Route as httpDotwellKnownOauthProtectedResourceRouteRouteImport } from './routes/(http)/[.]well-known/oauth-protected-resource/route'
-import { Route as httpDotwellKnownOpenidConfigurationRouteRouteImport } from './routes/(http)/[.]well-known/openid-configuration/route'
-import { Route as httpApiOpenapiDotjsonRouteRouteImport } from './routes/(http)/api/openapi[.]json/route'
-import { Route as httpRpcSplatRouteRouteImport } from './routes/(http)/rpc/$/route'
+import { Route as ApiAuthSplatRouteRouteImport } from './routes/api/auth/$/route'
+import { Route as ApiV1SplatRouteRouteImport } from './routes/api/v1/$/route'
 import { Route as authapprovalInvitationsIdRouteImport } from './routes/(auth)/(approval)/invitations/$id'
 import { Route as authapprovalOauthConsentRouteImport } from './routes/(auth)/(approval)/oauth/consent'
-import { Route as httpApiAuthSplatRouteRouteImport } from './routes/(http)/api/auth/$/route'
-import { Route as httpApiV1SplatRouteRouteImport } from './routes/(http)/api/v1/$/route'
-import { Route as httpApiLocalRunsIndexRouteImport } from './routes/(http)/api/local/runs/index'
-import { Route as httpApiLocalRunsIdRouteRouteImport } from './routes/(http)/api/local/runs/$id/route'
+import { Route as ApiLocalRunsIndexRouteImport } from './routes/api/local/runs/index'
+import { Route as ApiLocalRunsIdRouteRouteImport } from './routes/api/local/runs/$id/route'
 
 const appRouteRoute = appRouteRouteImport.update({
   id: '/(app)',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignGuideRouteRoute = DesignGuideRouteRouteImport.update({
+  id: '/design-guide',
+  path: '/design-guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthzRouteRoute = HealthzRouteRouteImport.update({
+  id: '/healthz',
+  path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRouteRoute = McpRouteRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRouteRoute = RobotsDottxtRouteRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const appFilesRoute = appFilesRouteImport.update({
@@ -83,29 +103,37 @@ const authformsRouteRoute = authformsRouteRouteImport.update({
   id: '/(auth)/(forms)',
   getParentRoute: () => rootRouteImport,
 } as any)
-const httpDesignGuideRouteRoute = httpDesignGuideRouteRouteImport.update({
-  id: '/(http)/design-guide',
-  path: '/design-guide',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const httpHealthzRouteRoute = httpHealthzRouteRouteImport.update({
-  id: '/(http)/healthz',
-  path: '/healthz',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const httpMcpRouteRoute = httpMcpRouteRouteImport.update({
-  id: '/(http)/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const httpRobotsDottxtRouteRoute = httpRobotsDottxtRouteRouteImport.update({
-  id: '/(http)/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const publicIndexRoute = publicIndexRouteImport.update({
   id: '/(public)/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotwellKnownOauthAuthorizationServerRouteRoute =
+  DotwellKnownOauthAuthorizationServerRouteRouteImport.update({
+    id: '/.well-known/oauth-authorization-server',
+    path: '/.well-known/oauth-authorization-server',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownOauthProtectedResourceRouteRoute =
+  DotwellKnownOauthProtectedResourceRouteRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownOpenidConfigurationRouteRoute =
+  DotwellKnownOpenidConfigurationRouteRouteImport.update({
+    id: '/.well-known/openid-configuration',
+    path: '/.well-known/openid-configuration',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOpenapiDotjsonRouteRoute = ApiOpenapiDotjsonRouteRouteImport.update({
+  id: '/api/openapi.json',
+  path: '/api/openapi.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcSplatRouteRoute = RpcSplatRouteRouteImport.update({
+  id: '/rpc/$',
+  path: '/rpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const appAdminIndexRoute = appAdminIndexRouteImport.update({
@@ -173,33 +201,14 @@ const authformsSetupRoute = authformsSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => authformsRouteRoute,
 } as any)
-const httpDotwellKnownOauthAuthorizationServerRouteRoute =
-  httpDotwellKnownOauthAuthorizationServerRouteRouteImport.update({
-    id: '/(http)/.well-known/oauth-authorization-server',
-    path: '/.well-known/oauth-authorization-server',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const httpDotwellKnownOauthProtectedResourceRouteRoute =
-  httpDotwellKnownOauthProtectedResourceRouteRouteImport.update({
-    id: '/(http)/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const httpDotwellKnownOpenidConfigurationRouteRoute =
-  httpDotwellKnownOpenidConfigurationRouteRouteImport.update({
-    id: '/(http)/.well-known/openid-configuration',
-    path: '/.well-known/openid-configuration',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const httpApiOpenapiDotjsonRouteRoute =
-  httpApiOpenapiDotjsonRouteRouteImport.update({
-    id: '/(http)/api/openapi.json',
-    path: '/api/openapi.json',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const httpRpcSplatRouteRoute = httpRpcSplatRouteRouteImport.update({
-  id: '/(http)/rpc/$',
-  path: '/rpc/$',
+const ApiAuthSplatRouteRoute = ApiAuthSplatRouteRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1SplatRouteRoute = ApiV1SplatRouteRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authapprovalInvitationsIdRoute =
@@ -214,42 +223,34 @@ const authapprovalOauthConsentRoute =
     path: '/oauth/consent',
     getParentRoute: () => authapprovalRouteRoute,
   } as any)
-const httpApiAuthSplatRouteRoute = httpApiAuthSplatRouteRouteImport.update({
-  id: '/(http)/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const httpApiV1SplatRouteRoute = httpApiV1SplatRouteRouteImport.update({
-  id: '/(http)/api/v1/$',
-  path: '/api/v1/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const httpApiLocalRunsIndexRoute = httpApiLocalRunsIndexRouteImport.update({
-  id: '/(http)/api/local/runs/',
+const ApiLocalRunsIndexRoute = ApiLocalRunsIndexRouteImport.update({
+  id: '/api/local/runs/',
   path: '/api/local/runs/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const httpApiLocalRunsIdRouteRoute = httpApiLocalRunsIdRouteRouteImport.update({
-  id: '/(http)/api/local/runs/$id',
+const ApiLocalRunsIdRouteRoute = ApiLocalRunsIdRouteRouteImport.update({
+  id: '/api/local/runs/$id',
   path: '/api/local/runs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof publicIndexRoute
-  '/design-guide': typeof httpDesignGuideRouteRoute
-  '/healthz': typeof httpHealthzRouteRoute
-  '/mcp': typeof httpMcpRouteRoute
-  '/robots.txt': typeof httpRobotsDottxtRouteRoute
+  '/design-guide': typeof DesignGuideRouteRoute
+  '/healthz': typeof HealthzRouteRoute
+  '/mcp': typeof McpRouteRoute
+  '/robots.txt': typeof RobotsDottxtRouteRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
+  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
+  '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
+  '/rpc/$': typeof RpcSplatRouteRoute
   '/files': typeof appFilesRoute
   '/runs': typeof appRunsRoute
   '/settings': typeof appSettingsRoute
   '/workbench': typeof appWorkbenchRoute
-  '/.well-known/oauth-authorization-server': typeof httpDotwellKnownOauthAuthorizationServerRouteRoute
-  '/.well-known/oauth-protected-resource': typeof httpDotwellKnownOauthProtectedResourceRouteRoute
-  '/.well-known/openid-configuration': typeof httpDotwellKnownOpenidConfigurationRouteRoute
-  '/api/openapi.json': typeof httpApiOpenapiDotjsonRouteRoute
-  '/rpc/$': typeof httpRpcSplatRouteRoute
+  '/api/auth/$': typeof ApiAuthSplatRouteRoute
+  '/api/v1/$': typeof ApiV1SplatRouteRoute
   '/admin/accounts': typeof appAdminAccountsRoute
   '/admin/audit': typeof appAdminAuditRoute
   '/admin/config': typeof appAdminConfigRoute
@@ -263,28 +264,28 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof authformsResetPasswordRoute
   '/setup': typeof authformsSetupRoute
   '/admin/': typeof appAdminIndexRoute
-  '/api/auth/$': typeof httpApiAuthSplatRouteRoute
-  '/api/v1/$': typeof httpApiV1SplatRouteRoute
+  '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/invitations/$id': typeof authapprovalInvitationsIdRoute
   '/oauth/consent': typeof authapprovalOauthConsentRoute
-  '/api/local/runs/$id': typeof httpApiLocalRunsIdRouteRoute
-  '/api/local/runs/': typeof httpApiLocalRunsIndexRoute
+  '/api/local/runs/': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof publicIndexRoute
-  '/design-guide': typeof httpDesignGuideRouteRoute
-  '/healthz': typeof httpHealthzRouteRoute
-  '/mcp': typeof httpMcpRouteRoute
-  '/robots.txt': typeof httpRobotsDottxtRouteRoute
+  '/design-guide': typeof DesignGuideRouteRoute
+  '/healthz': typeof HealthzRouteRoute
+  '/mcp': typeof McpRouteRoute
+  '/robots.txt': typeof RobotsDottxtRouteRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
+  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
+  '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
+  '/rpc/$': typeof RpcSplatRouteRoute
   '/files': typeof appFilesRoute
   '/runs': typeof appRunsRoute
   '/settings': typeof appSettingsRoute
   '/workbench': typeof appWorkbenchRoute
-  '/.well-known/oauth-authorization-server': typeof httpDotwellKnownOauthAuthorizationServerRouteRoute
-  '/.well-known/oauth-protected-resource': typeof httpDotwellKnownOauthProtectedResourceRouteRoute
-  '/.well-known/openid-configuration': typeof httpDotwellKnownOpenidConfigurationRouteRoute
-  '/api/openapi.json': typeof httpApiOpenapiDotjsonRouteRoute
-  '/rpc/$': typeof httpRpcSplatRouteRoute
+  '/api/auth/$': typeof ApiAuthSplatRouteRoute
+  '/api/v1/$': typeof ApiV1SplatRouteRoute
   '/admin/accounts': typeof appAdminAccountsRoute
   '/admin/audit': typeof appAdminAuditRoute
   '/admin/config': typeof appAdminConfigRoute
@@ -298,33 +299,33 @@ export interface FileRoutesByTo {
   '/reset-password': typeof authformsResetPasswordRoute
   '/setup': typeof authformsSetupRoute
   '/admin': typeof appAdminIndexRoute
-  '/api/auth/$': typeof httpApiAuthSplatRouteRoute
-  '/api/v1/$': typeof httpApiV1SplatRouteRoute
+  '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/invitations/$id': typeof authapprovalInvitationsIdRoute
   '/oauth/consent': typeof authapprovalOauthConsentRoute
-  '/api/local/runs/$id': typeof httpApiLocalRunsIdRouteRoute
-  '/api/local/runs': typeof httpApiLocalRunsIndexRoute
+  '/api/local/runs': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/(app)': typeof appRouteRouteWithChildren
+  '/design-guide': typeof DesignGuideRouteRoute
+  '/healthz': typeof HealthzRouteRoute
+  '/mcp': typeof McpRouteRoute
+  '/robots.txt': typeof RobotsDottxtRouteRoute
   '/(auth)/(approval)': typeof authapprovalRouteRouteWithChildren
   '/(auth)/(credentials)': typeof authcredentialsRouteRouteWithChildren
   '/(auth)/(forms)': typeof authformsRouteRouteWithChildren
-  '/(http)/design-guide': typeof httpDesignGuideRouteRoute
-  '/(http)/healthz': typeof httpHealthzRouteRoute
-  '/(http)/mcp': typeof httpMcpRouteRoute
-  '/(http)/robots.txt': typeof httpRobotsDottxtRouteRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
+  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
+  '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
+  '/rpc/$': typeof RpcSplatRouteRoute
   '/(app)/files': typeof appFilesRoute
   '/(app)/runs': typeof appRunsRoute
   '/(app)/settings': typeof appSettingsRoute
   '/(app)/workbench': typeof appWorkbenchRoute
   '/(public)/': typeof publicIndexRoute
-  '/(http)/.well-known/oauth-authorization-server': typeof httpDotwellKnownOauthAuthorizationServerRouteRoute
-  '/(http)/.well-known/oauth-protected-resource': typeof httpDotwellKnownOauthProtectedResourceRouteRoute
-  '/(http)/.well-known/openid-configuration': typeof httpDotwellKnownOpenidConfigurationRouteRoute
-  '/(http)/api/openapi.json': typeof httpApiOpenapiDotjsonRouteRoute
-  '/(http)/rpc/$': typeof httpRpcSplatRouteRoute
+  '/api/auth/$': typeof ApiAuthSplatRouteRoute
+  '/api/v1/$': typeof ApiV1SplatRouteRoute
   '/(app)/admin/accounts': typeof appAdminAccountsRoute
   '/(app)/admin/audit': typeof appAdminAuditRoute
   '/(app)/admin/config': typeof appAdminConfigRoute
@@ -338,12 +339,10 @@ export interface FileRoutesById {
   '/(auth)/(forms)/reset-password': typeof authformsResetPasswordRoute
   '/(auth)/(forms)/setup': typeof authformsSetupRoute
   '/(app)/admin/': typeof appAdminIndexRoute
-  '/(http)/api/auth/$': typeof httpApiAuthSplatRouteRoute
-  '/(http)/api/v1/$': typeof httpApiV1SplatRouteRoute
+  '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/(auth)/(approval)/invitations/$id': typeof authapprovalInvitationsIdRoute
   '/(auth)/(approval)/oauth/consent': typeof authapprovalOauthConsentRoute
-  '/(http)/api/local/runs/$id': typeof httpApiLocalRunsIdRouteRoute
-  '/(http)/api/local/runs/': typeof httpApiLocalRunsIndexRoute
+  '/api/local/runs/': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -353,15 +352,17 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
-    | '/files'
-    | '/runs'
-    | '/settings'
-    | '/workbench'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
     | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
+    | '/files'
+    | '/runs'
+    | '/settings'
+    | '/workbench'
+    | '/api/auth/$'
+    | '/api/v1/$'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/config'
@@ -375,11 +376,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/admin/'
-    | '/api/auth/$'
-    | '/api/v1/$'
+    | '/api/local/runs/$id'
     | '/invitations/$id'
     | '/oauth/consent'
-    | '/api/local/runs/$id'
     | '/api/local/runs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -388,15 +387,17 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
-    | '/files'
-    | '/runs'
-    | '/settings'
-    | '/workbench'
     | '/.well-known/oauth-authorization-server'
     | '/.well-known/oauth-protected-resource'
     | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
+    | '/files'
+    | '/runs'
+    | '/settings'
+    | '/workbench'
+    | '/api/auth/$'
+    | '/api/v1/$'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/config'
@@ -410,32 +411,32 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/admin'
-    | '/api/auth/$'
-    | '/api/v1/$'
+    | '/api/local/runs/$id'
     | '/invitations/$id'
     | '/oauth/consent'
-    | '/api/local/runs/$id'
     | '/api/local/runs'
   id:
     | '__root__'
     | '/(app)'
+    | '/design-guide'
+    | '/healthz'
+    | '/mcp'
+    | '/robots.txt'
     | '/(auth)/(approval)'
     | '/(auth)/(credentials)'
     | '/(auth)/(forms)'
-    | '/(http)/design-guide'
-    | '/(http)/healthz'
-    | '/(http)/mcp'
-    | '/(http)/robots.txt'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
+    | '/.well-known/openid-configuration'
+    | '/api/openapi.json'
+    | '/rpc/$'
     | '/(app)/files'
     | '/(app)/runs'
     | '/(app)/settings'
     | '/(app)/workbench'
     | '/(public)/'
-    | '/(http)/.well-known/oauth-authorization-server'
-    | '/(http)/.well-known/oauth-protected-resource'
-    | '/(http)/.well-known/openid-configuration'
-    | '/(http)/api/openapi.json'
-    | '/(http)/rpc/$'
+    | '/api/auth/$'
+    | '/api/v1/$'
     | '/(app)/admin/accounts'
     | '/(app)/admin/audit'
     | '/(app)/admin/config'
@@ -449,33 +450,31 @@ export interface FileRouteTypes {
     | '/(auth)/(forms)/reset-password'
     | '/(auth)/(forms)/setup'
     | '/(app)/admin/'
-    | '/(http)/api/auth/$'
-    | '/(http)/api/v1/$'
+    | '/api/local/runs/$id'
     | '/(auth)/(approval)/invitations/$id'
     | '/(auth)/(approval)/oauth/consent'
-    | '/(http)/api/local/runs/$id'
-    | '/(http)/api/local/runs/'
+    | '/api/local/runs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   appRouteRoute: typeof appRouteRouteWithChildren
+  DesignGuideRouteRoute: typeof DesignGuideRouteRoute
+  HealthzRouteRoute: typeof HealthzRouteRoute
+  McpRouteRoute: typeof McpRouteRoute
+  RobotsDottxtRouteRoute: typeof RobotsDottxtRouteRoute
   authapprovalRouteRoute: typeof authapprovalRouteRouteWithChildren
   authcredentialsRouteRoute: typeof authcredentialsRouteRouteWithChildren
   authformsRouteRoute: typeof authformsRouteRouteWithChildren
-  httpDesignGuideRouteRoute: typeof httpDesignGuideRouteRoute
-  httpHealthzRouteRoute: typeof httpHealthzRouteRoute
-  httpMcpRouteRoute: typeof httpMcpRouteRoute
-  httpRobotsDottxtRouteRoute: typeof httpRobotsDottxtRouteRoute
+  DotwellKnownOauthAuthorizationServerRouteRoute: typeof DotwellKnownOauthAuthorizationServerRouteRoute
+  DotwellKnownOauthProtectedResourceRouteRoute: typeof DotwellKnownOauthProtectedResourceRouteRoute
+  DotwellKnownOpenidConfigurationRouteRoute: typeof DotwellKnownOpenidConfigurationRouteRoute
+  ApiOpenapiDotjsonRouteRoute: typeof ApiOpenapiDotjsonRouteRoute
+  RpcSplatRouteRoute: typeof RpcSplatRouteRoute
   publicIndexRoute: typeof publicIndexRoute
-  httpDotwellKnownOauthAuthorizationServerRouteRoute: typeof httpDotwellKnownOauthAuthorizationServerRouteRoute
-  httpDotwellKnownOauthProtectedResourceRouteRoute: typeof httpDotwellKnownOauthProtectedResourceRouteRoute
-  httpDotwellKnownOpenidConfigurationRouteRoute: typeof httpDotwellKnownOpenidConfigurationRouteRoute
-  httpApiOpenapiDotjsonRouteRoute: typeof httpApiOpenapiDotjsonRouteRoute
-  httpRpcSplatRouteRoute: typeof httpRpcSplatRouteRoute
-  httpApiAuthSplatRouteRoute: typeof httpApiAuthSplatRouteRoute
-  httpApiV1SplatRouteRoute: typeof httpApiV1SplatRouteRoute
-  httpApiLocalRunsIdRouteRoute: typeof httpApiLocalRunsIdRouteRoute
-  httpApiLocalRunsIndexRoute: typeof httpApiLocalRunsIndexRoute
+  ApiAuthSplatRouteRoute: typeof ApiAuthSplatRouteRoute
+  ApiV1SplatRouteRoute: typeof ApiV1SplatRouteRoute
+  ApiLocalRunsIdRouteRoute: typeof ApiLocalRunsIdRouteRoute
+  ApiLocalRunsIndexRoute: typeof ApiLocalRunsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -485,6 +484,34 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof appRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-guide': {
+      id: '/design-guide'
+      path: '/design-guide'
+      fullPath: '/design-guide'
+      preLoaderRoute: typeof DesignGuideRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/healthz': {
+      id: '/healthz'
+      path: '/healthz'
+      fullPath: '/healthz'
+      preLoaderRoute: typeof HealthzRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(app)/files': {
@@ -536,39 +563,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authformsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(http)/design-guide': {
-      id: '/(http)/design-guide'
-      path: '/design-guide'
-      fullPath: '/design-guide'
-      preLoaderRoute: typeof httpDesignGuideRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/healthz': {
-      id: '/(http)/healthz'
-      path: '/healthz'
-      fullPath: '/healthz'
-      preLoaderRoute: typeof httpHealthzRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/mcp': {
-      id: '/(http)/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof httpMcpRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/robots.txt': {
-      id: '/(http)/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof httpRobotsDottxtRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(public)/': {
       id: '/(public)/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof publicIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-authorization-server': {
+      id: '/.well-known/oauth-authorization-server'
+      path: '/.well-known/oauth-authorization-server'
+      fullPath: '/.well-known/oauth-authorization-server'
+      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/openid-configuration': {
+      id: '/.well-known/openid-configuration'
+      path: '/.well-known/openid-configuration'
+      fullPath: '/.well-known/openid-configuration'
+      preLoaderRoute: typeof DotwellKnownOpenidConfigurationRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/openapi.json': {
+      id: '/api/openapi.json'
+      path: '/api/openapi.json'
+      fullPath: '/api/openapi.json'
+      preLoaderRoute: typeof ApiOpenapiDotjsonRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/$': {
+      id: '/rpc/$'
+      path: '/rpc/$'
+      fullPath: '/rpc/$'
+      preLoaderRoute: typeof RpcSplatRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(app)/admin/': {
@@ -662,39 +696,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authformsSetupRouteImport
       parentRoute: typeof authformsRouteRoute
     }
-    '/(http)/.well-known/oauth-authorization-server': {
-      id: '/(http)/.well-known/oauth-authorization-server'
-      path: '/.well-known/oauth-authorization-server'
-      fullPath: '/.well-known/oauth-authorization-server'
-      preLoaderRoute: typeof httpDotwellKnownOauthAuthorizationServerRouteRouteImport
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(http)/.well-known/oauth-protected-resource': {
-      id: '/(http)/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof httpDotwellKnownOauthProtectedResourceRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/.well-known/openid-configuration': {
-      id: '/(http)/.well-known/openid-configuration'
-      path: '/.well-known/openid-configuration'
-      fullPath: '/.well-known/openid-configuration'
-      preLoaderRoute: typeof httpDotwellKnownOpenidConfigurationRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/api/openapi.json': {
-      id: '/(http)/api/openapi.json'
-      path: '/api/openapi.json'
-      fullPath: '/api/openapi.json'
-      preLoaderRoute: typeof httpApiOpenapiDotjsonRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/rpc/$': {
-      id: '/(http)/rpc/$'
-      path: '/rpc/$'
-      fullPath: '/rpc/$'
-      preLoaderRoute: typeof httpRpcSplatRouteRouteImport
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/(approval)/invitations/$id': {
@@ -711,32 +724,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof authapprovalOauthConsentRouteImport
       parentRoute: typeof authapprovalRouteRoute
     }
-    '/(http)/api/auth/$': {
-      id: '/(http)/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof httpApiAuthSplatRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/api/v1/$': {
-      id: '/(http)/api/v1/$'
-      path: '/api/v1/$'
-      fullPath: '/api/v1/$'
-      preLoaderRoute: typeof httpApiV1SplatRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/(http)/api/local/runs/': {
-      id: '/(http)/api/local/runs/'
+    '/api/local/runs/': {
+      id: '/api/local/runs/'
       path: '/api/local/runs'
       fullPath: '/api/local/runs/'
-      preLoaderRoute: typeof httpApiLocalRunsIndexRouteImport
+      preLoaderRoute: typeof ApiLocalRunsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(http)/api/local/runs/$id': {
-      id: '/(http)/api/local/runs/$id'
+    '/api/local/runs/$id': {
+      id: '/api/local/runs/$id'
       path: '/api/local/runs/$id'
       fullPath: '/api/local/runs/$id'
-      preLoaderRoute: typeof httpApiLocalRunsIdRouteRouteImport
+      preLoaderRoute: typeof ApiLocalRunsIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -820,26 +819,26 @@ const authformsRouteRouteWithChildren = authformsRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   appRouteRoute: appRouteRouteWithChildren,
+  DesignGuideRouteRoute: DesignGuideRouteRoute,
+  HealthzRouteRoute: HealthzRouteRoute,
+  McpRouteRoute: McpRouteRoute,
+  RobotsDottxtRouteRoute: RobotsDottxtRouteRoute,
   authapprovalRouteRoute: authapprovalRouteRouteWithChildren,
   authcredentialsRouteRoute: authcredentialsRouteRouteWithChildren,
   authformsRouteRoute: authformsRouteRouteWithChildren,
-  httpDesignGuideRouteRoute: httpDesignGuideRouteRoute,
-  httpHealthzRouteRoute: httpHealthzRouteRoute,
-  httpMcpRouteRoute: httpMcpRouteRoute,
-  httpRobotsDottxtRouteRoute: httpRobotsDottxtRouteRoute,
+  DotwellKnownOauthAuthorizationServerRouteRoute:
+    DotwellKnownOauthAuthorizationServerRouteRoute,
+  DotwellKnownOauthProtectedResourceRouteRoute:
+    DotwellKnownOauthProtectedResourceRouteRoute,
+  DotwellKnownOpenidConfigurationRouteRoute:
+    DotwellKnownOpenidConfigurationRouteRoute,
+  ApiOpenapiDotjsonRouteRoute: ApiOpenapiDotjsonRouteRoute,
+  RpcSplatRouteRoute: RpcSplatRouteRoute,
   publicIndexRoute: publicIndexRoute,
-  httpDotwellKnownOauthAuthorizationServerRouteRoute:
-    httpDotwellKnownOauthAuthorizationServerRouteRoute,
-  httpDotwellKnownOauthProtectedResourceRouteRoute:
-    httpDotwellKnownOauthProtectedResourceRouteRoute,
-  httpDotwellKnownOpenidConfigurationRouteRoute:
-    httpDotwellKnownOpenidConfigurationRouteRoute,
-  httpApiOpenapiDotjsonRouteRoute: httpApiOpenapiDotjsonRouteRoute,
-  httpRpcSplatRouteRoute: httpRpcSplatRouteRoute,
-  httpApiAuthSplatRouteRoute: httpApiAuthSplatRouteRoute,
-  httpApiV1SplatRouteRoute: httpApiV1SplatRouteRoute,
-  httpApiLocalRunsIdRouteRoute: httpApiLocalRunsIdRouteRoute,
-  httpApiLocalRunsIndexRoute: httpApiLocalRunsIndexRoute,
+  ApiAuthSplatRouteRoute: ApiAuthSplatRouteRoute,
+  ApiV1SplatRouteRoute: ApiV1SplatRouteRoute,
+  ApiLocalRunsIdRouteRoute: ApiLocalRunsIdRouteRoute,
+  ApiLocalRunsIndexRoute: ApiLocalRunsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
