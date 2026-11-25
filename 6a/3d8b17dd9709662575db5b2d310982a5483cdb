@@ -1,0 +1,47 @@
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_a94528bce4db05 7-8,11
+apps/web/src/routeTree.gen.ts
+  s_200cf8fcb59d84::t_2c502d7704bfde 13-16,25-29,43-44,47-48,54-73,106-108,111-131,134-136,204-211,226-227,231-232,239-247,252-253,267,270,274-282,287-288,302,305,310-313,317-321,327-328,342,345,360-365,379,395-400,414,421-424,428-432,438-439,453,456,461-464,468-472,474-477,489-516,566-570,573-577,580-584,587-591,594-605,699-703,706-710,727-728,731,734-735,738,822-825,829-836,838-841
+apps/web/src/routes/[.]well-known/oauth-authorization-server/route.ts
+  s_200cf8fcb59d84::t_b4f185c34b8c32 2,4
+apps/web/src/routes/[.]well-known/oauth-protected-resource/route.ts
+  s_200cf8fcb59d84::t_0c596073a2db24 2,4
+apps/web/src/routes/[.]well-known/openid-configuration/route.ts
+  s_200cf8fcb59d84::t_bbb02774675978 2,4
+apps/web/src/routes/api/auth/$/route.ts
+  s_200cf8fcb59d84::t_1af664c1538d5f 2,21
+apps/web/src/routes/api/local/runs/$id/route.ts
+  s_200cf8fcb59d84::t_11e115efec2d70 2,4
+apps/web/src/routes/api/local/runs/index.ts
+  s_200cf8fcb59d84::t_bb0afcfe3f9221 4
+apps/web/src/routes/api/openapi[.]json/route.ts
+  s_200cf8fcb59d84::t_3fe8dad51bf11f 2,4
+apps/web/src/routes/api/v1/$/route.ts
+  s_200cf8fcb59d84::t_32f8f2c4c87c67 2,4
+apps/web/src/routes/design-guide/route.ts
+  s_200cf8fcb59d84::t_daedac320ab129 10
+apps/web/src/routes/healthz/route.ts
+  s_200cf8fcb59d84::t_43d78712a9174b 3
+apps/web/src/routes/mcp/route.ts
+  s_200cf8fcb59d84::t_4ede75c2eeebae 2,10
+apps/web/src/routes/robots[.]txt/route.ts
+  s_200cf8fcb59d84::t_e0cf26de100686 4
+apps/web/src/routes/rpc/$/route.ts
+  s_200cf8fcb59d84::t_47eeca9af6eebf 2,4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6a3d8b17dd9709662575db5b2d310982a5483cdb",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
