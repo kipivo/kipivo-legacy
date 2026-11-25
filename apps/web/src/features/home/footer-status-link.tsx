@@ -1,8 +1,7 @@
 import { m } from "@kipivo/i18n/messages";
 import { site } from "@kipivo/shared/site";
-import { buttonVariants } from "@kipivo/ui/components/button";
+import { Badge } from "@kipivo/ui/components/badge";
 import { ArrowUpRightIcon, PulseIcon } from "@kipivo/ui/icons";
-import { cn } from "@kipivo/ui/lib/utils";
 import { useRouter } from "@tanstack/react-router";
 import { env } from "@/env";
 
@@ -30,20 +29,17 @@ export function FooterStatusLink() {
 
   return (
     <li>
-      <a
-        href={href}
-        className={cn(
-          buttonVariants({ variant: "outline", size: "sm" }),
-          "gap-2 rounded-full px-3 text-xs text-foreground",
-        )}
+      <Badge
+        render={<a href={href} />}
+        className="h-7 gap-2 px-3 transition-colors pointer-coarse:min-h-11 [&>svg:first-child]:size-4!"
       >
-        <PulseIcon aria-hidden="true" className="size-4" strokeWidth={1.8} />
+        <PulseIcon aria-hidden="true" strokeWidth={1.8} />
         {m.systemStatus()}
         <ArrowUpRightIcon
           aria-hidden="true"
-          className="size-3 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5 motion-safe:group-hover/button:-translate-y-0.5"
+          className="motion-safe:transition-transform motion-safe:group-hover/badge:translate-x-0.5 motion-safe:group-hover/badge:-translate-y-0.5"
         />
-      </a>
+      </Badge>
     </li>
   );
 }
