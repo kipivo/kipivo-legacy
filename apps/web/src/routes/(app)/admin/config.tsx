@@ -5,7 +5,7 @@ import { DirectorySettingsForm, EmailSettingsForm } from "@/features/settings/fo
 import { OAuthClientsSection } from "@/features/settings/oauth-clients";
 import { workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/admin/config")({
+export const Route = createFileRoute("/(app)/admin/config")({
   ...workspacePending,
   head: () => ({ meta: [{ title: "Configuration center | Kipivo" }] }),
   component: ConfigurationRoute,

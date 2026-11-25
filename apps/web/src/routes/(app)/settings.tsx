@@ -6,7 +6,7 @@ import { useAccountSession } from "@/features/account/session";
 import { PersonalSettings } from "@/features/settings/personal-settings";
 import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/settings")({
+export const Route = createFileRoute("/(app)/settings")({
   ...workspacePending,
   head: () => ({ meta: [{ title: "Settings | Kipivo" }] }),
   component: SettingsRoute,

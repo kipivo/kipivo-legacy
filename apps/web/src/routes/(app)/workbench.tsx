@@ -9,7 +9,7 @@ import { BoardHeader } from "@/features/workbench/board-header";
 import { BoardLoading } from "@/features/workbench/board-loading";
 import { workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/workbench")({
+export const Route = createFileRoute("/(app)/workbench")({
   ...workspacePending,
   pendingComponent: WorkbenchLoading,
   head: () => ({ meta: [{ title: "Workbench | Kipivo" }] }),

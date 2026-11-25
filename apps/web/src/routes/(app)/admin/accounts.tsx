@@ -4,7 +4,7 @@ import { AccountDirectory } from "@/features/account/directory/list";
 import { AdminAccessGate } from "@/features/admin/access-gate";
 import { workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/admin/accounts")({
+export const Route = createFileRoute("/(app)/admin/accounts")({
   ...workspacePending,
   head: () => ({ meta: [{ title: "Accounts | Kipivo" }] }),
   component: AccountsRoute,

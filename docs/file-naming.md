@@ -21,6 +21,6 @@ A short name is fine when the directory supplies the context: `packages/auth/src
 
 ## Framework and tooling exceptions
 
-- **Web:** Use a named `.tsx` file for a leaf page (`(auth)/sign-in.tsx`), `route.tsx` for a parent layout, and `index.tsx` for an index route. Do not add a `*-page.tsx` wrapper just for the route to import. Preserve router syntax such as `__root.tsx`, `_app`, `(auth)`, `$id` and `[.]`; see the [Web guide](../apps/web/AGENTS.md).
+- **Web:** Use a named `.tsx` file for a leaf page (`(auth)/sign-in.tsx`), `route.tsx` for a parent layout, and `index.tsx` for an index route. Do not add a `*-page.tsx` wrapper just for the route to import. Preserve router syntax such as `__root.tsx`, `(app)`, `(auth)`, `$id` and `[.]`; see the [Web guide](../apps/web/AGENTS.md).
 - **Expo:** Keep its file-based entry names, including `_layout.tsx` and `index.tsx`. Do not apply Web layout naming to native routes.
 - **Tool inputs:** Preserve conventional names such as `README.md`, `AGENTS.md`, `Dockerfile`, `Caddyfile`, `vite.config.ts`, and dotfiles. Do not normalize generated route trees, published migrations or their metadata, lockfiles, or vendored skills.

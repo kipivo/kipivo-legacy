@@ -5,7 +5,7 @@ import { useAccountSession } from "@/features/account/session";
 import { FileSpace } from "@/features/files/space";
 import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/files")({
+export const Route = createFileRoute("/(app)/files")({
   ...workspacePending,
   head: () => ({ meta: [{ title: m.filesDocumentTitle() }] }),
   component: FilesRoute,

@@ -13,7 +13,7 @@ import { RunHistory } from "@/features/runs/history";
 import { useLocalRuns } from "@/features/runs/use-local-runs";
 import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/runs")({
+export const Route = createFileRoute("/(app)/runs")({
   ...workspacePending,
   validateSearch: (search: Record<string, unknown>): { run?: string } => ({
     run: runId.safeParse(search.run).data,

@@ -10,12 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as appRouteRouteImport } from './routes/(app)/route'
 import { Route as authRouteRouteImport } from './routes/(auth)/route'
-import { Route as AppRouteRouteImport } from './routes/_app/route'
 import { Route as DesignGuideRouteRouteImport } from './routes/design-guide/route'
 import { Route as HealthzRouteRouteImport } from './routes/healthz/route'
 import { Route as McpRouteRouteImport } from './routes/mcp/route'
 import { Route as RobotsDottxtRouteRouteImport } from './routes/robots[.]txt/route'
+import { Route as appFilesRouteImport } from './routes/(app)/files'
+import { Route as appRunsRouteImport } from './routes/(app)/runs'
+import { Route as appSettingsRouteImport } from './routes/(app)/settings'
+import { Route as appWorkbenchRouteImport } from './routes/(app)/workbench'
 import { Route as authAuthorizeRouteImport } from './routes/(auth)/authorize'
 import { Route as authDeviceRouteImport } from './routes/(auth)/device'
 import { Route as authEmailCodeRouteImport } from './routes/(auth)/email-code'
@@ -28,18 +32,14 @@ import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as DotwellKnownOauthAuthorizationServerRouteRouteImport } from './routes/[.]well-known/oauth-authorization-server/route'
 import { Route as DotwellKnownOauthProtectedResourceRouteRouteImport } from './routes/[.]well-known/oauth-protected-resource/route'
 import { Route as DotwellKnownOpenidConfigurationRouteRouteImport } from './routes/[.]well-known/openid-configuration/route'
-import { Route as AppFilesRouteImport } from './routes/_app/files'
-import { Route as AppRunsRouteImport } from './routes/_app/runs'
-import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as AppWorkbenchRouteImport } from './routes/_app/workbench'
 import { Route as ApiOpenapiDotjsonRouteRouteImport } from './routes/api/openapi[.]json/route'
 import { Route as RpcSplatRouteRouteImport } from './routes/rpc/$/route'
+import { Route as appAdminIndexRouteImport } from './routes/(app)/admin/index'
+import { Route as appAdminAccountsRouteImport } from './routes/(app)/admin/accounts'
+import { Route as appAdminAuditRouteImport } from './routes/(app)/admin/audit'
+import { Route as appAdminConfigRouteImport } from './routes/(app)/admin/config'
 import { Route as authInvitationsIdRouteImport } from './routes/(auth)/invitations/$id'
 import { Route as authOauthConsentRouteImport } from './routes/(auth)/oauth/consent'
-import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
-import { Route as AppAdminAccountsRouteImport } from './routes/_app/admin/accounts'
-import { Route as AppAdminAuditRouteImport } from './routes/_app/admin/audit'
-import { Route as AppAdminConfigRouteImport } from './routes/_app/admin/config'
 import { Route as ApiAuthSplatRouteRouteImport } from './routes/api/auth/$/route'
 import { Route as ApiV1SplatRouteRouteImport } from './routes/api/v1/$/route'
 import { Route as ApiLocalRunsIndexRouteImport } from './routes/api/local/runs/index'
@@ -50,12 +50,12 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const authRouteRoute = authRouteRouteImport.update({
-  id: '/(auth)',
+const appRouteRoute = appRouteRouteImport.update({
+  id: '/(app)',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRouteRoute = AppRouteRouteImport.update({
-  id: '/_app',
+const authRouteRoute = authRouteRouteImport.update({
+  id: '/(auth)',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesignGuideRouteRoute = DesignGuideRouteRouteImport.update({
@@ -77,6 +77,26 @@ const RobotsDottxtRouteRoute = RobotsDottxtRouteRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
+} as any)
+const appFilesRoute = appFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appRunsRoute = appRunsRouteImport.update({
+  id: '/runs',
+  path: '/runs',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appSettingsRoute = appSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appWorkbenchRoute = appWorkbenchRouteImport.update({
+  id: '/workbench',
+  path: '/workbench',
+  getParentRoute: () => appRouteRoute,
 } as any)
 const authAuthorizeRoute = authAuthorizeRouteImport.update({
   id: '/authorize',
@@ -141,26 +161,6 @@ const DotwellKnownOpenidConfigurationRouteRoute =
     path: '/.well-known/openid-configuration',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AppFilesRoute = AppFilesRouteImport.update({
-  id: '/files',
-  path: '/files',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppRunsRoute = AppRunsRouteImport.update({
-  id: '/runs',
-  path: '/runs',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppWorkbenchRoute = AppWorkbenchRouteImport.update({
-  id: '/workbench',
-  path: '/workbench',
-  getParentRoute: () => AppRouteRoute,
-} as any)
 const ApiOpenapiDotjsonRouteRoute = ApiOpenapiDotjsonRouteRouteImport.update({
   id: '/api/openapi.json',
   path: '/api/openapi.json',
@@ -171,6 +171,26 @@ const RpcSplatRouteRoute = RpcSplatRouteRouteImport.update({
   path: '/rpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const appAdminIndexRoute = appAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appAdminAccountsRoute = appAdminAccountsRouteImport.update({
+  id: '/admin/accounts',
+  path: '/admin/accounts',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appAdminAuditRoute = appAdminAuditRouteImport.update({
+  id: '/admin/audit',
+  path: '/admin/audit',
+  getParentRoute: () => appRouteRoute,
+} as any)
+const appAdminConfigRoute = appAdminConfigRouteImport.update({
+  id: '/admin/config',
+  path: '/admin/config',
+  getParentRoute: () => appRouteRoute,
+} as any)
 const authInvitationsIdRoute = authInvitationsIdRouteImport.update({
   id: '/invitations/$id',
   path: '/invitations/$id',
@@ -180,26 +200,6 @@ const authOauthConsentRoute = authOauthConsentRouteImport.update({
   id: '/oauth/consent',
   path: '/oauth/consent',
   getParentRoute: () => authRouteRoute,
-} as any)
-const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppAdminAccountsRoute = AppAdminAccountsRouteImport.update({
-  id: '/admin/accounts',
-  path: '/admin/accounts',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppAdminAuditRoute = AppAdminAuditRouteImport.update({
-  id: '/admin/audit',
-  path: '/admin/audit',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppAdminConfigRoute = AppAdminConfigRouteImport.update({
-  id: '/admin/config',
-  path: '/admin/config',
-  getParentRoute: () => AppRouteRoute,
 } as any)
 const ApiAuthSplatRouteRoute = ApiAuthSplatRouteRouteImport.update({
   id: '/api/auth/$',
@@ -233,6 +233,10 @@ export interface FileRoutesByFullPath {
   '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
+  '/files': typeof appFilesRoute
+  '/runs': typeof appRunsRoute
+  '/settings': typeof appSettingsRoute
+  '/workbench': typeof appWorkbenchRoute
   '/authorize': typeof authAuthorizeRoute
   '/device': typeof authDeviceRoute
   '/email-code': typeof authEmailCodeRoute
@@ -242,18 +246,14 @@ export interface FileRoutesByFullPath {
   '/setup': typeof authSetupRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
-  '/files': typeof AppFilesRoute
-  '/runs': typeof AppRunsRoute
-  '/settings': typeof AppSettingsRoute
-  '/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/admin/accounts': typeof appAdminAccountsRoute
+  '/admin/audit': typeof appAdminAuditRoute
+  '/admin/config': typeof appAdminConfigRoute
   '/invitations/$id': typeof authInvitationsIdRoute
   '/oauth/consent': typeof authOauthConsentRoute
-  '/admin/accounts': typeof AppAdminAccountsRoute
-  '/admin/audit': typeof AppAdminAuditRoute
-  '/admin/config': typeof AppAdminConfigRoute
-  '/admin/': typeof AppAdminIndexRoute
+  '/admin/': typeof appAdminIndexRoute
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/api/local/runs/': typeof ApiLocalRunsIndexRoute
 }
@@ -268,6 +268,10 @@ export interface FileRoutesByTo {
   '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
+  '/files': typeof appFilesRoute
+  '/runs': typeof appRunsRoute
+  '/settings': typeof appSettingsRoute
+  '/workbench': typeof appWorkbenchRoute
   '/authorize': typeof authAuthorizeRoute
   '/device': typeof authDeviceRoute
   '/email-code': typeof authEmailCodeRoute
@@ -277,26 +281,22 @@ export interface FileRoutesByTo {
   '/setup': typeof authSetupRoute
   '/sign-in': typeof authSignInRoute
   '/sign-up': typeof authSignUpRoute
-  '/files': typeof AppFilesRoute
-  '/runs': typeof AppRunsRoute
-  '/settings': typeof AppSettingsRoute
-  '/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/admin/accounts': typeof appAdminAccountsRoute
+  '/admin/audit': typeof appAdminAuditRoute
+  '/admin/config': typeof appAdminConfigRoute
   '/invitations/$id': typeof authInvitationsIdRoute
   '/oauth/consent': typeof authOauthConsentRoute
-  '/admin/accounts': typeof AppAdminAccountsRoute
-  '/admin/audit': typeof AppAdminAuditRoute
-  '/admin/config': typeof AppAdminConfigRoute
-  '/admin': typeof AppAdminIndexRoute
+  '/admin': typeof appAdminIndexRoute
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/api/local/runs': typeof ApiLocalRunsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/(app)': typeof appRouteRouteWithChildren
   '/(auth)': typeof authRouteRouteWithChildren
-  '/_app': typeof AppRouteRouteWithChildren
   '/design-guide': typeof DesignGuideRouteRoute
   '/healthz': typeof HealthzRouteRoute
   '/mcp': typeof McpRouteRoute
@@ -306,6 +306,10 @@ export interface FileRoutesById {
   '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
+  '/(app)/files': typeof appFilesRoute
+  '/(app)/runs': typeof appRunsRoute
+  '/(app)/settings': typeof appSettingsRoute
+  '/(app)/workbench': typeof appWorkbenchRoute
   '/(auth)/authorize': typeof authAuthorizeRoute
   '/(auth)/device': typeof authDeviceRoute
   '/(auth)/email-code': typeof authEmailCodeRoute
@@ -315,18 +319,14 @@ export interface FileRoutesById {
   '/(auth)/setup': typeof authSetupRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-up': typeof authSignUpRoute
-  '/_app/files': typeof AppFilesRoute
-  '/_app/runs': typeof AppRunsRoute
-  '/_app/settings': typeof AppSettingsRoute
-  '/_app/workbench': typeof AppWorkbenchRoute
   '/api/auth/$': typeof ApiAuthSplatRouteRoute
   '/api/v1/$': typeof ApiV1SplatRouteRoute
+  '/(app)/admin/accounts': typeof appAdminAccountsRoute
+  '/(app)/admin/audit': typeof appAdminAuditRoute
+  '/(app)/admin/config': typeof appAdminConfigRoute
   '/(auth)/invitations/$id': typeof authInvitationsIdRoute
   '/(auth)/oauth/consent': typeof authOauthConsentRoute
-  '/_app/admin/accounts': typeof AppAdminAccountsRoute
-  '/_app/admin/audit': typeof AppAdminAuditRoute
-  '/_app/admin/config': typeof AppAdminConfigRoute
-  '/_app/admin/': typeof AppAdminIndexRoute
+  '/(app)/admin/': typeof appAdminIndexRoute
   '/api/local/runs/$id': typeof ApiLocalRunsIdRouteRoute
   '/api/local/runs/': typeof ApiLocalRunsIndexRoute
 }
@@ -343,6 +343,10 @@ export interface FileRouteTypes {
     | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
+    | '/files'
+    | '/runs'
+    | '/settings'
+    | '/workbench'
     | '/authorize'
     | '/device'
     | '/email-code'
@@ -352,17 +356,13 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
-    | '/files'
-    | '/runs'
-    | '/settings'
-    | '/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
-    | '/invitations/$id'
-    | '/oauth/consent'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/config'
+    | '/invitations/$id'
+    | '/oauth/consent'
     | '/admin/'
     | '/api/local/runs/$id'
     | '/api/local/runs/'
@@ -378,6 +378,10 @@ export interface FileRouteTypes {
     | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
+    | '/files'
+    | '/runs'
+    | '/settings'
+    | '/workbench'
     | '/authorize'
     | '/device'
     | '/email-code'
@@ -387,25 +391,21 @@ export interface FileRouteTypes {
     | '/setup'
     | '/sign-in'
     | '/sign-up'
-    | '/files'
-    | '/runs'
-    | '/settings'
-    | '/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
-    | '/invitations/$id'
-    | '/oauth/consent'
     | '/admin/accounts'
     | '/admin/audit'
     | '/admin/config'
+    | '/invitations/$id'
+    | '/oauth/consent'
     | '/admin'
     | '/api/local/runs/$id'
     | '/api/local/runs'
   id:
     | '__root__'
     | '/'
+    | '/(app)'
     | '/(auth)'
-    | '/_app'
     | '/design-guide'
     | '/healthz'
     | '/mcp'
@@ -415,6 +415,10 @@ export interface FileRouteTypes {
     | '/.well-known/openid-configuration'
     | '/api/openapi.json'
     | '/rpc/$'
+    | '/(app)/files'
+    | '/(app)/runs'
+    | '/(app)/settings'
+    | '/(app)/workbench'
     | '/(auth)/authorize'
     | '/(auth)/device'
     | '/(auth)/email-code'
@@ -424,26 +428,22 @@ export interface FileRouteTypes {
     | '/(auth)/setup'
     | '/(auth)/sign-in'
     | '/(auth)/sign-up'
-    | '/_app/files'
-    | '/_app/runs'
-    | '/_app/settings'
-    | '/_app/workbench'
     | '/api/auth/$'
     | '/api/v1/$'
+    | '/(app)/admin/accounts'
+    | '/(app)/admin/audit'
+    | '/(app)/admin/config'
     | '/(auth)/invitations/$id'
     | '/(auth)/oauth/consent'
-    | '/_app/admin/accounts'
-    | '/_app/admin/audit'
-    | '/_app/admin/config'
-    | '/_app/admin/'
+    | '/(app)/admin/'
     | '/api/local/runs/$id'
     | '/api/local/runs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  appRouteRoute: typeof appRouteRouteWithChildren
   authRouteRoute: typeof authRouteRouteWithChildren
-  AppRouteRoute: typeof AppRouteRouteWithChildren
   DesignGuideRouteRoute: typeof DesignGuideRouteRoute
   HealthzRouteRoute: typeof HealthzRouteRoute
   McpRouteRoute: typeof McpRouteRoute
@@ -468,18 +468,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)': {
+      id: '/(app)'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof appRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(auth)': {
       id: '/(auth)'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof authRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/design-guide': {
@@ -509,6 +509,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/(app)/files': {
+      id: '/(app)/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof appFilesRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/runs': {
+      id: '/(app)/runs'
+      path: '/runs'
+      fullPath: '/runs'
+      preLoaderRoute: typeof appRunsRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/settings': {
+      id: '/(app)/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof appSettingsRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/workbench': {
+      id: '/(app)/workbench'
+      path: '/workbench'
+      fullPath: '/workbench'
+      preLoaderRoute: typeof appWorkbenchRouteImport
+      parentRoute: typeof appRouteRoute
     }
     '/(auth)/authorize': {
       id: '/(auth)/authorize'
@@ -594,34 +622,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownOpenidConfigurationRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/files': {
-      id: '/_app/files'
-      path: '/files'
-      fullPath: '/files'
-      preLoaderRoute: typeof AppFilesRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/runs': {
-      id: '/_app/runs'
-      path: '/runs'
-      fullPath: '/runs'
-      preLoaderRoute: typeof AppRunsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/workbench': {
-      id: '/_app/workbench'
-      path: '/workbench'
-      fullPath: '/workbench'
-      preLoaderRoute: typeof AppWorkbenchRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
     '/api/openapi.json': {
       id: '/api/openapi.json'
       path: '/api/openapi.json'
@@ -636,6 +636,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RpcSplatRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(app)/admin/': {
+      id: '/(app)/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof appAdminIndexRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/admin/accounts': {
+      id: '/(app)/admin/accounts'
+      path: '/admin/accounts'
+      fullPath: '/admin/accounts'
+      preLoaderRoute: typeof appAdminAccountsRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/admin/audit': {
+      id: '/(app)/admin/audit'
+      path: '/admin/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof appAdminAuditRouteImport
+      parentRoute: typeof appRouteRoute
+    }
+    '/(app)/admin/config': {
+      id: '/(app)/admin/config'
+      path: '/admin/config'
+      fullPath: '/admin/config'
+      preLoaderRoute: typeof appAdminConfigRouteImport
+      parentRoute: typeof appRouteRoute
+    }
     '/(auth)/invitations/$id': {
       id: '/(auth)/invitations/$id'
       path: '/invitations/$id'
@@ -649,34 +677,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/oauth/consent'
       preLoaderRoute: typeof authOauthConsentRouteImport
       parentRoute: typeof authRouteRoute
-    }
-    '/_app/admin/': {
-      id: '/_app/admin/'
-      path: '/admin'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AppAdminIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/admin/accounts': {
-      id: '/_app/admin/accounts'
-      path: '/admin/accounts'
-      fullPath: '/admin/accounts'
-      preLoaderRoute: typeof AppAdminAccountsRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/admin/audit': {
-      id: '/_app/admin/audit'
-      path: '/admin/audit'
-      fullPath: '/admin/audit'
-      preLoaderRoute: typeof AppAdminAuditRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/admin/config': {
-      id: '/_app/admin/config'
-      path: '/admin/config'
-      fullPath: '/admin/config'
-      preLoaderRoute: typeof AppAdminConfigRouteImport
-      parentRoute: typeof AppRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -708,6 +708,32 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface appRouteRouteChildren {
+  appFilesRoute: typeof appFilesRoute
+  appRunsRoute: typeof appRunsRoute
+  appSettingsRoute: typeof appSettingsRoute
+  appWorkbenchRoute: typeof appWorkbenchRoute
+  appAdminAccountsRoute: typeof appAdminAccountsRoute
+  appAdminAuditRoute: typeof appAdminAuditRoute
+  appAdminConfigRoute: typeof appAdminConfigRoute
+  appAdminIndexRoute: typeof appAdminIndexRoute
+}
+
+const appRouteRouteChildren: appRouteRouteChildren = {
+  appFilesRoute: appFilesRoute,
+  appRunsRoute: appRunsRoute,
+  appSettingsRoute: appSettingsRoute,
+  appWorkbenchRoute: appWorkbenchRoute,
+  appAdminAccountsRoute: appAdminAccountsRoute,
+  appAdminAuditRoute: appAdminAuditRoute,
+  appAdminConfigRoute: appAdminConfigRoute,
+  appAdminIndexRoute: appAdminIndexRoute,
+}
+
+const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
+  appRouteRouteChildren,
+)
 
 interface authRouteRouteChildren {
   authAuthorizeRoute: typeof authAuthorizeRoute
@@ -741,36 +767,10 @@ const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
   authRouteRouteChildren,
 )
 
-interface AppRouteRouteChildren {
-  AppFilesRoute: typeof AppFilesRoute
-  AppRunsRoute: typeof AppRunsRoute
-  AppSettingsRoute: typeof AppSettingsRoute
-  AppWorkbenchRoute: typeof AppWorkbenchRoute
-  AppAdminAccountsRoute: typeof AppAdminAccountsRoute
-  AppAdminAuditRoute: typeof AppAdminAuditRoute
-  AppAdminConfigRoute: typeof AppAdminConfigRoute
-  AppAdminIndexRoute: typeof AppAdminIndexRoute
-}
-
-const AppRouteRouteChildren: AppRouteRouteChildren = {
-  AppFilesRoute: AppFilesRoute,
-  AppRunsRoute: AppRunsRoute,
-  AppSettingsRoute: AppSettingsRoute,
-  AppWorkbenchRoute: AppWorkbenchRoute,
-  AppAdminAccountsRoute: AppAdminAccountsRoute,
-  AppAdminAuditRoute: AppAdminAuditRoute,
-  AppAdminConfigRoute: AppAdminConfigRoute,
-  AppAdminIndexRoute: AppAdminIndexRoute,
-}
-
-const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
-  AppRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  appRouteRoute: appRouteRouteWithChildren,
   authRouteRoute: authRouteRouteWithChildren,
-  AppRouteRoute: AppRouteRouteWithChildren,
   DesignGuideRouteRoute: DesignGuideRouteRoute,
   HealthzRouteRoute: HealthzRouteRoute,
   McpRouteRoute: McpRouteRoute,

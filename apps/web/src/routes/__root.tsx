@@ -56,7 +56,7 @@ function Document({ children }: { children: ReactNode }) {
   const lang = useLang(locale);
   const nonce = useRouter().options.ssr?.nonce;
   const inWorkspace = useMatches({
-    select: (matches) => matches.some((m) => m.routeId === "/_app"),
+    select: (matches) => matches.some((m) => m.routeId === "/(app)"),
   });
   return (
     <html

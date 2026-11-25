@@ -5,7 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminAccessGate } from "@/features/admin/access-gate";
 import { workspacePending } from "@/layout/workspace-loading";
 
-export const Route = createFileRoute("/_app/admin/")({
+export const Route = createFileRoute("/(app)/admin/")({
   ...workspacePending,
   head: () => ({ meta: [{ title: "Administration | Kipivo" }] }),
   component: Admin,
