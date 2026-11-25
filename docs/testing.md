@@ -27,15 +27,15 @@ Keep `tests/e2e/specs/journeys/` focused on user-visible end-to-end outcomes; do
 
 Every pull request runs `check` in parallel with a lightweight `changes` job. The planner uses `turbo run … --affected --dry=json` to select CI tasks from their inputs and dependency graph. The selected jobs run the same tasks with `--affected`. Both steps use the same Git range through `TURBO_SCM_BASE` and `TURBO_SCM_HEAD`, including the PR merge commit.
 
-| Affected consumer | Additional jobs                                                |
-| ----------------- | -------------------------------------------------------------- |
-| Mobile            | `mobile` (iOS and Android Expo exports)                        |
-| Desktop / Go      | `desktop` (SPA build, `go vet`, `go test`, and Linux bundle)   |
-| Storybook         | `ui`                                                           |
-| Web               | `ui`, `auth`, `web-e2e`, `web-ui`, Web image                   |
-| API               | `auth`, `e2e`, API image                                       |
-| CLI (`kipivo`)    | `cli`, `web-e2e`                                               |
-| `tests/e2e`       | Scoped by touched spec layer (`e2e`/`auth`/`web-e2e`/`web-ui`) |
+| Affected consumer | Additional jobs                                                     |
+| ----------------- | ------------------------------------------------------------------- |
+| Mobile            | `mobile` (iOS and Android Expo exports)                             |
+| Desktop / Go      | `desktop` (SPA build, `go vet`, `go test`, and Linux bundle)        |
+| Storybook         | `ui`                                                                |
+| Web               | `ui`, `auth-api`, `auth`, `web-e2e`, `web-ui`, Web image            |
+| API               | `auth-api`, `auth`, `e2e`, API image                                |
+| CLI (`kipivo`)    | `cli`, `web-e2e`                                                    |
+| `tests/e2e`       | Scoped by touched spec (`e2e`/`auth-api`/`auth`/`web-e2e`/`web-ui`) |
 
 Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"extends": ["//"]`. For example, Storybook's `ci:ui` depends on `web#transit` so changes to Web or its dependencies select the Storybook checks. Shared library changes follow their consumers through Turbo. Root and existing workspace `README.md` / `AGENTS.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or Turbo cannot determine the scope, the planner runs the full suite and reports the error.
 
@@ -47,7 +47,7 @@ Pushes to `next` select affected tests and image checks using the push’s `befo
 
 A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the base commit when available and explains which jobs were selected.
 
-Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth` gates CI on core database/API and browser authentication journeys, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
+Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth-api` gates CI on authentication and storage integration tests, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). The `auth` job gates CI on browser authentication journeys and splits them by spec file across two runners with one worker each. Both shards must pass when `auth` is selected. `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
 
 Reproduce and test the plan locally:
 
@@ -70,7 +70,7 @@ The workflow uses `.github/actions/setup-workspace` to install the pinned Bun ve
 - The Desktop job uses Go from mise and caches the Go module and build directories by runner, toolchain lockfile, and `apps/desktop/go.sum`. MyGo builds the Linux bundle with CGO disabled.
 - Desktop CI uses line tables for Rust's dev and test profiles so backtraces retain file and line information with smaller cached build artifacts.
 - Vite's disk cache accelerates dependency prebundling in the development server and related test tooling. Turbo restores production build outputs declared in `turbo.json`. The component browser suite builds through Turbo so it can reuse cached build artifacts.
-- The `ui`, `auth`, and `Web E2E (advisory)` jobs share a Chromium headless shell cache keyed by Playwright version, runner OS, and architecture. Each job ensures the required browser is present and installs system dependencies only if Chromium cannot launch.
+- Browser jobs share a Chromium headless shell cache keyed by Playwright version, runner OS, and architecture. Each browser job ensures the browser is present and installs system dependencies only if Chromium cannot launch. The `auth-api` job uses Playwright’s API request runner and skips browser setup.
 - Docker uses Buildx's GitHub Actions layer cache, with separate scopes for the Web, API, and gateway images. Built images are loaded locally for the existing smoke checks.
 
 Each image job checks the final filesystem for checkout and dotenv files outside third-party dependencies before running its smoke test.
@@ -119,7 +119,7 @@ This command uses the Docker CLI to start temporary `redis:8-alpine` and `rustfs
 
 ## Database and authentication tests
 
-Install Chromium with `bun e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. Both auth specs create and drop their own databases on the same server (the test role needs `CREATEDB`). CI starts a tmpfs-backed PostgreSQL service for this job. See the [database setup](auth.md).
+Install Chromium with `bun e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. The auth specs create and drop their own databases on the same server, so the test role needs `CREATEDB`. In CI the `auth-api` job and each `auth` shard receive their own tmpfs-backed PostgreSQL service. See the [database setup](auth.md).
 
 ## Smoke tests for changed targets
 

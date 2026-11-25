@@ -147,10 +147,17 @@ describe("CI selection", () => {
     ["tests/e2e/specs/journeys/landing.spec.ts", ["web-e2e"]],
     ["tests/e2e/specs/ui/workspace-nav.spec.ts", ["web-ui"]],
     ["tests/e2e/specs/integration/api.spec.ts", ["e2e", "api-image"]],
-    ["apps/api/src/index.ts", ["auth", "e2e", "api-image"]],
+    ["tests/e2e/specs/integration/auth-api.spec.ts", ["auth-api"]],
+    ["tests/e2e/specs/integration/cloud-files.spec.ts", ["auth-api"]],
+    ["tests/e2e/specs/integration/email-jobs.spec.ts", ["auth-api"]],
+    ["tests/e2e/specs/journeys/auth-session.spec.ts", ["auth"]],
+    ["tests/e2e/specs/ui/auth-edge.spec.ts", ["auth"]],
+    ["tests/e2e/fixtures/auth-stack.ts", ["auth-api", "auth"]],
+    ["apps/api/src/index.ts", ["auth-api", "auth", "e2e", "api-image"]],
+    ["packages/auth/src/server.ts", ["auth-api", "auth", "e2e", "api-image"]],
     [
       "packages/shared/input.ts",
-      ["ui", "desktop", "auth", "web-e2e", "web-ui", "web-image", "docs-image"],
+      ["ui", "desktop", "auth-api", "auth", "web-e2e", "web-ui", "web-image", "docs-image"],
     ],
   ])("selects affected consumers of %s", (path, expected) => {
     expect(selected(planFor([path]))).toEqual(["check", ...expected]);
@@ -234,6 +241,7 @@ describe("CI result", () => {
     "cli",
     "mobile",
     "desktop",
+    "auth-api",
     "auth",
     "e2e",
     "web-e2e",
@@ -272,7 +280,11 @@ describe("CI result", () => {
     expect(() =>
       validateResults({ ...plan, images: fullPlan("test").images }, results(plan)),
     ).toThrow();
-    expect(() => validateResults(plan, { ...results(plan), ui: { result: "success" } })).toThrow();
+    for (const job of ["ui", "auth-api", "auth"]) {
+      expect(() =>
+        validateResults(plan, { ...results(plan), [job]: { result: "success" } }),
+      ).toThrow();
+    }
   });
 });
 
@@ -284,9 +296,10 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
         "continue-on-error"?: boolean;
         if?: string;
         env?: Record<string, string>;
-        steps?: { run?: string }[];
+        outputs?: Record<string, string>;
+        steps?: { run?: string; uses?: string }[];
         needs?: string[];
-        strategy?: { matrix: string };
+        strategy?: { "fail-fast"?: boolean; matrix: string | { shard: number[] } };
       }
     >;
   };
@@ -296,6 +309,17 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   const webUi = workflow.jobs["web-ui"];
   expect(webUi["continue-on-error"]).toBe(true);
   expect(webUi.if).toBe("needs.changes.outputs.web-ui == 'true'");
+  const auth = workflow.jobs.auth;
+  expect(auth.strategy).toEqual({ "fail-fast": false, matrix: { shard: [1, 2] } });
+  expect(auth.steps?.find((step) => step.run?.includes(ciTasks.auth))?.run).toContain(
+    "-- --shard=${{ matrix.shard }}/2",
+  );
+  const authApi = workflow.jobs["auth-api"];
+  expect(workflow.jobs.changes.outputs?.["auth-api"]).toBe("${{ steps.plan.outputs.auth-api }}");
+  expect(authApi.if).toBe("needs.changes.outputs.auth-api == 'true'");
+  expect(authApi.steps?.some((step) => step.uses === "./.github/actions/setup-playwright")).toBe(
+    false,
+  );
   const authUi = workflow.jobs["auth-ui"];
   expect(authUi["continue-on-error"]).toBe(true);
   expect(authUi.if).toBe("needs.changes.outputs.auth == 'true'");
@@ -314,7 +338,9 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
     );
   }
   expect(workflow.jobs.images.strategy?.matrix).toContain("needs.changes.outputs.images");
-  expect(workflow.jobs.result.needs).toContain("web-e2e");
+  expect(workflow.jobs.result.needs).toEqual(
+    expect.arrayContaining(["auth-api", "auth", "web-e2e"]),
+  );
   expect(workflow.jobs.result.needs).not.toContain("web-ui");
   expect(workflow.jobs.result.needs).not.toContain("auth-ui");
 });

@@ -24,7 +24,7 @@ export default defineConfig({
     },
     {
       name: "auth",
-      testMatch: ["journeys/setup.spec.ts", "journeys/auth.spec.ts", "journeys/files.spec.ts"],
+      testMatch: ["journeys/setup.spec.ts", "journeys/auth-*.spec.ts", "journeys/files.spec.ts"],
       use: { browserName: "chromium" },
     },
     {

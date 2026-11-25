@@ -25,6 +25,7 @@ jobs:
       cli: ${{ steps.plan.outputs.cli }}
       mobile: ${{ steps.plan.outputs.mobile }}
       desktop: ${{ steps.plan.outputs.desktop }}
+      auth-api: ${{ steps.plan.outputs.auth-api }}
       auth: ${{ steps.plan.outputs.auth }}
       e2e: ${{ steps.plan.outputs.e2e }}
       web-e2e: ${{ steps.plan.outputs.web-e2e }}
@@ -199,10 +200,51 @@ jobs:
     uses: ./.github/workflows/topology-smoke.yml
     with:
       advisory: true
+  auth-api:
+    needs: changes
+    if: needs.changes.outputs.auth-api == 'true'
+    runs-on: ubuntu-26.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: kipivo
+          POSTGRES_PASSWORD: kipivo_test
+          POSTGRES_DB: kipivo_auth_test
+        ports:
+          - 5432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid
+          --health-cmd "pg_isready -U kipivo -d kipivo_auth_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
+      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+        with:
+          cache-scope: auth-api
+      - run: bun run turbo run '@kipivo/e2e#ci:auth-api' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: auth-api-test-results
+          path: tests/e2e/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
   auth:
     needs: changes
     if: needs.changes.outputs.auth == 'true'
     runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     services:
       postgres:
         image: postgres:17-alpine
@@ -231,11 +273,11 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }} -- --shard=${{ matrix.shard }}/2
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: auth-test-results
+          name: auth-test-results-${{ matrix.shard }}
           path: tests/e2e/test-results/
           if-no-files-found: ignore
           retention-days: 7
@@ -356,7 +398,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, check, ui, cli, mobile, desktop, auth, e2e, web-e2e, images]
+    needs: [changes, check, ui, cli, mobile, desktop, auth-api, auth, e2e, web-e2e, images]
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7

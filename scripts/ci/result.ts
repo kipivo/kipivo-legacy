@@ -23,6 +23,7 @@ export function validateResults(plan: unknown, needs: Needs | null) {
     "cli",
     "mobile",
     "desktop",
+    "auth-api",
     "auth",
     "e2e",
     "web-e2e",

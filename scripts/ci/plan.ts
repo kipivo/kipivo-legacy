@@ -10,6 +10,7 @@ export const ciTasks = {
   cli: "kipivo#ci:cli",
   mobile: "mobile#build",
   desktop: "desktop#ci:desktop",
+  "auth-api": "@kipivo/e2e#ci:auth-api",
   auth: "@kipivo/e2e#ci:auth",
   e2e: "@kipivo/e2e#ci:integration",
   "web-e2e": "@kipivo/e2e#ci:web-e2e",
