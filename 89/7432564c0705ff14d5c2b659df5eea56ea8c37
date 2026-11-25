@@ -1,0 +1,26 @@
+apps/web/src/features/home/navigation.tsx
+  s_200cf8fcb59d84::t_2f527281b54737 220
+  s_200cf8fcb59d84::t_1677134b684801 238
+apps/web/src/features/home/footer-status-link.tsx
+  s_200cf8fcb59d84::t_4256b763046812 40,44
+  s_200cf8fcb59d84::t_e354ec59c02254 5,35-38
+  s_200cf8fcb59d84::t_1677134b684801 3-4,24,33-34,39,42-43,45
+packages/ui/src/icons.tsx
+  s_200cf8fcb59d84::t_1677134b684801 28,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "897432564c0705ff14d5c2b659df5eea56ea8c37",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
