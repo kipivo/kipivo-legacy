@@ -1,0 +1,23 @@
+apps/web/src/routeTree.gen.ts
+  s_200cf8fcb59d84::t_bacd52db466300 25,109-112,229,262,299,335,368,404,442,545-549,787
+apps/web/src/routes/[.]well-known/$document/route.ts
+  s_200cf8fcb59d84::t_ff9bd566f0cab8 4-13
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_200cf8fcb59d84::t_4a718bb1fffd78 767-774
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "3c5788e841a3806772dc1291dc7238ae67fc5a79",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
