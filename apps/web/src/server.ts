@@ -6,14 +6,12 @@ import {
   createStartHandler,
   defaultStreamHandler,
 } from "@tanstack/react-start/server";
-import { createEnv } from "@kipivo/env";
 import { config as configureZod } from "zod";
-import { env } from "./env";
-import { resolvePolicyLinks, webEnv } from "./env.server";
+import { env, getServerEnv } from "./env";
 
 configureZod({ jitless: true });
 
-const policyLinks = resolvePolicyLinks(createEnv(webEnv));
+const { policyLinks } = getServerEnv();
 
 const handle = createStartHandler((context) => {
   const { request, router, responseHeaders } = context;

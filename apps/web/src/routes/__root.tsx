@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { getLocale, type Locale } from "@kipivo/i18n/runtime";
 import { useLayoutEffect, type ReactNode } from "react";
-import type { PolicyUrls } from "@/env.server";
+import type { PolicyUrls } from "@/env";
 import { AccountProvider } from "@/features/account/session";
 import { NotFound } from "@/features/errors/not-found";
 import { LocaleProvider, useLocale } from "@/features/i18n/locale";

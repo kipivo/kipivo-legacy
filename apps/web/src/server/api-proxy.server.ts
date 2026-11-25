@@ -1,6 +1,5 @@
 import "@tanstack/react-start/server-only";
-import { createEnv } from "@kipivo/env";
-import { resolveApiOrigin, webEnv } from "@/env.server";
+import { getServerEnv } from "@/env";
 
 const requestHeaders = [
   "accept",
@@ -56,8 +55,7 @@ export async function proxyApi(
       { error: unavailableMessage },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
-  const env = createEnv(webEnv);
-  const apiOrigin = resolveApiOrigin(env.API_ORIGIN, import.meta.env.DEV);
+  const { apiOrigin } = getServerEnv();
   const source = new URL(request.url);
   if (!apiOrigin || apiOrigin === source.origin) return unavailable();
 

@@ -1,3 +1,6 @@
+import { createEnv, parseHttpOrigin, z, type Preset, type RuntimeEnv } from "@kipivo/env";
+import { createServerOnlyFn } from "@tanstack/react-start";
+
 function optionalEnvValue(value: string | undefined) {
   return value?.trim() || undefined;
 }
@@ -9,3 +12,38 @@ export const env = {
   VITE_UMAMI_WEBSITE_ID: optionalEnvValue(import.meta.env.VITE_UMAMI_WEBSITE_ID),
   VITE_STATUS_URL: import.meta.env.VITE_STATUS_URL,
 };
+
+const webEnv = {
+  id: "web",
+  server: {
+    API_ORIGIN: z.string().optional(),
+    WEB_TERMS_URL: z.string().optional(),
+    WEB_PRIVACY_URL: z.string().optional(),
+  },
+} as const satisfies Preset;
+
+function parsePolicyUrl(value: string | undefined) {
+  const url = value === undefined ? null : URL.parse(value.trim());
+  if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    return null;
+  }
+  return url.href;
+}
+
+export const getServerEnv = createServerOnlyFn(
+  ({
+    runtimeEnv,
+    development = import.meta.env.DEV,
+  }: { runtimeEnv?: RuntimeEnv; development?: boolean } = {}) => {
+    const { API_ORIGIN, WEB_TERMS_URL, WEB_PRIVACY_URL } = createEnv(webEnv, { runtimeEnv });
+    return {
+      apiOrigin: parseHttpOrigin(API_ORIGIN ?? (development ? "http://127.0.0.1:3001" : "")),
+      policyLinks: {
+        terms: parsePolicyUrl(WEB_TERMS_URL),
+        privacy: parsePolicyUrl(WEB_PRIVACY_URL),
+      },
+    };
+  },
+);
+
+export type PolicyUrls = ReturnType<typeof getServerEnv>["policyLinks"];

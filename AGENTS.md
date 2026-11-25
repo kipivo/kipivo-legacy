@@ -49,7 +49,7 @@ Use the directory guide for Kipivo conventions and the linked skill for framewor
 
 ## Environment and startup
 
-- Put environment presets in the owning workspace's `src/env.ts`, using the package name for the preset. Apps compose presets with `extends` and read them with `createEnv(appEnv)` from `@kipivo/env`. For Web, keep server environment reads in server-only modules such as `src/env.server.ts`.
+- Put environment presets in the owning workspace's `src/env.ts`, using the package name for the preset. Apps compose presets with `extends` and read them with `createEnv(appEnv)` from `@kipivo/env`. Web exposes public Vite settings from `src/env.ts` and reads runtime settings through its `getServerEnv()` server-only function.
 - Use the shared server packages' `/factory` exports when an app owns resource lifecycle and their `/env` exports for presets and validation. The package root provides the environment-configured instance for standalone use. See the [architecture guide](docs/architecture.md).
 - Keep API startup in `apps/api/src/server.ts`. Validate configuration, run migrations if enabled, then create runtime resources and serve requests. Startup migrations default to off. Railway sets `DB_MIGRATE_ON_START=true`. Nitro closes resources on shutdown. `/healthz` reports liveness and `/readyz` checks PostgreSQL and the auth tables.
 - After changing the Drizzle schema, run `bun run kpdev db generate --name=<change>` and review the SQL. Include the generated migration and its metadata under `packages/db/drizzle/`. See the [database guide](docs/auth.md).

@@ -8,7 +8,7 @@ Use lowercase `kebab-case` for hand-written files and directories: `role-change.
 | React hook                      | Start with `use-`; use `.ts` when there is no JSX.                                                                                 | `use-local-runs.ts`                               |
 | Module or script                | Name the capability or action. Avoid `helpers`, `common`, or `utils` when a specific name fits.                                    | `access-labels.ts`, `smoke-gateway-image.sh`      |
 | Server-only Web module          | Put `.server` before the extension. The filename does not replace the server-only import boundary.                                 | `api-proxy.server.ts`                             |
-| Unit test                       | Match the subject's basename and append `.test`. Prefer colocation; keep an established workspace test directory when appropriate. | `runs/details.test.tsx`, `env.server.test.ts`     |
+| Unit test                       | Match the subject's basename and append `.test`. Prefer colocation; keep an established workspace test directory when appropriate. | `runs/details.test.tsx`, `env.test.ts`            |
 | Browser spec or Storybook story | Use `.spec` for Playwright and `.stories` for Storybook. Name the behavior or component under test.                                | `local-runs.spec.ts`, `dropdown-menu.stories.tsx` |
 
 ## Let the directory name the domain
