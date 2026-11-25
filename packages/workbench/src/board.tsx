@@ -4,7 +4,7 @@ import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { BoardToolbar } from "./toolbar";
 import { QuickAdd } from "./quick-add";
 import { laneCopy } from "./lane-copy";
@@ -60,7 +60,14 @@ export function BoardView({
   renderTaskDetails,
   model,
   notice,
-}: BoardViewProps & { model: BoardModel; notice?: ReactNode }) {
+  loading,
+  renderHeader,
+}: BoardViewProps & {
+  model: BoardModel;
+  notice?: ReactNode;
+  loading?: ReactNode;
+  renderHeader?: (props: ComponentProps<typeof WorkspacePageHeader>) => ReactNode;
+}) {
   const options = { locale };
   const { tasks, ready, warning, invalid, change, retry, download, reset, restore, saving } = model;
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -95,18 +102,37 @@ export function BoardView({
     return saved;
   }
 
+  const headerProps = {
+    title: m.workbenchTitle({}, options),
+    description: ready ? (
+      description
+    ) : warning || !loading ? (
+      <span role={warning ? "alert" : "status"}>{warning || m.workbenchOpening({}, options)}</span>
+    ) : undefined,
+    action: ready ? (
+      <Button
+        ref={addButton}
+        size="lg"
+        className="px-3 pointer-coarse:px-4"
+        disabled={saving}
+        onClick={(event) => openDraft("todo", event.currentTarget)}
+      >
+        <PlusIcon aria-hidden="true" />
+        {m.workbenchNewTask({}, options)}
+      </Button>
+    ) : undefined,
+  };
+  const header = renderHeader ? (
+    renderHeader(headerProps)
+  ) : (
+    <WorkspacePageHeader {...headerProps} />
+  );
+
   if (!ready) {
     return (
       <>
-        <WorkspacePageHeader
-          title={m.workbenchTitle({}, options)}
-          description={
-            <span role={warning ? "alert" : "status"}>
-              {warning || m.workbenchOpening({}, options)}
-            </span>
-          }
-        />
-        {warning && (
+        {header}
+        {warning ? (
           <Recovery
             locale={locale}
             invalid={invalid}
@@ -115,6 +141,8 @@ export function BoardView({
             reset={reset}
             restore={restore}
           />
+        ) : (
+          loading
         )}
       </>
     );
@@ -122,22 +150,7 @@ export function BoardView({
 
   return (
     <>
-      <WorkspacePageHeader
-        title={m.workbenchTitle({}, options)}
-        description={description}
-        action={
-          <Button
-            ref={addButton}
-            size="lg"
-            className="px-3 pointer-coarse:px-4"
-            disabled={saving}
-            onClick={(event) => openDraft("todo", event.currentTarget)}
-          >
-            <PlusIcon aria-hidden="true" />
-            {m.workbenchNewTask({}, options)}
-          </Button>
-        }
-      />
+      {header}
       {notice}
       {restore && tasks.length === 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-3">

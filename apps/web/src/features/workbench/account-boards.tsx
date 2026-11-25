@@ -14,6 +14,10 @@ import { PersonalBoard } from "./personal-board";
 import { TeamBoard } from "./team-board";
 
 const organizationList = z.array(z.object({ id: z.string(), name: z.string() }));
+type Organizations =
+  | { status: "loading" }
+  | { status: "ready"; list: z.output<typeof organizationList> }
+  | { status: "failed" };
 
 export function AccountBoards({
   accountId,
@@ -24,8 +28,7 @@ export function AccountBoards({
   orgId?: string;
   onSelect(orgId?: string): void;
 }) {
-  const [organizations, setOrganizations] = useState<z.output<typeof organizationList>>([]);
-  const [failed, setFailed] = useState(false);
+  const [teams, setTeams] = useState<Organizations>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -33,14 +36,15 @@ export function AccountBoards({
     void authRequest("/organization/list", { signal: controller.signal })
       .then(async (response) => {
         const list = organizationList.parse(await response.json());
-        if (!controller.signal.aborted) setOrganizations(list);
+        if (!controller.signal.aborted) setTeams({ status: "ready", list });
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted) setTeams({ status: "failed" });
       });
     return () => controller.abort();
   }, [attempt]);
 
+  const organizations = teams.status === "ready" ? teams.list : [];
   const team = organizations.find(({ id }) => id === orgId);
   const items = [
     { value: "personal", label: m.workbenchPersonalBoard() },
@@ -48,52 +52,59 @@ export function AccountBoards({
   ];
   if (orgId && !team) items.push({ value: `org:${orgId}`, label: m.workbenchTeamBoard() });
 
-  return (
-    <>
-      {(organizations.length > 0 || orgId || failed) && (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          {(organizations.length > 0 || orgId) && (
-            <Select
-              items={items}
-              value={orgId ? `org:${orgId}` : "personal"}
-              onValueChange={(value) =>
-                onSelect(organizations.find(({ id }) => `org:${id}` === value)?.id)
-              }
-            >
-              <SelectTrigger
-                aria-label={m.workbenchChooseBoard()}
-                className="max-w-full sm:max-w-80"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {items.map(({ value, label }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {failed && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setFailed(false);
-                setAttempt((current) => current + 1);
-              }}
-            >
-              {m.workbenchRetryTeams()}
-            </Button>
-          )}
-        </div>
-      )}
-      {orgId ? (
-        <TeamBoard key={orgId} orgId={orgId} accountId={accountId} name={team?.name} />
+  const scope = (
+    <div
+      aria-busy={teams.status === "loading"}
+      className="flex min-h-9 min-w-0 max-w-full flex-wrap items-center gap-2 pointer-coarse:min-h-11"
+    >
+      {items.length > 1 ? (
+        <Select
+          items={items}
+          value={orgId ? `org:${orgId}` : "personal"}
+          onValueChange={(value) => {
+            if (value === "personal") {
+              onSelect();
+            } else {
+              const selected = organizations.find(({ id }) => `org:${id}` === value);
+              if (selected) onSelect(selected.id);
+            }
+          }}
+        >
+          <SelectTrigger
+            aria-label={m.workbenchChooseBoard()}
+            className="max-w-[min(100%,12rem)] sm:max-w-[min(100%,16rem)] [&_[data-slot=select-value]]:block [&_[data-slot=select-value]]:truncate"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : (
-        <PersonalBoard id={accountId} />
+        <span className="text-sm text-muted-foreground">{m.workbenchPersonalBoard()}</span>
       )}
-    </>
+      {teams.status === "failed" && (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setTeams({ status: "loading" });
+            setAttempt((current) => current + 1);
+          }}
+        >
+          {m.workbenchRetryTeams()}
+        </Button>
+      )}
+    </div>
+  );
+
+  return orgId ? (
+    <TeamBoard key={orgId} orgId={orgId} accountId={accountId} name={team?.name} scope={scope} />
+  ) : (
+    <PersonalBoard id={accountId} scope={scope} />
   );
 }

@@ -4,8 +4,10 @@ import { Button } from "@kipivo/ui/components/button";
 import { BoardView } from "@kipivo/workbench";
 import { RestoreBoardButton } from "@kipivo/workbench/restore";
 import { createBoardStore } from "@kipivo/workbench/store";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { accountClient } from "@/features/account/client";
+import { BoardLoading } from "./board-loading";
+import { BoardHeader } from "./board-header";
 import { useRemoteBoard, type BoardSnapshot } from "./use-remote-board";
 import { localCheckDetails } from "./local-check";
 
@@ -19,7 +21,7 @@ const messages = {
 
 type LegacyBoard = ReturnType<ReturnType<typeof createBoardStore>["load"]>;
 
-export function PersonalBoard({ id }: { id: string }) {
+export function PersonalBoard({ id, scope }: { id: string; scope: ReactNode }) {
   const store = useMemo(() => createBoardStore(`account:${id}`), [id]);
   const importKey = `${store.key}:imported`;
   const [legacy, setLegacy] = useState<LegacyBoard>();
@@ -72,9 +74,12 @@ export function PersonalBoard({ id }: { id: string }) {
   const offerBackup = localTasks.length > 0 || legacy?.status === "invalid";
   return (
     <BoardView
+      key={model.accessVersion}
       renderTaskDetails={localCheckDetails(["account", id])}
       description={m.workbenchAccountStorage()}
       model={model}
+      loading={<BoardLoading />}
+      renderHeader={(props) => <BoardHeader {...props} scope={scope} />}
       notice={
         offerBackup ? (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 px-4 py-3">

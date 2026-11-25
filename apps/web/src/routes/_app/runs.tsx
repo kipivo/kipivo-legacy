@@ -11,8 +11,10 @@ import { RunCommand } from "@/features/runs/command";
 import { RunDetails } from "@/features/runs/details";
 import { RunHistory } from "@/features/runs/history";
 import { useLocalRuns } from "@/features/runs/use-local-runs";
+import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/runs")({
+  ...workspacePending,
   validateSearch: (search: Record<string, unknown>): { run?: string } => ({
     run: runId.safeParse(search.run).data,
   }),
@@ -85,9 +87,7 @@ function RunsRoute() {
           </div>
         </>
       ) : connection === "connecting" ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Connecting to the local runner…
-        </p>
+        <WorkspaceLoading label="Connecting to the local runner…" />
       ) : (
         <section
           className={`${workspacePanel} grid grid-cols-[repeat(auto-fit,minmax(min(17rem,100%),1fr))] items-center gap-4 md:gap-6`}

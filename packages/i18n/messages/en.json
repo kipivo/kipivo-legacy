@@ -214,6 +214,7 @@
   "desktopAuthSessionInvalid": "The desktop session is invalid.",
   "desktopAuthActionFailed": "The account action failed. Try again.",
   "workbenchTitle": "Workbench",
+  "workspaceLoading": "Loading workspace…",
   "workbenchOpening": "Opening your board…",
   "workbenchChooseBoard": "Choose board",
   "workbenchPersonalBoard": "Personal board",

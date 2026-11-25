@@ -5,6 +5,7 @@ import { NativeSelect, NativeSelectOption } from "@kipivo/ui/components/native-s
 import { useEffect, useState } from "react";
 import { roleLabel } from "@/features/account/access-labels";
 import { accountClient, errorStatus } from "@/features/account/client";
+import { WorkspaceLoading } from "@/layout/workspace-loading";
 
 const actionLabel: Record<AuditAction, string> = {
   "account.role_changed": "Account role changed",
@@ -91,9 +92,7 @@ function AuditResults({
     <>
       <div className="rounded-xl border border-border bg-card">
         {state.status === "loading" && (
-          <p role="status" className="p-5 text-sm text-muted-foreground">
-            Loading audit records…
-          </p>
+          <WorkspaceLoading variant="list" label="Loading audit records…" />
         )}
         {state.status === "failed" && (
           <p role="alert" className="p-5 text-sm text-destructive">

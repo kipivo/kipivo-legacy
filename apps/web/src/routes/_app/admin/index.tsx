@@ -3,8 +3,10 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { buttonVariants } from "@kipivo/ui/components/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdminAccessGate } from "@/features/admin/access-gate";
+import { workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/admin/")({
+  ...workspacePending,
   head: () => ({ meta: [{ title: "Administration | Kipivo" }] }),
   component: Admin,
 });

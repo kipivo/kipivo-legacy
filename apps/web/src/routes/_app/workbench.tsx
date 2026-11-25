@@ -1,11 +1,17 @@
-import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
+import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { parseOrgId } from "@/features/account/org-id";
 import { useAccountSession } from "@/features/account/session";
 import { AccountBoards } from "@/features/workbench/account-boards";
+import { BoardHeader } from "@/features/workbench/board-header";
+import { BoardLoading } from "@/features/workbench/board-loading";
+import { workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/workbench")({
+  ...workspacePending,
+  pendingComponent: WorkbenchLoading,
   head: () => ({ meta: [{ title: "Workbench | Kipivo" }] }),
   validateSearch: (search: Record<string, unknown>): { orgId?: string } => ({
     orgId: parseOrgId(search.orgId),
@@ -13,35 +19,51 @@ export const Route = createFileRoute("/_app/workbench")({
   component: Workbench,
 });
 
+function WorkbenchLoading() {
+  return (
+    <>
+      <BoardHeader title={m.workbenchTitle({}, { locale: "en" })} />
+      <BoardLoading />
+    </>
+  );
+}
+
 function Workbench() {
   const { session, refresh } = useAccountSession();
   const { orgId } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const [retrying, setRetrying] = useState(false);
   if (session.status === "signed-out") {
     return <Navigate to="/sign-in" search={{ next: "/workbench", orgId }} replace />;
   }
   if (session.status === "signed-in") {
     return (
       <AccountBoards
-        key={session.account.id}
+        key={`${session.account.id}:${session.sessionId}`}
         accountId={session.account.id}
         orgId={orgId}
         onSelect={(id) => void navigate({ to: "/workbench", search: { orgId: id } })}
       />
     );
   }
-  const unavailable = session.status === "unavailable";
+  if (session.status === "loading" || retrying) return <WorkbenchLoading />;
+
   return (
     <>
-      <WorkspacePageHeader title="Workbench" />
-      <p role={unavailable ? "alert" : "status"} className="text-sm text-muted-foreground">
-        {unavailable ? "Unable to load your account." : "Opening your board…"}
+      <BoardHeader title={m.workbenchTitle({}, { locale: "en" })} />
+      <p role="alert" className="text-sm text-muted-foreground">
+        Unable to load your account.
       </p>
-      {unavailable && (
-        <Button variant="outline" className="mt-3" onClick={() => void refresh()}>
-          Try again
-        </Button>
-      )}
+      <Button
+        variant="outline"
+        className="mt-3"
+        onClick={() => {
+          setRetrying(true);
+          void refresh().finally(() => setRetrying(false));
+        }}
+      >
+        Try again
+      </Button>
     </>
   );
 }

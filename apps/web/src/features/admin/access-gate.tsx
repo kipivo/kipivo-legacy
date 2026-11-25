@@ -5,6 +5,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import type { AuthSearch } from "@/features/account/auth-navigation";
 import type { CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
+import { WorkspaceLoading } from "@/layout/workspace-loading";
 
 type AdminAccessGateProps = {
   returnTo: Extract<AuthSearch["next"], `/admin${string}`>;
@@ -35,11 +36,7 @@ export function AdminAccessGate({
   }
 
   if (session.status === "loading") {
-    return (
-      <p role="status" className="text-sm text-muted-foreground">
-        Checking your access…
-      </p>
-    );
+    return <WorkspaceLoading label="Checking your access…" />;
   }
 
   if (session.status === "unavailable") {

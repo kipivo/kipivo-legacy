@@ -11,7 +11,6 @@ export function SidebarToggle() {
   const collapsed = useSidebarStore((state) => state.collapsed);
   const toggle = useSidebarStore((state) => state.toggle);
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
-  const Icon = collapsed ? PanelLeftOpenIcon : PanelLeftCloseIcon;
 
   return (
     <Button
@@ -29,7 +28,8 @@ export function SidebarToggle() {
         toggle();
       }}
     >
-      <Icon size={16} aria-hidden="true" />
+      <PanelLeftCloseIcon size={16} aria-hidden="true" className="sidebar-collapsed:hidden" />
+      <PanelLeftOpenIcon size={16} aria-hidden="true" className="hidden sidebar-collapsed:block" />
     </Button>
   );
 }

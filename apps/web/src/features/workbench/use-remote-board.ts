@@ -21,11 +21,12 @@ export function useRemoteBoard({
   save(snapshot: BoardSnapshot, signal: AbortSignal): Promise<BoardSnapshot>;
   watch(revision: number, signal: AbortSignal): Promise<WatchResult>;
   messages: Record<Issue, string>;
-}): BoardModel {
+}): BoardModel & { accessVersion: number } {
   const { refresh } = useAccountSession();
   const [snapshot, setSnapshot] = useState<BoardSnapshot>();
   const [issue, setIssue] = useState<Issue>();
   const [saving, setSaving] = useState(false);
+  const [accessVersion, setAccessVersion] = useState(0);
   const latest = useRef<BoardSnapshot>(undefined);
   const highestRevision = useRef(-1);
   const writing = useRef<AbortController>(undefined);
@@ -42,6 +43,7 @@ export function useRemoteBoard({
   }, []);
 
   const clearBoard = useCallback(() => {
+    if (latest.current) setAccessVersion((current) => current + 1);
     latest.current = undefined;
     setSnapshot(undefined);
     setIssue("unavailable");
@@ -187,6 +189,7 @@ export function useRemoteBoard({
   };
 
   return {
+    accessVersion,
     tasks: snapshot?.tasks ?? [],
     ready: Boolean(snapshot),
     saving,

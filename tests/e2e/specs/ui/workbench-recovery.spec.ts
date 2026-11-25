@@ -88,6 +88,122 @@ test("a signed-out workbench requests sign-in without opening a legacy guest boa
   await expectLegacyGuestBoardUntouched(page);
 });
 
+test("workbench waits for the selected board while teams load independently", async ({
+  page,
+  localWeb,
+}) => {
+  function holdResponse() {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return { pending, release };
+  }
+
+  const session = holdResponse();
+  const personal = holdResponse();
+  const teams = holdResponse();
+  const team = holdResponse();
+  const teamName = "Operations and Enterprise Customer Support Response Team";
+  let failTeamLoad = true;
+  await mockPersonalBoard(page, [
+    { id: "private", title: "Personal checklist", note: "", stage: "todo" },
+  ]);
+  await page.route("**/rpc/auth/session/get", async (route) => {
+    await session.pending;
+    await route.fallback();
+  });
+  await page.route("**/rpc/accounts/board/get", async (route) => {
+    await personal.pending;
+    await route.fallback();
+  });
+  await page.route("**/api/auth/organization/list", async (route) => {
+    await teams.pending;
+    await route.fulfill({ json: [{ id: "ops", name: teamName }] });
+  });
+  await page.route("**/rpc/orgs/board/get", async (route) => {
+    await team.pending;
+    if (failTeamLoad) {
+      await route.fulfill({ status: 503 });
+      return;
+    }
+    await route.fulfill({
+      json: {
+        json: {
+          revision: 1,
+          tasks: [{ id: "shared", title: "Team checklist", note: "", stage: "todo" }],
+        },
+      },
+    });
+  });
+
+  const chooser = page
+    .getByRole("main")
+    .locator("header")
+    .getByRole("combobox", { name: "Choose board" });
+  const personalTask = page.getByRole("button", { name: "Personal checklist", exact: true });
+  const teamTask = page.getByRole("button", { name: "Team checklist", exact: true });
+  const newTask = page.getByRole("button", { name: "New task", exact: true });
+  const loading = page.getByRole("status").filter({ hasText: "Opening your board…" });
+  const heading = page.getByRole("heading", { name: "Workbench" });
+
+  try {
+    await page.goto(`${localWeb.origin}/workbench`);
+    await expect(loading).toBeVisible();
+    const initialHeading = await heading.boundingBox();
+    expect(initialHeading).not.toBeNull();
+    session.release();
+    await expect(page.getByText("Personal board", { exact: true })).toBeVisible();
+    expect((await heading.boundingBox())?.y).toBe(initialHeading?.y);
+    await expect(loading).toBeVisible();
+    await expect(newTask).toHaveCount(0);
+
+    personal.release();
+    await expect(personalTask).toBeVisible();
+    expect((await heading.boundingBox())?.y).toBe(initialHeading?.y);
+    await expect(loading).toHaveCount(0);
+    await expect(chooser).toHaveCount(0);
+
+    teams.release();
+    await chooser.click();
+    await page.getByRole("option", { name: teamName }).click();
+    await expect(page).toHaveURL(/orgId=ops/);
+    await expect(heading).toBeVisible();
+    await expect(loading).toBeVisible();
+    await expect(personalTask).toHaveCount(0);
+    await expect(newTask).toHaveCount(0);
+    await expect(chooser).toBeEnabled();
+
+    team.release();
+    await expect(page.getByRole("alert")).toHaveText("Unable to load this team board.");
+    await chooser.click();
+    await page.getByRole("option", { name: "Personal board" }).click();
+    await expect(personalTask).toBeVisible();
+
+    failTeamLoad = false;
+    await chooser.click();
+    await page.getByRole("option", { name: teamName }).click();
+    await expect(teamTask).toBeVisible();
+    expect((await heading.boundingBox())?.y).toBe(initialHeading?.y);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(newTask).toBeVisible();
+    const teamLabel = chooser.locator("[data-slot=select-value]");
+    await expect(teamLabel).toHaveText(teamName);
+    expect(await teamLabel.evaluate((label) => label.scrollWidth > label.clientWidth)).toBe(true);
+
+    await chooser.click();
+    await page.getByRole("option", { name: "Personal board" }).click();
+    await expect(personalTask).toBeVisible();
+    await expect(teamTask).toHaveCount(0);
+  } finally {
+    session.release();
+    personal.release();
+    teams.release();
+    team.release();
+  }
+});
+
 for (const failure of ["503", "network"] as const) {
   test(`session failures (${failure}) and expiration never fall back to a guest board`, async ({
     page,
@@ -108,11 +224,32 @@ for (const failure of ["503", "network"] as const) {
         accountData,
       },
     );
-    let state: "signed-in" | "unavailable" | "signed-out" = "signed-in";
+    const nextUser = {
+      id: "next-board-account",
+      name: "Next Member",
+      email: "next@example.test",
+    };
+    let state: "signed-in" | "unavailable" | "signed-out" | "next-account" = "signed-in";
     await page.route("**/rpc/auth/session/get", (route) => {
       if (state === "unavailable")
         return failure === "503" ? route.fulfill({ status: 503 }) : route.abort();
       if (state === "signed-out") return route.fulfill({ status: 401 });
+      if (state === "next-account") {
+        return route.fulfill({
+          json: {
+            json: {
+              user: nextUser,
+              session: { id: "next-board-session" },
+              account: {
+                ...nextUser,
+                role: "member",
+                permissions: [],
+                settings: { menuLabel: "name" },
+              },
+            },
+          },
+        });
+      }
       return route.fallback();
     });
     await page.goto(`${localWeb.origin}/workbench`);
@@ -140,6 +277,28 @@ for (const failure of ["503", "network"] as const) {
     );
     await expect(accountTask).toHaveCount(0);
     await expect(editor).toHaveCount(0);
+    await expectLegacyGuestBoardUntouched(page);
+
+    state = "unavailable";
+    await page.goto(`${localWeb.origin}/workbench`);
+    await expect(page.getByRole("alert")).toHaveText("Unable to load your account.");
+    await page.route("**/rpc/accounts/board/get", (route) => {
+      expect(route.request().postDataJSON().json).toEqual({ id: nextUser.id });
+      return route.fulfill({
+        json: {
+          json: {
+            revision: 1,
+            tasks: [{ id: "next-task", title: "Next account task", note: "", stage: "todo" }],
+          },
+        },
+      });
+    });
+    state = "next-account";
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Next account task", exact: true }),
+    ).toBeVisible();
+    await expect(accountTask).toHaveCount(0);
     await expectLegacyGuestBoardUntouched(page);
   });
 }
@@ -357,6 +516,11 @@ for (const status of [403, 404]) {
     await expect.poll(() => reads).toBe(status === 404 ? 2 : 1);
     await page.clock.runFor(16_000);
     expect(watches).toBe(2);
+
+    available = true;
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(teamTask).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 }
 

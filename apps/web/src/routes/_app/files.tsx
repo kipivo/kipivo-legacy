@@ -3,8 +3,10 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
 import { FileSpace } from "@/features/files/space";
+import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/files")({
+  ...workspacePending,
   head: () => ({ meta: [{ title: m.filesDocumentTitle() }] }),
   component: FilesRoute,
 });
@@ -19,9 +21,11 @@ function FilesRoute() {
       <WorkspacePageHeader title={m.filesTitle()} description={m.filesDescription()} />
       {session.status === "signed-in" ? (
         <FileSpace key={session.account.id} />
+      ) : session.status === "loading" ? (
+        <WorkspaceLoading label={m.filesLoading()} />
       ) : (
-        <p role="status" className="text-sm text-muted-foreground">
-          {session.status === "unavailable" ? m.filesUnavailable() : m.filesLoading()}
+        <p role="alert" className="text-sm text-muted-foreground">
+          {m.filesUnavailable()}
         </p>
       )}
     </>

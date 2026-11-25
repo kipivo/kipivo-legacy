@@ -4,6 +4,15 @@ import { mockPersonalBoard } from "../../fixtures/workbench";
 
 const desktop = { width: 1280, height: 800 };
 const narrow = { width: 360, height: 640 };
+const workspaceLoading = '[data-slot="workspace-loading"]';
+
+function deferredResponse() {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { pending, release };
+}
 
 function workspace(page: Page) {
   return page.getByRole("navigation", { name: "Workspace", exact: true });
@@ -161,6 +170,139 @@ test("desktop sidebar preference persists across routes, reloads and mobile layo
   await expect(collapse).toHaveAttribute("aria-expanded", "true");
   await expect(workbenchLabel).toBeVisible();
   await expect.poll(() => sidebar.evaluate((element) => element.clientWidth)).toBe(expandedWidth);
+});
+
+test("the workspace waits for the session before showing account navigation", async ({
+  page,
+  localWeb,
+}) => {
+  await mockPersonalBoard(page);
+  const sessionResponse = deferredResponse();
+  await page.route("**/rpc/auth/session/get", async (route) => {
+    await sessionResponse.pending;
+    await route.fallback();
+  });
+
+  await page.setViewportSize(desktop);
+  const nav = workspace(page);
+  try {
+    await Promise.all([
+      page.waitForRequest("**/rpc/auth/session/get"),
+      page.goto(`${localWeb.origin}/workbench`),
+    ]);
+    await expect(nav).toHaveAttribute("aria-busy", "true");
+    await expect(nav.getByRole("link", { name: "Workbench", exact: true })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("main").locator(workspaceLoading)).toBeVisible();
+
+    sessionResponse.release();
+    await expect(nav.getByRole("link", { name: "Workbench", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
+    await expect(nav).not.toHaveAttribute("aria-busy", "true");
+  } finally {
+    sessionResponse.release();
+  }
+});
+
+test("slow workspace data uses the same content skeleton while the sidebar stays interactive", async ({
+  page,
+  localWeb,
+}) => {
+  await mockPersonalBoard(page);
+  const filesResponse = deferredResponse();
+  const runsResponse = deferredResponse();
+  await page.route("**/rpc/files/list", async (route) => {
+    await filesResponse.pending;
+    await route.fulfill({
+      json: { json: { items: [], quota: { usedBytes: 0, reservedBytes: 0, limitBytes: 8 } } },
+    });
+  });
+  await page.route("**/api/local/runs", async (route) => {
+    await runsResponse.pending;
+    await route.fulfill({ status: 503, json: { error: "Local runner is offline." } });
+  });
+  await page.setViewportSize(desktop);
+  await page.goto(`${localWeb.origin}/workbench`);
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
+
+  const nav = workspace(page);
+  const sidebar = await nav.elementHandle();
+  const skeleton = page.getByRole("main").getByRole("status").and(page.locator(workspaceLoading));
+  const files = nav.getByRole("link", { name: "Files", exact: true });
+  const runs = nav.getByRole("link", { name: "Local runs", exact: true });
+
+  try {
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    const expand = page.getByRole("button", { name: "Expand sidebar" });
+    await Promise.all([page.waitForRequest("**/rpc/files/list"), files.click()]);
+    await expect(files).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Files");
+    await expect(skeleton).toBeVisible();
+    await expect(expand).toHaveAttribute("aria-expanded", "false");
+    expect(await sidebar.evaluate((element) => element.isConnected)).toBe(true);
+
+    // Leave Files while its list request is still unresolved.
+    await Promise.all([page.waitForRequest("**/api/local/runs"), runs.click()]);
+    await expectCurrentRuns(page);
+    await expect(skeleton).toBeVisible();
+    await expect(expand).toHaveAttribute("aria-expanded", "false");
+    expect(await sidebar.evaluate((element) => element.isConnected)).toBe(true);
+
+    filesResponse.release();
+    runsResponse.release();
+    await expect(page.getByRole("heading", { name: "Connect your local runner" })).toBeVisible();
+    await expect(page).toHaveURL(`${localWeb.origin}/runs`);
+    await expect(skeleton).toHaveCount(0);
+    await expectCurrentRuns(page);
+    expect(await sidebar.evaluate((element) => element.isConnected)).toBe(true);
+  } finally {
+    filesResponse.release();
+    runsResponse.release();
+  }
+});
+
+test("a fast workspace route change does not flash a content skeleton", async ({
+  page,
+  localWeb,
+}) => {
+  await mockPersonalBoard(page);
+  await page.setViewportSize(desktop);
+  await page.goto(`${localWeb.origin}/workbench`);
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
+
+  const main = page.getByRole("main");
+  const nav = workspace(page);
+  const settings = nav.getByRole("link", { name: "Settings", exact: true });
+  const personalSettings = main.getByRole("region", { name: "Personal settings" });
+  // Prime the Settings route so this measures a fast transition on a cold dev server too.
+  await settings.click();
+  await expect(personalSettings).toBeVisible();
+  await nav.getByRole("link", { name: "Workbench", exact: true }).click();
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeEnabled();
+
+  const observedSkeleton = await page.evaluateHandle((selector) => {
+    const seen = { value: Boolean(document.querySelector(selector)) };
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node instanceof Element && (node.matches(selector) || node.querySelector(selector))) {
+            seen.value = true;
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    return seen;
+  }, workspaceLoading);
+
+  await settings.click();
+  await expect(page).toHaveURL(`${localWeb.origin}/settings`);
+  await expect(personalSettings).toBeVisible();
+  await expect(settings).toHaveAttribute("aria-current", "page");
+  expect(await observedSkeleton.jsonValue()).toEqual({ value: false });
 });
 
 test("desktop workspace navigation is a sidebar and follows browser history", async ({

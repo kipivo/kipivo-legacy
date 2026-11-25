@@ -66,6 +66,17 @@ function WorkspaceMenuGroup({
 const menuButtonClass =
   "max-md:min-h-12 max-md:flex-col max-md:justify-center max-md:gap-1 max-md:p-1 max-md:text-[11px] md:min-h-9 md:gap-1.5 md:px-2 md:py-1 md:text-[13px] md:pointer-coarse:min-h-11 sidebar-collapsed:justify-center sidebar-collapsed:px-0 motion-safe:transition-colors forced-colors:data-active:[outline:1px_solid_currentColor]";
 
+function WorkspaceNavPlaceholder({ className }: { className?: string }) {
+  return (
+    <SidebarMenuItem className={className}>
+      <div className={cn("flex items-center", menuButtonClass)} aria-hidden="true">
+        <div className="size-4 shrink-0 rounded bg-muted" />
+        <div className="h-2 w-8 rounded bg-muted md:w-16 sidebar-collapsed:hidden" />
+      </div>
+    </SidebarMenuItem>
+  );
+}
+
 function WorkspaceLink({
   destination,
   compact,
@@ -152,12 +163,15 @@ function MoreDestinations({
 
 export function WorkspaceNav() {
   const { session } = useAccountSession();
+  const loading = session.status === "loading";
   const locale = useLocale();
   const permissions = session.status === "signed-in" ? session.account.permissions : undefined;
   const compact = useSidebarStore((state) => state.collapsed);
   const ref = useRef<HTMLElement>(null);
   const pathname = useLocation({ select: (location) => location.pathname });
   const workspace = visibleDestinations(workspaceDestinations, permissions);
+  // Reserve the signed-in slots during session discovery. Public links stay usable.
+  const primary = loading ? visibleDestinations(workspaceDestinations, []) : workspace;
   const secondary = [
     { label: "Manage", destinations: visibleDestinations(administrativeDestinations, permissions) },
     { label: "Reference", destinations: referenceDestinations(locale) },
@@ -175,11 +189,17 @@ export function WorkspaceNav() {
     if (!nav) return;
 
     const revealCurrent = () => {
-      if (nav.scrollHeight <= nav.clientHeight) return;
-      nav.querySelector('[aria-current="page"]')?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-      });
+      if (nav.scrollHeight <= nav.clientHeight || getComputedStyle(nav).overflowY !== "auto")
+        return;
+      const current = nav.querySelector('[aria-current="page"]');
+      if (!current) return;
+
+      // Scrolling the link into view would also scroll the document on short screens.
+      const { top, bottom } = current.getBoundingClientRect();
+      const viewTop = nav.getBoundingClientRect().top + nav.clientTop;
+      const viewBottom = viewTop + nav.clientHeight;
+      if (top < viewTop) nav.scrollTop += top - viewTop;
+      else if (bottom > viewBottom) nav.scrollTop += bottom - viewBottom;
     };
 
     revealCurrent();
@@ -191,25 +211,31 @@ export function WorkspaceNav() {
     });
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [pathname, permissions]);
+  }, [loading, pathname, permissions]);
 
   return (
     <SidebarContent
       ref={ref}
       aria-label="Workspace"
+      aria-busy={loading || undefined}
       className="fixed inset-x-0 bottom-0 z-5 grid auto-cols-fr grid-flow-col border-t bg-card px-2.5 pt-[5px]
         pb-[calc(5px+env(safe-area-inset-bottom))] max-md:overflow-visible md:static md:z-auto md:block md:border-0
         md:bg-transparent md:px-2.5 md:py-1 md:scroll-py-1 md:[scrollbar-width:thin] sidebar-collapsed:px-1"
     >
       <WorkspaceMenuGroup label="Workspace">
-        {workspace.map((destination, index) => (
-          <WorkspaceLink
-            key={destination.to}
-            destination={destination}
-            compact={compact}
-            className={index >= mobileLinkLimit ? "max-md:hidden" : undefined}
-          />
-        ))}
+        {primary.map((destination, index) => {
+          const className = index >= mobileLinkLimit ? "max-md:hidden" : undefined;
+          return loading && destination.access ? (
+            <WorkspaceNavPlaceholder key={destination.to} className={className} />
+          ) : (
+            <WorkspaceLink
+              key={destination.to}
+              destination={destination}
+              compact={compact}
+              className={className}
+            />
+          );
+        })}
         <MoreDestinations groups={more} current={currentInMore} />
       </WorkspaceMenuGroup>
       {secondary.map(({ label, destinations }) => (

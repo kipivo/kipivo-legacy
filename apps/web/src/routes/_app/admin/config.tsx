@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminAccessGate } from "@/features/admin/access-gate";
 import { DirectorySettingsForm, EmailSettingsForm } from "@/features/settings/forms";
 import { OAuthClientsSection } from "@/features/settings/oauth-clients";
+import { workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/admin/config")({
+  ...workspacePending,
   head: () => ({ meta: [{ title: "Configuration center | Kipivo" }] }),
   component: ConfigurationRoute,
 });

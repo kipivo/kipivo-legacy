@@ -55,7 +55,11 @@ export function UserButton({
       className={
         inHeader
           ? cn(signInClassName, "pointer-events-none")
-          : cn("h-8 w-[4.25rem] max-w-full rounded-lg bg-muted", className)
+          : cn(
+              inSidebar ? "h-12 w-full rounded-control" : "size-11 rounded-full",
+              "bg-muted",
+              className,
+            )
       }
     >
       {inHeader && <span className="invisible">{signInLabel}</span>}

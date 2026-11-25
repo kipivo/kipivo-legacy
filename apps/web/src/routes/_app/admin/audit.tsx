@@ -2,8 +2,10 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminAccessGate } from "@/features/admin/access-gate";
 import { AuditLog } from "@/features/admin/audit-log";
+import { workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/admin/audit")({
+  ...workspacePending,
   head: () => ({ meta: [{ title: "Audit log | Kipivo" }] }),
   component: AuditRoute,
 });

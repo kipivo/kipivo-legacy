@@ -4,7 +4,9 @@ import { WorkspaceFrame } from "@/layout/workspace-frame";
 
 export const Route = createFileRoute("/_app")({
   staticData: { lang: "en" },
-  beforeLoad: requireInstallation,
+  beforeLoad: ({ cause }) => {
+    if (cause !== "stay") return requireInstallation();
+  },
   component: () => (
     <WorkspaceFrame>
       <Outlet />

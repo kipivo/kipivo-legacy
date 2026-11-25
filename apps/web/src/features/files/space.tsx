@@ -14,6 +14,7 @@ import {
 import { Input } from "@kipivo/ui/components/input";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { accountClient, errorStatus } from "@/features/account/client";
+import { WorkspaceLoading } from "@/layout/workspace-loading";
 
 type FileList = Awaited<ReturnType<ApiClient["files"]["list"]>>;
 type PersonalFile = FileList["items"][number];
@@ -186,6 +187,8 @@ export function FileSpace() {
     }
   }
 
+  if (!space && busy === "list") return <WorkspaceLoading label={m.filesLoading()} />;
+
   const date = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" });
 
   return (
@@ -230,15 +233,9 @@ export function FileSpace() {
       <section aria-label={m.filesList()} className="overflow-hidden rounded-xl border bg-card">
         {!items ? (
           <div className="p-5">
-            {busy === "list" ? (
-              <p role="status" className="text-sm text-muted-foreground">
-                {m.filesLoading()}
-              </p>
-            ) : (
-              <Button variant="outline" onClick={() => void load()}>
-                {m.filesRetry()}
-              </Button>
-            )}
+            <Button variant="outline" onClick={() => void load()}>
+              {m.filesRetry()}
+            </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="flex items-center gap-3 p-5 text-sm text-muted-foreground">

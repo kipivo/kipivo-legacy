@@ -2,8 +2,10 @@ import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountDirectory } from "@/features/account/directory/list";
 import { AdminAccessGate } from "@/features/admin/access-gate";
+import { workspacePending } from "@/layout/workspace-loading";
 
 export const Route = createFileRoute("/_app/admin/accounts")({
+  ...workspacePending,
   head: () => ({ meta: [{ title: "Accounts | Kipivo" }] }),
   component: AccountsRoute,
 });

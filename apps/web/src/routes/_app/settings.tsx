@@ -4,7 +4,10 @@ import { buttonVariants } from "@kipivo/ui/components/button";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useAccountSession } from "@/features/account/session";
 import { PersonalSettings } from "@/features/settings/personal-settings";
+import { WorkspaceLoading, workspacePending } from "@/layout/workspace-loading";
+
 export const Route = createFileRoute("/_app/settings")({
+  ...workspacePending,
   head: () => ({ meta: [{ title: "Settings | Kipivo" }] }),
   component: SettingsRoute,
 });
@@ -34,11 +37,11 @@ function SettingsRoute() {
             </ActionCard>
           )}
         </div>
+      ) : session.status === "loading" ? (
+        <WorkspaceLoading label="Loading settings…" />
       ) : (
-        <p role="status" className="text-sm text-muted-foreground">
-          {session.status === "unavailable"
-            ? "Account settings are unavailable. Reload to try again."
-            : "Loading settings…"}
+        <p role="alert" className="text-sm text-muted-foreground">
+          Account settings are unavailable. Reload to try again.
         </p>
       )}
     </>

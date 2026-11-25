@@ -206,6 +206,7 @@
   "desktopAuthSessionInvalid": "桌面端会话无效。",
   "desktopAuthActionFailed": "账号操作失败。请重试。",
   "workbenchTitle": "工作台",
+  "workspaceLoading": "正在加载工作区…",
   "workbenchChooseBoard": "选择看板",
   "workbenchPersonalBoard": "个人看板",
   "workbenchTeamBoard": "团队看板",

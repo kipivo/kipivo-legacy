@@ -1,17 +1,25 @@
 import { Wordmark } from "@kipivo/ui";
 import { ThemeToggle } from "@kipivo/ui/components/theme-toggle";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useLayoutEffect, type ReactNode } from "react";
 import logo from "@assets/logo.svg?no-inline";
 import { UserButton } from "@/features/account/user-button";
 import { SidebarToggle } from "./sidebar";
+import { sidebarCollapsedAttribute } from "./sidebar-head";
 import { useSidebarStore } from "./sidebar-store";
 import { SkipLink } from "./skip-link";
 import { WorkspaceBreadcrumb } from "./workspace-breadcrumb";
 import { WorkspaceNav } from "./workspace-nav";
 
 export function WorkspaceFrame({ children }: { children: ReactNode }) {
-  const collapsed = useSidebarStore((state) => state.collapsed);
+  useLayoutEffect(() => {
+    const sync = ({ collapsed }: ReturnType<typeof useSidebarStore.getState>) =>
+      document.documentElement.toggleAttribute(sidebarCollapsedAttribute, collapsed);
+    // The persisted client snapshot is available even during the hydration render.
+    sync(useSidebarStore.getState());
+    return useSidebarStore.subscribe(sync);
+  }, []);
+
   return (
     <div
       className="workspace-shell min-h-svh bg-background text-foreground
@@ -23,7 +31,6 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
         md:motion-safe:has-[[data-motion-ready]]:[--sidebar-slide:200ms_cubic-bezier(0.25,0.8,0.25,1)]
         md:motion-safe:has-[[data-motion-ready]]:[--sidebar-fade:120ms_ease-out]
         md:motion-safe:[transition:grid-template-columns_var(--sidebar-slide,0s)]"
-      data-sidebar-collapsed={collapsed || undefined}
     >
       <SkipLink target="workspace-content" label="Skip to content" />
       <aside

@@ -1,8 +1,10 @@
 import { m } from "@kipivo/i18n/messages";
 import { BoardView } from "@kipivo/workbench";
-import { useCallback } from "react";
+import { useCallback, type ReactNode } from "react";
 import { accountClient } from "@/features/account/client";
 import { useLocale } from "@/features/i18n/locale";
+import { BoardLoading } from "./board-loading";
+import { BoardHeader } from "./board-header";
 import { useRemoteBoard, type BoardSnapshot } from "./use-remote-board";
 import { localCheckDetails } from "./local-check";
 
@@ -10,10 +12,12 @@ export function TeamBoard({
   orgId,
   accountId,
   name,
+  scope,
 }: {
   orgId: string;
   accountId: string;
   name?: string;
+  scope: ReactNode;
 }) {
   const locale = useLocale();
   const load = useCallback(
@@ -41,10 +45,13 @@ export function TeamBoard({
 
   return (
     <BoardView
+      key={model.accessVersion}
       renderTaskDetails={localCheckDetails(["team", accountId, orgId])}
       locale={locale}
       description={name ? m.workbenchTeamSharedWith({ name }) : m.workbenchTeamStorage()}
       model={model}
+      loading={<BoardLoading locale={locale} />}
+      renderHeader={(props) => <BoardHeader {...props} scope={scope} />}
     />
   );
 }

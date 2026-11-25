@@ -7,6 +7,7 @@ import {
   type CurrentAccount,
   type ListedAccount,
 } from "@/features/account/client";
+import { WorkspaceLoading } from "@/layout/workspace-loading";
 import { AccountDirectoryRow } from "./row";
 
 import { DirectorySearch, type DirectoryFilters } from "./search";
@@ -118,9 +119,7 @@ function DirectoryResults({
           <span className="hidden sm:inline">Role</span>
         </div>
         {directory.status === "loading" && (
-          <p role="status" className="p-5 text-sm text-muted-foreground">
-            Loading accounts…
-          </p>
+          <WorkspaceLoading variant="list" label="Loading accounts…" />
         )}
         {directory.status === "error" && (
           <div className="p-5">

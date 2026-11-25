@@ -101,7 +101,7 @@ export function visibleDestinations(
 }
 
 export function destinationLink({ to }: Destination) {
-  return { to, activeOptions: { exact: true } };
+  return { to, activeOptions: { exact: true, includeSearch: false } };
 }
 
 function trimTrailingSlash(pathname: string) {
