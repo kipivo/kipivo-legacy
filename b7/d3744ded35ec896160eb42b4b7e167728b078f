@@ -1,0 +1,29 @@
+apps/web/src/features/settings/orgs/active.tsx
+  s_200cf8fcb59d84::t_a8edb67b1a07b5 95
+tests/e2e/specs/journeys/auth.spec.ts
+  s_200cf8fcb59d84::t_a8edb67b1a07b5 981-983,985,987,1003,1045
+apps/web/src/features/settings/orgs/create.tsx
+  s_200cf8fcb59d84::t_a8edb67b1a07b5 63,66,101
+apps/web/src/features/settings/orgs/settings.tsx
+  s_200cf8fcb59d84::t_a8edb67b1a07b5 17
+apps/web/src/features/settings/personal-settings.tsx
+  s_200cf8fcb59d84::t_a8edb67b1a07b5 51
+docs/auth.md
+  s_200cf8fcb59d84::t_a8edb67b1a07b5 169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b7d3744ded35ec896160eb42b4b7e167728b078f",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
