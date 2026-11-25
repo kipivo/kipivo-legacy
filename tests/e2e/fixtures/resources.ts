@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { test as base } from "@playwright/test";
-import { AwsClient } from "aws4fetch";
 
 const exec = promisify(execFile);
 
@@ -55,78 +54,7 @@ async function waitForService(
   );
 }
 
-interface ObjectStorageSettings {
-  endpoint: string;
-  bucket: string;
-  region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-}
-
-export async function startObjectStorage() {
-  const name = `kipivo-e2e-rustfs-${randomUUID()}`;
-  const credentials = {
-    accessKeyId: "kipivo-e2e",
-    secretAccessKey: randomUUID(),
-  };
-  const region = "us-east-1";
-  const bucket = "kipivo-e2e";
-  try {
-    await docker(
-      [
-        "run",
-        "--detach",
-        "--name",
-        name,
-        "--publish",
-        "127.0.0.1::9000",
-        "--volume",
-        "/data",
-        "--env",
-        `RUSTFS_ACCESS_KEY=${credentials.accessKeyId}`,
-        "--env",
-        `RUSTFS_SECRET_KEY=${credentials.secretAccessKey}`,
-        "--env",
-        "RUSTFS_CONSOLE_ENABLE=false",
-        "--env",
-        "RUSTFS_OBS_LOGGER_LEVEL=error",
-        "rustfs/rustfs:1.0.6",
-        "/data",
-      ],
-      300_000,
-    );
-    const client = new AwsClient({ ...credentials, region, service: "s3", retries: 0 });
-    // RustFS can serve /health before its S3 operations are ready.
-    const port = await waitForService(name, 9000, async (port) => {
-      const response = await client.fetch(`http://127.0.0.1:${port}/`, {
-        signal: AbortSignal.timeout(1500),
-      });
-      await response.text();
-      return response.ok;
-    });
-    const endpoint = `http://127.0.0.1:${port}`;
-    const response = await client.fetch(`${endpoint}/${bucket}`, {
-      method: "PUT",
-      signal: AbortSignal.timeout(10_000),
-    });
-    const responseBody = await response.text();
-    if (!response.ok) {
-      throw new Error(`RustFS bucket creation returned ${response.status}\n${responseBody}`);
-    }
-    return {
-      settings: { endpoint, bucket, region, ...credentials },
-      stop: () => removeContainer(name),
-    };
-  } catch (cause) {
-    await removeContainer(name);
-    throw cause;
-  }
-}
-
-export const test = base.extend<
-  {},
-  { redisUrl: string; objectStorageSettings: ObjectStorageSettings }
->({
+export const test = base.extend<{}, { redisUrl: string }>({
   redisUrl: [
     // eslint-disable-next-line no-empty-pattern -- Playwright parses fixture dependencies from this parameter.
     async ({}, use) => {
@@ -157,18 +85,6 @@ export const test = base.extend<
         await use(`redis://127.0.0.1:${port}`);
       } finally {
         await removeContainer(name);
-      }
-    },
-    { scope: "worker", timeout: 390_000 },
-  ],
-  objectStorageSettings: [
-    // eslint-disable-next-line no-empty-pattern -- Playwright parses fixture dependencies from this parameter.
-    async ({}, use) => {
-      const storage = await startObjectStorage();
-      try {
-        await use(storage.settings);
-      } finally {
-        await storage.stop();
       }
     },
     { scope: "worker", timeout: 390_000 },

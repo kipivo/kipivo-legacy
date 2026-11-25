@@ -148,7 +148,6 @@ describe("CI selection", () => {
     ["tests/e2e/specs/ui/workspace-nav.spec.ts", ["web-ui"]],
     ["tests/e2e/specs/integration/api.spec.ts", ["e2e", "api-image"]],
     ["tests/e2e/specs/integration/auth-api.spec.ts", ["auth-api"]],
-    ["tests/e2e/specs/integration/cloud-files.spec.ts", ["auth-api"]],
     ["tests/e2e/specs/integration/email-jobs.spec.ts", ["auth-api"]],
     ["tests/e2e/specs/journeys/auth-session.spec.ts", ["auth"]],
     ["tests/e2e/specs/ui/auth-edge.spec.ts", ["auth"]],

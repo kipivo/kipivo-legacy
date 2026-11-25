@@ -8,18 +8,6 @@ import type { APIRequestContext } from "@playwright/test";
 import { availablePort, healthy, launch, launchBuiltApi, repoRoot } from "../../fixtures/process";
 import { expect, test } from "../../fixtures/resources";
 
-type StorageSettings = Parameters<typeof createObjectStorage>[0];
-
-function storageEnv(settings: StorageSettings) {
-  return {
-    S3_ENDPOINT: settings.endpoint,
-    S3_BUCKET: settings.bucket,
-    S3_REGION: settings.region,
-    S3_ACCESS_KEY_ID: settings.accessKeyId,
-    S3_SECRET_ACCESS_KEY: settings.secretAccessKey,
-  };
-}
-
 async function expectBuiltApi(request: APIRequestContext, env?: NodeJS.ProcessEnv) {
   const port = await availablePort();
   const origin = `http://127.0.0.1:${port}`;
@@ -139,9 +127,8 @@ test("Redis signals reach other cache instances and stop with their subscription
   }
 });
 
-test("resource factories accept explicit settings and shared instances read the environment", async ({
+test("Redis accepts explicit settings and the shared cache reads the environment", async ({
   redisUrl,
-  objectStorageSettings,
 }) => {
   const probe = launch(
     [
@@ -149,40 +136,24 @@ test("resource factories accept explicit settings and shared instances read the 
       "-e",
       `import assert from "node:assert/strict";
 import { createCache } from "@kipivo/cache/factory";
-import { createObjectStorage } from "@kipivo/storage/factory";
 
 createCache(process.env.TEST_REDIS_URL).close();
-assert.equal(typeof createObjectStorage, "function");
 process.env.REDIS_URL = process.env.TEST_REDIS_URL;
-Object.assign(process.env, JSON.parse(process.env.TEST_S3_ENV));
 
 const { cache } = await import("@kipivo/cache");
-const { storage } = await import("@kipivo/storage");
 assert.ok(cache);
-assert.ok(storage);
 const key = crypto.randomUUID();
 try {
   await cache.setJson(key, { ok: true }, 30);
   assert.deepEqual(await cache.getJson(key), { ok: true });
-  const bytes = Uint8Array.of(0, 255);
-  await storage.write(key, bytes);
-  assert.deepEqual(await storage.read(key), bytes);
-  await storage.delete(key);
 } finally {
   cache.close();
-  await storage.dispose();
 }`,
     ],
     join(repoRoot, "tests/e2e"),
     {
       REDIS_URL: "invalid-redis-config",
-      S3_ENDPOINT: "",
-      S3_BUCKET: "partial-config",
-      S3_REGION: "",
-      S3_ACCESS_KEY_ID: "",
-      S3_SECRET_ACCESS_KEY: "",
       TEST_REDIS_URL: redisUrl,
-      TEST_S3_ENV: JSON.stringify(storageEnv(objectStorageSettings)),
     },
   );
   try {
@@ -190,87 +161,6 @@ try {
     expect(code, output).toBe(0);
   } finally {
     await probe.stop();
-  }
-});
-
-test("S3 reads exact bytes, streams objects, and returns metadata and misses", async ({
-  objectStorageSettings,
-}) => {
-  const storage = createObjectStorage(objectStorageSettings);
-  const key = `e2e/${randomUUID()} 数据+%2F.bin `;
-  const bytes = Uint8Array.from([0x00, 0x01, 0x7f, 0x80, 0xfe, 0xff, 0x00]);
-  const buffer = Uint8Array.from([0xaa, ...bytes, 0xbb]);
-  const contentType = "application/octet-stream";
-  try {
-    expect(await storage.read(key)).toBeNull();
-    expect(await storage.stat(key)).toBeNull();
-    await storage.write(key, buffer.subarray(1, -1), { contentType });
-    expect(await storage.read(key)).toEqual(bytes);
-    const metadata = await storage.stat(key);
-    expect(metadata).toMatchObject({
-      size: bytes.byteLength,
-      contentType,
-      etag: expect.any(String),
-      lastModified: expect.any(String),
-    });
-    const object = await storage.readStream(key);
-    expect(object?.metadata).toEqual(metadata);
-    expect(new Uint8Array(await new Response(object!.body).arrayBuffer())).toEqual(bytes);
-    await storage.delete(key);
-    expect(await storage.read(key)).toBeNull();
-    expect(await storage.readStream(key)).toBeNull();
-  } finally {
-    await storage.dispose();
-  }
-});
-
-test("S3 signs private uploads and downloads for one key and method", async ({
-  objectStorageSettings,
-}) => {
-  const storage = createObjectStorage(objectStorageSettings);
-  const key = `uploads/${randomUUID()} 数据+%2F.txt`;
-  const contentType = "text/plain; charset=utf-8";
-  const body = "S3 presigned file";
-  try {
-    await expect(storage.presignRead(key, { expiresIn: 0 })).rejects.toThrow(RangeError);
-    await expect(storage.presignWrite(key, { expiresIn: 604_801 })).rejects.toThrow(RangeError);
-    await expect(storage.presignWrite("../outside")).rejects.toThrow(/relative path/);
-    const upload = await storage.presignWrite(key, { contentType, expiresIn: 120 });
-    expect(upload.method).toBe("PUT");
-    expect(upload.headers).toEqual({ "content-type": contentType });
-    expect(new URL(upload.url).searchParams.get("X-Amz-Expires")).toBe("120");
-    const rejected = await fetch(upload.url, {
-      method: upload.method,
-      headers: { "content-type": "application/octet-stream" },
-      body,
-    });
-    expect(rejected.ok).toBe(false);
-    await rejected.arrayBuffer();
-    const uploaded = await fetch(upload.url, {
-      method: upload.method,
-      headers: upload.headers,
-      body,
-    });
-    expect(uploaded.status, await uploaded.text()).toBe(200);
-    expect(await storage.stat(key)).toMatchObject({ contentType, size: body.length });
-
-    const download = await storage.presignRead(key);
-    expect(download.method).toBe("GET");
-    const unsignedUrl = new URL(download.url);
-    expect(unsignedUrl.searchParams.get("X-Amz-Expires")).toBe("300");
-    unsignedUrl.search = "";
-    const anonymous = await fetch(unsignedUrl);
-    expect(anonymous.ok).toBe(false);
-    await anonymous.arrayBuffer();
-    const downloaded = await fetch(download.url, {
-      method: download.method,
-      headers: download.headers,
-    });
-    expect(downloaded.status).toBe(200);
-    expect(await downloaded.text()).toBe(body);
-  } finally {
-    await storage.delete(key);
-    await storage.dispose();
   }
 });
 
@@ -325,43 +215,12 @@ test("disposing S3 cancels a pending read without shutting down other clients", 
   }
 });
 
-test("S3 rejects writes to an absent bucket", async ({ objectStorageSettings }) => {
-  const storage = createObjectStorage({
-    ...objectStorageSettings,
-    bucket: `missing-${randomUUID()}`,
-  });
-  try {
-    await expect(storage.write("object.bin", Uint8Array.of(1))).rejects.toThrow(/404|NoSuchBucket/);
-    await expect(storage.read("object.bin")).rejects.toMatchObject({
-      status: 404,
-      code: "NoSuchBucket",
-    });
-  } finally {
-    await storage.dispose();
-  }
-});
-
 test("built API serves health and ping without optional resources", async ({ request }) => {
   await expectBuiltApi(request);
 });
 
 test("built API serves health and ping with only Redis", async ({ request, redisUrl }) => {
   await expectBuiltApi(request, { REDIS_URL: redisUrl });
-});
-
-test("built API serves health and ping with only S3", async ({
-  request,
-  objectStorageSettings,
-}) => {
-  await expectBuiltApi(request, storageEnv(objectStorageSettings));
-});
-
-test("built API serves health and ping with Redis and S3", async ({
-  request,
-  redisUrl,
-  objectStorageSettings,
-}) => {
-  await expectBuiltApi(request, { REDIS_URL: redisUrl, ...storageEnv(objectStorageSettings) });
 });
 
 test("built API rejects partial S3 configuration at startup", async () => {

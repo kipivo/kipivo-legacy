@@ -15,13 +15,11 @@
   },
   "devDependencies": {
     "@kipivo/cache": "workspace:*",
-    "@kipivo/db": "workspace:*",
     "@kipivo/orpc": "workspace:*",
     "@kipivo/storage": "workspace:*",
     "@kipivo/tsconfig": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/node": "22.20.6",
-    "aws4fetch": "1.0.20",
     "postgres": "4.1.1"
   }
 }

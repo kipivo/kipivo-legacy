@@ -47,7 +47,7 @@ Pushes to `next` select affected tests and image checks using the push’s `befo
 
 A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the base commit when available and explains which jobs were selected.
 
-Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth-api` gates CI on authentication and storage integration tests, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). The `auth` job gates CI on browser authentication journeys and splits them by spec file across two runners with one worker each. Both shards must pass when `auth` is selected. `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
+Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth-api` gates CI on authentication and email integration tests, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). The `auth` job gates CI on browser authentication journeys and splits them by spec file across two runners with one worker each. Both shards must pass when `auth` is selected. `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
 
 Reproduce and test the plan locally:
 
@@ -68,7 +68,6 @@ The workflow uses `.github/actions/setup-workspace` to install the pinned Bun ve
 - Bun's global package cache (`~/.bun/install/cache`) is shared between jobs for the same runner OS, architecture, Bun version, and lockfile. A version-matched fallback can supply unchanged packages after a lockfile update. Every job that needs dependencies still runs `bun install --frozen-lockfile`.
 - Turbo's task artifacts (`.turbo/cache`) and Vite's default cache directories (`node_modules/.vite` and `apps/*/node_modules/.vite`) are saved per job and commit. Restore keys reuse the latest matching cache for the same toolchain and dependency files. Turbo and Vite validate their own inputs before reusing entries.
 - The Desktop job uses Go from mise and caches the Go module and build directories by runner, toolchain lockfile, and `apps/desktop/go.sum`. MyGo builds the Linux bundle with CGO disabled.
-- Desktop CI uses line tables for Rust's dev and test profiles so backtraces retain file and line information with smaller cached build artifacts.
 - Vite's disk cache accelerates dependency prebundling in the development server and related test tooling. Turbo restores production build outputs declared in `turbo.json`. The component browser suite builds through Turbo so it can reuse cached build artifacts.
 - Browser jobs share a Chromium headless shell cache keyed by Playwright version, runner OS, and architecture. Each browser job ensures the browser is present and installs system dependencies only if Chromium cannot launch. The `auth-api` job uses Playwright’s API request runner and skips browser setup.
 - Docker uses Buildx's GitHub Actions layer cache, with separate scopes for the Web, API, and gateway images. Built images are loaded locally for the existing smoke checks.
@@ -91,7 +90,7 @@ With workspace dependencies installed and a local Docker engine running, run the
 bun e2e
 ```
 
-This checks Docker, installs the Playwright Chromium headless shell if needed, builds the API, Web and CLI, and runs every Playwright project (`api`, `resources`, `auth-api`, `auth`, `auth-ui`, `web-journeys`, `web-ui`) against the local build. The command starts PostgreSQL 17 on a random loopback port and removes its container and volume on exit. Set `TEST_DATABASE_URL` to reuse an existing disposable PostgreSQL server with permission to create databases. The resource tests manage their own Redis and RustFS containers.
+This checks Docker, installs the Playwright Chromium headless shell if needed, builds the API, Web and CLI, and runs every Playwright project (`api`, `resources`, `auth-api`, `auth`, `auth-ui`, `web-journeys`, `web-ui`) against the local build. The command starts PostgreSQL 17 on a random loopback port and removes its container and volume on exit. Set `TEST_DATABASE_URL` to reuse an existing disposable PostgreSQL server with permission to create databases. The resource tests manage their own Redis container.
 
 To run just the API checks and core Web journeys, or only the boundary Web UI regressions, use the focused entry points:
 
@@ -115,7 +114,7 @@ Use the Playwright page clock for browser timers. The local-run tests wait for t
 bun run kpdev test resources
 ```
 
-This command uses the Docker CLI to start temporary `redis:8-alpine` and `rustfs/rustfs:1.0.6` containers on random loopback ports. The suite provisions its own private bucket and removes the containers on exit. A container that exits before readiness reports its recent logs. CI runs the `api` and `resources` projects together in the blocking integration job.
+This command uses Docker to start a temporary `redis:8-alpine` container on a random loopback port and removes it on exit. If the container exits before readiness, the suite reports its recent logs. The S3 client cancellation test uses a local HTTP server. CI runs the `api` and `resources` projects together in the blocking integration job.
 
 ## Database and authentication tests
 

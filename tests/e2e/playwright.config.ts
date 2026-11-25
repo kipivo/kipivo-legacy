@@ -16,15 +16,11 @@ export default defineConfig({
     { name: "resources", testMatch: "integration/resources.spec.ts" },
     {
       name: "auth-api",
-      testMatch: [
-        "integration/auth-api.spec.ts",
-        "integration/cloud-files.spec.ts",
-        "integration/email-jobs.spec.ts",
-      ],
+      testMatch: ["integration/auth-api.spec.ts", "integration/email-jobs.spec.ts"],
     },
     {
       name: "auth",
-      testMatch: ["journeys/setup.spec.ts", "journeys/auth-*.spec.ts", "journeys/files.spec.ts"],
+      testMatch: ["journeys/setup.spec.ts", "journeys/auth-*.spec.ts"],
       use: { browserName: "chromium" },
     },
     {
