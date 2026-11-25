@@ -1,0 +1,39 @@
+apps/web/src/env.ts
+  s_200cf8fcb59d84::t_955e1662fec119 1-3,15-49
+apps/web/src/server/api-proxy.server.ts
+  s_200cf8fcb59d84::t_955e1662fec119 2,58
+apps/web/src/features/account/install-status.server.ts
+  s_200cf8fcb59d84::t_955e1662fec119 3,6-7
+apps/web/src/routes/__root.tsx
+  s_200cf8fcb59d84::t_955e1662fec119 12
+AGENTS.md
+  s_200cf8fcb59d84::t_955e1662fec119 52
+apps/web/src/server.ts
+  s_200cf8fcb59d84::t_955e1662fec119 10,14
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_955e1662fec119 11
+docs/architecture.md
+  s_200cf8fcb59d84::t_955e1662fec119 30
+apps/web/src/env.test.ts
+  s_200cf8fcb59d84::t_955e1662fec119 1-47
+docs/file-naming.md
+  s_200cf8fcb59d84::t_955e1662fec119 11
+apps/web/src/router.tsx
+  s_200cf8fcb59d84::t_955e1662fec119 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "55b9214997795253dc5d4dc07b9c0202da3f9327",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
