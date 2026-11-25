@@ -1,0 +1,218 @@
+docs/telemetry.md
+  s_200cf8fcb59d84::t_147896c3852e6d 65
+  s_200cf8fcb59d84::t_48566b405546db 1-3,42-59,70-71
+  s_200cf8fcb59d84::t_20546cb8c75261 60-64,67-69
+  s_200cf8fcb59d84::t_709758387e5c48 66
+apps/api/src/routes/metrics.ts
+  s_200cf8fcb59d84::t_5ca08a674b537e 1-26
+apps/api/src/runtime/resources.test.ts
+  s_200cf8fcb59d84::t_965a34b25c373a 50-53,67-71
+  s_200cf8fcb59d84::t_579fc66486d7d5 54,76-77,175-176,229
+  s_200cf8fcb59d84::t_46a5047ef91bfd 49,72
+packages/email/src/jobs.ts
+  s_200cf8fcb59d84::t_d053be3abb435c 1-3,11-29,35,40-122,135-147
+  s_200cf8fcb59d84::t_be92c5be911f94 4-10,30-34,36-39,123-134
+apps/api/src/routes/file-content.ts
+  s_200cf8fcb59d84::t_630b920c2317e2 3,44-46
+packages/core/src/files.ts
+  s_200cf8fcb59d84::t_744b0d2ebf38dc 162-163,182-184
+  s_200cf8fcb59d84::t_50e96db5964cea 27,98-101,103,143-145
+  s_200cf8fcb59d84::t_630b920c2317e2 1-4,6,11-14,16-20,22-25,91-97,106-107,116-119,121-124,127
+  s_200cf8fcb59d84::t_048d0ed3b14807 43,172,176-178
+  s_200cf8fcb59d84::t_3dcfe5f50f8c29 28-30,39,44,70,74,77,153,156-161,164-168,170-171
+  s_200cf8fcb59d84::t_24991fd267d940 126
+  s_200cf8fcb59d84::t_6f29beecca2799 5,15,21,102,169,174
+packages/db/src/factory.ts
+  s_200cf8fcb59d84::t_3f8d0082753dda 32
+  s_200cf8fcb59d84::t_391dcff75475d3 1,33,41,67
+  s_200cf8fcb59d84::t_be92c5be911f94 116-124
+  s_200cf8fcb59d84::t_3eeac8b4d1273e 111-113,115
+  s_200cf8fcb59d84::t_bb1ddfff8ced73 114
+packages/db/src/schema.ts
+  s_200cf8fcb59d84::t_be92c5be911f94 106-109,582-584,595-603,606-612,615-616
+  s_200cf8fcb59d84::t_f58d32542b5794 576-581,585-594,604-605,613-614,617-618
+  s_200cf8fcb59d84::t_24991fd267d940 99,105
+  s_200cf8fcb59d84::t_3dcfe5f50f8c29 118-120,122-125
+  s_200cf8fcb59d84::t_b7a7bfbdc462a3 95-98,100-104,110-112
+packages/account/src/files.ts
+  s_200cf8fcb59d84::t_0ef52d7ba6cc23 4,24-28
+docs/api.md
+  s_200cf8fcb59d84::t_e7f2fdcb0285d9 55-57,59-60
+  s_200cf8fcb59d84::t_a9b076cc4fcd2b 12,58
+  s_200cf8fcb59d84::t_77eaf0706fe597 64
+  s_200cf8fcb59d84::t_03a8e2d426d6b4 65
+.railway/gateway/Caddyfile
+  s_200cf8fcb59d84::t_744b0d2ebf38dc 47-52
+apps/api/src/runtime/metrics.ts
+  s_200cf8fcb59d84::t_5ca08a674b537e 1-7,13-15,18-29,36-39,48-83,89-99,103-109,123-124,128-130,136-138,144-148,160-161,167,169-170,178-181,190-192
+  s_200cf8fcb59d84::t_f91171f8f2a556 9-10,152
+  s_200cf8fcb59d84::t_51c60880ac7360 84-88
+  s_200cf8fcb59d84::t_e63c263169bd0a 30-35,40-47,100-102
+  s_200cf8fcb59d84::t_c32f5ac5fc3f0e 157-159
+  s_200cf8fcb59d84::t_4e288c05f0bced 8,11-12,16-17,110-122,125-127,131-135,139-143,149-151,153-156,162-166,171-177,182-189
+  s_200cf8fcb59d84::t_63df173473adce 168
+apps/api/src/routes/file-content.test.ts
+  s_200cf8fcb59d84::t_9d6b05c4108a6e 3,164-178
+  s_200cf8fcb59d84::t_f82a5e28ded24d 179-180
+packages/db/src/cleanup.ts
+  s_200cf8fcb59d84::t_9a521628dbb347 10-12
+  s_200cf8fcb59d84::t_3eeac8b4d1273e 7-9,13-16,18-25
+tests/e2e/specs/journeys/files.spec.ts
+  s_200cf8fcb59d84::t_14d6f28a638beb 4,7-8,22,31-40,115,118-119,128,132,136-144,196,200,207-230
+  s_200cf8fcb59d84::t_e7f2fdcb0285d9 68-71,120-127,129-131,133-135,156-160,164-165,167-169,177,197-199,201-206
+  s_200cf8fcb59d84::t_a448ec7636bc18 145-151,153-155,161-163,166,170-176,186-195,231
+  s_200cf8fcb59d84::t_a9b076cc4fcd2b 152
+  s_200cf8fcb59d84::t_39270816cc122f 178-185
+  s_200cf8fcb59d84::t_6531e65835ef92 232-234
+packages/auth/src/runtime.ts
+  s_200cf8fcb59d84::t_a624151776ef75 21-22,27-36,67,74-79,85,99-101
+  s_200cf8fcb59d84::t_db50956bd120b1 3-4
+.railway/railway.ts
+  s_200cf8fcb59d84::t_744b0d2ebf38dc 66-67
+  s_200cf8fcb59d84::t_221df506ed2446 57
+packages/email/src/factory.ts
+  s_200cf8fcb59d84::t_245b2a63785468 1-3
+packages/db/src/files.ts
+  s_200cf8fcb59d84::t_24991fd267d940 9,46,50,58,73-98,101-117,120-122
+  s_200cf8fcb59d84::t_26210721807aa2 4,8,11-24,26-28,30-35,40-45,47-49,51-57,59-66,68-72,99-100,125-139
+  s_200cf8fcb59d84::t_50e96db5964cea 1,145-154,186-190
+  s_200cf8fcb59d84::t_3dcfe5f50f8c29 2,155-177,180-185,192-202,204-208,210,213
+  s_200cf8fcb59d84::t_3eeac8b4d1273e 211-212
+  s_200cf8fcb59d84::t_e6f41cfcb0e3b7 10,25,29,67,118-119,178-179,209
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_0dc6cccfa07193 23-26
+tests/e2e/specs/integration/email-jobs.spec.ts
+  s_200cf8fcb59d84::t_ce0f9e805816d1 150
+  s_200cf8fcb59d84::t_3d4719ab8915a9 6,152
+  s_200cf8fcb59d84::t_efbbd72101b110 1-5,7-12,15-76,79-83,85-117,145-149,151,153-162
+  s_200cf8fcb59d84::t_0feeec426d9eca 13-14,118-144
+  s_200cf8fcb59d84::t_fc910aeb3b66d1 77-78,84
+apps/api/src/runtime/jobs.ts
+  s_200cf8fcb59d84::t_965a34b25c373a 30-39,43-49,54-55
+  s_200cf8fcb59d84::t_048d0ed3b14807 13,50-53
+  s_200cf8fcb59d84::t_d5bc245ce53e85 1,3-12,14-29,40-42,56-70
+  s_200cf8fcb59d84::t_ae13cb5142acca 2
+apps/api/src/runtime/services.ts
+  s_200cf8fcb59d84::t_5ca08a674b537e 21-25,28
+packages/db/src/jobs.ts
+  s_200cf8fcb59d84::t_fc910aeb3b66d1 2,16,114,116-120,122-123
+  s_200cf8fcb59d84::t_391dcff75475d3 1,3-13,17-23,36-40,60-64,76-82,89-91,99-101,105-113,124-126
+  s_200cf8fcb59d84::t_be92c5be911f94 14-15,24-35,41-59,65-75,83-88,92-98,102-104,115,121
+packages/email/src/config.ts
+  s_200cf8fcb59d84::t_49e8043ad8c960 4-5,7,10,14,17,37
+.railway/gateway/smoke/test.mjs
+  s_200cf8fcb59d84::t_579fc66486d7d5 84,87
+  s_200cf8fcb59d84::t_50e96db5964cea 162
+apps/web/src/features/files/space.tsx
+  s_200cf8fcb59d84::t_77eaf0706fe597 63
+  s_200cf8fcb59d84::t_e7f2fdcb0285d9 44-47,49-51,58-60,129-132,139-148,169-178,205-207
+  s_200cf8fcb59d84::t_0dc6cccfa07193 18-19,30-36,41-43,48,52-57,61-62,64-73,77,82-88,94,126-128,135,152,181,193
+docs/auth.md
+  s_200cf8fcb59d84::t_0b3ef8872dcbb5 7,177-179
+packages/core/src/files.test.ts
+  s_200cf8fcb59d84::t_9d6b05c4108a6e 2,4-6,10-16,40,44-50,54-65,69-72,77-81,85-88
+  s_200cf8fcb59d84::t_e7f2fdcb0285d9 51-53,66-68,73-76,82-84,143-150
+  s_200cf8fcb59d84::t_50e96db5964cea 18
+  s_200cf8fcb59d84::t_744b0d2ebf38dc 8,19-27,29,142
+  s_200cf8fcb59d84::t_0a03765bba7de9 89
+tests/e2e/specs/integration/cloud-files.spec.ts
+  s_200cf8fcb59d84::t_965a34b25c373a 1-118
+apps/api/src/runtime/board-watch.test.ts
+  s_200cf8fcb59d84::t_48abf870f71c49 3,9,17,41-42,53-55,67-83,99-100,113,117-118,120,123
+  s_200cf8fcb59d84::t_a96fe75eab3ae3 125-135
+tests/e2e/fixtures/auth-stack.ts
+  s_200cf8fcb59d84::t_14d6f28a638beb 27-30,64
+apps/api/src/routes/metrics.test.ts
+  s_200cf8fcb59d84::t_c32f5ac5fc3f0e 89-91,100-107,115-117
+  s_200cf8fcb59d84::t_5b8a85958e9e42 92,99,108,119-124
+  s_200cf8fcb59d84::t_0951f2ea300056 45,70-75
+  s_200cf8fcb59d84::t_63df173473adce 1-10,18-44,46-52,77-85,93-98,109-114,118,125-128
+  s_200cf8fcb59d84::t_f1530cc616b6d9 11-17,53-69,76,86-88
+docs/architecture.md
+  s_200cf8fcb59d84::t_0b3ef8872dcbb5 16,57
+apps/api/src/app.ts
+  s_200cf8fcb59d84::t_5ca08a674b537e 10,17
+  s_200cf8fcb59d84::t_63df173473adce 18
+packages/auth/src/factory.ts
+  s_200cf8fcb59d84::t_a624151776ef75 36,46-48,79-87,93,113-116,120-124,162,164-169,171-174,198,206,239-240,248-250,268,271,276,324,333
+  s_200cf8fcb59d84::t_bd049369a9297c 163,170
+  s_200cf8fcb59d84::t_be92c5be911f94 107-112,117-119,199-200,207-208,318-319,325-329,335-339
+apps/api/src/runtime/board-watch.ts
+  s_200cf8fcb59d84::t_c67f0a0e382885 9-12,71,95-98
+  s_200cf8fcb59d84::t_2d54b76abd2266 6,23,43,45,47-53,55-60,62-68,70,72-73,75-93,99-101,104,114-117
+apps/docs/content/docs/self-hosting.mdx
+  s_200cf8fcb59d84::t_0b3ef8872dcbb5 14-21
+tests/e2e/playwright.config.ts
+  s_200cf8fcb59d84::t_965a34b25c373a 14-21
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_0dc6cccfa07193 23-26
+apps/docs/content/docs/self-hosting.zh-CN.mdx
+  s_200cf8fcb59d84::t_0b3ef8872dcbb5 14-21
+docs/resources.md
+  s_200cf8fcb59d84::t_e7f2fdcb0285d9 50-58
+  s_200cf8fcb59d84::t_a9b076cc4fcd2b 62
+  s_200cf8fcb59d84::t_0b3ef8872dcbb5 5-7,22-26
+  s_200cf8fcb59d84::t_fd596514dfc1be 27,63
+apps/api/src/runtime/resources.ts
+  s_200cf8fcb59d84::t_d5bc245ce53e85 18-19,28-30,36,48,56,67-69,89,92,102,104,118-120
+  s_200cf8fcb59d84::t_3eeac8b4d1273e 11,122-130,133-135
+  s_200cf8fcb59d84::t_048d0ed3b14807 100,109-112,116
+  s_200cf8fcb59d84::t_965a34b25c373a 31-35,58-61,70-74,81-87,93-99,101,105-108,113-115,117,132,142-147
+  s_200cf8fcb59d84::t_0686b5854adfa5 103,121,131
+packages/email/src/factory.test.ts
+  s_200cf8fcb59d84::t_ce0f9e805816d1 25-26,67-69,83-85
+  s_200cf8fcb59d84::t_37112e71ee58f1 2,7-8,11-16,23,28-34,36-46,49-61,63-66,70-82,87-98
+  s_200cf8fcb59d84::t_efbbd72101b110 24
+packages/email/src/sender.ts
+  s_200cf8fcb59d84::t_fcd1e5868c14fd 52
+  s_200cf8fcb59d84::t_bd049369a9297c 1-45,53-57
+  s_200cf8fcb59d84::t_ce0f9e805816d1 46-51
+apps/api/src/env.ts
+  s_200cf8fcb59d84::t_630b920c2317e2 1,20,37
+  s_200cf8fcb59d84::t_2d54b76abd2266 39
+  s_200cf8fcb59d84::t_5ca08a674b537e 21-24,35-36,38,40
+  s_200cf8fcb59d84::t_ea624e7de9646c 41-43
+packages/contract/src/files.ts
+  s_200cf8fcb59d84::t_630b920c2317e2 10,12
+  s_200cf8fcb59d84::t_4fe9c6b00131f2 11
+apps/api/package.json
+  s_200cf8fcb59d84::t_da497d49ddd937 21
+bun.lock
+  s_200cf8fcb59d84::t_6bef5dc7603e1a 30,225,405,487
+packages/auth/package.json
+  s_200cf8fcb59d84::t_3bc03810e92aa9 28
+packages/db/drizzle/0016_cloud-jobs-and-file-quotas.sql
+  s_200cf8fcb59d84::t_e98f758457ea58 1-39
+packages/db/drizzle/meta/0016_snapshot.json
+  s_200cf8fcb59d84::t_bec20894d041fd 1-3061
+packages/db/drizzle/meta/_journal.json
+  s_200cf8fcb59d84::t_6b19af3abcdc4c 116-122
+packages/shared/package.json
+  s_200cf8fcb59d84::t_23a9757d22c413 7-8,14-15
+packages/shared/src/job-worker.ts
+  s_200cf8fcb59d84::t_ec6f7a4aa8b46a 1-42
+packages/shared/tsconfig.json
+  s_200cf8fcb59d84::t_fc23ee99dcba2d 3
+tests/e2e/fixtures/process.ts
+  s_200cf8fcb59d84::t_29de009720f15c 147-148
+tests/e2e/package.json
+  s_200cf8fcb59d84::t_9423f37427013b 16
+tests/e2e/turbo.json
+  s_200cf8fcb59d84::t_deb7f1efa0e9fd 9-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d1d7636435b7683dc1a21d4edff60e8468dca8c8",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
