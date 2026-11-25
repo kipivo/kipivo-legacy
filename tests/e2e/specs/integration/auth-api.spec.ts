@@ -764,6 +764,14 @@ test("OAuth 2.1 discovery, JWKS, and MCP challenge respond over Web", async ({ r
     scopes_supported: expect.arrayContaining(["board:read", "board:write", "files:read"]),
   });
 
+  for (const name of ["unknown-document", "openid-configuration/extra"]) {
+    const missing = await request.get(`${stack.origin}/.well-known/${name}`, {
+      headers: { Accept: "text/html" },
+    });
+    expect(missing.status()).toBe(404);
+    expect(missing.headers()["content-type"]).toContain("text/html");
+  }
+
   const jwks = await request.get(`${stack.origin}/api/auth/jwks`);
   expect(jwks.status(), await jwks.text()).toBe(200);
   expect(await jwks.json()).toMatchObject({ keys: expect.any(Array) });

@@ -22,9 +22,7 @@ import { Route as authapprovalRouteRouteImport } from './routes/(auth)/(approval
 import { Route as authcredentialsRouteRouteImport } from './routes/(auth)/(credentials)/route'
 import { Route as authformsRouteRouteImport } from './routes/(auth)/(forms)/route'
 import { Route as publicIndexRouteImport } from './routes/(public)/index'
-import { Route as DotwellKnownOauthAuthorizationServerRouteRouteImport } from './routes/[.]well-known/oauth-authorization-server/route'
-import { Route as DotwellKnownOauthProtectedResourceRouteRouteImport } from './routes/[.]well-known/oauth-protected-resource/route'
-import { Route as DotwellKnownOpenidConfigurationRouteRouteImport } from './routes/[.]well-known/openid-configuration/route'
+import { Route as DotwellKnownDocumentRouteRouteImport } from './routes/[.]well-known/$document/route'
 import { Route as ApiOpenapiDotjsonRouteRouteImport } from './routes/api/openapi[.]json/route'
 import { Route as RpcSplatRouteRouteImport } from './routes/rpc/$/route'
 import { Route as appAdminIndexRouteImport } from './routes/(app)/admin/index'
@@ -108,22 +106,10 @@ const publicIndexRoute = publicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DotwellKnownOauthAuthorizationServerRouteRoute =
-  DotwellKnownOauthAuthorizationServerRouteRouteImport.update({
-    id: '/.well-known/oauth-authorization-server',
-    path: '/.well-known/oauth-authorization-server',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotwellKnownOauthProtectedResourceRouteRoute =
-  DotwellKnownOauthProtectedResourceRouteRouteImport.update({
-    id: '/.well-known/oauth-protected-resource',
-    path: '/.well-known/oauth-protected-resource',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DotwellKnownOpenidConfigurationRouteRoute =
-  DotwellKnownOpenidConfigurationRouteRouteImport.update({
-    id: '/.well-known/openid-configuration',
-    path: '/.well-known/openid-configuration',
+const DotwellKnownDocumentRouteRoute =
+  DotwellKnownDocumentRouteRouteImport.update({
+    id: '/.well-known/$document',
+    path: '/.well-known/$document',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiOpenapiDotjsonRouteRoute = ApiOpenapiDotjsonRouteRouteImport.update({
@@ -240,9 +226,7 @@ export interface FileRoutesByFullPath {
   '/healthz': typeof HealthzRouteRoute
   '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
-  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
+  '/.well-known/$document': typeof DotwellKnownDocumentRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/files': typeof appFilesRoute
@@ -275,9 +259,7 @@ export interface FileRoutesByTo {
   '/healthz': typeof HealthzRouteRoute
   '/mcp': typeof McpRouteRoute
   '/robots.txt': typeof RobotsDottxtRouteRoute
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
-  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
+  '/.well-known/$document': typeof DotwellKnownDocumentRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/files': typeof appFilesRoute
@@ -314,9 +296,7 @@ export interface FileRoutesById {
   '/(auth)/(approval)': typeof authapprovalRouteRouteWithChildren
   '/(auth)/(credentials)': typeof authcredentialsRouteRouteWithChildren
   '/(auth)/(forms)': typeof authformsRouteRouteWithChildren
-  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRouteRoute
-  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteRoute
-  '/.well-known/openid-configuration': typeof DotwellKnownOpenidConfigurationRouteRoute
+  '/.well-known/$document': typeof DotwellKnownDocumentRouteRoute
   '/api/openapi.json': typeof ApiOpenapiDotjsonRouteRoute
   '/rpc/$': typeof RpcSplatRouteRoute
   '/(app)/files': typeof appFilesRoute
@@ -352,9 +332,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/.well-known/openid-configuration'
+    | '/.well-known/$document'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/files'
@@ -387,9 +365,7 @@ export interface FileRouteTypes {
     | '/healthz'
     | '/mcp'
     | '/robots.txt'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/.well-known/openid-configuration'
+    | '/.well-known/$document'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/files'
@@ -425,9 +401,7 @@ export interface FileRouteTypes {
     | '/(auth)/(approval)'
     | '/(auth)/(credentials)'
     | '/(auth)/(forms)'
-    | '/.well-known/oauth-authorization-server'
-    | '/.well-known/oauth-protected-resource'
-    | '/.well-known/openid-configuration'
+    | '/.well-known/$document'
     | '/api/openapi.json'
     | '/rpc/$'
     | '/(app)/files'
@@ -465,9 +439,7 @@ export interface RootRouteChildren {
   authapprovalRouteRoute: typeof authapprovalRouteRouteWithChildren
   authcredentialsRouteRoute: typeof authcredentialsRouteRouteWithChildren
   authformsRouteRoute: typeof authformsRouteRouteWithChildren
-  DotwellKnownOauthAuthorizationServerRouteRoute: typeof DotwellKnownOauthAuthorizationServerRouteRoute
-  DotwellKnownOauthProtectedResourceRouteRoute: typeof DotwellKnownOauthProtectedResourceRouteRoute
-  DotwellKnownOpenidConfigurationRouteRoute: typeof DotwellKnownOpenidConfigurationRouteRoute
+  DotwellKnownDocumentRouteRoute: typeof DotwellKnownDocumentRouteRoute
   ApiOpenapiDotjsonRouteRoute: typeof ApiOpenapiDotjsonRouteRoute
   RpcSplatRouteRoute: typeof RpcSplatRouteRoute
   publicIndexRoute: typeof publicIndexRoute
@@ -570,25 +542,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof publicIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-authorization-server': {
-      id: '/.well-known/oauth-authorization-server'
-      path: '/.well-known/oauth-authorization-server'
-      fullPath: '/.well-known/oauth-authorization-server'
-      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/.well-known/openid-configuration': {
-      id: '/.well-known/openid-configuration'
-      path: '/.well-known/openid-configuration'
-      fullPath: '/.well-known/openid-configuration'
-      preLoaderRoute: typeof DotwellKnownOpenidConfigurationRouteRouteImport
+    '/.well-known/$document': {
+      id: '/.well-known/$document'
+      path: '/.well-known/$document'
+      fullPath: '/.well-known/$document'
+      preLoaderRoute: typeof DotwellKnownDocumentRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/openapi.json': {
@@ -826,12 +784,7 @@ const rootRouteChildren: RootRouteChildren = {
   authapprovalRouteRoute: authapprovalRouteRouteWithChildren,
   authcredentialsRouteRoute: authcredentialsRouteRouteWithChildren,
   authformsRouteRoute: authformsRouteRouteWithChildren,
-  DotwellKnownOauthAuthorizationServerRouteRoute:
-    DotwellKnownOauthAuthorizationServerRouteRoute,
-  DotwellKnownOauthProtectedResourceRouteRoute:
-    DotwellKnownOauthProtectedResourceRouteRoute,
-  DotwellKnownOpenidConfigurationRouteRoute:
-    DotwellKnownOpenidConfigurationRouteRoute,
+  DotwellKnownDocumentRouteRoute: DotwellKnownDocumentRouteRoute,
   ApiOpenapiDotjsonRouteRoute: ApiOpenapiDotjsonRouteRoute,
   RpcSplatRouteRoute: RpcSplatRouteRoute,
   publicIndexRoute: publicIndexRoute,
