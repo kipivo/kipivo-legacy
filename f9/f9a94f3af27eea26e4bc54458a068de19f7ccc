@@ -1,0 +1,160 @@
+scripts/ci/plan.test.ts
+  s_200cf8fcb59d84::t_66c84e75b07437 152,540
+docs/file-naming.md
+  s_200cf8fcb59d84::t_66c84e75b07437 10,24
+apps/web/src/routes/(public)/index.tsx
+  s_200cf8fcb59d84::t_66c84e75b07437 14
+  s_200cf8fcb59d84::t_cd6c477614b642 12-13,15-18,26
+PRODUCT.md
+  s_200cf8fcb59d84::t_66c84e75b07437 43
+AGENTS.md
+  s_200cf8fcb59d84::t_66c84e75b07437 45
+apps/web/vite.config.ts
+  s_200cf8fcb59d84::t_66c84e75b07437 24
+knip.json
+  s_200cf8fcb59d84::t_66c84e75b07437 26
+apps/web/src/router.tsx
+  s_200cf8fcb59d84::t_66c84e75b07437 1,5
+apps/web/AGENTS.md
+  s_200cf8fcb59d84::t_66c84e75b07437 3,7-8,11
+apps/web/src/routes/(public)/-home/history.ts
+  s_200cf8fcb59d84::t_66c84e75b07437 1-19
+apps/web/src/routeTree.gen.ts
+  s_200cf8fcb59d84::t_e1e3d03a1cbf98 17-24,29-48,54-83,86-87,91-92,96-97,101-102,106-113,116-118,121-123,126-128,131,134,136,139,141-151,154,156,159,161,164,166,169,171,174,176-178,182-184,188-190,194-201,205-218,222-223,227-228,232-233,239-243,248-252,256-264,266-271,274-278,283-287,291-299,301-306,311-317,322-327,331-339,341-346,356-359,365-367,370-371,377,391-394,400-402,405-406,412,422-428,433-438,442-450,452-457,462-478,518-523,525-530,532-537,539-543,546-550,553-557,560-564,567-571,602-701,704-705,707-708,711-712,714-715,718,721-722,725,728-729,732,735-736,739,771-806,809-814,817-818,823-842
+apps/web/src/routes/(app)/-file-space.tsx
+  s_200cf8fcb59d84::t_4147190d8fe9e5 17
+apps/web/src/routes/(app)/-layout/breadcrumb.tsx
+  s_200cf8fcb59d84::t_cd5c8809b8ecc6 3
+apps/web/src/routes/(app)/-layout/frame.tsx
+  s_200cf8fcb59d84::t_2a4d4ffc318a11 9-11
+apps/web/src/routes/(app)/-layout/nav.tsx
+  s_200cf8fcb59d84::t_88d866a91d48fa 32
+apps/web/src/routes/(app)/-layout/styles.css
+  s_200cf8fcb59d84::t_f8dd36eb549b15 1-24
+apps/web/src/routes/(app)/-runs/styles.css
+  s_200cf8fcb59d84::t_0953caaf69a6f1 1-33
+apps/web/src/routes/(app)/-workbench/board-loading.tsx
+  s_200cf8fcb59d84::t_be3a48bc4c7dbc 3
+apps/web/src/routes/(app)/-workbench/local-check.tsx
+  s_200cf8fcb59d84::t_cfd45dc5ee5d7f 7,9
+apps/web/src/routes/(app)/admin/-access-gate.tsx
+  s_200cf8fcb59d84::t_6cdbf03d060a95 5,8,11
+apps/web/src/routes/(app)/admin/-audit-log.tsx
+  s_200cf8fcb59d84::t_e58c001bd9562c 8
+apps/web/src/routes/(app)/admin/-directory/list.tsx
+  s_200cf8fcb59d84::t_6b6c5b13e42b70 10
+apps/web/src/routes/(app)/admin/accounts.tsx
+  s_200cf8fcb59d84::t_49ddab777b054a 3-5
+apps/web/src/routes/(app)/admin/audit.tsx
+  s_200cf8fcb59d84::t_41b0738a34af6f 3-5
+apps/web/src/routes/(app)/admin/config.tsx
+  s_200cf8fcb59d84::t_6990ebe8a34395 3-6
+apps/web/src/routes/(app)/admin/index.tsx
+  s_200cf8fcb59d84::t_c8f5619c58a2e0 5-6
+apps/web/src/routes/(app)/files.tsx
+  s_200cf8fcb59d84::t_c259c893e4512e 5-6
+apps/web/src/routes/(app)/route.tsx
+  s_200cf8fcb59d84::t_5f671e7019f81b 3
+apps/web/src/routes/(app)/runs.tsx
+  s_200cf8fcb59d84::t_32ec045750dde5 10-14
+apps/web/src/routes/(app)/settings.tsx
+  s_200cf8fcb59d84::t_d2e197ecc8ecc4 7
+apps/web/src/routes/(app)/workbench.tsx
+  s_200cf8fcb59d84::t_f4583444d29718 7-10
+apps/web/src/routes/(auth)/(approval)/authorize.tsx
+  s_200cf8fcb59d84::t_8df2e3cc8ef0d4 17
+apps/web/src/routes/(auth)/(approval)/device.tsx
+  s_200cf8fcb59d84::t_2ed242300dabb6 25
+apps/web/src/routes/(auth)/(approval)/invitations/$id.tsx
+  s_200cf8fcb59d84::t_2a40dfb1a6a3d2 23
+apps/web/src/routes/(auth)/(approval)/oauth/consent.tsx
+  s_200cf8fcb59d84::t_06a0c169830ca7 18
+apps/web/src/routes/(auth)/(approval)/route.tsx
+  s_200cf8fcb59d84::t_448e86365a7b2d 1-9
+apps/web/src/routes/(auth)/(credentials)/-passkey-sign-in.tsx
+  s_200cf8fcb59d84::t_c631f0a34fbdd0 9-10
+apps/web/src/routes/(auth)/(credentials)/-social-sign-in.tsx
+  s_200cf8fcb59d84::t_5599d18c9c8d17 8-10
+apps/web/src/routes/(auth)/(credentials)/route.tsx
+  s_200cf8fcb59d84::t_ace187e69bed2b 1-9
+apps/web/src/routes/(auth)/(credentials)/sign-in.tsx
+  s_200cf8fcb59d84::t_c432221fcd0ea9 9-11,13,23
+apps/web/src/routes/(auth)/(credentials)/sign-up.tsx
+  s_200cf8fcb59d84::t_73a19e453a7807 5-6,8,12
+apps/web/src/routes/(auth)/(forms)/-email-form.tsx
+  s_200cf8fcb59d84::t_6a83c285cd5ce4 8-11
+apps/web/src/routes/(auth)/(forms)/email-code.tsx
+  s_200cf8fcb59d84::t_e96082ce2a1fae 3-4,6
+apps/web/src/routes/(auth)/(forms)/forgot-password.tsx
+  s_200cf8fcb59d84::t_5e45d0e136bf18 5-6,8
+apps/web/src/routes/(auth)/(forms)/magic-link.tsx
+  s_200cf8fcb59d84::t_e03e88f75e3dd4 3-4,6
+apps/web/src/routes/(auth)/(forms)/reset-password.tsx
+  s_200cf8fcb59d84::t_666e7a707bc205 15,20
+apps/web/src/routes/(auth)/(forms)/route.tsx
+  s_200cf8fcb59d84::t_3a487c51c419d9 1-26
+apps/web/src/routes/(auth)/(forms)/setup.tsx
+  s_200cf8fcb59d84::t_85ff69326a6850 6,10
+apps/web/src/routes/(auth)/-components/branded-layout.tsx
+  s_200cf8fcb59d84::t_e31d69cbffb980 1,3,5,7,12
+apps/web/src/routes/(auth)/-components/credentials-form.tsx
+  s_200cf8fcb59d84::t_0004fb69685060 14-20
+apps/web/src/routes/(auth)/-components/preferences.tsx
+  s_200cf8fcb59d84::t_67f20bdd347e2b 1-12
+apps/web/src/routes/(auth)/-components/turnstile.tsx
+  s_200cf8fcb59d84::t_53a96049c8b63d 6
+apps/web/src/routes/(auth)/-navigation.tsx
+  s_200cf8fcb59d84::t_cec564181ca80b 4-5
+apps/web/src/routes/(http)/-proxy.server.ts
+  s_200cf8fcb59d84::t_bc49dfc56fee88 3
+apps/web/src/routes/(http)/[.]well-known/oauth-authorization-server/route.ts
+  s_200cf8fcb59d84::t_650659627aedc6 2,4
+apps/web/src/routes/(http)/[.]well-known/oauth-protected-resource/route.ts
+  s_200cf8fcb59d84::t_4ec535356280ff 2,4
+apps/web/src/routes/(http)/[.]well-known/openid-configuration/route.ts
+  s_200cf8fcb59d84::t_e2b0d85e4dcbfb 2,4
+apps/web/src/routes/(http)/api/auth/$/route.ts
+  s_200cf8fcb59d84::t_229e18f75d8016 2,21
+apps/web/src/routes/(http)/api/local/runs/$id/route.ts
+  s_200cf8fcb59d84::t_bced7e0535744d 2,4
+apps/web/src/routes/(http)/api/local/runs/-proxy.server.ts
+  s_200cf8fcb59d84::t_a826931f947283 4
+apps/web/src/routes/(http)/api/local/runs/index.ts
+  s_200cf8fcb59d84::t_0efda9e81abad4 2,4
+apps/web/src/routes/(http)/api/openapi[.]json/route.ts
+  s_200cf8fcb59d84::t_c768fd20355367 2,4
+apps/web/src/routes/(http)/api/v1/$/route.ts
+  s_200cf8fcb59d84::t_9779e02c34cdc9 2,4
+apps/web/src/routes/(http)/design-guide/route.ts
+  s_200cf8fcb59d84::t_2f0cb8ec96d7c7 10
+apps/web/src/routes/(http)/healthz/route.ts
+  s_200cf8fcb59d84::t_9b9d6013fe7e69 3
+apps/web/src/routes/(http)/mcp/route.ts
+  s_200cf8fcb59d84::t_0360db9b0353d7 2,10
+apps/web/src/routes/(http)/robots[.]txt/route.ts
+  s_200cf8fcb59d84::t_789dac0ab17845 4
+apps/web/src/routes/(http)/rpc/$/route.ts
+  s_200cf8fcb59d84::t_539b6fb23f24a0 2,4
+apps/web/src/routes/(public)/-home/styles.css
+  s_200cf8fcb59d84::t_94f8919a9e237d 1-20
+apps/web/src/routes/__root.tsx
+  s_200cf8fcb59d84::t_b3770f99e86617 60
+apps/web/src/styles/globals.css
+  s_200cf8fcb59d84::t_acec432ea5738e 4-6,10-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f9f9a94f3af27eea26e4bc54458a068de19f7ccc",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
