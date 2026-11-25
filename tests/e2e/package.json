@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test:e2e": "playwright test",
+    "test:e2e:web": "bun fixtures/with-local-web.ts",
     "ci:auth": "playwright test --project=auth-api --project=auth",
     "ci:auth-ui": "playwright test --project=auth-ui",
     "ci:integration": "playwright test --project=api --project=resources",

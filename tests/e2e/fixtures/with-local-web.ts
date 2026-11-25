@@ -11,7 +11,7 @@ const origin = `http://127.0.0.1:${port}`;
 const web = launch(
   ["run", "vite", "dev", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
   join(repoRoot, "apps/web"),
-  { KIPIVO_HOME: runnerHome },
+  { KIPIVO_HOME: runnerHome, KIPIVO_E2E_VITE_CACHE_DIR: "node_modules/.vite-e2e" },
 );
 
 try {

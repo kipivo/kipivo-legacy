@@ -21,7 +21,7 @@ The workspace in `scripts/` provides `kpdev` after installation. Run `bun run kp
 ```sh
 bun run kpdev test --help
 bun run kpdev check
-bun run kpdev test e2e all
+bun e2e
 bun run kpdev runner --help
 ```
 

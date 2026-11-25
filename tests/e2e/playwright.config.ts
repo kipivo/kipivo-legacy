@@ -1,9 +1,12 @@
 import { defineConfig } from "@playwright/test";
+import { availableParallelism } from "node:os";
+
+const sharedWeb = process.env.E2E_LOCAL_WEB_ORIGIN && process.env.E2E_LOCAL_WEB_HOME;
 
 export default defineConfig({
   testDir: "./specs",
-  // Docker fixture startup/teardown can interrupt Chromium module loads on Linux.
-  workers: 1,
+  // Without a shared server, each Web worker would start Vite in the same checkout.
+  workers: sharedWeb ? Math.min(3, Math.max(1, Math.floor(availableParallelism() / 2))) : 1,
   forbidOnly: Boolean(process.env.CI),
   timeout: 45_000,
   expect: { timeout: 12_000 },

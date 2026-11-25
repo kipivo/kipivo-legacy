@@ -95,6 +95,7 @@ beforeAll(() => {
     JSON.stringify({
       scripts: {
         "test:e2e": "bun ../../probe.mjs test",
+        "test:e2e:web": "bun ../../probe.mjs shared-web",
         playwright: "bun ../../probe.mjs playwright",
       },
     }),
@@ -274,6 +275,24 @@ test("runs Turbo tests and still exposes Storybook tasks under kpdev test", () =
   }
 });
 
+test("exposes E2E at the top level with the full suite as its default", () => {
+  const help = run("e2e", "--help");
+  expect(help.code).toBe(0);
+  expect(help.out).toContain("kpdev e2e all|core|install|ui");
+  const full = run("e2e");
+  expect(full.code).toBe(23);
+  expect(JSON.parse(full.out).args).toEqual(["all"]);
+  expect(run("e2e", "--workers=1")).toEqual(run("test", "e2e", "all", "--workers=1"));
+  expect(run("e2e", "all")).toEqual(full);
+  expect(run("e2e", "core", "--grep", "two words")).toEqual(
+    run("test", "e2e", "--grep", "two words"),
+  );
+  expect(run("e2e", "ui", "--", "--list")).toEqual(run("test", "e2e", "ui", "--list"));
+  expect(run("e2e", "install", "--only-shell")).toEqual(
+    run("test", "e2e", "install", "--only-shell"),
+  );
+});
+
 test("runs the focused Playwright projects with their existing build filters", () => {
   const args = ["--grep", "two words"];
   for (const [words, filters, options] of [
@@ -289,7 +308,8 @@ test("runs the focused Playwright projects with their existing build filters", (
     const result = run("test", ...words, ...args);
     expect(run("test", ...words, "--", ...args)).toEqual(result);
     expect(result.code).toBe(23);
-    const playwright = { cwd: join(root, "tests/e2e"), args: ["test", ...options, ...args] };
+    const entry = words[0] === "e2e" ? "shared-web" : "test";
+    const playwright = { cwd: join(root, "tests/e2e"), args: [entry, ...options, ...args] };
     expect(
       result.out
         .trim()

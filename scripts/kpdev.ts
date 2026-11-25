@@ -24,6 +24,7 @@ async function main(argv: string[]) {
     ci: () => import("./cmds/ci").then((module) => module.default),
     clean: () => import("./cmds/clean").then((module) => module.default),
     commit: () => import("./cmds/commit").then((module) => module.default),
+    e2e: () => import("./cmds/test").then((module) => module.e2e),
     i18n: () => import("./cmds/i18n").then((module) => module.default),
     prepare: () => import("./cmds/prepare").then((module) => module.default),
     run: () => import("./cmds/run").then((module) => module.default(runnableScripts)),

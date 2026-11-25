@@ -88,7 +88,7 @@ Run `bun run kpdev test ui` to check the Storybook application in Chromium in bo
 With workspace dependencies installed and a local Docker engine running, run the full end-to-end suite from the repository root.
 
 ```sh
-bun run kpdev test e2e all
+bun e2e
 ```
 
 This checks Docker, installs the Playwright Chromium headless shell if needed, builds the API, Web and CLI, and runs every Playwright project (`api`, `resources`, `auth-api`, `auth`, `auth-ui`, `web-journeys`, `web-ui`) against the local build. The command starts PostgreSQL 17 on a random loopback port and removes its container and volume on exit. Set `TEST_DATABASE_URL` to reuse an existing disposable PostgreSQL server with permission to create databases. The resource tests manage their own Redis and RustFS containers.
@@ -96,12 +96,14 @@ This checks Docker, installs the Playwright Chromium headless shell if needed, b
 To run just the API checks and core Web journeys, or only the boundary Web UI regressions, use the focused entry points:
 
 ```sh
-bun run kpdev test e2e install --only-shell
-bun run kpdev test e2e
-bun run kpdev test e2e ui
+bun e2e install --only-shell
+bun e2e core
+bun e2e ui
 ```
 
-Playwright starts a built API for HTTP checks and shares one Web development server across the Chromium tests. The runner tests use the built CLI and give each test a fresh SQLite database, temporary checkout, and controlled check script. The suite uses loopback port 4381 for the API and assigns the Web development server and each runner ephemeral ports. CI retains traces when tests fail.
+The three local E2E commands share one Vite server across Playwright workers. They use half the available CPU cores, rounded down, with a minimum of one worker and a maximum of three. To reproduce a failure serially, append `--workers=1`.
+
+Playwright starts a built API on loopback port 4381 for HTTP checks. The Web development server and each runner use ephemeral ports. The runner tests use the built CLI and give each test a fresh SQLite database, temporary checkout, and controlled check script. CI retains traces when tests fail.
 
 Assert user-visible outcomes with accessible locators. Use viewport sizes to set up layout scenarios and measure overflow against the layout width available after the browser reserves scrollbar space. Use a JavaScript-disabled browser context to check server-rendered fallbacks.
 
@@ -117,7 +119,7 @@ This command uses the Docker CLI to start temporary `redis:8-alpine` and `rustfs
 
 ## Database and authentication tests
 
-Install Chromium with `bun run kpdev test e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. Both auth specs create and drop their own databases on the same server (the test role needs `CREATEDB`). CI starts a tmpfs-backed PostgreSQL service for this job. See the [database setup](auth.md).
+Install Chromium with `bun e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. Both auth specs create and drop their own databases on the same server (the test role needs `CREATEDB`). CI starts a tmpfs-backed PostgreSQL service for this job. See the [database setup](auth.md).
 
 ## Smoke tests for changed targets
 

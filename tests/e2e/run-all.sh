@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 docker info --format 'Docker server {{.ServerVersion}}'
-bun run kpdev test e2e install --only-shell
+bun run e2e install --only-shell
 bun run build --filter=api --filter=web --filter=kipivo
 
 if [[ -z ${TEST_DATABASE_URL:-} ]]; then
@@ -43,4 +43,4 @@ if [[ -z ${TEST_DATABASE_URL:-} ]]; then
 fi
 
 # Run every project in playwright.config.ts against the local build.
-E2E_API_ORIGIN= bun run --cwd tests/e2e test:e2e "$@"
+E2E_API_ORIGIN= bun run --cwd tests/e2e test:e2e:web "$@"

@@ -19,10 +19,12 @@ function playwrightTest({
   projects,
   build = [],
   options = [],
+  script = "test:e2e",
 }: {
   projects: string[];
   build?: string[];
   options?: string[];
+  script?: string;
 }): TestTask {
   return (args) => {
     if (build.length) {
@@ -38,19 +40,30 @@ function playwrightTest({
       }
     }
 
-    runInE2e(["test:e2e", ...projects.map((name) => `--project=${name}`), ...options, ...args]);
+    runInE2e([script, ...projects.map((name) => `--project=${name}`), ...options, ...args]);
   };
 }
 
-const testTasks: Record<string, TestTask> = {
-  e2e: playwrightTest({ projects: ["api", "web-journeys"], build: ["api", "kipivo"] }),
-  "e2e:ui": playwrightTest({ projects: ["web-ui"] }),
-  "e2e:all": (args) => {
+const e2eTasks = {
+  core: playwrightTest({
+    script: "test:e2e:web",
+    projects: ["api", "web-journeys"],
+    build: ["api", "kipivo"],
+  }),
+  ui: playwrightTest({ script: "test:e2e:web", projects: ["web-ui"] }),
+  all: (args) => {
     const bash = Bun.which("bash");
     if (!bash) throw new Error("Install Bash to run the full end-to-end suite.");
     execute(bash, ["tests/e2e/run-all.sh", ...args]);
   },
-  "e2e:install": (args) => runInE2e(["playwright", "install", "chromium", ...args]),
+  install: (args) => runInE2e(["playwright", "install", "chromium", ...args]),
+} satisfies Record<string, TestTask>;
+
+const testTasks = {
+  e2e: e2eTasks.core,
+  "e2e:ui": e2eTasks.ui,
+  "e2e:all": e2eTasks.all,
+  "e2e:install": e2eTasks.install,
   auth: playwrightTest({
     projects: ["auth-api", "auth", "auth-ui"],
     build: ["web", "api"],
@@ -60,30 +73,43 @@ const testTasks: Record<string, TestTask> = {
   stories: storybookTest("test:stories"),
   ui: storybookTest("test:ui"),
   "ui:install": storybookTest("test:ui:install"),
-};
+} satisfies Record<string, TestTask>;
 
 function stripBunSeparator(args: string[]) {
   // Keep the leading separator handling of the former Bun scripts.
   return args[0] === "--" ? args.slice(1) : args;
 }
 
-const testRoot = {
-  meta: { name: "kpdev test", description: "Run the test task" },
-  async run(args: string[]) {
-    await runCommand(turbo, { rawArgs: ["run", "test", ...stripBunSeparator(args)] });
-  },
-};
+function defineTestCommand(
+  meta: { name: string; description: string },
+  tasks: Record<string, TestTask>,
+  defaultTask: TestTask,
+) {
+  return defineCommand({
+    meta,
+    async run({ rawArgs }) {
+      const { words, options } = splitTaskArgs(rawArgs);
+      const command = createTaskCommands(
+        Object.keys(tasks).sort(),
+        options,
+        (name, args) => tasks[name](stripBunSeparator(args)),
+        { meta, run: (args) => defaultTask(stripBunSeparator(args)) },
+      );
+      await runCommand(command, { rawArgs: words });
+    },
+  });
+}
 
-export default defineCommand({
-  meta: testRoot.meta,
-  async run({ rawArgs }) {
-    const { words, options } = splitTaskArgs(rawArgs);
-    const command = createTaskCommands(
-      Object.keys(testTasks).sort(),
-      options,
-      (name, args) => testTasks[name](stripBunSeparator(args)),
-      testRoot,
-    );
-    await runCommand(command, { rawArgs: words });
+export const e2e = defineTestCommand(
+  { name: "kpdev e2e", description: "Run the full end-to-end suite or a focused E2E task" },
+  e2eTasks,
+  e2eTasks.all,
+);
+
+export default defineTestCommand(
+  { name: "kpdev test", description: "Run the test task" },
+  testTasks,
+  async (args) => {
+    await runCommand(turbo, { rawArgs: ["run", "test", ...args] });
   },
-});
+);

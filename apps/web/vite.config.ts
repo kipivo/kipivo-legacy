@@ -14,6 +14,7 @@ const docsAssets = fileURLToPath(new URL("../docs/.output/public", import.meta.u
 const docsDev = `http://127.0.0.1:${docsPort}`;
 
 export default defineConfig({
+  cacheDir: process.env.KIPIVO_E2E_VITE_CACHE_DIR,
   resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom"] },
   server: {
     proxy: {
