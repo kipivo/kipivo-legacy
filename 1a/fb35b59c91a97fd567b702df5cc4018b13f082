@@ -1,0 +1,123 @@
+apps/web/src/layout/sidebar-head.tsx
+  s_200cf8fcb59d84::t_b02773eb29a962 1-16
+packages/i18n/messages/zh-CN.json
+  s_200cf8fcb59d84::t_a873023852edb2 209
+apps/web/src/features/admin/audit-log.tsx
+  s_200cf8fcb59d84::t_1097d860962d3f 8,95
+apps/web/src/features/account/directory/list.tsx
+  s_200cf8fcb59d84::t_853a8bedf67544 10
+  s_200cf8fcb59d84::t_1097d860962d3f 122
+apps/web/src/layout/destinations.ts
+  s_200cf8fcb59d84::t_bb057d3be58fdd 104
+apps/web/src/features/files/space.tsx
+  s_200cf8fcb59d84::t_18e06a8d00542b 17,190-191,236-238
+apps/web/src/layout/workspace-frame.tsx
+  s_200cf8fcb59d84::t_bb057d3be58fdd 4,15-22
+  s_200cf8fcb59d84::t_b02773eb29a962 8
+apps/web/src/layout/workspace-nav.tsx
+  s_200cf8fcb59d84::t_13e7fa16a04d89 173-174,226-238
+  s_200cf8fcb59d84::t_84cb4e71724f93 69-79,166,192-202,214,220
+apps/web/src/features/workbench/account-boards.tsx
+  s_200cf8fcb59d84::t_8fba5599998205 55,103-108
+  s_200cf8fcb59d84::t_119de59d89dd3e 58,75
+  s_200cf8fcb59d84::t_aa3b93a722cff9 17-20,31,39,42,47,76
+  s_200cf8fcb59d84::t_20433af6a5a26c 56-57,59-74,77-86,88-100,102
+apps/web/src/routes/_app/admin/config.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 6,9
+apps/web/src/features/workbench/team-board.tsx
+  s_200cf8fcb59d84::t_35310a7731f072 48
+  s_200cf8fcb59d84::t_aa3b93a722cff9 6
+  s_200cf8fcb59d84::t_8fba5599998205 3,7,15,20,53-54
+apps/web/src/features/workbench/board-loading.tsx
+  s_200cf8fcb59d84::t_8fba5599998205 5-6
+  s_200cf8fcb59d84::t_aa3b93a722cff9 1,3-4,7
+  s_200cf8fcb59d84::t_f1b614ab465b5f 2
+apps/web/src/routes/_app/route.tsx
+  s_200cf8fcb59d84::t_10928163f6be3a 7-9
+apps/web/src/routes/_app/admin/index.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 6,9
+packages/workbench/src/board.tsx
+  s_200cf8fcb59d84::t_dae66632fe413f 7,63-70,105-106,112,124,130,134-135,153
+  s_200cf8fcb59d84::t_20433af6a5a26c 107-111,113-123,125-129,144-145
+apps/web/src/features/workbench/board-header.tsx
+  s_200cf8fcb59d84::t_119de59d89dd3e 13-16
+  s_200cf8fcb59d84::t_8fba5599998205 1-12,17-28
+apps/web/src/routes/_app/admin/accounts.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 5,8
+apps/web/src/routes/_app/settings.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 7-8,10,40-41,43-44
+apps/web/src/features/workbench/use-remote-board.ts
+  s_200cf8fcb59d84::t_35310a7731f072 24,29,46,192
+apps/web/src/features/account/user-button.tsx
+  s_200cf8fcb59d84::t_5e568a568ced77 58-62
+apps/web/src/layout/workspace-loading.tsx
+  s_200cf8fcb59d84::t_10928163f6be3a 4,6-8,10-11,17-19,31,33-42,47-62
+  s_200cf8fcb59d84::t_1097d860962d3f 9,12-16
+  s_200cf8fcb59d84::t_a873023852edb2 1-3,5,43-46
+  s_200cf8fcb59d84::t_6d69d3c82a0512 32
+  s_200cf8fcb59d84::t_21c98e092f65fe 20-30
+apps/web/src/routes/__root.tsx
+  s_200cf8fcb59d84::t_430ad380e905f1 58,60,70
+  s_200cf8fcb59d84::t_10928163f6be3a 16
+  s_200cf8fcb59d84::t_35d6de0ed01bcc 59
+tests/e2e/specs/ui/workbench-recovery.spec.ts
+  s_200cf8fcb59d84::t_613a4b7f627d23 140-143
+  s_200cf8fcb59d84::t_35310a7731f072 519-523
+  s_200cf8fcb59d84::t_62d081e8707353 227-232,237-252,281-297,301
+  s_200cf8fcb59d84::t_f8dc01c2ee45f1 298-300
+  s_200cf8fcb59d84::t_f645d6e3971e5d 103,112-115,148,152-155,157,171,200
+  s_200cf8fcb59d84::t_2831357d1a5696 91-102,104-106,109-111,116-121,123-125,130-139,144-146,149-151,156,159-162,165-168,170,173-174,176-177,186,195-199,201-206
+  s_200cf8fcb59d84::t_99ff76b2150bd8 107-108,122,126-129,163,169,175,178-185,187-194
+  s_200cf8fcb59d84::t_2b11a6c3d6c506 147,158,164,172
+  s_200cf8fcb59d84::t_79c5d1f18aa8fe 302
+apps/web/src/routes/_app/runs.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 14,17,90
+apps/web/src/layout/sidebar.tsx
+  s_200cf8fcb59d84::t_64fa64a80e5687 31-32
+apps/web/src/features/admin/access-gate.tsx
+  s_200cf8fcb59d84::t_10928163f6be3a 8,39
+apps/web/src/routes/_app/admin/audit.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 5,8
+apps/web/src/layout/sidebar-store.ts
+  s_200cf8fcb59d84::t_b02773eb29a962 3
+  s_200cf8fcb59d84::t_bb057d3be58fdd 17,19-22
+apps/web/src/routes/_app/files.tsx
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 6,9,24-25
+  s_200cf8fcb59d84::t_5e568a568ced77 27-28
+packages/i18n/messages/en.json
+  s_200cf8fcb59d84::t_a873023852edb2 217
+apps/web/src/routes/_app/workbench.tsx
+  s_200cf8fcb59d84::t_f645d6e3971e5d 14,22,29-30,49
+  s_200cf8fcb59d84::t_85d86df8ed0e11 4,35,42,50,54-55,57-66
+  s_200cf8fcb59d84::t_aa3b93a722cff9 9
+  s_200cf8fcb59d84::t_0142bb16e7b9a6 10,13
+  s_200cf8fcb59d84::t_8fba5599998205 1,8,23-28,53
+tests/e2e/specs/ui/workspace-nav.spec.ts
+  s_200cf8fcb59d84::t_ef590851c67df4 287-288,297
+  s_200cf8fcb59d84::t_ec2cca86bf0524 9-15,216-217,219,225,255-256,263-264
+  s_200cf8fcb59d84::t_9887a05c8ae6e0 209-215,218,220-224,226-254,257-262,265-277,289-296,298-302,304-306
+  s_200cf8fcb59d84::t_1dcebfeb86faea 278-286,303
+  s_200cf8fcb59d84::t_13e7fa16a04d89 194-195
+  s_200cf8fcb59d84::t_1f0ed244fd0057 7-8,175-193,196-208
+  s_200cf8fcb59d84::t_a078b942656d93 307
+apps/web/src/features/workbench/personal-board.tsx
+  s_200cf8fcb59d84::t_8fba5599998205 7,10,24,81-82
+  s_200cf8fcb59d84::t_35310a7731f072 77
+  s_200cf8fcb59d84::t_aa3b93a722cff9 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1afb35b59c91a97fd567b702df5cc4018b13f082",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
