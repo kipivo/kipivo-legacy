@@ -1,0 +1,23 @@
+package.json
+  s_200cf8fcb59d84::t_596550aed8ccf8 24
+.gitignore
+  s_200cf8fcb59d84::t_af547dd369c7e9 105-108
+bun.lock
+  s_200cf8fcb59d84::t_d29fc350a78fd8 1543
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c92fdda8e99fe4af030d78dd81b34302975aaaf1",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
