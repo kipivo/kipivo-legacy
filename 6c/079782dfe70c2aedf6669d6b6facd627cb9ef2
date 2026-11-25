@@ -1,0 +1,39 @@
+apps/status/public/styles.css
+  s_200cf8fcb59d84::t_7cb2fa5ba84d9d 9,11-19,29-33,49,64-65,67,111-118,121-126,134-140,142-143,146-147,152,158-174,184-185,193,622-625,629,651-653,667,681-682
+  s_200cf8fcb59d84::t_1b81d8fae991bc 108-110,119-120,127-133,141,144-145,148-151,153-157,175-183,186-192,626-628,630-636,654-666,668-671
+apps/status/public/index.html
+  s_200cf8fcb59d84::t_f434ac9e78ea0d 12,40-57,61-79
+  s_200cf8fcb59d84::t_1b81d8fae991bc 58-60
+apps/status/public/detail.js
+  s_200cf8fcb59d84::t_651f1014d5bcd5 18-19,63
+  s_200cf8fcb59d84::t_afbcebddcacbc3 477-480,611
+docs/status.md
+  s_200cf8fcb59d84::t_cee279b46abb71 27-28
+apps/status/public/appearance.js
+  s_200cf8fcb59d84::t_f434ac9e78ea0d 1-38
+apps/status/public/status.js
+  s_200cf8fcb59d84::t_daa29aa377e532 13-14,71-72,132-133,174-178,447,534,537,544-545,586,588,594
+  s_200cf8fcb59d84::t_26830cef71c9f6 541-543
+  s_200cf8fcb59d84::t_7cb2fa5ba84d9d 15-18,73-76,652
+  s_200cf8fcb59d84::t_15108f3a5ce4ed 546-547
+  s_200cf8fcb59d84::t_d67cddc1277d7c 167,172,548-552,595-602,604,617
+  s_200cf8fcb59d84::t_f84d201f911820 587
+knip.json
+  s_200cf8fcb59d84::t_3d8f527339853b 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6c079782dfe70c2aedf6669d6b6facd627cb9ef2",
+  "prompts": {},
+  "sessions": {
+    "s_200cf8fcb59d84": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20df0-bddb-7df0-ba62-641716c82ce0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": null
+    }
+  }
+}
