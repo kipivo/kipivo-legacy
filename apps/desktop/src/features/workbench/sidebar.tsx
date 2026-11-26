@@ -118,7 +118,12 @@ export function WorkspaceSidebar({
 
   return (
     <Sidebar compact={compact}>
-      <SidebarHeader>
+      <div
+        data-tauri-drag-region
+        aria-hidden="true"
+        className="hidden h-9 shrink-0 select-none in-data-[desktop-titlebar=overlay]:block"
+      />
+      <SidebarHeader data-tauri-drag-region>
         <button
           type="button"
           onClick={() => onSelectSection("overview")}

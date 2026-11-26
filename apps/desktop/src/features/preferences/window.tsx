@@ -12,6 +12,14 @@ export function WindowPreferences() {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  useLayoutEffect(() => {
+    if (isTauri() && /Mac/i.test(navigator.userAgent)) {
+      document.documentElement.dataset.desktopTitlebar = "overlay";
+    } else {
+      delete document.documentElement.dataset.desktopTitlebar;
+    }
+  }, []);
+
   useEffect(() => {
     if (theme === undefined || !isTauri()) return;
     void getCurrentWindow()

@@ -141,7 +141,10 @@ export function WelcomeScreen({
 
   return (
     <main className="flex min-h-svh flex-col bg-[radial-gradient(ellipse_at_65%_0%,color-mix(in_oklab,var(--color-brand-coral)_8%,transparent),transparent_60%)]">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 md:px-10 md:pt-6">
+      <header
+        data-tauri-drag-region
+        className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 select-none md:px-10 md:pt-6 in-data-[desktop-titlebar=overlay]:pt-11 md:in-data-[desktop-titlebar=overlay]:pt-11"
+      >
         <Wordmark logo={logo} name="Kipivo" variant="framed" />
         <div className="theme-switch-icons flex items-center gap-2">
           <LanguageSelect locale={locale} onSelect={onSelectLocale} />

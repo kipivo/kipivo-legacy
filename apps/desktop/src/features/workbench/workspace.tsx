@@ -71,7 +71,12 @@ export default function SignedInWorkbench({
           />
         </SidebarMenuItem>
       </WorkspaceSidebar>
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col">
+        <div
+          data-tauri-drag-region
+          aria-hidden="true"
+          className="sticky top-0 z-20 hidden h-9 shrink-0 select-none border-b border-border/50 bg-background/80 backdrop-blur-sm in-data-[desktop-titlebar=overlay]:block"
+        />
         {error && (
           <div className="sticky top-0 z-10 border-b border-destructive/20 bg-background">
             <p
