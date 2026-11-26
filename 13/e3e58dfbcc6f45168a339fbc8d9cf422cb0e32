@@ -1,0 +1,217 @@
+crates/kipivo/Cargo.toml
+  s_32f81a5cbb8705::t_2150ccd01382b8 35-43
+  s_32f81a5cbb8705::t_4c281c780f01cf 1-34,44-54
+crates/kipivo/src/connection.rs
+  s_32f81a5cbb8705::t_6fd8a6ba9fbbc2 1-69,71-90,92-96,98-119,121-134
+  s_32f81a5cbb8705::t_37af8e118a4cd4 70,91,97,120
+crates/runner/tests/history.rs
+  s_32f81a5cbb8705::t_594ae258ff6de5 4,222
+  s_32f81a5cbb8705::t_82f4da32fce49e 1-3,5-221,223-234
+crates/cli/src/main.rs
+  s_32f81a5cbb8705::t_6fd8a6ba9fbbc2 1-9,11,22-32,34-41,43-46,48-53,55-58,60-162,168,172,174,178,181-182,189-191,195,197-219
+  s_32f81a5cbb8705::t_59325a59776482 14-20
+  s_32f81a5cbb8705::t_655fa0eefbe4e1 10,13,21,33,42,47,54,59,163-167,169-171,173,175-177,179-180,183-188,192-194,196
+apps/desktop/src-tauri/src/runs.rs
+  s_32f81a5cbb8705::t_67f97f029a9617 2,5-7,14-48
+  s_32f81a5cbb8705::t_3e2dbf5ccb65a5 4,9
+  s_32f81a5cbb8705::t_264a2cf4c3db33 10-13
+  s_32f81a5cbb8705::t_634ed1a1a0630b 1,3,8
+apps/desktop/src-tauri/src/auth.rs
+  s_32f81a5cbb8705::t_b6eaa2b4096c7c 56-57
+  s_32f81a5cbb8705::t_d9a398e7040040 59-214
+  s_32f81a5cbb8705::t_5eb2c33dd67edb 1-55,58,215-236
+crates/runner/src/schema.rs
+  s_32f81a5cbb8705::t_bd62f296d89096 1-62
+apps/desktop/src-tauri/src/auth/session.rs
+  s_32f81a5cbb8705::t_d9a398e7040040 17,23,28,35,41,54,60,71,73,89,92,99,117,119,121,127-141,147-227,232-234,240,242-280,282,290,292,301,303,309,311,318,320-322
+  s_32f81a5cbb8705::t_b6eaa2b4096c7c 85,107-110,142-146,228-231,237-239
+  s_32f81a5cbb8705::t_3e2dbf5ccb65a5 235-236
+  s_32f81a5cbb8705::t_5a9b9b9de874f1 1-16,18-22,24-27,29-34,36-40,42-53,55-59,61-70,72,74-84,86-88,90-91,93-98,100-106,111-116,118,120,122-126,241,281,283-289,291,293-300,302,304-308,310,312-317,319
+apps/desktop/AGENTS.md
+  s_32f81a5cbb8705::t_3e2dbf5ccb65a5 7,9,11
+  s_32f81a5cbb8705::t_bec024b0d9a913 3,5
+crates/kipivo/src/lib.rs
+  s_32f81a5cbb8705::t_30fdcf941c6245 2-34,36-54,56-82
+  s_32f81a5cbb8705::t_40724f0f9afae1 1,35,55,83-84
+scripts/release/cli-platforms.ts
+  s_32f81a5cbb8705::t_c5b5ca7955de91 27-49,51-55,63-65,67-70
+  s_32f81a5cbb8705::t_d7c6f145a30609 50,62,66
+  s_32f81a5cbb8705::t_af7dee4d5940f8 1,3-4,6-13,15-21,24-26,56-61,71
+apps/cli/tests/launcher.test.ts
+  s_32f81a5cbb8705::t_a0ece4fcb5c1d1 1-14,17-18,21-45,55-81
+  s_32f81a5cbb8705::t_cc8f4ed7d3cbb2 15-16,19-20,46-54
+apps/docs/content/docs/local-runner.mdx
+  s_32f81a5cbb8705::t_38d7ebbc49e845 15,27
+  s_32f81a5cbb8705::t_ef4c293d3d3e20 8-14
+crates/cli/src/server.rs
+  s_32f81a5cbb8705::t_98098492b0c074 52
+  s_32f81a5cbb8705::t_00175ceec7f139 273-279
+  s_32f81a5cbb8705::t_efa44cafd9296a 1-51,53-272,280-294
+crates/runner/src/lib.rs
+  s_32f81a5cbb8705::t_bd62f296d89096 1-40
+  s_32f81a5cbb8705::t_baa21e718a2a2e 41-46
+  s_32f81a5cbb8705::t_ab2bea2c291f9e 47
+crates/runner/src/history.rs
+  s_32f81a5cbb8705::t_bd62f296d89096 1-45,49-67,70-83
+  s_32f81a5cbb8705::t_baa21e718a2a2e 46-48,68-69
+crates/kipivo/tests/device-flow.rs
+  s_32f81a5cbb8705::t_c5b5ca7955de91 31-118
+  s_32f81a5cbb8705::t_99341d6f21e6db 1-13,15-18,21-26,29,119-121
+scripts/ci/plan.test.ts
+  s_32f81a5cbb8705::t_c5b5ca7955de91 147
+  s_32f81a5cbb8705::t_4aeb909ea44c86 65,144-146
+knip.json
+  s_32f81a5cbb8705::t_c5b5ca7955de91 20,23
+  s_32f81a5cbb8705::t_b62dbc2a9e1419 48
+apps/cli/bin/kipivo.mjs
+  s_32f81a5cbb8705::t_cc8f4ed7d3cbb2 20-21,27,45-54
+  s_32f81a5cbb8705::t_c5b5ca7955de91 32-34,56
+  s_32f81a5cbb8705::t_a0ece4fcb5c1d1 38-42
+  s_32f81a5cbb8705::t_4664df703368f6 1,3-6,8-12,14-19,22-26,28,30-31,35-37,43-44,55
+apps/docs/content/docs/local-runner.zh-CN.mdx
+  s_32f81a5cbb8705::t_38d7ebbc49e845 8-15,27
+.github/workflows/ci.yml
+  s_32f81a5cbb8705::t_c105e3cebe7362 133-134,142-146,148
+  s_32f81a5cbb8705::t_b92d3329ad16e4 111,356
+crates/cli/tests/runner.rs
+  s_32f81a5cbb8705::t_98098492b0c074 157-163
+  s_32f81a5cbb8705::t_a255887b162050 1-27,29,32-151,156,164-166,170-173,175-246,248,250-256
+  s_32f81a5cbb8705::t_71f49c69e240bc 28,30-31,152-155,167-169,174,247,249
+crates/runner/src/store.rs
+  s_32f81a5cbb8705::t_baa21e718a2a2e 58-60,64-65,73-77,102-105,119-125,127-132,151-154,163-166,169-174,183-188,195-200,202-206
+  s_32f81a5cbb8705::t_90862910294930 1-57,61-63,66-72,78-101,106-118,126,133-150,155-162,167-168,175-182,189-194,201,207-218
+apps/desktop/src-tauri/src/main.rs
+  s_32f81a5cbb8705::t_67f97f029a9617 19
+  s_32f81a5cbb8705::t_a83e3dda5ef97c 1,3-5,7-8,10-18,20-22,24-31,33-56
+apps/cli/package.json
+  s_32f81a5cbb8705::t_d7c6f145a30609 6-10,12-13,15-17,20,24-28
+  s_32f81a5cbb8705::t_79b3ac336b39fc 3-5,29
+crates/runner/src/check.rs
+  s_32f81a5cbb8705::t_594ae258ff6de5 160,207,243
+  s_32f81a5cbb8705::t_baa21e718a2a2e 1-60,65-121,123-142,144-146,148-153,155,185-186,205,227-228,241,260-261
+  s_32f81a5cbb8705::t_f07753990d2f42 209-218
+  s_32f81a5cbb8705::t_26f4744b4e2934 61-64,122,143,147,154,156-159,161-164,166-184,187-204,206,208,219-226,229-240,242,244-259
+apps/docs/content/docs/quickstart.mdx
+  s_32f81a5cbb8705::t_d7c6f145a30609 6,15
+apps/desktop/src-tauri/Cargo.toml
+  s_32f81a5cbb8705::t_67f97f029a9617 32-35
+  s_32f81a5cbb8705::t_5c7d5167838725 1-31
+crates/runner/Cargo.toml
+  s_32f81a5cbb8705::t_baa21e718a2a2e 9
+  s_32f81a5cbb8705::t_bd62f296d89096 8,11-19
+  s_32f81a5cbb8705::t_12e002747516d1 1-7,10,20-23
+crates/kipivo/src/auth.rs
+  s_32f81a5cbb8705::t_30fdcf941c6245 1-56,58-63,65-66,68-71,73-92,98,100-108,110-217,219-361
+  s_32f81a5cbb8705::t_33d0652f87ac23 57,64,67,72,93-97,99,109,218
+apps/docs/content/docs/quickstart.zh-CN.mdx
+  s_32f81a5cbb8705::t_d7c6f145a30609 6,15
+crates/cli/tests/arguments.rs
+  s_32f81a5cbb8705::t_c5b5ca7955de91 6-46
+  s_32f81a5cbb8705::t_d0e42596d85ab8 1-5,47-50
+.github/workflows/release-cli.yml
+  s_32f81a5cbb8705::t_979f6ad7ba454c 38
+  s_32f81a5cbb8705::t_e59838b77ec77f 84-91
+  s_61d2dcc9bdf40c::t_b7cf88e1d8762a 1-37,39-83,92-101
+.dockerignore
+  s_32f81a5cbb8705::t_b22f86b482c560 22-23
+.github/actions/setup-workspace/action.yml
+  s_32f81a5cbb8705::t_c6f5035848911c 8-10,26-34
+.gitignore
+  s_32f81a5cbb8705::t_1eb946b09dc2be 59-61
+AGENTS.md
+  s_32f81a5cbb8705::t_46cd0b49b9681e 34,40-41,46
+Cargo.lock
+  s_32f81a5cbb8705::t_2d76545c92576f 1-6461
+Cargo.toml
+  s_6f61bdabc0b170::t_aebffc681bd91b 1-3
+README.md
+  s_32f81a5cbb8705::t_c2ede00ed94fad 31-33
+apps/cli/AGENTS.md
+  s_32f81a5cbb8705::t_e6c50174134022 3-7
+apps/cli/turbo.json
+  s_32f81a5cbb8705::t_557ca1862312fa 9-18
+apps/desktop/package.json
+  s_6f61bdabc0b170::t_1bf6ea861a29b3 6,9-10,20,27
+apps/desktop/src-tauri/.gitignore
+  s_6f61bdabc0b170::t_b8a32e5ef84195 1-2
+apps/desktop/src-tauri/build.rs
+  s_6f61bdabc0b170::t_84dcaa63c9a17b 1-3
+apps/desktop/src-tauri/capabilities/main.json
+  s_6f61bdabc0b170::t_0033ecab01f6ab 2-4
+apps/desktop/src-tauri/src/tray.rs
+  s_6f61bdabc0b170::t_9aa3c2c1f0ce53 1-5,7-11,13-21,23-37,39-41,43-51,53-54,57-63,65-75
+apps/desktop/src-tauri/tauri.conf.json
+  s_6f61bdabc0b170::t_a7996eb431e89a 1-42
+apps/desktop/src/features/account/use-session.ts
+  s_6f61bdabc0b170::t_5c7321ca1d18f2 3,6,37-39,43,54,76,78,92,103
+apps/desktop/src/features/preferences/window.tsx
+  s_6f61bdabc0b170::t_f657fbfbb2cdf2 2-3,16-21
+apps/desktop/turbo.json
+  s_6f61bdabc0b170::t_688d566c8fa69c 9,14,18,22,24-28
+apps/desktop/vite.config.ts
+  s_6f61bdabc0b170::t_c954ea71143ac3 15
+bun.lock
+  s_32f81a5cbb8705::t_c488a500431dba 47,49-50,52-57,68,75,1499-1524
+crates/cli/Cargo.toml
+  s_32f81a5cbb8705::t_353396423301bc 1-27
+crates/kipivo/src/windows.rs
+  s_32f81a5cbb8705::t_1e2ce12d795601 1-119
+docs/architecture.md
+  s_32f81a5cbb8705::t_2c795603f75e77 105
+docs/auth.md
+  s_32f81a5cbb8705::t_f46fbf0cca6226 38
+docs/testing.md
+  s_32f81a5cbb8705::t_b43f6a4439d6e2 33,70
+mise.lock
+  s_32f81a5cbb8705::t_36a403f15f6da1 46-48,50-52
+package.json
+  s_32f81a5cbb8705::t_98512a58356cdd 42-43,58
+packages/runtime/AGENTS.md
+  s_32f81a5cbb8705::t_08c6fe6f5ccc8d 4-6
+scripts/check/workspace-lint.test.ts
+  s_32f81a5cbb8705::t_b46f182a729503 160
+scripts/check/workspace-lint.ts
+  s_32f81a5cbb8705::t_470b6dcbeff266 142,146
+scripts/ci/plan.ts
+  s_32f81a5cbb8705::t_0aed732926d105 50-53
+scripts/cmds/clean.ts
+  s_32f81a5cbb8705::t_9b0484e79c8ef3 8-9
+scripts/kpdev.test.ts
+  s_32f81a5cbb8705::t_037ab3c936c235 545,547,551
+scripts/release/copy-cli.ts
+  s_32f81a5cbb8705::t_474b9eea466de5 1,3,5-8
+scripts/smoke/cli.sh
+  s_32f81a5cbb8705::t_659428ba2a94c4 5-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "13e3e58dfbcc6f45168a339fbc8d9cf422cb0e32",
+  "prompts": {},
+  "sessions": {
+    "s_32f81a5cbb8705": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21652-2ecb-71a2-9c56-20b68f411783",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    },
+    "s_61d2dcc9bdf40c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21690-905e-7e43-a82b-1a91de146734",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    },
+    "s_6f61bdabc0b170": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20d69-0015-70c0-9ff9-cdb43df50a5b",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
