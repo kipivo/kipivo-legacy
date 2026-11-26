@@ -1,0 +1,16 @@
+tests/e2e/specs/journeys/auth-orgs.spec.ts
+  h_f0766e80fd3864 207-223,225-238,240-242
+tests/e2e/specs/ui/auth-edge.spec.ts
+  h_f0766e80fd3864 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9ad05de6b54b2ed3c7316b67220d9d454f12bb7b",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
