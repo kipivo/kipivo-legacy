@@ -143,6 +143,7 @@ describe("CI selection", () => {
     ["apps/mobile/src/app/index.tsx", ["mobile"]],
     ["scripts/smoke/cli.sh", ["cli"]],
     ["apps/desktop/src-tauri/src/auth.rs", ["desktop"]],
+    ["crates/cli/src/main.rs", ["cli", "web-e2e"]],
     ["crates/runner/src/store.rs", ["cli", "desktop", "web-e2e"]],
     ["Cargo.lock", ["cli", "desktop", "web-e2e"]],
     ["packages/runtime/src/runs.ts", ["ui", "auth-api", "auth", "web-e2e", "web-ui", "web-image"]],

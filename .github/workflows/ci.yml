@@ -120,11 +120,17 @@ jobs:
     needs: [changes, cli-build]
     if: needs.changes.outputs.cli == 'true'
     runs-on: ubuntu-26.04
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: cli
+          rust: "true"
+          rust-cache-key: cli-test
+          rust-components: rustfmt, clippy
           install-filter: kpdev
           cache-build: "false"
       - uses: actions/download-artifact@v7
@@ -132,6 +138,11 @@ jobs:
           name: kipivo-linux-x64
           path: apps/cli/dist
       - run: chmod +x apps/cli/dist/kipivo
+      - name: Check and test CLI and runner crates
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy -p kipivo -p kipivo-runner -p kipivo-cli --all-targets --locked -- -D warnings
+          cargo test -p kipivo -p kipivo-runner -p kipivo-cli --locked
       - run: kpdev smoke cli --only
   mobile:
     needs: changes
@@ -169,7 +180,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev pkg-config
       - run: bun run turbo run 'desktop#ci:desktop' ${{ needs.changes.outputs.base && '--affected' || '' }}
-      - run: cargo check --workspace --locked --all-targets
   images:
     needs: changes
     if: needs.changes.outputs.has-images == 'true'

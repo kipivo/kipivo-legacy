@@ -25,7 +25,8 @@
         "!src-tauri/target/**",
         "$TURBO_ROOT$/Cargo.toml",
         "$TURBO_ROOT$/Cargo.lock",
-        "$TURBO_ROOT$/crates/**"
+        "$TURBO_ROOT$/crates/kipivo/**",
+        "$TURBO_ROOT$/crates/runner/**"
       ],
       "cache": false
     }
