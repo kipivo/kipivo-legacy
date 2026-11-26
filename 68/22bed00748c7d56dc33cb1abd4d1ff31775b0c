@@ -1,0 +1,34 @@
+scripts/ci/result.ts
+  s_32f81a5cbb8705::t_8ba4ab140775b6 21,24,34
+.github/workflows/release-cli.yml
+  s_32f81a5cbb8705::t_1bf72f12b244b2 41,45
+docs/testing.md
+  s_32f81a5cbb8705::t_7441a9d88c3033 28,68,70
+apps/cli/AGENTS.md
+  s_32f81a5cbb8705::t_1bf72f12b244b2 8
+.github/actions/setup-workspace/action.yml
+  s_32f81a5cbb8705::t_8ba4ab140775b6 11-16,36,40
+Cargo.toml
+  s_32f81a5cbb8705::t_1bf72f12b244b2 4-9
+.github/workflows/ci.yml
+  s_32f81a5cbb8705::t_ea45b588b9c43b 422-423
+  s_32f81a5cbb8705::t_8ba4ab140775b6 98,100,104,106-124,128-135,166,368,376-380,384-385
+scripts/ci/plan.test.ts
+  s_32f81a5cbb8705::t_3e7509e4584bf5 144,241,252-260,262,268-278,293,310-311,316-345,368,370,381
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6822bed00748c7d56dc33cb1abd4d1ff31775b0c",
+  "prompts": {},
+  "sessions": {
+    "s_32f81a5cbb8705": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21652-2ecb-71a2-9c56-20b68f411783",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
