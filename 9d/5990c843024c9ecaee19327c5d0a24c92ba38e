@@ -1,0 +1,20 @@
+.github/workflows/ci.yml
+  h_f0766e80fd3864 123-125,131-133,141-145
+apps/desktop/package.json
+  h_f0766e80fd3864 10
+apps/desktop/turbo.json
+  h_f0766e80fd3864 28-29
+scripts/ci/plan.test.ts
+  h_f0766e80fd3864 146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9d5990c843024c9ecaee19327c5d0a24c92ba38e",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
