@@ -1,0 +1,46 @@
+.github/workflows/ci.yml
+  h_f0766e80fd3864 115
+.github/workflows/release-cli.yml
+  h_f0766e80fd3864 41-48,50-51
+Cargo.lock
+  h_f0766e80fd3864 792-800,2610-2612,2632,2635,2647,2689,2718-2727,2894-2952,3018-3023
+apps/cli/AGENTS.md
+  h_f0766e80fd3864 3
+apps/cli/bin/kipivo.mjs
+  h_f0766e80fd3864 9,13-14,16,24,29-30,32,36-40,42-62
+apps/cli/package.json
+  h_f0766e80fd3864 20
+apps/cli/tests/launcher.test.ts
+  h_f0766e80fd3864 3,10-21,23,26,43-45,56-57,61,64,72,74-78,82,87-91
+crates/cli/Cargo.toml
+  h_f0766e80fd3864 7-9,21-22,30-32
+crates/cli/build.rs
+  h_f0766e80fd3864 1-3
+crates/cli/src/lib.rs
+  h_f0766e80fd3864 1-255
+crates/cli/src/main.rs
+  h_f0766e80fd3864 1,5
+crates/cli/src/server.rs
+  h_f0766e80fd3864 45-56
+scripts/ci/plan.test.ts
+  h_f0766e80fd3864 326
+scripts/release/cli-platforms.ts
+  h_f0766e80fd3864 1,42-43,52-53
+scripts/release/copy-cli.ts
+  h_f0766e80fd3864 5-10,13
+scripts/smoke/cli.sh
+  h_f0766e80fd3864 7,9,29-34,36-48
+tests/e2e/fixtures/local-runs.ts
+  h_f0766e80fd3864 10,65,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e9ecc590b821f23b4b734133157124f92a98cd6c",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
