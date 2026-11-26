@@ -96,6 +96,7 @@ test("Web theme applies across pages and follows the system when selected", asyn
   await expect(theme("System")).toBeChecked();
   await page.getByRole("link", { name: "Local runs" }).click();
   await expect(toggle).toHaveAccessibleName("Switch to light theme");
+  await expect(toggle).toBeEnabled();
   await page.emulateMedia({ colorScheme: "light" });
   await expect(toggle).toHaveAccessibleName("Switch to dark theme");
   await page.route("**/*", (route) =>
