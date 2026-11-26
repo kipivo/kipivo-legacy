@@ -175,6 +175,8 @@ jobs:
           cache-scope: desktop
           rust: "true"
           rust-components: rustfmt, clippy
+          install-filter: desktop
+          cache-build: "false"
       - name: Install Tauri build prerequisites
         run: |
           sudo apt-get update
