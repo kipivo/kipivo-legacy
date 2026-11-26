@@ -8,7 +8,7 @@
     "build": "bun run paraglide:compile && vite build",
     "bundle": "mygo build",
     "generate": "mygo generate",
-    "ci:desktop": "go vet ./... && go test ./... && mygo build -skip-build-command -skip-dmg -skip-installer -platform linux/amd64",
+    "ci:desktop": "go -C ../../native/runner vet ./... && go -C ../../native/runner test ./... && go vet ./... && go test ./... && mygo build -skip-build-command -skip-dmg -skip-installer -platform linux/amd64",
     "paraglide:compile": "bun run --cwd ../../packages/i18n compile",
     "typecheck": "tsc --noEmit"
   },

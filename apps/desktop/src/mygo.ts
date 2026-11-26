@@ -9,6 +9,36 @@ export interface Account {
   email: string;
 }
 
+export type Kind = "check";
+
+export interface RunDetail {
+  id: string;
+  kind: Kind;
+  status: Status;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  exitCode: number | null;
+  error: string | null;
+  logTruncated: boolean;
+  logs: string;
+}
+
+/** RunSummary matches the local runner wire schema in @kipivo/runtime/runs. */
+export interface RunSummary {
+  id: string;
+  kind: Kind;
+  status: Status;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  exitCode: number | null;
+  error: string | null;
+  logTruncated: boolean;
+}
+
+export type Status = "queued" | "running" | "succeeded" | "failed";
+
 /** ThemeSource selects the appearance of the app. */
 export type ThemeSource = "system" | "light" | "dark";
 
@@ -19,6 +49,12 @@ export const Auth = {
   session: bind<[], Account | null>("Auth.Session", () => []),
   signIn: bind<[], Account | null>("Auth.SignIn", () => []),
   signOut: bind<[], void>("Auth.SignOut", () => []),
+} as const;
+
+/** Service exposes read-only Runner history through MyGo. */
+export const Runs = {
+  getRun: bind<[string], RunDetail | null>("Runs.GetRun", (id: string) => [id]),
+  listRuns: bind<[], RunSummary[]>("Runs.ListRuns", () => []),
 } as const;
 
 export const Window = {

@@ -45,9 +45,10 @@ const smokeTaskIds = new Set<string>([...IMAGE_JOBS.map(imageTaskId), TOPOLOGY_T
 const ALL_TASKS = [...Object.values(ciTasks), ...smokeTaskIds];
 
 // Root paths already tracked by Turbo tasks in scripts/turbo.json or workspace configs.
-const declaredTurboInputs = Object.values(smokeTasks).flatMap((task) =>
-  task.inputs.map((input) => new Bun.Glob(input.replace(/^\$TURBO_ROOT\$\//, ""))),
-);
+const declaredTurboInputs = [
+  ...Object.values(smokeTasks).flatMap((task) => task.inputs),
+  "native/runner/**", // ci:desktop in apps/desktop/turbo.json
+].map((input) => new Bun.Glob(input.replace(/^\$TURBO_ROOT\$\//, "")));
 const knownRootInputs = new Set([
   "assets/logo.svg",
   "scripts/kpdev.test.ts",

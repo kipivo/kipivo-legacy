@@ -16,8 +16,11 @@
     "apps/api": {
       "entry": ["src/server.ts", "src/plugins/*.ts"]
     },
+    "apps/cli": {
+      "entry": ["tests/fixtures/runner-history.ts"]
+    },
     "apps/desktop": {
-      "entry": ["mygo.config.ts", "src/routes/**/*.{ts,tsx}"],
+      "entry": ["mygo.config.ts", "src/mygo.ts", "src/routes/**/*.{ts,tsx}"],
       "ignoreBinaries": ["go"]
     },
     "apps/docs": {

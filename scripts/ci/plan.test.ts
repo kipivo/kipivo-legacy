@@ -142,6 +142,8 @@ describe("CI selection", () => {
     ["apps/storybook/src/example.ts", ["ui"]],
     ["apps/mobile/src/app/index.tsx", ["mobile"]],
     ["apps/desktop/internal/auth/auth.go", ["desktop"]],
+    ["native/runner/internal/sqlite/store.go", ["desktop"]],
+    ["native/runner/go.sum", ["desktop"]],
     ["apps/desktop/go.sum", ["desktop"]],
     ["apps/desktop/mygo.config.ts", ["desktop"]],
     ["tests/e2e/specs/journeys/landing.spec.ts", ["web-e2e"]],

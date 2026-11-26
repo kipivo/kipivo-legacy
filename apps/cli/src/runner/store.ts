@@ -5,40 +5,76 @@ import type { RunnerStreamEvent, RunSummary } from "@kipivo/runtime/runs";
 const SCHEMA_VERSION = 2;
 const MAX_LOG_BYTES = 256 * 1024;
 
+const runFields =
+  "id, kind, status, createdAt, startedAt, finishedAt, exitCode, error, logTruncated";
+const createChunks = `
+  CREATE TABLE run_log_chunks (
+    runId TEXT NOT NULL REFERENCES runs(id), seq INTEGER NOT NULL, chunk TEXT NOT NULL,
+    PRIMARY KEY (runId, seq)
+  );
+`;
+
 type Row = Omit<RunSummary, "logTruncated"> & { logTruncated: number };
 const summary = (row: Row): RunSummary => ({ ...row, logTruncated: Boolean(row.logTruncated) });
+
+function migrate(db: Database) {
+  const { user_version: version } = db
+    .query<{ user_version: number }, []>("PRAGMA user_version")
+    .get()!;
+  if (version === SCHEMA_VERSION) return;
+  if (version < 0 || version > SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported runs database schema version ${version} (max supported: ${SCHEMA_VERSION})`,
+    );
+  }
+
+  const tables = db
+    .query<{ name: string }, []>(
+      "SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('runs', 'run_log_chunks')",
+    )
+    .all();
+  if (version === 0 && tables.length === 0) {
+    db.exec(`
+      CREATE TABLE runs (
+        id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'check', status TEXT NOT NULL,
+        createdAt TEXT NOT NULL, startedAt TEXT, finishedAt TEXT, exitCode INTEGER,
+        error TEXT, logTruncated INTEGER NOT NULL DEFAULT 0
+      );
+      ${createChunks}
+    `);
+  } else if (tables.length === 1 && tables[0]?.name === "runs") {
+    // The inline-log store shipped before user_version was set.
+    db.query(`SELECT ${runFields}, logs FROM runs LIMIT 0`).all();
+    db.exec(`
+      ${createChunks}
+      INSERT INTO run_log_chunks (runId, seq, chunk)
+        SELECT id, 1, logs FROM runs WHERE length(CAST(logs AS BLOB)) > 0;
+      ALTER TABLE runs DROP COLUMN logs;
+    `);
+  } else {
+    throw new Error(`Unexpected runs database schema for version ${version}`);
+  }
+  db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+}
 
 export function openRunStore(filename: string, publish?: (event: RunnerStreamEvent) => void) {
   const db = new Database(filename);
   try {
-    db.exec("PRAGMA foreign_keys = ON;");
-    db.transaction(() => {
-      const version = db.query<{ user_version: number }, []>("PRAGMA user_version").get();
-      if (version?.user_version === SCHEMA_VERSION) return;
-      db.exec(`
-        DROP TABLE IF EXISTS run_log_chunks;
-        DROP TABLE IF EXISTS runs;
-        CREATE TABLE runs (
-          id TEXT PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'check', status TEXT NOT NULL,
-          createdAt TEXT NOT NULL, startedAt TEXT, finishedAt TEXT, exitCode INTEGER,
-          error TEXT, logTruncated INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE run_log_chunks (
-          runId TEXT NOT NULL REFERENCES runs(id), seq INTEGER NOT NULL, chunk TEXT NOT NULL,
-          PRIMARY KEY (runId, seq)
-        );
-        PRAGMA user_version = ${SCHEMA_VERSION};
-      `);
-    }).immediate();
+    db.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+    db.transaction(() => migrate(db)).immediate();
+    const journal = db.query<{ journal_mode: string }, []>("PRAGMA journal_mode = WAL").get();
+    if (filename !== ":memory:" && journal?.journal_mode !== "wal") {
+      throw new Error("Could not enable WAL for the runs database.");
+    }
+    // Open the WAL and its shared-memory index before a reader can attach.
+    db.query("PRAGMA user_version").get();
   } catch (error) {
     db.close();
     throw error;
   }
-  const fields =
-    "id, kind, status, createdAt, startedAt, finishedAt, exitCode, error, logTruncated";
-  const find = db.query<Row, [string]>(`SELECT ${fields} FROM runs WHERE id = ?`);
+  const find = db.query<Row, [string]>(`SELECT ${runFields} FROM runs WHERE id = ?`);
   const list = db.query<Row, []>(
-    `SELECT ${fields} FROM runs ORDER BY createdAt DESC, rowid DESC LIMIT 20`,
+    `SELECT ${runFields} FROM runs ORDER BY createdAt DESC, rowid DESC LIMIT 20`,
   );
   const chunks = db.query<{ seq: number; chunk: string }, [string]>(
     "SELECT seq, chunk FROM run_log_chunks WHERE runId = ? ORDER BY seq",

@@ -45,7 +45,17 @@
     },
     "ci:desktop": {
       "dependsOn": ["build"],
-      "inputs": ["*.go", "internal/**", "go.mod", "go.sum", "mygo.config.ts", "resources/**"],
+      "inputs": [
+        "*.go",
+        "internal/**",
+        "go.mod",
+        "go.sum",
+        "mygo.config.ts",
+        "resources/**",
+        "$TURBO_ROOT$/native/runner/**",
+        "$TURBO_ROOT$/apps/cli/src/runner/store.ts",
+        "$TURBO_ROOT$/apps/cli/tests/fixtures/runner-history.ts"
+      ],
       "cache": false
     }
   }

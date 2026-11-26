@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"kipivo.com/desktop/internal/auth"
+	"kipivo.com/desktop/internal/runs"
 	"kipivo.com/desktop/internal/tray"
 	"kipivo.com/desktop/internal/window"
 )
@@ -31,6 +32,7 @@ func main() {
 	}
 	account, receiveCallback := auth.New(origin, ensureCallback)
 	mygo.BindAs("Auth", account)
+	mygo.BindAs("Runs", runs.Service{})
 	mygo.BindAs("Window", window.Service{})
 
 	var win *mygo.Window

@@ -1,8 +1,4 @@
-import { Database } from "bun:sqlite";
 import { expect, spyOn, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createEventHub } from "../src/runner/event-hub";
 import { openRunStore } from "../src/runner/store";
 
@@ -61,47 +57,6 @@ test("slow subscribers are dropped without interrupting readers that keep up", a
     expect(await live.read()).toMatchObject({ done: true });
   } finally {
     hub.close();
-  }
-});
-
-test("rebuilds unversioned run history and preserves version 2 records on reopen", () => {
-  const directory = mkdtempSync(join(tmpdir(), "kipivo-run-store-"));
-  const filename = join(directory, "runs.sqlite");
-  try {
-    {
-      using legacy = new Database(filename);
-      legacy.exec(`
-        CREATE TABLE runs (id TEXT PRIMARY KEY, logs TEXT);
-        INSERT INTO runs VALUES ('legacy', 'old output');
-      `);
-    }
-    const runs = openRunStore(filename);
-    let id: string;
-    try {
-      expect(runs.list()).toEqual([]);
-      expect(runs.get("legacy")).toBeNull();
-      id = runs.submit();
-      runs.start(id);
-      runs.appendLog(id, "new output");
-      runs.finish(id, 0, null);
-    } finally {
-      runs.close();
-    }
-    {
-      using db = new Database(filename, { readonly: true });
-      expect(db.query("PRAGMA user_version").get()).toEqual({ user_version: 2 });
-    }
-    const reopened = openRunStore(filename);
-    try {
-      expect(reopened.get(id)).toMatchObject({
-        detail: { id, status: "succeeded", logs: "new output" },
-        seq: 1,
-      });
-    } finally {
-      reopened.close();
-    }
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
   }
 });
 
