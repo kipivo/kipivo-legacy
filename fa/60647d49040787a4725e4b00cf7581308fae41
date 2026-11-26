@@ -1,0 +1,24 @@
+apps/desktop/src-tauri/capabilities/main.json
+  h_f0766e80fd3864 4-8
+apps/desktop/src-tauri/tauri.conf.json
+  h_f0766e80fd3864 16
+apps/desktop/src/features/account/welcome.tsx
+  h_f0766e80fd3864 144-147
+apps/desktop/src/features/preferences/window.tsx
+  h_f0766e80fd3864 15-22
+apps/desktop/src/features/workbench/sidebar.tsx
+  h_f0766e80fd3864 121-126
+apps/desktop/src/features/workbench/workspace.tsx
+  h_f0766e80fd3864 74-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fa60647d49040787a4725e4b00cf7581308fae41",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
