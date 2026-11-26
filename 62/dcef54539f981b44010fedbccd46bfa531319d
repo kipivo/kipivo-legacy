@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  h_f0766e80fd3864 225
+bun.lock
+  h_f0766e80fd3864 493
+scripts/package.json
+  h_f0766e80fd3864 14
+scripts/smoke/image-files.ts
+  h_f0766e80fd3864 1-45
+scripts/turbo.json
+  h_f0766e80fd3864 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "62dcef54539f981b44010fedbccd46bfa531319d",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
