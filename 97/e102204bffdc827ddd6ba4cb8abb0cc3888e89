@@ -1,0 +1,14 @@
+.gitattributes
+  h_f0766e80fd3864 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "97e102204bffdc827ddd6ba4cb8abb0cc3888e89",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
