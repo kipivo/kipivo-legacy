@@ -350,9 +350,9 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   expect(webUi["continue-on-error"]).toBe(true);
   expect(webUi.if).toBe("needs.changes.outputs.web-ui == 'true'");
   const auth = workflow.jobs.auth;
-  expect(auth.strategy).toEqual({ "fail-fast": false, matrix: { shard: [1, 2] } });
-  expect(auth.steps?.find((step) => step.run?.includes(ciTasks.auth))?.run).toContain(
-    "-- --shard=${{ matrix.shard }}/2",
+  expect(auth.strategy).toBeUndefined();
+  expect(auth.steps?.find((step) => step.run?.includes(ciTasks.auth))?.run).not.toContain(
+    "--shard",
   );
   const authApi = workflow.jobs["auth-api"];
   expect(workflow.jobs.changes.outputs?.["auth-api"]).toBe("${{ steps.plan.outputs.auth-api }}");

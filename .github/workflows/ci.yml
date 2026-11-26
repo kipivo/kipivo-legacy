@@ -287,10 +287,6 @@ jobs:
     needs: changes
     if: needs.changes.outputs.auth == 'true'
     runs-on: ubuntu-26.04
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
     services:
       postgres:
         image: postgres:17-alpine
@@ -319,11 +315,11 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }} -- --shard=${{ matrix.shard }}/2
+      - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: auth-test-results-${{ matrix.shard }}
+          name: auth-test-results
           path: tests/e2e/test-results/
           if-no-files-found: ignore
           retention-days: 7
