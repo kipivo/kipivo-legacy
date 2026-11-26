@@ -16,6 +16,8 @@ export const personalApiKey = pgTable(
     digest: text("digest").notNull().unique(),
     suffix: text("suffix").notNull(),
     emailVerified: boolean("email_verified").notNull(),
+    scopes: text("scopes").array(),
+    lastUsedAt: date("last_used_at"),
     createdAt: createdAt(),
     expiresAt: date("expires_at").notNull(),
   },

@@ -64,6 +64,12 @@ export function createApiKeyRepository(db: Database) {
         .from(key)
         .innerJoin(user, eq(user.id, key.userId))
         .where(and(eq(key.digest, digest), active, sameVerification));
+      if (record) {
+        await db
+          .update(key)
+          .set({ lastUsedAt: sql`now()` })
+          .where(eq(key.id, record.id));
+      }
       return record;
     },
     async isActive(ownerId: string, id: string) {

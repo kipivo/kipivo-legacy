@@ -2,6 +2,7 @@ import type { AuditEvent } from "@kipivo/admin/audit";
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   foreignKey,
   index,
@@ -12,7 +13,8 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import { user } from "./auth";
-import { createdAt } from "./columns";
+import { createdAt, updatedAt } from "./columns";
+import { organization } from "./org";
 
 export const adminAuditLog = pgTable(
   "admin_audit_log",
@@ -29,7 +31,7 @@ export const configKey = pgTable(
   "config_key",
   {
     key: text("key").primaryKey(),
-    scope: text("scope", { enum: ["instance", "user"] }).notNull(),
+    scope: text("scope", { enum: ["instance", "org", "user"] }).notNull(),
     editor: text("editor", { enum: ["system", "admin", "owner"] }).notNull(),
     defaultValue: jsonb("default_value").$type<Record<string, unknown>>(),
   },
@@ -37,7 +39,7 @@ export const configKey = pgTable(
     unique().on(t.key, t.scope),
     check(
       "config_key_policy",
-      sql`(${t.scope} = 'instance' AND ${t.editor} IN ('system','admin')) OR (${t.scope} = 'user' AND ${t.editor} IN ('system','owner'))`,
+      sql`(${t.scope} = 'instance' AND ${t.editor} IN ('system','admin')) OR (${t.scope} = 'org' AND ${t.editor} IN ('system','admin','owner')) OR (${t.scope} = 'user' AND ${t.editor} IN ('system','owner'))`,
     ),
     check(
       "config_key_default",
@@ -85,5 +87,43 @@ export const configUser = pgTable(
     check("config_user_scope", sql`${t.scope} = 'user'`),
     primaryKey({ columns: [t.userId, t.key] }),
     check("config_user_object", sql`jsonb_typeof(${t.value}) = 'object'`),
+  ],
+);
+
+export const configOrg = pgTable(
+  "config_org",
+  {
+    scope: text("scope").notNull().default("org"),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    value: jsonb("value").$type<Record<string, unknown>>().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.key, t.scope],
+      foreignColumns: [configKey.key, configKey.scope],
+    }),
+    check("config_org_scope", sql`${t.scope} = 'org'`),
+    primaryKey({ columns: [t.orgId, t.key] }),
+    check("config_org_object", sql`jsonb_typeof(${t.value}) = 'object'`),
+  ],
+);
+
+export const featureFlag = pgTable(
+  "feature_flag",
+  {
+    key: text("key").notNull(),
+    scope: text("scope", { enum: ["instance", "org", "user"] }).notNull(),
+    targetId: text("target_id").notNull().default(""),
+    enabled: boolean("enabled").notNull(),
+    description: text("description"),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.key, table.scope, table.targetId] }),
+    index("feature_flag_key_idx").on(table.key),
+    check("feature_flag_scope", sql`${table.scope} in ('instance', 'org', 'user')`),
   ],
 );

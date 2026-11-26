@@ -31,15 +31,23 @@ import {
   pendingFileDeletion,
   personalFileUpload,
   authEmailJob,
+  backgroundJob,
+  scheduledJob,
+  configOrg,
+  featureFlag,
+  secretEntry,
 } from "./schema";
 import { createAccountRepository } from "./access";
 import { createApiKeyRepository } from "./api-keys";
 import { createAuditRepository } from "./audit";
+import { createBackgroundJobRepository } from "./background-jobs";
 import { createBoardRepository } from "./board";
 import { createCleanupRepository } from "./cleanup";
+import { createFeatureFlagRepository } from "./feature-flags";
 import { createFileRepository } from "./files";
 import { createJobRepository } from "./jobs";
 import { createOrgBoardRepository } from "./org-board";
+import { createSecretRepository } from "./secrets";
 import { createSetupRepository } from "./setup";
 
 export function createDatabase(connectionString: string) {
@@ -65,6 +73,9 @@ export function createDatabase(connectionString: string) {
       cleanup: createCleanupRepository(db),
       files: createFileRepository(db),
       jobs: createJobRepository(db),
+      backgroundJobs: createBackgroundJobRepository(db),
+      featureFlags: createFeatureFlagRepository(db),
+      secrets: createSecretRepository(db),
       setup,
       settings: createSettingsRepository(db),
     },
@@ -121,6 +132,15 @@ export function createDatabase(connectionString: string) {
           )
           .unionAll(
             db.select({ id: expression<string>`${authEmailJob.id}::text` }).from(authEmailJob),
+          )
+          .unionAll(
+            db.select({ id: expression<string>`${backgroundJob.id}::text` }).from(backgroundJob),
+          )
+          .unionAll(db.select({ id: scheduledJob.name }).from(scheduledJob))
+          .unionAll(db.select({ id: configOrg.orgId }).from(configOrg))
+          .unionAll(db.select({ id: featureFlag.key }).from(featureFlag))
+          .unionAll(
+            db.select({ id: expression<string>`${secretEntry.id}::text` }).from(secretEntry),
           )
           .limit(0),
       ]);
