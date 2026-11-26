@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod auth;
+mod files;
 mod runs;
 mod tray;
 
@@ -16,6 +17,7 @@ fn main() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .manage(auth::BrowserAuth::new())
+        .manage(files::LocalFileVault::from_env())
         .manage(kipivo_runner::RunnerHistory::from_env())
         .setup(|app| {
             if let Err(error) = tray::install(app) {
@@ -39,6 +41,9 @@ fn main() {
             auth::auth_sign_in,
             auth::auth_cancel_sign_in,
             auth::auth_sign_out,
+            files::list_local_files,
+            files::import_local_file,
+            files::delete_local_file,
             runs::list_runs,
             runs::get_run,
         ])

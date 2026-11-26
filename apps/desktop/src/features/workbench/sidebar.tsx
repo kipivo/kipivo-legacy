@@ -1,5 +1,6 @@
 import logo from "@assets/logo.svg?no-inline";
 import {
+  BookBookmarkIcon,
   CheckIcon,
   DashboardIcon,
   FolderIcon,
@@ -28,7 +29,7 @@ import { useLocale } from "../preferences/locale";
 
 const compactViewport = "(width < 52rem)";
 const sidebarPreference = "kipivo-desktop-sidebar";
-export type WorkspaceSection = "overview" | Stage;
+export type WorkspaceSection = "overview" | "files" | Stage;
 
 const overview = { section: "overview", label: m.workbenchTitle, icon: DashboardIcon } as const;
 const sections = [
@@ -144,7 +145,32 @@ export function WorkspaceSidebar({
         )}
       </SidebarHeader>
       <SidebarContent id="desktop-sidebar-navigation" aria-label={m.workbenchBoard({}, options)}>
-        <SidebarMenu>{shortcut(overview)}</SidebarMenu>
+        <SidebarMenu>
+          {shortcut(overview)}
+          <SidebarMenuItem>
+            <Tooltip disabled={!compact}>
+              <TooltipTrigger
+                render={
+                  <SidebarMenuButton
+                    type="button"
+                    onClick={() => onSelectSection("files")}
+                    isActive={currentSection === "files"}
+                    aria-current={currentSection === "files" ? "page" : undefined}
+                    aria-label={m.desktopFilesTitle({}, options)}
+                  />
+                }
+              >
+                <BookBookmarkIcon strokeWidth={1.7} aria-hidden="true" />
+                <span className="group-data-[compact=true]/sidebar:sr-only">
+                  {m.desktopFilesTitle({}, options)}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={8}>
+                {m.desktopFilesTitle({}, options)}
+              </TooltipContent>
+            </Tooltip>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarGroup className="mt-3 border-t pt-2">
           <SidebarGroupLabel>{m.workbenchStatus({}, options)}</SidebarGroupLabel>
           <SidebarMenu>{sections.map(shortcut)}</SidebarMenu>

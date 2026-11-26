@@ -11,8 +11,10 @@ tauri-build = { version = "2", features = [] }
 base64 = "0.23"
 cookie = "0.18"
 getrandom = "0.4"
+kipivo = { path = "../../../crates/kipivo", default-features = false }
 kipivo-runner = { path = "../../../crates/runner" }
 reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
@@ -22,6 +24,7 @@ tauri-plugin-opener = "2"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tokio = { version = "1", features = ["sync", "time"] }
 url = "2"
+uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 keyring = "4.2"

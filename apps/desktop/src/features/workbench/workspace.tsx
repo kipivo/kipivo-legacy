@@ -4,6 +4,7 @@ import { Board } from "@kipivo/workbench";
 import { useRef, useState } from "react";
 import { AccountControls } from "../account/controls";
 import type { DesktopAccount, DesktopAuthActivity } from "../account/use-session";
+import { LocalFilesPanel } from "../files/panel";
 import { AppearanceDialog } from "../preferences/dialog";
 import { useLocale } from "../preferences/locale";
 import { useSidebar, WorkspaceSidebar, type WorkspaceSection } from "./sidebar";
@@ -30,6 +31,11 @@ export default function SignedInWorkbench({
   };
 
   function selectSection(section: WorkspaceSection) {
+    if (section === "files") {
+      setCurrentSection("files");
+      workbench.current?.focus({ preventScroll: true });
+      return;
+    }
     const lane = section === "overview" ? null : laneRefs[section].current;
     const target = lane ?? workbench.current;
     setCurrentSection(lane ? section : "overview");
@@ -81,12 +87,16 @@ export default function SignedInWorkbench({
           tabIndex={-1}
           className="@container/workspace mx-auto w-full max-w-workspace px-4 py-5 outline-none sm:px-6 sm:py-7 lg:px-8 [&_section[tabindex]]:scroll-mt-3"
         >
-          <Board
-            scope="desktop"
-            locale={locale}
-            laneRefs={laneRefs}
-            description={m.desktopBoardDescription({}, { locale })}
-          />
+          {currentSection === "files" ? (
+            <LocalFilesPanel locale={locale} />
+          ) : (
+            <Board
+              scope="desktop"
+              locale={locale}
+              laneRefs={laneRefs}
+              description={m.desktopBoardDescription({}, { locale })}
+            />
+          )}
         </main>
       </div>
     </div>
