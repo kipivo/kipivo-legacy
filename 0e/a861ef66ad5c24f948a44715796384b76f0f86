@@ -1,0 +1,38 @@
+bun.lock
+  h_f0766e80fd3864 253-256,313,415-422,428,997-998
+packages/email/package.json
+  h_f0766e80fd3864 16
+packages/email/src/config.ts
+  h_f0766e80fd3864 1,4,6
+packages/secrets/package.json
+  h_f0766e80fd3864 1-19
+packages/secrets/src/envelope.test.ts
+  h_f0766e80fd3864 1-53
+packages/secrets/src/envelope.ts
+  h_f0766e80fd3864 1-102
+packages/secrets/src/index.ts
+  h_f0766e80fd3864 1-13
+packages/secrets/src/provider.test.ts
+  h_f0766e80fd3864 1-34
+packages/secrets/src/provider.ts
+  h_f0766e80fd3864 1-61
+packages/secrets/tsconfig.json
+  h_f0766e80fd3864 1-5
+packages/shared/package.json
+  h_f0766e80fd3864 8-9,12,17-18
+packages/shared/src/ssrf-safe-fetch.test.ts
+  h_f0766e80fd3864 1-94
+packages/shared/src/ssrf-safe-fetch.ts
+  h_f0766e80fd3864 1-194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0ea861ef66ad5c24f948a44715796384b76f0f86",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
