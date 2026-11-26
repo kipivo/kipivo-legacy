@@ -3,11 +3,16 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/supervisor.ts"
+    ".": "./src/supervisor.ts",
+    "./permissions": "./src/permissions.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test"
+  },
+  "dependencies": {
+    "@kipivo/auth": "workspace:*",
+    "@kipivo/rbac": "workspace:*"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
