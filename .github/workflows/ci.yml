@@ -178,10 +178,24 @@ jobs:
           rust-components: rustfmt, clippy
           install-filter: desktop
           cache-build: "false"
+      - name: Cache Tauri apt archives
+        id: tauri-apt
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/tauri-apt
+          key: tauri-apt-v1-${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04
       - name: Install Tauri build prerequisites
         run: |
+          mkdir -p "$HOME/.cache/tauri-apt/partial"
+          if [[ "${{ steps.tauri-apt.outputs.cache-hit }}" == "true" ]] && sudo dpkg -i "$HOME/.cache/tauri-apt"/*.deb; then
+            exit 0
+          fi
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev pkg-config
+          sudo apt-get install -f -y --no-install-recommends \
+            -o Dir::Cache::archives="$HOME/.cache/tauri-apt" \
+            -o APT::Keep-Downloaded-Packages=true \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev pkg-config
+          sudo rm -rf "$HOME/.cache/tauri-apt/partial" "$HOME/.cache/tauri-apt/lock"
       - run: bun run turbo run 'desktop#ci:desktop' ${{ needs.changes.outputs.base && '--affected' || '' }}
   images:
     needs: changes
