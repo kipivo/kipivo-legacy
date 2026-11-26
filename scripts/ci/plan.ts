@@ -55,7 +55,7 @@ const declaredTurboInputs = [
 const knownRootInputs = new Set([
   "assets/logo.svg",
   "scripts/kpdev.test.ts",
-  "scripts/smoke/cli.sh",
+  "scripts/smoke/cli.ts",
   "scripts/smoke/turbo.ts",
   "scripts/check/workspace-lint.ts",
   "scripts/check/workspace-lint.test.ts",

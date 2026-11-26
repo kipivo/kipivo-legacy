@@ -5,7 +5,7 @@ import { execute } from "./internal/execute";
 import { ROOT } from "./internal/root";
 import { createTaskCommands, splitTaskArgs } from "./internal/task-commands";
 
-const INTERNAL_SCRIPTS = new Set(["kpdev", "kipivo", "kpvo", "prepare"]);
+const INTERNAL_SCRIPTS = new Set(["kpdev", "prepare"]);
 
 function listRunnableScripts(scripts: Record<string, string>, builtIns: object) {
   return Object.keys(scripts)

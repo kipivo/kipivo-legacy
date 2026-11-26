@@ -18,7 +18,7 @@
   "type": "module",
   "scripts": {
     "build": "cargo build --locked --release -p kipivo-cli --lib --target-dir ../../target && bun ../../scripts/release/copy-cli.ts",
-    "ci:cli": "bash ../../scripts/smoke/cli.sh",
+    "ci:cli": "bun ../../scripts/smoke/cli.ts",
     "test": "bun test"
   },
   "optionalDependencies": {

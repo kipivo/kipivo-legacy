@@ -141,7 +141,7 @@ describe("CI selection", () => {
   test.each([
     ["apps/storybook/src/example.ts", ["ui"]],
     ["apps/mobile/src/app/index.tsx", ["mobile"]],
-    ["scripts/smoke/cli.sh", ["cli"]],
+    ["scripts/smoke/cli.ts", ["cli"]],
     ["apps/desktop/src-tauri/src/auth.rs", ["desktop"]],
     ["crates/cli/src/main.rs", ["cli", "web-e2e"]],
     ["crates/runner/src/store.rs", ["cli", "desktop", "web-e2e"]],

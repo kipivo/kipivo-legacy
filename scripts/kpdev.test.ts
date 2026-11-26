@@ -43,7 +43,6 @@ beforeAll(() => {
     join(root, "package.json"),
     JSON.stringify({
       scripts: {
-        kipivo: "bun probe.mjs",
         turbo: "echo the Turbo executable should take precedence",
         build: "bun build-probe.mjs",
         "build:storybook": "echo build should not run through kpdev",
@@ -61,6 +60,8 @@ beforeAll(() => {
     process.exitCode = 23;
   `,
   );
+  mkdirSync(join(root, "apps/cli/bin"), { recursive: true });
+  copyFileSync(join(root, "probe.mjs"), join(root, "apps/cli/bin/kipivo.mjs"));
   writeFileSync(
     join(root, "build-probe.mjs"),
     `
