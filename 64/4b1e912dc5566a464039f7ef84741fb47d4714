@@ -1,0 +1,16 @@
+.github/workflows/ci.yml
+  h_f0766e80fd3864 318,322
+scripts/ci/plan.test.ts
+  h_f0766e80fd3864 353-355
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "644b1e912dc5566a464039f7ef84741fb47d4714",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
