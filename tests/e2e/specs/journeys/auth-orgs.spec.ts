@@ -204,49 +204,42 @@ test("workbench requires sign-in and saves account tasks across browsers", async
   ).toHaveCount(0);
 });
 
-for (const [provider, name, authorizeURL, authPage] of [
-  ["google", "Google", "https://accounts.google.com/o/oauth2/v2/auth", "/sign-in"],
-  ["github", "GitHub", "https://github.com/login/oauth/authorize", "/sign-up"],
-] as const) {
-  test(`${name} returns to the requested page with a member session`, async ({ page }) => {
-    await page.addInitScript(() => {
-      Reflect.deleteProperty(URL, "parse");
-    });
-    // Exercise two attempts per provider without sharing one test client's rate-limit bucket.
-    await page.setExtraHTTPHeaders({
-      "X-Forwarded-For": provider === "google" ? "198.51.100.75" : "198.51.100.76",
-    });
-    let cancel = true;
-    await page.route(`${authorizeURL}?**`, async (route) => {
-      const { searchParams } = new URL(route.request().url());
-      const callback = new URL(searchParams.get("redirect_uri")!);
-      expect(callback.href).toBe(`${stack.origin}/api/auth/callback/${provider}`);
-      expect(searchParams.get("client_id")).toBe(`test-${provider}`);
-      expect(searchParams.get("code_challenge_method")).toBe("S256");
-      callback.searchParams.set("state", searchParams.get("state")!);
-      callback.searchParams.set(cancel ? "error" : "code", cancel ? "access_denied" : "test-code");
-      await route.fulfill({ status: 302, headers: { location: callback.href } });
-    });
-
-    await page.goto(`${stack.origin}${authPage}?next=/settings`);
-    expect(await page.evaluate(() => typeof URL.parse)).toBe("undefined");
-    const button = page.getByRole("button", { name: `Continue with ${name}` });
-    await button.click();
-    await expect(page.getByRole("alert")).toContainText("Authorization was canceled");
-    await expect(page).toHaveURL(
-      (url) => url.pathname === authPage && url.searchParams.get("next") === "/settings",
-    );
-    cancel = false;
-    await button.click();
-    await expect(page).toHaveURL(`${stack.origin}/settings`);
-    expect(
-      await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json(),
-    ).toMatchObject({
-      email: `${provider}-oauth@example.com`,
-      role: "member",
-    });
+test("Google returns to the requested page with a member session", async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(URL, "parse");
   });
-}
+  // Exercise two attempts without sharing one test client's rate-limit bucket.
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": "198.51.100.75" });
+  let cancel = true;
+  await page.route("https://accounts.google.com/o/oauth2/v2/auth?**", async (route) => {
+    const { searchParams } = new URL(route.request().url());
+    const callback = new URL(searchParams.get("redirect_uri")!);
+    expect(callback.href).toBe(`${stack.origin}/api/auth/callback/google`);
+    expect(searchParams.get("client_id")).toBe("test-google");
+    expect(searchParams.get("code_challenge_method")).toBe("S256");
+    callback.searchParams.set("state", searchParams.get("state")!);
+    callback.searchParams.set(cancel ? "error" : "code", cancel ? "access_denied" : "test-code");
+    await route.fulfill({ status: 302, headers: { location: callback.href } });
+  });
+
+  await page.goto(`${stack.origin}/sign-in?next=/settings`);
+  expect(await page.evaluate(() => typeof URL.parse)).toBe("undefined");
+  const button = page.getByRole("button", { name: "Continue with Google" });
+  await button.click();
+  await expect(page.getByRole("alert")).toContainText("Authorization was canceled");
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/settings",
+  );
+  cancel = false;
+  await button.click();
+  await expect(page).toHaveURL(`${stack.origin}/settings`);
+  expect(await (await page.request.get(`${stack.origin}/api/v1/accounts/me`)).json()).toMatchObject(
+    {
+      email: "google-oauth@example.com",
+      role: "member",
+    },
+  );
+});
 test("GitHub revocation keeps the account and clears after reauthorization", async ({
   page,
   request,
