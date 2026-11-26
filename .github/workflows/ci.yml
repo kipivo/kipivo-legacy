@@ -222,7 +222,7 @@ jobs:
           cache-from: type=gha,scope=kipivo-${{ matrix.app }}
           cache-to: type=gha,scope=kipivo-${{ matrix.app }},mode=max,ignore-error=true
       - name: Check the image filesystem
-        run: bash scripts/smoke/image-files.sh "$IMAGE_TAG"
+        run: bun scripts/smoke/image-files.ts "$IMAGE_TAG"
       - name: Smoke test the HTTP image
         if: matrix.app == 'web' || matrix.app == 'docs'
         env:

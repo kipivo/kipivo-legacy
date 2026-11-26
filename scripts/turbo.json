@@ -15,7 +15,7 @@
     },
     "ci:image:shared": {
       "dependsOn": ["ci:smoke:shared"],
-      "inputs": ["$TURBO_ROOT$/.dockerignore", "$TURBO_ROOT$/scripts/smoke/image-files.sh"]
+      "inputs": ["$TURBO_ROOT$/.dockerignore", "$TURBO_ROOT$/scripts/smoke/image-files.ts"]
     },
     "ci:image:api-tests": {
       "inputs": [
