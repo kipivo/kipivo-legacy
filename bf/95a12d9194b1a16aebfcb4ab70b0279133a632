@@ -1,0 +1,32 @@
+apps/desktop/AGENTS.md
+  h_f0766e80fd3864 7
+apps/desktop/src-tauri/Cargo.toml
+  h_f0766e80fd3864 14,17,27
+apps/desktop/src-tauri/src/files.rs
+  h_f0766e80fd3864 1-395
+apps/desktop/src-tauri/src/main.rs
+  h_f0766e80fd3864 4,20,44-46
+apps/desktop/src/features/files/panel.tsx
+  h_f0766e80fd3864 1-125
+apps/desktop/src/features/files/use-local-files.ts
+  h_f0766e80fd3864 1-123
+apps/desktop/src/features/workbench/sidebar.tsx
+  h_f0766e80fd3864 3,32,148-173
+apps/desktop/src/features/workbench/workspace.tsx
+  h_f0766e80fd3864 7,34-38,90-99
+packages/i18n/messages/en.json
+  h_f0766e80fd3864 220-229
+packages/i18n/messages/zh-CN.json
+  h_f0766e80fd3864 212-221
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bf95a12d9194b1a16aebfcb4ab70b0279133a632",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
