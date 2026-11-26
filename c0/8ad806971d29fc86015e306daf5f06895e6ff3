@@ -1,0 +1,14 @@
+.github/workflows/ci.yml
+  h_f0766e80fd3864 181-186,189-192,194-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c08ad806971d29fc86015e306daf5f06895e6ff3",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
