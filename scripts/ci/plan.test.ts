@@ -141,6 +141,7 @@ describe("CI selection", () => {
   test.each([
     ["apps/storybook/src/example.ts", ["ui"]],
     ["apps/mobile/src/app/index.tsx", ["mobile"]],
+    ["scripts/smoke/cli.sh", ["cli"]],
     ["apps/desktop/src-tauri/src/auth.rs", ["desktop"]],
     ["crates/runner/src/store.rs", ["cli", "desktop", "web-e2e"]],
     ["Cargo.lock", ["cli", "desktop", "web-e2e"]],
@@ -237,6 +238,7 @@ describe("CI result", () => {
   const RESULT_JOBS = [
     "changes",
     "check",
+    "cli-build",
     "ui",
     "cli",
     "mobile",
@@ -247,25 +249,33 @@ describe("CI result", () => {
     "web-e2e",
     "images",
   ] as const;
-  const results = (plan: Plan) =>
-    Object.fromEntries(
-      RESULT_JOBS.map((job) => [
-        job,
-        {
-          result:
-            job === "changes" ||
-            job === "check" ||
-            (job === "images" ? plan.images.length : plan[job])
-              ? "success"
-              : "skipped",
-        },
-      ]),
+  const results = (plan: Plan) => {
+    const selection = {
+      ...plan,
+      changes: true,
+      "cli-build": plan.cli || plan["web-e2e"],
+      images: plan.images.length > 0,
+    };
+    return Object.fromEntries(
+      RESULT_JOBS.map((job) => [job, { result: selection[job] ? "success" : "skipped" }]),
     );
+  };
   test("empty image matrix and only planned skips pass", () => {
     const plan = planFromArgs(["--base", "HEAD", "--head", "HEAD"]);
     expect(plan.images).toEqual([]);
     expect(() => validateResults(plan, results(plan))).not.toThrow();
   });
+  test.each(["cli", "web-e2e"] as const)(
+    "the %s suite alone requires a successful CLI build",
+    (job) => {
+      const plan = { ...planFromArgs(["--base", "HEAD", "--head", "HEAD"]), [job]: true };
+      const needs = results(plan);
+      expect(() => validateResults(plan, needs)).not.toThrow();
+      expect(() => validateResults(plan, { ...needs, "cli-build": { result: "skipped" } })).toThrow(
+        "cli-build",
+      );
+    },
+  );
   test("selected jobs cannot skip, fail, or cancel", () => {
     const plan = fullPlan("test");
     for (const job of RESULT_JOBS) {
@@ -280,7 +290,7 @@ describe("CI result", () => {
     expect(() =>
       validateResults({ ...plan, images: fullPlan("test").images }, results(plan)),
     ).toThrow();
-    for (const job of ["ui", "auth-api", "auth"]) {
+    for (const job of ["ui", "auth-api", "auth", "cli-build"]) {
       expect(() =>
         validateResults(plan, { ...results(plan), [job]: { result: "success" } }),
       ).toThrow();
@@ -297,15 +307,44 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
         if?: string;
         env?: Record<string, string>;
         outputs?: Record<string, string>;
-        steps?: { run?: string; uses?: string }[];
-        needs?: string[];
+        steps?: { run?: string; uses?: string; with?: Record<string, string> }[];
+        needs?: string | string[];
         strategy?: { "fail-fast"?: boolean; matrix: string | { shard: number[] } };
       }
     >;
   };
+  const producer = workflow.jobs["cli-build"];
+  expect(producer.needs).toBe("changes");
+  expect(producer.if).toBe(
+    "needs.changes.outputs.cli == 'true' || needs.changes.outputs.web-e2e == 'true'",
+  );
+  const artifact = producer.steps?.find((step) =>
+    step.uses?.startsWith("actions/upload-artifact@"),
+  )?.with;
+  expect(artifact?.name).toBeTruthy();
+  expect(artifact?.path).toBe("apps/cli/dist/kipivo");
+  for (const job of ["cli", "web-e2e"]) {
+    const consumer = workflow.jobs[job];
+    expect(consumer.if).toBe(`needs.changes.outputs.${job} == 'true'`);
+    expect([consumer.needs].flat().sort()).toEqual(["changes", "cli-build"]);
+    const download = consumer.steps?.find((step) =>
+      step.uses?.startsWith("actions/download-artifact@"),
+    );
+    expect(download?.with?.name).toBe(artifact?.name);
+    expect(download?.with?.path).toBe("apps/cli/dist");
+    const commands = consumer.steps?.flatMap((step) => step.run?.split("\n") ?? []) ?? [];
+    const suite =
+      job === "cli" ? "kpdev smoke cli --only" : `bun run turbo run '${ciTasks["web-e2e"]}' --only`;
+    expect(commands).toContain(suite);
+    if (job === "web-e2e") {
+      // The prebuilt CLI satisfies one dependency. Web still needs its generated i18n.
+      const prepareWeb = commands.indexOf("bun run turbo run 'web#transit'");
+      expect(prepareWeb).toBeGreaterThanOrEqual(0);
+      expect(prepareWeb).toBeLessThan(commands.indexOf(suite));
+    }
+  }
   const web = workflow.jobs["web-e2e"];
   expect(web["continue-on-error"]).toBeUndefined();
-  expect(web.if).toBe("needs.changes.outputs.web-e2e == 'true'");
   const webUi = workflow.jobs["web-ui"];
   expect(webUi["continue-on-error"]).toBe(true);
   expect(webUi.if).toBe("needs.changes.outputs.web-ui == 'true'");
@@ -326,9 +365,9 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   expect(workflow.jobs.ui["continue-on-error"]).toBeUndefined();
   expect(smokeCommands.cli).toContain(ciTasks.cli);
   for (const [job, task] of Object.entries(ciTasks)) {
+    if (job === "cli" || job === "web-e2e") continue;
     expect(workflow.jobs[job].env?.TURBO_SCM_BASE).toBe("${{ needs.changes.outputs.base }}");
-    const command = job === "cli" ? "kpdev smoke cli" : `turbo run '${task}'`;
-    const run = workflow.jobs[job].steps?.find((step) => step.run?.includes(command));
+    const run = workflow.jobs[job].steps?.find((step) => step.run?.includes(`turbo run '${task}'`));
     expect(run?.run).toContain("--affected");
   }
   for (const { app, dockerfile } of Object.values(imageDefinitions)) {
@@ -339,7 +378,7 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   }
   expect(workflow.jobs.images.strategy?.matrix).toContain("needs.changes.outputs.images");
   expect(workflow.jobs.result.needs).toEqual(
-    expect.arrayContaining(["auth-api", "auth", "web-e2e"]),
+    expect.arrayContaining(["auth-api", "auth", "web-e2e", "cli-build"]),
   );
   expect(workflow.jobs.result.needs).not.toContain("web-ui");
   expect(workflow.jobs.result.needs).not.toContain("auth-ui");

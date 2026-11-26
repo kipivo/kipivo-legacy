@@ -95,21 +95,44 @@ jobs:
           path: apps/storybook/test-results/
           if-no-files-found: ignore
           retention-days: 7
-  cli:
+  cli-build:
     needs: changes
-    if: needs.changes.outputs.cli == 'true'
+    if: needs.changes.outputs.cli == 'true' || needs.changes.outputs.web-e2e == 'true'
     runs-on: ubuntu-26.04
-    env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-workspace
         with:
-          fetch-depth: 0
+          cache-scope: cli-build
+          rust: "true"
+          rust-cache-key: cli
+          install-dependencies: "false"
+          cache-build: "false"
+      - run: bun run --cwd apps/cli build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kipivo-linux-x64
+          path: apps/cli/dist/kipivo
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+  cli:
+    needs: [changes, cli-build]
+    if: needs.changes.outputs.cli == 'true'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: cli
-          rust: "true"
-      - run: kpdev smoke cli ${{ needs.changes.outputs.base && '--affected' || '' }}
+          install-filter: kpdev
+          cache-build: "false"
+      - uses: actions/download-artifact@v7
+        with:
+          name: kipivo-linux-x64
+          path: apps/cli/dist
+      - run: chmod +x apps/cli/dist/kipivo
+      - run: kpdev smoke cli --only
   mobile:
     needs: changes
     if: needs.changes.outputs.mobile == 'true'
@@ -140,6 +163,7 @@ jobs:
         with:
           cache-scope: desktop
           rust: "true"
+          rust-components: rustfmt, clippy
       - name: Install Tauri build prerequisites
         run: |
           sudo apt-get update
@@ -341,23 +365,24 @@ jobs:
           retention-days: 7
   web-e2e:
     name: Web E2E
-    needs: changes
+    needs: [changes, cli-build]
     if: needs.changes.outputs.web-e2e == 'true'
     runs-on: ubuntu-26.04
-    env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: web-e2e
-          rust: "true"
+      - uses: actions/download-artifact@v7
+        with:
+          name: kipivo-linux-x64
+          path: apps/cli/dist
+      - run: chmod +x apps/cli/dist/kipivo
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:web-e2e' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run turbo run 'web#transit'
+      - run: bun run turbo run '@kipivo/e2e#ci:web-e2e' --only
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -394,7 +419,8 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [changes, check, ui, cli, mobile, desktop, auth-api, auth, e2e, web-e2e, images]
+    needs:
+      [changes, check, ui, cli-build, cli, mobile, desktop, auth-api, auth, e2e, web-e2e, images]
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7

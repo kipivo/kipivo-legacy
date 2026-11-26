@@ -38,11 +38,11 @@ jobs:
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
         run: |
           cargo test --locked -p kipivo -p kipivo-cli -p kipivo-runner --target "$TARGET"
-          cargo build --locked --release -p kipivo-cli --target "$TARGET"
+          cargo build --locked --profile dist -p kipivo-cli --target "$TARGET"
           binary=kipivo
           if [[ "$RUNNER_OS" == Windows ]]; then binary=kipivo.exe; fi
           mkdir artifact
-          cp "target/$TARGET/release/$binary" artifact/
+          cp "target/$TARGET/dist/$binary" artifact/
           test "$(artifact/"$binary" --version)" = "${GITHUB_REF_NAME#cli-v}"
       - uses: actions/upload-artifact@v7
         with:
