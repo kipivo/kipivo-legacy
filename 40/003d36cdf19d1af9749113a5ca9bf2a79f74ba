@@ -1,0 +1,18 @@
+packages/client-runtime/package.json
+  h_f0766e80fd3864 6-7,13-16
+packages/client-runtime/src/permissions.test.ts
+  h_f0766e80fd3864 1-31
+packages/client-runtime/src/permissions.ts
+  h_f0766e80fd3864 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "40003d36cdf19d1af9749113a5ca9bf2a79f74ba",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
