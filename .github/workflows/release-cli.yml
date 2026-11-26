@@ -38,12 +38,17 @@ jobs:
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
         run: |
           cargo test --locked -p kipivo -p kipivo-cli -p kipivo-runner --target "$TARGET"
-          cargo build --locked --profile dist -p kipivo-cli --target "$TARGET"
-          binary=kipivo
-          if [[ "$RUNNER_OS" == Windows ]]; then binary=kipivo.exe; fi
+          cargo build --locked --profile dist -p kipivo-cli --lib --target "$TARGET"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cdylib=kipivo_cli.dll
+          elif [[ "$RUNNER_OS" == macOS ]]; then
+            cdylib=libkipivo_cli.dylib
+          else
+            cdylib=libkipivo_cli.so
+          fi
           mkdir artifact
-          cp "target/$TARGET/dist/$binary" artifact/
-          test "$(artifact/"$binary" --version)" = "${GITHUB_REF_NAME#cli-v}"
+          cp "target/$TARGET/dist/$cdylib" artifact/kipivo.node
+          test "$(KIPIVO_CLI_ADDON="$PWD/artifact/kipivo.node" bun apps/cli/bin/kipivo.mjs --version)" = "${GITHUB_REF_NAME#cli-v}"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform }}

@@ -1,4 +1,4 @@
-import { chmodSync, copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { ROOT } from "../internal/root";
@@ -39,10 +39,8 @@ if (values.matrix) {
     const [os, cpu] = platform.split("-");
     const name = `@kipivo/cli-${platform}`;
     const dir = join(values.output, platform);
-    const bin = os === "win32" ? "kipivo.exe" : "kipivo";
-    mkdirSync(join(dir, "bin"), { recursive: true });
-    copyFileSync(join(values.artifacts, platform, bin), join(dir, "bin", bin));
-    chmodSync(join(dir, "bin", bin), 0o755);
+    mkdirSync(dir, { recursive: true });
+    copyFileSync(join(values.artifacts, platform, "kipivo.node"), join(dir, "kipivo.node"));
     const manifest = {
       name,
       version,
@@ -51,7 +49,8 @@ if (values.matrix) {
       os: [os],
       cpu: [cpu],
       ...(os === "linux" && { libc: ["glibc"] }),
-      files: ["bin"],
+      main: "kipivo.node",
+      files: ["kipivo.node"],
     };
     writeFileSync(join(dir, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
     copyFileSync(join(ROOT, "LICENSE"), join(dir, "LICENSE"));

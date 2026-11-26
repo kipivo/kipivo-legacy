@@ -42,8 +42,18 @@ struct Runner {
 
 type App = Arc<Runner>;
 
-pub async fn serve(home: &Path, repo: PathBuf, port: u16) -> Result<(), String> {
-    let shutdown = shutdown_signal().map_err(|err| err.to_string())?;
+pub async fn serve(
+    home: &Path,
+    repo: PathBuf,
+    port: u16,
+    external_shutdown: Option<watch::Receiver<bool>>,
+) -> Result<(), String> {
+    let shutdown: std::pin::Pin<Box<dyn Future<Output = ()> + Send>> = match external_shutdown {
+        Some(mut rx) => Box::pin(async move {
+            let _ = rx.wait_for(|stopping| *stopping).await;
+        }),
+        None => Box::pin(shutdown_signal().map_err(|err| err.to_string())?),
+    };
     assert_kipivo_root(&repo)?;
     let listener = TcpListener::bind(("127.0.0.1", port))
         .await

@@ -323,7 +323,7 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
     step.uses?.startsWith("actions/upload-artifact@"),
   )?.with;
   expect(artifact?.name).toBeTruthy();
-  expect(artifact?.path).toBe("apps/cli/dist/kipivo");
+  expect(artifact?.path).toBe("apps/cli/dist/kipivo.node");
   for (const job of ["cli", "web-e2e"]) {
     const consumer = workflow.jobs[job];
     expect(consumer.if).toBe(`needs.changes.outputs.${job} == 'true'`);

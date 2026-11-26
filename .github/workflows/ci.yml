@@ -112,7 +112,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: kipivo-linux-x64
-          path: apps/cli/dist/kipivo
+          path: apps/cli/dist/kipivo.node
           if-no-files-found: error
           overwrite: true
           retention-days: 7
@@ -137,7 +137,6 @@ jobs:
         with:
           name: kipivo-linux-x64
           path: apps/cli/dist
-      - run: chmod +x apps/cli/dist/kipivo
       - name: Check and test CLI and runner crates
         run: |
           cargo fmt --all -- --check
@@ -400,7 +399,6 @@ jobs:
         with:
           name: kipivo-linux-x64
           path: apps/cli/dist
-      - run: chmod +x apps/cli/dist/kipivo
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
