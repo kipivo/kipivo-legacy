@@ -16,9 +16,6 @@
     "apps/api": {
       "entry": ["src/server.ts", "src/plugins/*.ts"]
     },
-    "apps/cli": {
-      "entry": ["bin/kipivo.mjs"]
-    },
     "apps/desktop": {
       "entry": ["src/routes/**/*.{ts,tsx}"]
     },
