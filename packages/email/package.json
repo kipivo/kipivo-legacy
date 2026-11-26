@@ -13,6 +13,7 @@
     "test": "vitest run --pool=threads"
   },
   "dependencies": {
+    "@kipivo/secrets": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

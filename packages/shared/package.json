@@ -5,13 +5,16 @@
   "sideEffects": false,
   "exports": {
     "./site": "./src/site.ts",
-    "./job-worker": "./src/job-worker.ts"
+    "./job-worker": "./src/job-worker.ts",
+    "./ssrf-safe-fetch": "./src/ssrf-safe-fetch.ts"
   },
   "scripts": {
+    "test": "vitest run --pool=threads",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",
-    "@types/node": "22.20.6"
+    "@types/node": "22.20.6",
+    "vitest": "catalog:"
   }
 }

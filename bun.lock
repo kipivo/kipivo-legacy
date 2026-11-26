@@ -250,6 +250,10 @@
     },
     "packages/client-runtime": {
       "name": "@kipivo/client-runtime",
+      "dependencies": {
+        "@kipivo/auth": "workspace:*",
+        "@kipivo/rbac": "workspace:*",
+      },
       "devDependencies": {
         "@kipivo/tsconfig": "workspace:*",
         "@types/bun": "1.4.5",
@@ -306,6 +310,7 @@
     "packages/email": {
       "name": "@kipivo/email",
       "dependencies": {
+        "@kipivo/secrets": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -407,11 +412,20 @@
         "@types/node": "22.20.6",
       },
     },
+    "packages/secrets": {
+      "name": "@kipivo/secrets",
+      "devDependencies": {
+        "@kipivo/tsconfig": "workspace:*",
+        "@types/node": "22.20.6",
+        "vitest": "catalog:",
+      },
+    },
     "packages/shared": {
       "name": "@kipivo/shared",
       "devDependencies": {
         "@kipivo/tsconfig": "workspace:*",
         "@types/node": "22.20.6",
+        "vitest": "catalog:",
       },
     },
     "packages/storage": {
@@ -979,6 +993,8 @@
     "@kipivo/rbac": ["@kipivo/rbac@workspace:packages/rbac"],
 
     "@kipivo/runtime": ["@kipivo/runtime@workspace:packages/runtime"],
+
+    "@kipivo/secrets": ["@kipivo/secrets@workspace:packages/secrets"],
 
     "@kipivo/shared": ["@kipivo/shared@workspace:packages/shared"],
 
