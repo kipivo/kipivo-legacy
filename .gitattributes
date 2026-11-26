@@ -1,0 +1,3 @@
+.agent/skills/** linguist-vendored
+.agents/skills/** linguist-vendored
+.github/skills/** linguist-vendored
