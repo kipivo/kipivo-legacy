@@ -102,7 +102,7 @@ The runner binds to `127.0.0.1:4310` by default and runs the checkout's fixed `b
 
 Web's development-only proxy reads a local runner credential server-side. Browser submissions must come from the same origin. The production Web application returns `404` for the local task page and its API. An interrupted check becomes a failed history entry after restart.
 
-The Runs page renders history, details, and logs. Its `useLocalRuns` hook submits checks and receives updates and log chunks through a same-origin SSE proxy. Log chunks are stored separately from run metadata, and a detail cursor lets the Web client reconcile buffered events with SQLite after reconnecting. The browser and CLI share the typed runner client in `@kipivo/runtime/client`. The platform-independent `@kipivo/client-runtime` supervises Web reconnection and Mobile’s manual API checks. Only the CLI and the Web server proxy use `@kipivo/runtime/local/connection`, which reads the port and credential from `runner.json`.
+The Runs page renders history, details, and logs. Its `useLocalRuns` hook submits checks and receives updates and log chunks through a same-origin SSE proxy. Log chunks are stored separately from run metadata, and a detail cursor lets the Web client reconcile buffered events with SQLite after reconnecting. The Web client uses `@kipivo/runtime/client`. The native CLI implements the same wire protocol in Rust. The platform-independent `@kipivo/client-runtime` supervises Web reconnection and Mobile’s manual API checks. The Web server proxy uses `@kipivo/runtime/local/connection`, which reads the port and credential from `runner.json`.
 
 ```mermaid
 flowchart LR

@@ -47,7 +47,10 @@ const ALL_TASKS = [...Object.values(ciTasks), ...smokeTaskIds];
 // Root paths already tracked by Turbo tasks in scripts/turbo.json or workspace configs.
 const declaredTurboInputs = [
   ...Object.values(smokeTasks).flatMap((task) => task.inputs),
-  "native/runner/**", // ci:desktop in apps/desktop/turbo.json
+  "Cargo.toml",
+  "Cargo.lock",
+  "crates/**", // Shared Cargo inputs in the CLI and desktop workspace configs
+  "scripts/release/copy-cli.ts",
 ].map((input) => new Bun.Glob(input.replace(/^\$TURBO_ROOT\$\//, "")));
 const knownRootInputs = new Set([
   "assets/logo.svg",

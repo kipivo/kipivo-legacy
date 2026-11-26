@@ -56,9 +56,9 @@ typings/
 # TypeScript cache
 *.tsbuildinfo
 
-# Native desktop build output
-/apps/desktop/build/
-/apps/desktop/.mygo/
+# Native build output
+/target/
+/apps/desktop/src-tauri/gen/
 
 # Monorepo and web build output
 .turbo/

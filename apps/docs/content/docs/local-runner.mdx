@@ -5,13 +5,14 @@ description: Use the Kipivo CLI to start the runner, inspect checks, and find lo
 
 The local runner executes the checkout's `bun run check` script. Follow the [Quickstart](/docs/quickstart) to submit a run.
 
-| Task                        | Command                                |
-| --------------------------- | -------------------------------------- |
-| Show the available commands | `bun run kpdev runner --help`          |
-| Start the runner            | `bun run kpdev runner serve`           |
-| Submit a check              | `bun run kpdev runner run check`       |
-| Read the status             | `bun run kpdev runner status <run-id>` |
-| Read the logs               | `bun run kpdev runner logs <run-id>`   |
+| Task                        | Command                  |
+| --------------------------- | ------------------------ |
+| Show the available commands | `kipivo --help`          |
+| Start the runner            | `kipivo serve`           |
+| Submit a check              | `kipivo run check`       |
+| Read the status             | `kipivo status <run-id>` |
+| Read the logs               | `kipivo logs <run-id>`   |
+| List recent runs offline    | `kipivo list`            |
 
 `kpvo` is an alias for `kipivo`. Both commands accept `--version`. Run commands from the checkout where you started the runner.
 
@@ -23,7 +24,7 @@ To keep a check with a task, sign in to [Workbench](http://localhost:3000/workbe
 
 ## Build the CLI
 
-Run these commands from the repository root to build the standalone executable and display its help.
+Install with `npm install -g kipivo` or run `npx kipivo --help`. npm selects the native executable for macOS (Apple Silicon or Intel), Linux with glibc (arm64 or x64), or Windows x64. Building from source requires Rust, and running the checkout’s check script requires Bun. To build from source, run these commands from the repository root.
 
 ```sh
 bun run kpdev turbo run build --filter=kipivo

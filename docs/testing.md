@@ -30,7 +30,7 @@ Every pull request runs `check` in parallel with a lightweight `changes` job. Th
 | Affected consumer | Additional jobs                                                     |
 | ----------------- | ------------------------------------------------------------------- |
 | Mobile            | `mobile` (iOS and Android Expo exports)                             |
-| Desktop / Go      | `desktop` (SPA build, `go vet`, `go test`, and Linux bundle)        |
+| Desktop / Rust    | `desktop` (SPA build, Cargo checks, Clippy, and workspace tests)    |
 | Storybook         | `ui`                                                                |
 | Web               | `ui`, `auth-api`, `auth`, `web-e2e`, `web-ui`, Web image            |
 | API               | `auth-api`, `auth`, `e2e`, API image                                |
@@ -67,7 +67,7 @@ The workflow uses `.github/actions/setup-workspace` to install the pinned Bun ve
 
 - Bun's global package cache (`~/.bun/install/cache`) is shared between jobs for the same runner OS, architecture, Bun version, and lockfile. A version-matched fallback can supply unchanged packages after a lockfile update. Every job that needs dependencies still runs `bun install --frozen-lockfile`.
 - Turbo's task artifacts (`.turbo/cache`) and Vite's default cache directories (`node_modules/.vite` and `apps/*/node_modules/.vite`) are saved per job and commit. Restore keys reuse the latest matching cache for the same toolchain and dependency files. Turbo and Vite validate their own inputs before reusing entries.
-- The Desktop job uses Go from mise and caches the Go module and build directories by runner, toolchain lockfile, and `apps/desktop/go.sum`. MyGo builds the Linux bundle with CGO disabled.
+- CLI, Desktop, and Web journey jobs install stable Rust and cache Cargo dependencies. The Desktop job installs the Linux Tauri system libraries and runs the workspace tests. Run `cargo test --workspace` locally after installing the [desktop prerequisites](../apps/desktop/AGENTS.md).
 - Vite's disk cache accelerates dependency prebundling in the development server and related test tooling. Turbo restores production build outputs declared in `turbo.json`. The component browser suite builds through Turbo so it can reuse cached build artifacts.
 - Browser jobs share a Chromium headless shell cache keyed by Playwright version, runner OS, and architecture. Each browser job ensures the browser is present and installs system dependencies only if Chromium cannot launch. The `auth-api` job uses Playwright’s API request runner and skips browser setup.
 - Docker uses Buildx's GitHub Actions layer cache, with separate scopes for the Web, API, and gateway images. Built images are loaded locally for the existing smoke checks.

@@ -22,14 +22,15 @@ The workspace in `scripts/` provides `kpdev` after installation. Run `bun run kp
 bun run kpdev test --help
 bun run kpdev check
 bun e2e
-bun run kpdev runner --help
 ```
 
 Use `bun run kpdev run --list` to list available scripts. Run a script by its `package.json` name, as in `bun run kpdev run format:check`.
 
 Run `bun run kpdev clean --dry-run` to preview ignored build outputs, caches, and test reports. Run `bun run kpdev clean` to remove them.
 
-Run `bun run kpdev dev desktop` to open the offline task board in a native MyGo window. See the [desktop guide](apps/desktop/AGENTS.md) for native prerequisites and packaging.
+With Rust installed, build the local runner with `bun run kpdev turbo run build --filter=kipivo` and start it with `bun run kpdev runner serve`.
+
+Run `bun run kpdev dev desktop` to open the offline task board in a native Tauri 2 window. See the [desktop guide](apps/desktop/AGENTS.md) for native prerequisites and packaging.
 
 The [full end-to-end suite](docs/testing.md#end-to-end-tests) requires Docker. Prefix commands with `mise exec --` to use the pinned Bun version. Use `kpdev turbo` to pass arguments to the repository's Turbo executable, for example `bun run kpdev turbo run build --filter=web`.
 

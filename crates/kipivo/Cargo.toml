@@ -1,0 +1,54 @@
+[package]
+name = "kipivo"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+default = ["client"]
+client = [
+  "dep:chrono",
+  "dep:reqwest",
+  "dep:serde",
+  "dep:serde_json",
+  "dep:tokio",
+  "dep:url",
+  "dep:uuid",
+]
+
+[[test]]
+name = "device-flow"
+required-features = ["client"]
+
+[dependencies]
+chrono = { optional = true, version = "0.4", default-features = false, features = ["clock"] }
+serde = { optional = true, version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
+tokio = { optional = true, version = "1", features = ["time"] }
+url = { version = "2", optional = true }
+uuid = { optional = true, version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+axum = "0.8"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt", "test-util", "net"] }
+
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+reqwest = { optional = true, version = "0.13", default-features = false, features = [
+  "json",
+  "native-tls",
+] }
+
+[target.'cfg(not(any(target_os = "windows", target_os = "macos")))'.dependencies]
+reqwest = { optional = true, version = "0.13", default-features = false, features = [
+  "json",
+  "rustls",
+] }
+
+[target.'cfg(windows)'.dependencies]
+windows-permissions = "0.2"
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_Security",
+] }

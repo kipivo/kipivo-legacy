@@ -1,5 +1,7 @@
 # CLI and local runner
 
-- `kipivo` and `kpvo` share [one command entry point](src/index.ts). Keep argument handling there, HTTP serving in [the runner server](src/runner/server.ts), process execution in [the check process](src/runner/check-process.ts), and SQLite history in [the run store](src/runner/store.ts).
-- The runner accepts a fixed `check` job, not caller-provided commands. Preserve loopback binding, bearer authentication, one active check, and bounded execution time and output. Use [runtime](../../packages/runtime/AGENTS.md) for wire schemas (`@kipivo/runtime/runs`) and connection discovery (`@kipivo/runtime/local/connection`).
-- Use `bun run kpdev test --filter=kipivo` for runner behavior and `bun e2e core` for CLI/Web interoperability. Use a private temporary `KIPIVO_HOME` for manual runs so they cannot alter real history.
+- Both npm commands use [the Node launcher](bin/kipivo.mjs). It resolves a native binary from the platform package. In a checkout it can also use `apps/cli/dist` or Cargo's target directory. Build it with `bun run kpdev turbo run build --filter=kipivo`.
+- Keep CLI arguments and the authenticated loopback HTTP/SSE server in [crates/cli](../../crates/cli), credentials and clients in [crates/kipivo](../../crates/kipivo), and the SQLite store and fixed check executor in [crates/runner](../../crates/runner). Desktop and `kipivo list` read the same local history.
+- Preserve compatibility with the [Web wire schemas](../../packages/runtime/src/runs.ts), one active check, a five-minute timeout, and 256 KiB of UTF-8 logs per run. Use a private temporary `KIPIVO_HOME` for manual runs.
+- Run `cargo test --workspace`, `bun run --cwd apps/cli test`, `bun run kpdev smoke cli`, and `bun e2e core` when changing the protocol.
+- CLI release tags use `cli-v<version>`. Match the CLI crate, launcher and its five optional dependency versions before tagging. The [release workflow](../../.github/workflows/release-cli.yml) builds and tests each target, publishes the platform packages before the launcher, and attaches their archives to the GitHub release. Configure npm publishing access for all six packages.

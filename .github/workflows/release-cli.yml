@@ -1,0 +1,101 @@
+name: Release CLI
+
+on:
+  push:
+    tags: ["cli-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  platforms:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - id: targets
+        run: echo "matrix=$(bun scripts/release/cli-platforms.ts --matrix)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: platforms
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - uses: jdx/mise-action@v5
+      - name: Test and build native CLI
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo test --locked -p kipivo -p kipivo-cli -p kipivo-runner --target "$TARGET"
+          cargo build --locked --release -p kipivo-cli --target "$TARGET"
+          binary=kipivo
+          if [[ "$RUNNER_OS" == Windows ]]; then binary=kipivo.exe; fi
+          mkdir artifact
+          cp "target/$TARGET/release/$binary" artifact/
+          test "$(artifact/"$binary" --version)" = "${GITHUB_REF_NAME#cli-v}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: artifact/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v7
+        with:
+          path: target/cli-artifacts
+      - name: Pack all six npm packages
+        run: |
+          bun scripts/release/cli-platforms.ts --version "${GITHUB_REF_NAME#cli-v}"
+          mkdir target/packages
+          for dir in target/npm/*; do
+            npm pack "./$dir" --pack-destination target/packages
+          done
+      - name: Publish platform packages before the launcher
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          cd target/packages
+          for package in kipivo-cli-*.tgz kipivo-[0-9]*.tgz; do
+            spec=$(tar -xOzf "$package" package/package.json | jq -r '.name + "@" + .version')
+            integrity="sha512-$(openssl dgst -sha512 -binary "$package" | openssl base64 -A)"
+            if result=$(npm view "$spec" dist.integrity --json --silent); then
+              if [[ "$(jq -r '.' <<< "$result")" == "$integrity" ]]; then continue; fi
+              echo "Published $spec has a different integrity." >&2
+              exit 1
+            elif ! jq -e '.error.code == "E404"' <<< "$result" >/dev/null; then
+              echo "Could not query $spec: $result" >&2
+              exit 1
+            fi
+            npm publish "$package" --access public
+          done
+      - name: Attach platform archives to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" target/packages/kipivo-cli-*.tgz --clobber

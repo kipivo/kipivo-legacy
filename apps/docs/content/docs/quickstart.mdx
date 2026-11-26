@@ -3,7 +3,7 @@ title: Quickstart
 description: Start the local runner and read the result of your first check.
 ---
 
-Install [mise](https://mise.jdx.dev/getting-started.html) on macOS or Linux. Open two terminals in a [trusted Kipivo checkout](https://github.com/kipivo/kipivo).
+Install [mise](https://mise.jdx.dev/getting-started.html) and [Rust](https://rustup.rs/) on macOS or Linux. Open two terminals in a [trusted Kipivo checkout](https://github.com/kipivo/kipivo).
 
 ## Start the runner
 
@@ -12,6 +12,7 @@ In the first terminal, install dependencies and leave the runner open.
 ```sh
 mise install --locked
 mise exec -- bun install --frozen-lockfile
+mise exec -- bun run kpdev turbo run build --filter=kipivo
 mise exec -- bun run kpdev runner serve
 ```
 

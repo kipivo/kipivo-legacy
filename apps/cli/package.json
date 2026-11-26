@@ -1,25 +1,31 @@
 {
   "name": "kipivo",
-  "version": "0.0.1",
-  "private": true,
-  "bin": {
-    "kipivo": "./src/index.ts",
-    "kpvo": "./src/index.ts"
+  "version": "0.1.0",
+  "description": "Kipivo CLI and local runner",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kipivo/kipivo.git",
+    "directory": "apps/cli"
   },
+  "bin": {
+    "kipivo": "./bin/kipivo.mjs",
+    "kpvo": "./bin/kipivo.mjs"
+  },
+  "files": [
+    "bin"
+  ],
   "type": "module",
   "scripts": {
-    "build": "bun build --compile --minify --outfile dist/kipivo ./src/index.ts",
+    "build": "cargo build --locked --release -p kipivo-cli --target-dir ../../target && bun ../../scripts/release/copy-cli.ts",
     "ci:cli": "bash ../../scripts/smoke/cli.sh",
-    "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
-  "dependencies": {
-    "@kipivo/runtime": "workspace:*",
-    "citty": "catalog:"
-  },
-  "devDependencies": {
-    "@kipivo/tsconfig": "workspace:*",
-    "@types/bun": "1.4.5",
-    "@types/node": "22.20.6"
+  "optionalDependencies": {
+    "@kipivo/cli-darwin-arm64": "0.1.0",
+    "@kipivo/cli-darwin-x64": "0.1.0",
+    "@kipivo/cli-linux-arm64-gnu": "0.1.0",
+    "@kipivo/cli-linux-x64-gnu": "0.1.0",
+    "@kipivo/cli-win32-x64-msvc": "0.1.0"
   }
 }

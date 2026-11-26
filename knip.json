@@ -17,11 +17,10 @@
       "entry": ["src/server.ts", "src/plugins/*.ts"]
     },
     "apps/cli": {
-      "entry": ["tests/fixtures/runner-history.ts"]
+      "entry": ["bin/kipivo.mjs"]
     },
     "apps/desktop": {
-      "entry": ["mygo.config.ts", "src/mygo.ts", "src/routes/**/*.{ts,tsx}"],
-      "ignoreBinaries": ["go"]
+      "entry": ["src/routes/**/*.{ts,tsx}"]
     },
     "apps/docs": {
       "entry": ["src/routes/**/*.{ts,tsx}", "scripts/search.test.ts"]
@@ -46,6 +45,7 @@
       "entry": [
         "check/i18n-messages.ts",
         "ci/{plan,result}.ts",
+        "release/*.ts",
         "smoke/{api-image,changed,compose,http-image,turbo,web}.ts"
       ],
       "bun": {

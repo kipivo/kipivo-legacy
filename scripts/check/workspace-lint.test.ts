@@ -54,7 +54,6 @@ const cases: { valid: Fixture[]; invalid: (Fixture & { errors: number })[] } = {
     { filename: "apps/web/src/page.ts", code: 'import "@kipivo/runtime/runs";' },
     { filename: "packages/db/scripts/run.ts", code: 'import "../src/env";' },
     { filename: "scripts/ci/result.ts", code: 'import "./plan";' },
-    { filename: "apps/cli/src/index.ts", code: connection },
     { filename: "packages/runtime/src/local/test.ts", code: 'import "./connection";' },
     { filename: "apps/web/src/page.ts", code: 'import "@kipivo/runtime/env";' },
     {
@@ -158,6 +157,7 @@ const cases: { valid: Fixture[]; invalid: (Fixture & { errors: number })[] } = {
       errors: 1,
     },
     { filename: "apps/web/src/page.ts", code: connection, errors: 1 },
+    { filename: "apps/cli/bin/kipivo.mjs", code: connection, errors: 1 },
     { filename: "apps/web/src/proxy.server.ts", code: connection, errors: 1 },
     {
       filename: "apps/mobile/src/app.ts",

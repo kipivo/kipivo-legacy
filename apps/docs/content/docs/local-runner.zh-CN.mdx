@@ -5,13 +5,14 @@ description: 使用 Kipivo CLI 启动运行器、查看检查状态和读取日�
 
 本地运行器执行当前代码库的 `bun run check` 脚本。按照[快速开始](/docs/zh-CN/quickstart)提交一次检查。
 
-| 操作         | 命令                                   |
-| ------------ | -------------------------------------- |
-| 查看可用命令 | `bun run kpdev runner --help`          |
-| 启动运行器   | `bun run kpdev runner serve`           |
-| 提交检查     | `bun run kpdev runner run check`       |
-| 查看状态     | `bun run kpdev runner status <run-id>` |
-| 读取日志     | `bun run kpdev runner logs <run-id>`   |
+| 操作             | 命令                     |
+| ---------------- | ------------------------ |
+| 查看可用命令     | `kipivo --help`          |
+| 启动运行器       | `kipivo serve`           |
+| 提交检查         | `kipivo run check`       |
+| 查看状态         | `kipivo status <run-id>` |
+| 读取日志         | `kipivo logs <run-id>`   |
+| 离线查看近期运行 | `kipivo list`            |
 
 `kpvo` 是 `kipivo` 的别名，两者均支持 `--version`。请在启动运行器的代码库中执行命令。
 
@@ -23,7 +24,7 @@ description: 使用 Kipivo CLI 启动运行器、查看检查状态和读取日�
 
 ## 构建 CLI
 
-在代码库根目录运行以下命令，构建 CLI 并检查生成的命令行程序。
+可用 `npm install -g kipivo` 安装，或直接运行 `npx kipivo --help`。npm 支持 macOS（Apple 芯片或 Intel）、使用 glibc 的 Linux（arm64 或 x64）和 Windows x64。源码构建需要 Rust，执行仓库检查需要 Bun。要从源码构建，请在代码库根目录运行以下命令。
 
 ```sh
 bun run kpdev turbo run build --filter=kipivo

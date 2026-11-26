@@ -108,6 +108,7 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: cli
+          rust: "true"
       - run: kpdev smoke cli ${{ needs.changes.outputs.base && '--affected' || '' }}
   mobile:
     needs: changes
@@ -129,6 +130,8 @@ jobs:
     runs-on: ubuntu-26.04
     env:
       TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v7
         with:
@@ -136,21 +139,13 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: desktop
-          install-tools: bun go
-      - name: Read the Go version for cache keys
-        id: go
-        shell: bash
-        run: printf 'version=%s\n' "$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
-      - name: Cache Go modules and build artifacts
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: go-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}-${{ hashFiles('apps/desktop/go.sum') }}
-          restore-keys: |
-            go-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}-
+          rust: "true"
+      - name: Install Tauri build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev pkg-config
       - run: bun run turbo run 'desktop#ci:desktop' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: cargo check --workspace --locked --all-targets
   images:
     needs: changes
     if: needs.changes.outputs.has-images == 'true'
@@ -358,6 +353,7 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: web-e2e
+          rust: "true"
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e

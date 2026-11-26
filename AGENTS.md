@@ -31,19 +31,19 @@ Use the directory guide for Kipivo conventions and the linked skill for framewor
 
 ## Toolchain
 
-- Use the Bun and Go versions pinned in root `mise.toml`. Keep the Bun pin aligned with `packageManager` in `package.json` and the Web and API Docker base images. Run `mise install --locked` and `mise exec -- bun install --frozen-lockfile` from the repository root.
+- Use the Bun version pinned in root `mise.toml`. Keep the Bun pin aligned with `packageManager` in `package.json` and the Web and API Docker base images. Run `mise install --locked` and `mise exec -- bun install --frozen-lockfile` from the repository root.
 - Declare dependencies in the workspace that imports them. Use `workspace:*` for local packages and `catalog:` for Hono, Zod, Vite, and Vitest. Edit catalog versions in the root manifest and update `bun.lock` when dependencies change.
 - Use `kpdev` for repository workflows such as `bun run kpdev check`. Run workspace builds with Turbo, for example `bun run kpdev turbo run build --filter=api`. Use `bun x oxfmt <paths>` to format changed files with the root Oxfmt configuration, including SVGs under `assets/`.
 
 ## Workspace boundaries
 
-- Keep app code in `apps/<app>` and reusable code in `packages/<package>`. App package names use their directory names, with `apps/cli` named `kipivo`. The CLI exposes `kipivo` and `kpvo` and builds a standalone executable with `bun build --compile`.
-- Keep the native Desktop Go module in `apps/desktop/`. Use `internal/<domain>/` for native services and commit `go.sum` and the generated `src/mygo.ts` bindings.
+- Keep app code in `apps/<app>` and reusable code in `packages/<package>`. App package names use their directory names, with `apps/cli` named `kipivo`. Its Node launcher exposes `kipivo` and `kpvo` and starts the platform-specific Rust executable.
+- The Cargo workspace includes the Tauri 2 application in `apps/desktop/src-tauri` and the CLI, clients, and runner in `crates/`. Commit `Cargo.lock`. A future sandbox crate belongs under `crates/sandbox`.
 - Keep repository tooling in the private `kpdev` workspace. Use `scripts/kpdev.ts` for the CLI entry, `scripts/cmds/` for command definitions, `scripts/internal/` for shared implementation, `scripts/check/` for repository checks, `scripts/ci/` for CI planning, and `scripts/smoke/` for smoke tests.
 - Import another workspace's code through its package exports. Keep single-app features in their app. Extract shared rules when a second app needs them.
 - Use `@kipivo/orpc/client` and `@kipivo/orpc/errors` in browser code. Server-only exports in Web belong in `.server.ts` or `.server.tsx` modules with a side-effect import of `@tanstack/react-start/server-only`. Public contracts use shared schemas, and core use cases receive repository operations through interfaces. The [workspace lint rule](scripts/check/workspace-lint.ts) checks these direct imports and re-exports, including type-only dependencies.
 - Put Web page layouts in `apps/web/src/layouts/`. Register layouts and keep guards and page-specific views in their owning group under `apps/web/src/routes/`. Put domain logic in `apps/web/src/features/<feature>/`. Group Web feature components under `apps/web/src/components/<feature>/` and keep common page components at the root of `components/`. Turbo generates `apps/web/src/routeTree.gen.ts` during Web builds and type checks.
-- Use `@kipivo/runtime/runs` for local run schemas. Import `@kipivo/runtime/local/connection` only in the CLI or a Web `.server.ts` module marked with `@tanstack/react-start/server-only`.
+- Use `@kipivo/runtime/runs` for local run schemas. Import `@kipivo/runtime/local/connection` only in a Web `.server.ts` module marked with `@tanstack/react-start/server-only`.
 - Add Hono route groups under `apps/api/src/routes/` and mount them in `apps/api/src/app.ts`. Define the public API in `packages/contract` and keep the typed client and server procedures in `packages/orpc`. Keep the local runner schemas and connection helpers in `packages/runtime`. Use the existing logger adapters to carry the Hono request ID into oRPC.
 - Share Web components through `@kipivo/ui` component exports. Use Tailwind utilities and the shared semantic tokens for styling. Add examples and interaction states in `apps/storybook/src/`. See the [UI guide](packages/ui/README.md) and [Storybook guide](apps/storybook/README.md).
 

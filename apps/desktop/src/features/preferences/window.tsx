@@ -1,7 +1,7 @@
 import { useTheme } from "@kipivo/ui/components/theme-provider";
-import { isMyGo } from "mygo-runtime";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useLayoutEffect } from "react";
-import { Window } from "../../mygo";
 import { useLocale } from "./locale";
 
 export function WindowPreferences() {
@@ -13,10 +13,12 @@ export function WindowPreferences() {
   }, [locale]);
 
   useEffect(() => {
-    if (theme === undefined || !isMyGo()) return;
-    void Window.setTheme(theme).catch(() => {
-      // The WebView theme still works when native window theming is unavailable.
-    });
+    if (theme === undefined || !isTauri()) return;
+    void getCurrentWindow()
+      .setTheme(theme === "system" ? null : theme)
+      .catch(() => {
+        // The WebView theme still works when native window theming is unavailable.
+      });
   }, [theme]);
 
   return null;

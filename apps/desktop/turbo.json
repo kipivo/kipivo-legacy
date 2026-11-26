@@ -6,55 +6,26 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/assets/logo.svg",
-        "!*.go",
-        "!go.mod",
-        "!go.sum",
-        "!internal/**",
-        "!build/**",
-        "!resources/**",
-        "!mygo.config.ts",
+        "!src-tauri/**",
         "!src/routeTree.gen.ts"
       ]
     },
     "build": {
-      "inputs": [
-        "$TURBO_EXTENDS$",
-        "!*.go",
-        "!go.mod",
-        "!go.sum",
-        "!internal/**",
-        "!build/**",
-        "!resources/**",
-        "!mygo.config.ts",
-        "!src/routeTree.gen.ts"
-      ],
+      "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**", "!src/routeTree.gen.ts"],
       "outputs": ["dist/**", "src/routeTree.gen.ts"]
     },
     "typecheck": {
-      "inputs": [
-        "$TURBO_EXTENDS$",
-        "!*.go",
-        "!go.mod",
-        "!go.sum",
-        "!internal/**",
-        "!build/**",
-        "!resources/**",
-        "!mygo.config.ts",
-        "!src/routeTree.gen.ts"
-      ]
+      "inputs": ["$TURBO_EXTENDS$", "!src-tauri/**", "!src/routeTree.gen.ts"]
     },
     "ci:desktop": {
       "dependsOn": ["build"],
+      "env": ["CARGO_PROFILE_DEV_DEBUG", "CARGO_PROFILE_TEST_DEBUG"],
       "inputs": [
-        "*.go",
-        "internal/**",
-        "go.mod",
-        "go.sum",
-        "mygo.config.ts",
-        "resources/**",
-        "$TURBO_ROOT$/native/runner/**",
-        "$TURBO_ROOT$/apps/cli/src/runner/store.ts",
-        "$TURBO_ROOT$/apps/cli/tests/fixtures/runner-history.ts"
+        "src-tauri/**",
+        "!src-tauri/target/**",
+        "$TURBO_ROOT$/Cargo.toml",
+        "$TURBO_ROOT$/Cargo.lock",
+        "$TURBO_ROOT$/crates/**"
       ],
       "cache": false
     }

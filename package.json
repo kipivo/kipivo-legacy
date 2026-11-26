@@ -39,8 +39,8 @@
     "dev:storybook": "bun run --cwd apps/storybook dev",
     "build:storybook": "turbo run build --filter=storybook",
     "ui:add": "bun run --cwd packages/ui ui:add",
-    "kipivo": "bun ./apps/cli/src/index.ts",
-    "kpvo": "bun ./apps/cli/src/index.ts",
+    "kipivo": "node ./apps/cli/bin/kipivo.mjs",
+    "kpvo": "node ./apps/cli/bin/kipivo.mjs",
     "build": "turbo run build",
     "clean": "kpdev clean",
     "start": "bun run --filter web start",
@@ -55,6 +55,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "check": "kpdev check",
+    "ci:test": "bun test scripts/ci/plan.test.ts",
     "e2e": "kpdev e2e"
   },
   "devDependencies": {

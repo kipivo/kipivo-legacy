@@ -139,11 +139,11 @@ function workspaceImports(context: RuleContext): Visitor {
       !/^packages\/runtime\/src\/local\/connection(?:\.[cm]?[jt]s)?$/.test(target)
     )
       return;
-    if (importer.startsWith("packages/runtime/") || importer.startsWith("apps/cli/")) return;
+    if (importer.startsWith("packages/runtime/")) return;
     if (webServer) return;
     context.report({
       node,
-      message: "The local runtime is private to the CLI and marked Web server modules.",
+      message: "The local runtime is private to the runtime package and marked Web server modules.",
     });
   }
 

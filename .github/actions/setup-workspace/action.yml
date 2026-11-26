@@ -5,9 +5,9 @@ inputs:
   cache-scope:
     description: Job-specific scope for task, Vite, and Storybook caches.
     required: true
-  install-tools:
-    description: Mise tools to install from mise.toml.
-    default: bun
+  rust:
+    description: Install the stable Rust toolchain and cache Cargo dependencies.
+    default: "false"
   install-dependencies:
     description: Restore the Bun package cache and install workspace dependencies.
     default: "true"
@@ -23,7 +23,15 @@ runs:
   steps:
     - uses: jdx/mise-action@v5
       with:
-        install_args: ${{ inputs.install-tools }}
+        install_args: bun
+    - uses: dtolnay/rust-toolchain@stable
+      if: inputs.rust == 'true'
+      with:
+        components: rustfmt, clippy
+    - uses: Swatinem/rust-cache@v2
+      if: inputs.rust == 'true'
+      with:
+        shared-key: ${{ inputs.cache-scope }}
     - name: Read the Bun version for cache keys
       if: inputs.install-dependencies == 'true' || inputs.cache-build == 'true'
       id: bun

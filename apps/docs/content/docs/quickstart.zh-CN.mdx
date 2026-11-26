@@ -3,7 +3,7 @@ title: 快速开始
 description: 启动本地运行器，查看第一次检查的结果。
 ---
 
-在 macOS 或 Linux 上安装 [mise](https://mise.jdx.dev/getting-started.html)，然后在可信的 [Kipivo 代码库](https://github.com/kipivo/kipivo)根目录打开两个终端。
+在 macOS 或 Linux 上安装 [mise](https://mise.jdx.dev/getting-started.html) 和 [Rust](https://rustup.rs/)，然后在可信的 [Kipivo 代码库](https://github.com/kipivo/kipivo)根目录打开两个终端。
 
 ## 启动运行器
 
@@ -12,6 +12,7 @@ description: 启动本地运行器，查看第一次检查的结果。
 ```sh
 mise install --locked
 mise exec -- bun install --frozen-lockfile
+mise exec -- bun run kpdev turbo run build --filter=kipivo
 mise exec -- bun run kpdev runner serve
 ```
 
