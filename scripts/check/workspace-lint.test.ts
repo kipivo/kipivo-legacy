@@ -58,6 +58,18 @@ const cases: { valid: Fixture[]; invalid: (Fixture & { errors: number })[] } = {
     { filename: "packages/runtime/src/local/test.ts", code: 'import "./connection";' },
     { filename: "apps/web/src/page.ts", code: 'import "@kipivo/runtime/env";' },
     {
+      filename: "apps/web/src/server.ts",
+      code: 'import { randomBytes } from "node:crypto";',
+    },
+    {
+      filename: "apps/api/src/runtime/cache.ts",
+      code: 'import "@kipivo/cache/factory";',
+    },
+    {
+      filename: "packages/client-runtime/src/permissions.ts",
+      code: 'import "@kipivo/rbac"; import "@kipivo/auth/oauth-scopes";',
+    },
+    {
       filename: "apps/web/src/proxy.server.ts",
       code: 'import "@tanstack/react-start/server-only";' + connection,
     },
@@ -168,6 +180,21 @@ const cases: { valid: Fixture[]; invalid: (Fixture & { errors: number })[] } = {
       filename: "apps/web/src/page.ts",
       code: 'type Private = import("@kipivo/db/src/env").Env;',
       errors: 1,
+    },
+    {
+      filename: "apps/api/src/routes/board.ts",
+      code: 'import "@kipivo/cache/factory"; import "ioredis";',
+      errors: 2,
+    },
+    {
+      filename: "apps/web/src/page.ts",
+      code: 'import "node:crypto"; import "@kipivo/shared/ssrf-safe-fetch"; import "@kipivo/secrets";',
+      errors: 3,
+    },
+    {
+      filename: "packages/client-runtime/src/sync.ts",
+      code: 'import "node:dns"; import "@kipivo/db"; import "@kipivo/shared/job-worker";',
+      errors: 3,
     },
   ],
 };

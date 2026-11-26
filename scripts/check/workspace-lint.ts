@@ -16,6 +16,7 @@ const SERVER_PACKAGES = new Set([
   "@kipivo/db",
   "@kipivo/email",
   "@kipivo/orpc",
+  "@kipivo/secrets",
   "@kipivo/storage",
 ]);
 const SHARED_ENTRIES = new Set([
@@ -26,6 +27,10 @@ const SHARED_ENTRIES = new Set([
   "@kipivo/email/templates",
   "@kipivo/orpc/client",
   "@kipivo/orpc/errors",
+]);
+const SERVER_ONLY_SHARED_ENTRIES = new Set([
+  "@kipivo/shared/job-worker",
+  "@kipivo/shared/ssrf-safe-fetch",
 ]);
 
 function repoPath(file: string) {
@@ -47,27 +52,42 @@ function isWebServerModule(file: string, context: RuleContext) {
 
 function workspaceImports(context: RuleContext): Visitor {
   const importer = repoPath(context.filename);
-  const webServer = isWebServerModule(importer, context);
+  const isTest = /\.test\.[cm]?[jt]sx?$/.test(importer);
+  const webServer = isWebServerModule(importer, context) || importer === "apps/web/src/server.ts";
   const webClient = importer.startsWith("apps/web/src/") && !webServer;
+  const apiRoute = importer.startsWith("apps/api/src/routes/") && !isTest;
+  const clientRuntime = importer.startsWith("packages/client-runtime/src/") && !isTest;
   const contract = importer.startsWith("packages/contract/src/");
   const core = importer.startsWith("packages/core/src/");
 
   function checkDependency(node: Node, specifier: string) {
-    if (
-      core &&
-      !/\.test\.[cm]?[jt]sx?$/.test(importer) &&
-      /^(?:drizzle-orm|postgres|hono|@orpc\/[^/]+)(?:\/|$)/.test(specifier)
-    ) {
+    if (core && !isTest && /^(?:drizzle-orm|postgres|hono|@orpc\/[^/]+)(?:\/|$)/.test(specifier)) {
       context.report({
         node,
         message: `Core cannot depend on ${specifier}. Keep database and HTTP adapters in their owning workspaces.`,
       });
       return;
     }
+    if (apiRoute && /^(?:@kipivo\/cache|ioredis)(?:\/|$)/.test(specifier)) {
+      context.report({
+        node,
+        message: `API routes cannot access ${specifier} directly. Route cache operations through domain services in apps/api/src/runtime.`,
+      });
+      return;
+    }
+    if ((webClient && !isTest) || clientRuntime) {
+      if (specifier.startsWith("node:") || SERVER_ONLY_SHARED_ENTRIES.has(specifier)) {
+        context.report({
+          node,
+          message: `${specifier} is server-only and cannot be imported in browser or shared client runtime code.`,
+        });
+        return;
+      }
+    }
     if (!specifier.startsWith("@kipivo/")) return;
     const workspace = specifier.split("/", 2).join("/");
     const serverOnly = SERVER_PACKAGES.has(workspace) && !SHARED_ENTRIES.has(specifier);
-    if (webClient && serverOnly) {
+    if ((webClient || clientRuntime) && serverOnly) {
       context.report({
         node,
         message: `${specifier} is server-only. Use a browser-safe export or a marked Web server module.`,
