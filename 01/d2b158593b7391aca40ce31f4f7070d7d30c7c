@@ -1,0 +1,52 @@
+packages/auth/src/oauth/scopes.test.ts
+  h_f0766e80fd3864 1-15
+packages/auth/src/oauth/scopes.ts
+  h_f0766e80fd3864 7-9,12-13,15-23
+packages/core/package.json
+  h_f0766e80fd3864 8,10
+packages/core/src/feature-flags.test.ts
+  h_f0766e80fd3864 1-51
+packages/core/src/feature-flags.ts
+  h_f0766e80fd3864 1-72
+packages/core/src/jobs.test.ts
+  h_f0766e80fd3864 1-100
+packages/core/src/jobs.ts
+  h_f0766e80fd3864 1-140
+packages/db/drizzle/0017_platform_primitives.sql
+  h_f0766e80fd3864 1-81
+packages/db/drizzle/meta/0017_snapshot.json
+  h_f0766e80fd3864 1-3611
+packages/db/drizzle/meta/_journal.json
+  h_f0766e80fd3864 123-129
+packages/db/src/api-keys.ts
+  h_f0766e80fd3864 67-72
+packages/db/src/background-jobs.ts
+  h_f0766e80fd3864 1-213
+packages/db/src/factory.ts
+  h_f0766e80fd3864 34-38,43,46,50,76-78,136-144
+packages/db/src/feature-flags.ts
+  h_f0766e80fd3864 1-95
+packages/db/src/schema/account.ts
+  h_f0766e80fd3864 19-20
+packages/db/src/schema/config.ts
+  h_f0766e80fd3864 5,16-17,34,42,92-129
+packages/db/src/schema/index.ts
+  h_f0766e80fd3864 7
+packages/db/src/schema/jobs.ts
+  h_f0766e80fd3864 2,47-106
+packages/db/src/schema/secrets.ts
+  h_f0766e80fd3864 1-22
+packages/db/src/secrets.ts
+  h_f0766e80fd3864 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "01d2b158593b7391aca40ce31f4f7070d7d30c7c",
+  "prompts": {},
+  "humans": {
+    "h_f0766e80fd3864": {
+      "author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
