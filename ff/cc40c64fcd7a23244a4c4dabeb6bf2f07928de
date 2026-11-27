@@ -1,0 +1,27 @@
+scripts/ci/benchmark-builds.ts
+  s_171299ca4c62e4::t_5f7488bf0f5da0 1-28,30-91,96-99,105-106,109-113,117-130,132-152,155-161,165-173,177-198,200-203,205-211,213-218,221-224,226,234-235,249-259
+  s_171299ca4c62e4::t_fbf4f50445203f 29,199,204,212,219-220,225
+  s_171299ca4c62e4::t_d82021577d66c1 92-95,100-104,107-108,114-116,131,153-154,162-164,174-176,227-233,236-248
+.github/workflows/build-benchmark.yml
+  s_171299ca4c62e4::t_51b09ded4cd739 1-53
+knip.json
+  s_171299ca4c62e4::t_51b09ded4cd739 44
+docs/testing.md
+  s_171299ca4c62e4::t_f6a80dccbf12e8 79-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ffcc40c64fcd7a23244a4c4dabeb6bf2f07928de",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
