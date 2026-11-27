@@ -1,0 +1,54 @@
+apps/desktop/src-tauri/src/settings.rs
+  s_171299ca4c62e4::t_f9030e925e09e2 1-2,4,27,30-31
+  s_171299ca4c62e4::t_dc0366ff74a207 3,5-26,28-29,32-34
+apps/desktop/AGENTS.md
+  s_171299ca4c62e4::t_42ef357156495f 14
+  s_171299ca4c62e4::t_f4ccdd442b1130 13
+  s_171299ca4c62e4::t_0660a10a20cf46 8
+  s_171299ca4c62e4::t_4ddcc07929b6a0 7
+apps/desktop/src-tauri/capabilities/settings.json
+  s_171299ca4c62e4::t_93a8df7167ebef 9,13
+  s_171299ca4c62e4::t_dc0366ff74a207 1-8,10-12,14-15
+apps/desktop/src-tauri/src/auth/session.rs
+  s_171299ca4c62e4::t_9b800657a071b9 519-536
+  s_171299ca4c62e4::t_63da9cc5ca6584 166,168-169,182-185,200-201,226
+  s_171299ca4c62e4::t_2d672069787b05 295-297,436-517
+  s_171299ca4c62e4::t_35401af8f194eb 1,60,73-78,87,100,126,148,161,167,179,230-245,248-254,258-294,298-300,302-328,330-331
+  s_171299ca4c62e4::t_c1dfb8de9f7626 9,11,17-18,26-43,149-160,162-165,170-178,180-181,186-199,202-206,211,301,332-343,345-346,348-352,354
+  s_171299ca4c62e4::t_f2e6fe5e148093 518
+apps/desktop/src-tauri/src/main.rs
+  s_171299ca4c62e4::t_d122b4a366deb3 45-47
+  s_171299ca4c62e4::t_dc0366ff74a207 6,53
+apps/desktop/src-tauri/capabilities/main.json
+  s_171299ca4c62e4::t_93a8df7167ebef 9
+  s_171299ca4c62e4::t_dc0366ff74a207 5-6
+  s_171299ca4c62e4::t_5ce42756b9bd98 7-8,10
+apps/desktop/src-tauri/tauri.conf.json
+  s_171299ca4c62e4::t_a6ee98281e1413 17
+  s_171299ca4c62e4::t_85faaa362d65f6 19-23
+  s_171299ca4c62e4::t_dc0366ff74a207 24-38
+apps/desktop/src-tauri/permissions/windows.toml
+  s_171299ca4c62e4::t_dc0366ff74a207 1-24
+apps/desktop/src-tauri/src/auth.rs
+  s_171299ca4c62e4::t_2cfd34f9aaa7f3 140-143
+  s_171299ca4c62e4::t_35401af8f194eb 46,60,65,138-139,155,214-215,226-227,237-238,247,249
+  s_171299ca4c62e4::t_d122b4a366deb3 8,39-40,218-221,223-225,230-232,236,239-242,244-246
+  s_171299ca4c62e4::t_f9030e925e09e2 10,118-124,126-132,134-135,144-146,213,216-217,222,228-229,233-234,243,248,250-251
+  s_171299ca4c62e4::t_27f9c9b3e0965c 125,136-137,235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cfc67f3d5b6593d2b231410794badbd9cd643920",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
