@@ -37,6 +37,7 @@
     "dev:docs": "bun scripts/kpdev.ts task docs#dev",
     "dev:mobile": "bun run --cwd apps/mobile start",
     "dev:storybook": "bun run --cwd apps/storybook dev",
+    "dev:web": "bun run dev --filter=web --filter=docs",
     "build:storybook": "bun scripts/kpdev.ts task storybook#build",
     "ui:add": "bun run --cwd packages/ui ui:add",
     "build": "bun scripts/kpdev.ts task build",

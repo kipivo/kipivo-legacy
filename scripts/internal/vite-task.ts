@@ -21,10 +21,15 @@ export function viteTaskExecutable() {
 }
 
 export function viteTaskArgs(rawArgs: string[]) {
+  const [command, workspace, ...flags] = rawArgs;
+  const args =
+    workspaceTasks.has(command) && workspace && !workspace.startsWith("-")
+      ? [command, `--filter=${workspace}`, "--fail-if-no-match", ...flags]
+      : rawArgs;
   // vp run interprets all arguments after the task name as arguments to the task.
-  const separator = rawArgs.indexOf("--");
-  const runnerArgs = separator === -1 ? rawArgs : rawArgs.slice(0, separator);
-  const taskArgs = separator === -1 ? [] : rawArgs.slice(separator + 1);
+  const separator = args.indexOf("--");
+  const runnerArgs = separator === -1 ? args : args.slice(0, separator);
+  const taskArgs = separator === -1 ? [] : args.slice(separator + 1);
   const options: string[] = [];
   let task: string | undefined;
   let selectsPackages = false;

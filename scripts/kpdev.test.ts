@@ -556,6 +556,33 @@ test("normalizes runner flags and keeps task arguments after the workspace task"
   }
 });
 
+test("scopes standard workspace tasks with a positional package name", () => {
+  const build = run("task", "build", "web", "--no-cache", "--", "--mode", "local test");
+  expect(build.code).toBe(23);
+  expect(build.out.split("\0")).toEqual([
+    root,
+    "run",
+    "--filter=web",
+    "--fail-if-no-match",
+    "--no-cache",
+    "workspace:build",
+    "--mode",
+    "local test",
+    "",
+  ]);
+
+  const typecheck = run("task", "typecheck", "@kipivo/ui");
+  expect(typecheck.code).toBe(0);
+  expect(typecheck.out.split("\0")).toEqual([
+    root,
+    "run",
+    "--filter=@kipivo/ui",
+    "--fail-if-no-match",
+    "workspace:typecheck",
+    "",
+  ]);
+});
+
 test("runs smoke targets directly and passes through the supplied tag", () => {
   const help = run("smoke", "--help");
   expect(help.out).toContain("Smoke target to run");
