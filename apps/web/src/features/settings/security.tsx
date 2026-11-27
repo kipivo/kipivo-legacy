@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@kipivo/ui/components/field";
@@ -39,7 +40,7 @@ export function SecuritySettings({ account }: { account: CurrentAccount }) {
     return (
       <div className="flex flex-wrap items-center gap-3">
         <p role="alert" className="text-destructive">
-          Could not load sign-in methods.
+          {m.settingsSignInMethodsFailed()}
         </p>
         <Button
           variant="outline"
@@ -48,7 +49,7 @@ export function SecuritySettings({ account }: { account: CurrentAccount }) {
             retry(attempt + 1);
           }}
         >
-          Retry
+          {m.settingsRetry()}
         </Button>
       </div>
     );
@@ -56,24 +57,28 @@ export function SecuritySettings({ account }: { account: CurrentAccount }) {
   if (!providers)
     return (
       <p role="status" className="text-muted-foreground">
-        Loading sign-in methods…
+        {m.settingsSignInMethodsLoading()}
       </p>
     );
 
   return (
     <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Sign-in methods</h3>
+        <h3 className="font-medium">{m.settingsSignInMethods()}</h3>
         {providers.length ? (
-          <ul aria-label="Linked sign-in methods" className="flex flex-wrap gap-2">
+          <ul aria-label={m.settingsLinkedSignInMethods()} className="flex flex-wrap gap-2">
             {providers.map((provider) => (
               <li key={provider}>
-                <Badge variant="secondary">{providerLabel[provider] ?? provider}</Badge>
+                <Badge variant="secondary">
+                  {provider === "credential"
+                    ? m.credentialPassword()
+                    : (providerLabel[provider] ?? provider)}
+                </Badge>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">No password or linked provider is configured.</p>
+          <p className="text-muted-foreground">{m.settingsSignInMethodsEmpty()}</p>
         )}
       </section>
       <Separator />
@@ -127,20 +132,20 @@ function ChangePassword() {
   }
   const message =
     feedback === "mismatch"
-      ? "The new passwords do not match."
+      ? m.settingsPasswordMismatch()
       : feedback === "invalid"
-        ? "The current password is incorrect."
-        : "Could not change your password. Try again.";
+        ? m.settingsPasswordIncorrect()
+        : m.settingsPasswordChangeFailed();
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(event) => void submit(event)}
       onChange={() => setFeedback(undefined)}
     >
-      <h3 className="font-medium">Change password</h3>
+      <h3 className="font-medium">{m.settingsChangePassword()}</h3>
       <FieldGroup>
         <Field data-invalid={feedback === "invalid" || undefined}>
-          <FieldLabel htmlFor={`${id}-current`}>Current password</FieldLabel>
+          <FieldLabel htmlFor={`${id}-current`}>{m.settingsCurrentPassword()}</FieldLabel>
           <PasswordInput
             id={`${id}-current`}
             name="currentPassword"
@@ -152,7 +157,7 @@ function ChangePassword() {
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>
-            <FieldLabel htmlFor={`${id}-new`}>New password</FieldLabel>
+            <FieldLabel htmlFor={`${id}-new`}>{m.resetPasswordNewPassword()}</FieldLabel>
             <PasswordInput
               id={`${id}-new`}
               name="newPassword"
@@ -164,11 +169,11 @@ function ChangePassword() {
               maxLength={128}
             />
             <FieldDescription id={`${id}-requirements`}>
-              Use at least 12 characters.
+              {m.credentialPasswordRequirement()}
             </FieldDescription>
           </Field>
           <Field data-invalid={feedback === "mismatch" || undefined}>
-            <FieldLabel htmlFor={`${id}-confirm`}>Confirm new password</FieldLabel>
+            <FieldLabel htmlFor={`${id}-confirm`}>{m.resetPasswordConfirmPassword()}</FieldLabel>
             <PasswordInput
               id={`${id}-confirm`}
               name="confirmPassword"
@@ -182,14 +187,14 @@ function ChangePassword() {
         </div>
         <Field orientation="horizontal">
           <input type="checkbox" name="revoke" id={`${id}-revoke`} disabled={busy} />
-          <FieldLabel htmlFor={`${id}-revoke`}>Sign out other devices</FieldLabel>
+          <FieldLabel htmlFor={`${id}-revoke`}>{m.settingsPasswordSignOutOthers()}</FieldLabel>
         </Field>
       </FieldGroup>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy}>
-          {busy ? "Updating…" : "Update password"}
+          {busy ? m.resetPasswordBusy() : m.resetPasswordSubmit()}
         </Button>
-        {feedback === "saved" && <span role="status">Password updated.</span>}
+        {feedback === "saved" && <span role="status">{m.settingsPasswordUpdated()}</span>}
         {feedback && feedback !== "saved" && (
           <span role="alert" className="text-destructive">
             {message}
@@ -214,11 +219,9 @@ function PasswordSetup({ email }: { email: string }) {
   }
   return (
     <section className="flex flex-col items-start gap-3">
-      <h3 className="font-medium">Set a password</h3>
+      <h3 className="font-medium">{m.settingsPasswordSetup()}</h3>
       <p className="text-muted-foreground">
-        {enabled === false
-          ? "Email delivery must be enabled by an administrator to set a password."
-          : "Get a link by email to add a password to your account."}
+        {enabled === false ? m.settingsPasswordSetupUnavailable() : m.settingsPasswordSetupHint()}
       </p>
       {enabled && (
         <Button
@@ -226,13 +229,13 @@ function PasswordSetup({ email }: { email: string }) {
           disabled={state === "sending" || state === "sent"}
           onClick={() => void send()}
         >
-          {state === "sending" ? "Sending…" : "Send password setup link"}
+          {state === "sending" ? m.settingsSending() : m.settingsPasswordSetupSendLink()}
         </Button>
       )}
-      {state === "sent" && <p role="status">Check your email for the setup link.</p>}
+      {state === "sent" && <p role="status">{m.settingsPasswordSetupSent()}</p>}
       {state === "failed" && (
         <p role="alert" className="text-destructive">
-          Could not send the link. Try again.
+          {m.settingsPasswordSetupFailed()}
         </p>
       )}
     </section>

@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import { MonitorIcon } from "@kipivo/ui/icons";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
@@ -19,26 +21,27 @@ const platforms: [RegExp, string][] = [
   [/Macintosh|Mac OS X/, "macOS"],
   [/Linux/, "Linux"],
 ];
-const displayDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 
 function deviceLabel({ userAgent = "" }: LoginSession) {
   const agent = userAgent ?? "";
   const browser = browsers.find(([pattern]) => pattern.test(agent))?.[1];
   const platform = platforms.find(([pattern]) => pattern.test(agent))?.[1];
-  return [browser, platform].filter(Boolean).join(" · ") || "Unknown device";
+  return [browser, platform].filter(Boolean).join(" · ") || m.settingsDeviceUnknown();
 }
 
 type Revocation = { type: "other" } | { type: "single"; id: string };
 
 export function SessionSettings({ sessionId }: { sessionId: string }) {
+  const { locale } = useLocale();
+  const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const { refresh } = useAccountSession();
   const [sessions, setSessions] = useState<LoginSession[]>();
   const [attempt, retry] = useState(0);
   const [pending, setPending] = useState<Revocation>();
   const [busy, setBusy] = useState(false);
   const [needsSignIn, setNeedsSignIn] = useState(false);
-  const [error, setError] = useState("");
-  const [feedback, setFeedback] = useState("");
+  const [error, setError] = useState<() => string>();
+  const [feedback, setFeedback] = useState<() => string>();
   const heading = useRef<HTMLHeadingElement>(null);
   const confirmation = useRef<HTMLDivElement>(null);
 
@@ -50,7 +53,7 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
       },
       (failure) => {
         if (request.signal.aborted) return;
-        setError("Could not load your devices.");
+        setError(() => m.settingsDevicesLoadFailed);
         if (authErrorStatus(failure) === 401) void refresh();
       },
     );
@@ -59,8 +62,8 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
 
   function reload() {
     setSessions(undefined);
-    setError("");
-    setFeedback("");
+    setError(undefined);
+    setFeedback(undefined);
     setPending(undefined);
     retry((previous) => previous + 1);
   }
@@ -68,22 +71,22 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
   async function revoke() {
     if (!pending || !sessions || busy) return;
     setBusy(true);
-    setError("");
-    setFeedback("");
+    setError(undefined);
+    setFeedback(undefined);
     try {
       await authRequest("/devices/revoke", { body: { ...pending, currentSessionId: sessionId } });
       if (pending.type === "single") {
         setSessions(sessions.filter(({ id }) => id !== pending.id));
-        setFeedback("Device signed out.");
+        setFeedback(() => m.settingsDeviceSignedOut);
       } else {
         setSessions(sessions.filter(({ id }) => id === sessionId));
-        setFeedback("Other devices signed out.");
+        setFeedback(() => m.settingsOtherDevicesSignedOut);
       }
     } catch (failure) {
       if (authErrorCode(failure) === "SESSION_NOT_FRESH") {
         setNeedsSignIn(true);
       } else {
-        setError("Could not sign out the device. Refresh the list and try again.");
+        setError(() => m.settingsDeviceSignOutFailed);
         const status = authErrorStatus(failure);
         if (status === 401 || status === 409) await refresh();
       }
@@ -100,12 +103,12 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
 
   async function signInAgain() {
     setBusy(true);
-    setError("");
+    setError(undefined);
     try {
       await authRequest("/sign-out", { body: {} });
       window.location.replace("/sign-in?next=/settings");
     } catch {
-      setError("Could not sign out of this device. Try again.");
+      setError(() => m.settingsCurrentDeviceSignOutFailed);
       setBusy(false);
     }
   }
@@ -115,43 +118,41 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 ref={heading} tabIndex={-1} className="font-medium">
-            Active sessions
+            {m.settingsActiveSessions()}
           </h3>
-          <p className="mt-1 text-muted-foreground">
-            Review devices currently signed in to this account.
-          </p>
+          <p className="mt-1 text-muted-foreground">{m.settingsActiveSessionsHint()}</p>
         </div>
         {sessions && (
           <Button variant="outline" size="sm" disabled={!!pending} onClick={reload}>
-            Refresh
+            {m.settingsRefresh()}
           </Button>
         )}
       </div>
       {needsSignIn && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-          <p role="status">Sign in again before signing out other devices.</p>
+          <p role="status">{m.settingsDevicesReauthRequired()}</p>
           <Button variant="outline" size="sm" disabled={busy} onClick={() => void signInAgain()}>
-            Sign out and sign in again
+            {m.settingsSignOutAndBackIn()}
           </Button>
         </div>
       )}
       {error && (
         <p role="alert" className="text-destructive">
-          {error}
+          {error()}
         </p>
       )}
       {!sessions ? (
         error ? (
           <Button variant="outline" className="self-start" onClick={reload}>
-            Retry
+            {m.settingsRetry()}
           </Button>
         ) : (
           <p role="status" className="text-muted-foreground">
-            Loading devices…
+            {m.settingsDevicesLoading()}
           </p>
         )
       ) : (
-        <ul aria-label="Signed-in devices" className="divide-y rounded-xl border">
+        <ul aria-label={m.settingsDevicesList()} className="divide-y rounded-xl border">
           {sessions.map((session) => {
             const current = session.id === sessionId;
             return (
@@ -163,12 +164,11 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
                 <div className="min-w-0 flex-1 basis-32">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="font-medium">{deviceLabel(session)}</p>
-                    {current && <Badge variant="secondary">This device</Badge>}
+                    {current && <Badge variant="secondary">{m.settingsCurrentDevice()}</Badge>}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Expires{" "}
                     <time dateTime={session.expiresAt}>
-                      {displayDate.format(new Date(session.expiresAt))}
+                      {m.settingsExpires({ date: displayDate.format(new Date(session.expiresAt)) })}
                     </time>
                   </p>
                 </div>
@@ -176,11 +176,11 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    aria-label={`Sign out ${deviceLabel(session)}`}
+                    aria-label={m.settingsSignOutDeviceLabel({ device: deviceLabel(session) })}
                     disabled={!!pending || needsSignIn}
                     onClick={() => setPending({ type: "single", id: session.id })}
                   >
-                    Sign out
+                    {m.settingsSignOut()}
                   </Button>
                 )}
               </li>
@@ -194,7 +194,9 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
         >
           <p>
-            {pending.type === "other" ? "Sign out all other devices?" : "Sign out this device?"}
+            {pending.type === "other"
+              ? m.settingsSignOutOthersConfirm()
+              : m.settingsSignOutDeviceConfirm()}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -203,13 +205,13 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
               disabled={busy}
               onClick={() => {
                 setPending(undefined);
-                setError("");
+                setError(undefined);
               }}
             >
-              Cancel
+              {m.actionCancel()}
             </Button>
             <Button variant="destructive" size="sm" disabled={busy} onClick={() => void revoke()}>
-              {busy ? "Signing out…" : "Confirm sign out"}
+              {busy ? m.settingsSigningOut() : m.settingsConfirmSignOut()}
             </Button>
           </div>
         </div>
@@ -219,10 +221,10 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
           className="self-start"
           onClick={() => setPending({ type: "other" })}
         >
-          Sign out all other devices
+          {m.settingsSignOutAllOthers()}
         </Button>
       ) : null}
-      {feedback && <p role="status">{feedback}</p>}
+      {feedback && <p role="status">{feedback()}</p>}
     </section>
   );
 }

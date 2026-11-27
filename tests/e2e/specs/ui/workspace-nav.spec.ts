@@ -384,19 +384,88 @@ test("personal settings filters shortcuts on the page and in the account dialog"
   await expect(page).toHaveURL(workbench);
 });
 
-test("Chinese shortcut settings support searching and editing by localized action name", async ({
+test("Chinese personal settings localize forms, feedback and shortcuts", async ({
   page,
   localWeb,
 }) => {
   await page.context().addCookies([{ name: "locale", value: "zh-CN", url: localWeb.origin }]);
-  await mockPersonalBoard(page);
-  await page.goto(`${localWeb.origin}/settings`);
-  const tab = page.getByRole("tab", { name: "键盘快捷键" });
-  await expect(tab).toHaveAttribute("lang", "zh-CN");
+  const { accountId } = await mockPersonalBoard(page);
+  await page.route("**/api/auth/change-email", (route) => route.fulfill({ json: {} }));
+  await page.route("**/api/auth/list-accounts", (route) =>
+    route.fulfill({ json: [{ providerId: "credential", userId: accountId }] }),
+  );
+  await page.route("**/api/auth/passkey/list-user-passkeys", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("**/api/auth/devices", (route) =>
+    route.fulfill({
+      json: [
+        { id: "board-session", userAgent: "Firefox/128.0", expiresAt: "2099-01-01T12:00:00Z" },
+        { id: "other-session", userAgent: "Chrome/128.0", expiresAt: "2099-01-01T12:00:00Z" },
+      ],
+    }),
+  );
+  await page.route("**/api/auth/devices/revoke", (route) => route.fulfill({ json: {} }));
+  await page.route("**/api/auth/oauth2/get-consents", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/auth/organization/create", (route) =>
+    route.fulfill({ status: 409, json: {} }),
+  );
+  await page.setViewportSize(desktop);
+  await page.goto(`${localWeb.origin}/workbench`);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "个人设置" });
+  await expect(dialog.getByRole("button", { name: "关闭个人设置" })).toBeVisible();
+  const tabs = dialog.getByRole("tablist", { name: "个人设置分类" });
+  await expect(tabs.getByRole("tab")).toHaveText([
+    "个人资料",
+    "偏好",
+    "键盘快捷键",
+    "安全",
+    "设备",
+    "组织",
+  ]);
+  await expect(dialog.getByRole("heading", { name: "个人资料" })).toBeVisible();
+  await expect(dialog.getByRole("textbox", { name: "显示名称" })).toBeVisible();
+  await dialog.getByRole("textbox", { name: "新邮箱" }).fill("new@example.test");
+  await dialog.getByRole("button", { name: "更换邮箱" }).click();
+  await expect(dialog.getByRole("status")).toContainText("验证链接已发送至 new@example.test");
+
+  await tabs.getByRole("tab", { name: "偏好" }).click();
+  await dialog.getByRole("combobox", { name: "账号菜单显示" }).click();
+  const chinese = page.locator(":lang(zh-CN)");
+  await expect(page.getByRole("option", { name: "电子邮箱" }).and(chinese)).toBeVisible();
+  await page.getByRole("option", { name: "电子邮箱" }).click();
+  await expect(dialog.getByRole("button", { name: "保存偏好" })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "安全" }).click();
+  await expect(dialog.getByRole("list", { name: "已关联的登录方式" })).toHaveText("密码");
+  await expect(dialog.getByLabel("新密码", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "双重验证" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "添加通行密钥" })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "设备" }).click();
+  const devices = dialog.getByRole("list", { name: "已登录的设备" });
+  const currentDevice = devices.getByRole("listitem").filter({ hasText: "当前设备" });
+  await expect(currentDevice.getByRole("time")).toContainText("有效期至");
+  await expect(dialog.getByText("尚未授权任何应用。")).toBeVisible();
+  await devices.getByRole("button", { name: "退出设备 Chrome" }).click();
+  await dialog.getByRole("button", { name: "确认退出" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("该设备已退出登录。");
+  await expect(devices.getByRole("listitem")).toHaveCount(1);
+
+  await tabs.getByRole("tab", { name: "组织" }).click();
+  await dialog.getByRole("textbox", { name: "组织名称" }).fill("Test Workspace");
+  await expect(dialog.getByRole("textbox", { name: "网址标识" })).toHaveValue("test-workspace");
+  await dialog.getByRole("button", { name: "创建组织" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("该网址标识已被使用或格式无效，请换一个。");
+
+  const tab = tabs.getByRole("tab", { name: "键盘快捷键" });
+  await expect(tab.and(chinese)).toBeVisible();
   await tab.click();
 
-  const panel = page.getByRole("tabpanel", { name: "键盘快捷键" });
-  await expect(panel).toHaveAttribute("lang", "zh-CN");
+  const panel = dialog.getByRole("tabpanel", { name: "键盘快捷键" });
+  await expect(panel.and(chinese)).toBeVisible();
   const search = panel.getByRole("searchbox", { name: "搜索快捷键" });
   await search.fill("打开个人设置");
   await expect(panel.getByText("打开个人设置", { exact: true })).toBeVisible();
@@ -417,6 +486,10 @@ test("Chinese shortcut settings support searching and editing by localized actio
   await panel.getByRole("button", { name: "清除搜索" }).click();
   await expect(search).toHaveValue("");
   await expect(panel.getByText("清除任务搜索", { exact: true })).toBeVisible();
+
+  await page.goto(`${localWeb.origin}/settings`);
+  const settingsPage = page.getByRole("region", { name: "个人设置" });
+  await expect(settingsPage.getByRole("textbox", { name: "显示名称" }).and(chinese)).toBeVisible();
 });
 
 test("custom workspace shortcuts survive reload and can be removed or restored", async ({

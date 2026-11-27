@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import {
@@ -47,9 +49,9 @@ export function EmailVerificationBanner({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/25 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">Email verification</span>
+        <span className="font-medium">{m.settingsEmailVerification()}</span>
         <Badge variant={verified ? "secondary" : "outline"}>
-          {verified ? "Verified" : "Unverified"}
+          {verified ? m.settingsEmailVerified() : m.settingsEmailUnverified()}
         </Badge>
       </div>
       {!verified && (
@@ -62,17 +64,17 @@ export function EmailVerificationBanner({
             aria-busy={status === "submitting"}
             onClick={() => void resend()}
           >
-            {status === "submitting" ? "Sending…" : "Resend verification email"}
+            {status === "submitting" ? m.settingsSending() : m.settingsEmailResend()}
           </Button>
-          {status === "sent" && <span role="status">Verification email sent.</span>}
+          {status === "sent" && <span role="status">{m.settingsEmailVerificationSent()}</span>}
           {status === "unavailable" && (
             <span role="alert" className="text-destructive">
-              Email delivery is not enabled on this instance.
+              {m.settingsEmailDeliveryDisabled()}
             </span>
           )}
           {status === "failed" && (
             <span role="alert" className="text-destructive">
-              Could not send verification email. Try again.
+              {m.settingsEmailVerificationFailed()}
             </span>
           )}
         </div>
@@ -121,16 +123,14 @@ export function ChangeEmailSection({
   return (
     <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
       <div>
-        <h3 className="font-medium">Email address</h3>
+        <h3 className="font-medium">{m.settingsEmail()}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          {verified
-            ? "Update the email used to sign in. First approve the request from your current email, then confirm the link sent to the new address."
-            : "Update the email used to sign in. A verification link is sent to the new address before it changes."}
+          {verified ? m.settingsEmailChangeVerifiedHint() : m.settingsEmailChangeHint()}
         </p>
       </div>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={emailId}>New email</FieldLabel>
+          <FieldLabel htmlFor={emailId}>{m.settingsNewEmail()}</FieldLabel>
           <Input
             id={emailId}
             type="email"
@@ -145,9 +145,7 @@ export function ChangeEmailSection({
               setStatus("idle");
             }}
           />
-          <FieldDescription>
-            Current email: <span className="font-medium text-foreground">{account.email}</span>
-          </FieldDescription>
+          <FieldDescription>{m.settingsCurrentEmail({ email: account.email })}</FieldDescription>
         </Field>
       </FieldGroup>
       <div className="flex flex-wrap items-center gap-3">
@@ -161,23 +159,26 @@ export function ChangeEmailSection({
           }
           aria-busy={status === "submitting"}
         >
-          {status === "submitting" ? "Sending…" : "Change email"}
+          {status === "submitting" ? m.settingsSending() : m.settingsChangeEmail()}
         </Button>
-        {status === "sent" && (
+        {status === "sent" && pendingEmail && (
           <span role="status">
             {verified
-              ? `Approval link sent to ${account.email}. Approve it there first, then confirm the email sent to ${pendingEmail ?? "your new address"}.`
-              : `Verification link sent to ${pendingEmail ?? "your new address"}. Open that link to finish changing your email.`}
+              ? m.settingsChangeEmailApprovalSent({
+                  currentEmail: account.email,
+                  newEmail: pendingEmail,
+                })
+              : m.settingsChangeEmailVerificationSent({ newEmail: pendingEmail })}
           </span>
         )}
         {status === "unavailable" && (
           <span role="alert" className="text-destructive">
-            Email delivery is not enabled on this instance.
+            {m.settingsEmailDeliveryDisabled()}
           </span>
         )}
         {status === "failed" && (
           <span role="alert" className="text-destructive">
-            Could not request an email change. Try another address.
+            {m.settingsChangeEmailFailed()}
           </span>
         )}
       </div>
@@ -186,6 +187,7 @@ export function ChangeEmailSection({
 }
 
 export function DeleteAccountSection({ account }: { account: CurrentAccount }) {
+  const { locale } = useLocale();
   const confirmId = useId();
   const { refresh } = useAccountSession();
   const [open, setOpen] = useState(false);
@@ -211,10 +213,8 @@ export function DeleteAccountSection({ account }: { account: CurrentAccount }) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-medium text-destructive">Delete account</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Permanently delete your account, personal board, files, and active sessions.
-          </p>
+          <h3 className="font-medium text-destructive">{m.settingsDeleteAccount()}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{m.settingsDeleteAccountHint()}</p>
         </div>
         <Button
           type="button"
@@ -225,22 +225,25 @@ export function DeleteAccountSection({ account }: { account: CurrentAccount }) {
             setOpen(true);
           }}
         >
-          Delete account
+          {m.settingsDeleteAccount()}
         </Button>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent closeLabel="Close delete account confirmation" className="sm:max-w-md">
+        <DialogContent
+          lang={locale}
+          closeLabel={m.settingsDeleteAccountClose()}
+          className="sm:max-w-md"
+        >
           <DialogHeader>
-            <DialogTitle>Delete {account.email}?</DialogTitle>
-            <DialogDescription>
-              This permanently removes your account, personal board, uploaded files, and active
-              sessions. We will email a final confirmation link to complete deletion.
-            </DialogDescription>
+            <DialogTitle>{m.settingsDeleteAccountConfirm({ email: account.email })}</DialogTitle>
+            <DialogDescription>{m.settingsDeleteAccountWarning()}</DialogDescription>
           </DialogHeader>
           <form className="flex flex-col gap-4" onSubmit={(event) => void requestDeletion(event)}>
             <Field>
-              <FieldLabel htmlFor={confirmId}>Type {account.email} to confirm</FieldLabel>
+              <FieldLabel htmlFor={confirmId}>
+                {m.settingsDeleteAccountEnterEmail({ email: account.email })}
+              </FieldLabel>
               <Input
                 id={confirmId}
                 type="email"
@@ -255,28 +258,27 @@ export function DeleteAccountSection({ account }: { account: CurrentAccount }) {
             </Field>
             {status === "sent" && (
               <p role="status" className="text-sm text-foreground">
-                Confirmation email sent. Open the link in your inbox to permanently delete this
-                account.
+                {m.settingsDeleteAccountSent()}
               </p>
             )}
             {status === "last-admin" && (
               <p role="alert" className="text-sm text-destructive">
-                Promote another administrator before deleting the last admin account.
+                {m.settingsDeleteAccountLastAdmin()}
               </p>
             )}
             {status === "unavailable" && (
               <p role="alert" className="text-sm text-destructive">
-                Email delivery is not enabled on this instance.
+                {m.settingsEmailDeliveryDisabled()}
               </p>
             )}
             {status === "failed" && (
               <p role="alert" className="text-sm text-destructive">
-                Could not start account deletion. Try again.
+                {m.settingsDeleteAccountFailed()}
               </p>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                Cancel
+                {m.actionCancel()}
               </Button>
               <Button
                 type="submit"
@@ -284,7 +286,7 @@ export function DeleteAccountSection({ account }: { account: CurrentAccount }) {
                 disabled={!matches || status === "submitting" || status === "sent"}
                 aria-busy={status === "submitting"}
               >
-                {status === "submitting" ? "Sending…" : "Send confirmation link"}
+                {status === "submitting" ? m.settingsSending() : m.settingsDeleteAccountSendLink()}
               </Button>
             </DialogFooter>
           </form>

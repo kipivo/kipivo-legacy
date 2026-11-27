@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "@kipivo/ui/components/field";
@@ -19,10 +21,10 @@ type PasskeyRecord = {
   createdAt?: string | null;
 };
 
-function formatDate(value?: string | null) {
+function formatDate(locale: string, value?: string | null) {
   if (!value) return null;
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? null : parsed.toLocaleDateString();
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toLocaleDateString(locale);
 }
 
 function isPasskeyRecord(value: unknown): value is PasskeyRecord {
@@ -32,6 +34,7 @@ function isPasskeyRecord(value: unknown): value is PasskeyRecord {
 }
 
 export function PasskeySection() {
+  const { locale } = useLocale();
   const nameId = useId();
   const { refresh } = useAccountSession();
   const [passkeys, setPasskeys] = useState<PasskeyRecord[] | null>(null);
@@ -39,7 +42,9 @@ export function PasskeySection() {
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [status, setStatus] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
+  const [status, setStatus] = useState<{ kind: "ok" | "error"; message: () => string } | null>(
+    null,
+  );
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -68,7 +73,7 @@ export function PasskeySection() {
     event.preventDefault();
     if (busy) return;
     if (typeof window === "undefined" || !("PublicKeyCredential" in window)) {
-      setStatus({ kind: "error", message: "This browser does not support passkeys." });
+      setStatus({ kind: "error", message: m.settingsPasskeyUnsupported });
       return;
     }
     setBusy(true);
@@ -87,7 +92,7 @@ export function PasskeySection() {
         },
       });
       setLabel("");
-      setStatus({ kind: "ok", message: "Passkey added." });
+      setStatus({ kind: "ok", message: m.settingsPasskeyAdded });
       await load();
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
@@ -96,13 +101,13 @@ export function PasskeySection() {
           kind: "error",
           message:
             cause.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED"
-              ? "This authenticator is already registered to your account."
+              ? m.settingsPasskeyExists
               : cause.code === "ERROR_CEREMONY_ABORTED"
-                ? "Passkey registration was cancelled."
-                : "Could not register passkey on this device.",
+                ? m.settingsPasskeyCancelled
+                : m.settingsPasskeyDeviceFailed,
         });
       } else {
-        setStatus({ kind: "error", message: "Could not add passkey. Try again." });
+        setStatus({ kind: "error", message: m.settingsPasskeyAddFailed });
       }
     } finally {
       setBusy(false);
@@ -116,10 +121,10 @@ export function PasskeySection() {
     try {
       await authRequest("/passkey/delete-passkey", { body: { id } });
       setPasskeys((current) => (current ? current.filter((item) => item.id !== id) : current));
-      setStatus({ kind: "ok", message: "Passkey removed." });
+      setStatus({ kind: "ok", message: m.settingsPasskeyRemoved });
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
-      setStatus({ kind: "error", message: "Could not remove passkey. Try again." });
+      setStatus({ kind: "error", message: m.settingsPasskeyRemoveFailed });
     } finally {
       setDeletingId(null);
     }
@@ -128,30 +133,27 @@ export function PasskeySection() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h3 className="font-medium">Passkeys</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Sign in without a password using Touch ID, Face ID, Windows Hello, or a hardware security
-          key.
-        </p>
+        <h3 className="font-medium">{m.settingsPasskeys()}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{m.settingsPasskeysHint()}</p>
       </div>
 
       {loadFailed ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span role="alert" className="text-destructive">
-            Could not load passkeys.
+            {m.settingsPasskeysLoadFailed()}
           </span>
           <Button type="button" size="sm" variant="outline" onClick={() => void load()}>
-            Retry
+            {m.settingsRetry()}
           </Button>
         </div>
       ) : passkeys === null ? (
         <p role="status" className="text-sm text-muted-foreground">
-          Loading passkeys…
+          {m.settingsPasskeysLoading()}
         </p>
       ) : passkeys.length > 0 ? (
-        <ul aria-label="Registered passkeys" className="flex flex-col gap-2">
+        <ul aria-label={m.settingsPasskeyList()} className="flex flex-col gap-2">
           {passkeys.map((item) => {
-            const added = formatDate(item.createdAt);
+            const added = formatDate(locale, item.createdAt);
             return (
               <li
                 key={item.id}
@@ -159,10 +161,18 @@ export function PasskeySection() {
               >
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate font-medium">{item.name?.trim() || "Passkey"}</span>
-                    {item.backedUp && <Badge variant="secondary">Synced</Badge>}
+                    <span className="truncate font-medium">
+                      {item.name?.trim() || m.settingsPasskey()}
+                    </span>
+                    {item.backedUp && (
+                      <Badge variant="secondary">{m.settingsPasskeySynced()}</Badge>
+                    )}
                   </div>
-                  {added && <span className="text-xs text-muted-foreground">Added {added}</span>}
+                  {added && (
+                    <span className="text-xs text-muted-foreground">
+                      {m.settingsPasskeyAddedDate({ date: added })}
+                    </span>
+                  )}
                 </div>
                 <Button
                   type="button"
@@ -171,20 +181,20 @@ export function PasskeySection() {
                   disabled={deletingId === item.id}
                   onClick={() => void removePasskey(item.id)}
                 >
-                  {deletingId === item.id ? "Removing…" : "Remove"}
+                  {deletingId === item.id ? m.settingsRemoving() : m.settingsRemove()}
                 </Button>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No passkeys registered yet.</p>
+        <p className="text-sm text-muted-foreground">{m.settingsPasskeysEmpty()}</p>
       )}
 
       <form className="flex flex-col gap-3" onSubmit={(event) => void addPasskey(event)}>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor={nameId}>Passkey name (optional)</FieldLabel>
+            <FieldLabel htmlFor={nameId}>{m.settingsPasskeyName()}</FieldLabel>
             <Input
               id={nameId}
               value={label}
@@ -200,14 +210,14 @@ export function PasskeySection() {
         </FieldGroup>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="outline" disabled={busy} aria-busy={busy}>
-            {busy ? "Waiting for device…" : "Add passkey"}
+            {busy ? m.settingsPasskeyWaiting() : m.settingsPasskeyAdd()}
           </Button>
           {status && (
             <span
               role={status.kind === "error" ? "alert" : "status"}
               className={status.kind === "error" ? "text-sm text-destructive" : "text-sm"}
             >
-              {status.message}
+              {status.message()}
             </span>
           )}
         </div>

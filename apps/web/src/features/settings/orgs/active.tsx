@@ -6,6 +6,7 @@ import { authRequest } from "@/features/account/auth-client";
 
 import { OutgoingInvitations, useInvitationDraft } from "./outgoing-invitations";
 import { OrganizationMembers } from "./members";
+import { organizationRoleLabel } from "./role-label";
 import type { FullOrg } from "./types";
 import type { OrganizationActions } from "./use-organizations";
 
@@ -30,9 +31,9 @@ export function ActiveOrganization({
       `leave:${orgId}`,
       async () => {
         await authRequest("/organization/leave", { body: { organizationId: orgId } });
-        return "Left organization.";
+        return m.settingsOrgLeft;
       },
-      "Could not leave this organization. Owners must transfer or delete it.",
+      () => m.settingsOrgLeaveFailed,
     );
   }
 
@@ -42,9 +43,9 @@ export function ActiveOrganization({
       async () => {
         await authRequest("/organization/delete", { body: { organizationId: orgId } });
         setConfirmDelete(undefined);
-        return "Organization deleted.";
+        return m.settingsOrgDeleted;
       },
-      "Could not delete this organization.",
+      () => m.settingsOrgDeleteFailed,
     );
   }
 
@@ -62,8 +63,10 @@ export function ActiveOrganization({
           <div>
             <h4 className="font-medium">{activeOrg.name}</h4>
             <p className="text-xs text-muted-foreground">
-              {activeOrg.members.length} member{activeOrg.members.length === 1 ? "" : "s"}
-              {currentMember ? ` · Your role: ${currentMember.role}` : ""}
+              {m.settingsOrgMemberCount({ count: activeOrg.members.length })}
+              {currentMember && (
+                <> · {m.settingsOrgYourRole({ role: organizationRoleLabel(currentMember.role) })}</>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +85,7 @@ export function ActiveOrganization({
                 disabled={busy !== null}
                 onClick={() => void leaveOrg(activeOrg.id)}
               >
-                Leave
+                {m.settingsOrgLeave()}
               </Button>
             )}
             {isOwner && (
@@ -92,7 +95,7 @@ export function ActiveOrganization({
                 disabled={busy !== null}
                 onClick={() => setConfirmDelete(activeOrg.id)}
               >
-                Delete organization
+                {m.settingsOrgDelete()}
               </Button>
             )}
           </div>
@@ -116,7 +119,7 @@ export function ActiveOrganization({
                 disabled={busy !== null}
                 onClick={() => setConfirmDelete(undefined)}
               >
-                Cancel
+                {m.actionCancel()}
               </Button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { Separator } from "@kipivo/ui/components/separator";
 import { useState } from "react";
 import { ActiveOrganization } from "./active";
@@ -14,20 +15,18 @@ export function OrgsSettings({ accountId }: { accountId: string }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h3 className="font-medium">Organizations</h3>
-        <p className="mt-1 text-muted-foreground">
-          Create shared workspaces, switch your active organization, and invite teammates.
-        </p>
+        <h3 className="font-medium">{m.personalSettingsOrganizations()}</h3>
+        <p className="mt-1 text-muted-foreground">{m.settingsOrgsHint()}</p>
       </div>
 
       {statusMessage && (
         <p role="status" className="text-sm text-foreground">
-          {statusMessage}
+          {statusMessage()}
         </p>
       )}
       {errorMessage && (
         <p role="alert" className="text-sm text-destructive">
-          {errorMessage}
+          {errorMessage()}
         </p>
       )}
 

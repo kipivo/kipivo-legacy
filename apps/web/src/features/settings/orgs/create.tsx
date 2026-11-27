@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@kipivo/ui/components/field";
 import { Input } from "@kipivo/ui/components/input";
@@ -33,7 +34,7 @@ export function CreateOrganization({
     const name = orgName.trim();
     const slug = (orgSlug.trim() || slugify(name)).trim();
     if (!name || !slug) {
-      setErrorMessage("Enter a name and URL slug for the organization.");
+      setErrorMessage(() => m.settingsOrgCreateRequired);
       return;
     }
     await run(
@@ -49,21 +50,19 @@ export function CreateOrganization({
         setOrgName("");
         setOrgSlug("");
         setSlugEdited(false);
-        return `Created "${created.name}" and set it as active.`;
+        return () => m.settingsOrgCreated({ name: created.name });
       },
       (status) =>
-        status === 400 || status === 409
-          ? "That slug is already in use or invalid. Choose a different slug."
-          : "Could not create the organization.",
+        status === 400 || status === 409 ? m.settingsOrgSlugInvalid : m.settingsOrgCreateFailed,
     );
   }
 
   return (
     <form className="flex flex-col gap-3" onSubmit={(e) => void createOrg(e)}>
-      <h4 className="font-medium">Create organization</h4>
+      <h4 className="font-medium">{m.settingsOrgCreate()}</h4>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={nameId}>Organization name</FieldLabel>
+          <FieldLabel htmlFor={nameId}>{m.settingsOrgName()}</FieldLabel>
           <Input
             id={nameId}
             value={orgName}
@@ -72,14 +71,14 @@ export function CreateOrganization({
               setOrgName(next);
               if (!slugEdited) setOrgSlug(slugify(next));
             }}
-            placeholder="Acme Studio"
+            placeholder={m.settingsOrgExample()}
             required
             maxLength={80}
             disabled={busy !== null}
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={slugId}>URL slug</FieldLabel>
+          <FieldLabel htmlFor={slugId}>{m.settingsOrgSlug()}</FieldLabel>
           <Input
             id={slugId}
             value={orgSlug}
@@ -93,12 +92,12 @@ export function CreateOrganization({
             maxLength={48}
             disabled={busy !== null}
           />
-          <FieldDescription>Lowercase letters, numbers, and hyphens.</FieldDescription>
+          <FieldDescription>{m.settingsOrgSlugHint()}</FieldDescription>
         </Field>
       </FieldGroup>
       <div>
         <Button type="submit" disabled={busy !== null}>
-          {busy === "create" ? "Creating…" : "Create organization"}
+          {busy === "create" ? m.settingsOrgCreating() : m.settingsOrgCreate()}
         </Button>
       </div>
     </form>

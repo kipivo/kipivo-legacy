@@ -1,6 +1,8 @@
+import { m } from "@kipivo/i18n/messages";
 import { Button } from "@kipivo/ui/components/button";
 import { authRequest } from "@/features/account/auth-client";
 
+import { organizationRoleLabel } from "./role-label";
 import type { OrgInvitation } from "./types";
 import type { OrganizationActions } from "./use-organizations";
 
@@ -16,9 +18,9 @@ export function IncomingInvitations({
       `${action}:${invitationId}`,
       async () => {
         await authRequest(`/organization/${action}-invitation`, { body: { invitationId } });
-        return action === "accept" ? "Joined organization." : "Declined invitation.";
+        return action === "accept" ? m.settingsOrgJoined : m.settingsOrgInvitationDeclined;
       },
-      "Could not update that invitation.",
+      () => m.settingsOrgInvitationUpdateFailed,
     );
   }
 
@@ -26,7 +28,7 @@ export function IncomingInvitations({
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
-      <p className="text-sm font-medium">Pending invitations for you</p>
+      <p className="text-sm font-medium">{m.settingsOrgIncomingInvitations()}</p>
       <ul className="flex flex-col gap-2">
         {invitations.map((invite) => (
           <li
@@ -37,7 +39,9 @@ export function IncomingInvitations({
               <p className="truncate font-medium">
                 {invite.organizationName ?? invite.organizationId}
               </p>
-              <p className="text-xs text-muted-foreground">Role: {invite.role ?? "member"}</p>
+              <p className="text-xs text-muted-foreground">
+                {m.settingsOrgRoleLabel({ role: organizationRoleLabel(invite.role ?? "member") })}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -45,7 +49,7 @@ export function IncomingInvitations({
                 disabled={busy !== null}
                 onClick={() => void respondInvitation(invite.id, "accept")}
               >
-                Accept
+                {m.settingsOrgInviteAccept()}
               </Button>
               <Button
                 size="sm"
@@ -53,7 +57,7 @@ export function IncomingInvitations({
                 disabled={busy !== null}
                 onClick={() => void respondInvitation(invite.id, "reject")}
               >
-                Decline
+                {m.settingsOrgInviteDecline()}
               </Button>
             </div>
           </li>

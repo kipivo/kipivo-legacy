@@ -1,3 +1,4 @@
+import { m } from "@kipivo/i18n/messages";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { authRequest } from "@/features/account/auth-client";
@@ -25,19 +26,19 @@ export function OrganizationSelection({
       `active:${orgId ?? "none"}`,
       async () => {
         await authRequest("/organization/set-active", { body: { organizationId: orgId } });
-        return orgId ? "Switched active organization." : "Cleared active organization.";
+        return orgId ? m.settingsOrgSwitched : m.settingsOrgCleared;
       },
-      "Could not switch the active organization.",
+      () => m.settingsOrgSwitchFailed,
     );
   }
 
   return loading ? (
     <p role="status" className="text-sm text-muted-foreground">
-      Loading organizations…
+      {m.settingsOrgsLoading()}
     </p>
   ) : orgs.length === 0 ? (
     <p className="rounded-xl border bg-muted/35 px-4 py-3 text-sm text-muted-foreground">
-      You are not a member of any organization yet. Create one below to collaborate with others.
+      {m.settingsOrgsEmpty()}
     </p>
   ) : (
     <ul className="flex flex-col gap-2">
@@ -51,7 +52,7 @@ export function OrganizationSelection({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="truncate font-medium">{org.name}</span>
-                {isActive && <Badge variant="secondary">Active</Badge>}
+                {isActive && <Badge variant="secondary">{m.settingsOrgActive()}</Badge>}
               </div>
               <p className="truncate font-mono text-xs text-muted-foreground">{org.slug}</p>
             </div>
@@ -63,7 +64,7 @@ export function OrganizationSelection({
                   disabled={busy !== null}
                   onClick={() => void setActive(org.id)}
                 >
-                  Set active
+                  {m.settingsOrgSetActive()}
                 </Button>
               )}
               {isActive && (
@@ -73,7 +74,7 @@ export function OrganizationSelection({
                   disabled={busy !== null}
                   onClick={() => void setActive(null)}
                 >
-                  Use personal
+                  {m.settingsOrgUsePersonal()}
                 </Button>
               )}
             </div>

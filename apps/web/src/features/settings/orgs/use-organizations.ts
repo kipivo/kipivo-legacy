@@ -1,17 +1,20 @@
+import { m } from "@kipivo/i18n/messages";
 import { useCallback, useEffect, useState } from "react";
 import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { useAccountSession } from "@/features/account/session";
 
 import type { FullOrg, OrgInvitation, OrgSummary } from "./types";
 
+type OrganizationMessage = () => string;
+
 export type OrganizationActions = {
   busy: string | null;
   run: (
     action: string,
-    operation: () => Promise<string>,
-    failure: string | ((status: number | undefined) => string),
+    operation: () => Promise<OrganizationMessage>,
+    failure: (status: number | undefined) => OrganizationMessage,
   ) => Promise<void>;
-  setErrorMessage: (message: string) => void;
+  setErrorMessage: (updater: () => OrganizationMessage) => void;
 };
 
 export function useOrganizations() {
@@ -21,12 +24,12 @@ export function useOrganizations() {
   const [userInvitations, setUserInvitations] = useState<OrgInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [statusMessage, setStatusMessage] = useState<OrganizationMessage>();
+  const [errorMessage, setErrorMessage] = useState<OrganizationMessage>();
 
   const load = useCallback(async () => {
     setLoading(true);
-    setErrorMessage("");
+    setErrorMessage(undefined);
     try {
       const [listRes, activeRes, invitesRes] = await Promise.all([
         authRequest("/organization/list"),
@@ -53,7 +56,7 @@ export function useOrganizations() {
       }
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
-      setErrorMessage("Could not load organizations.");
+      setErrorMessage(() => m.settingsOrgsLoadFailed);
     } finally {
       setLoading(false);
     }
@@ -66,15 +69,16 @@ export function useOrganizations() {
   const run: OrganizationActions["run"] = async (action, operation, failure) => {
     if (busy) return;
     setBusy(action);
-    setErrorMessage("");
-    setStatusMessage("");
+    setErrorMessage(undefined);
+    setStatusMessage(undefined);
     try {
-      setStatusMessage(await operation());
+      const message = await operation();
+      setStatusMessage(() => message);
       await load();
     } catch (cause) {
       const status = authErrorStatus(cause);
       if (status === 401) await refresh();
-      setErrorMessage(typeof failure === "string" ? failure : failure(status));
+      setErrorMessage(() => failure(status));
     } finally {
       setBusy(null);
     }

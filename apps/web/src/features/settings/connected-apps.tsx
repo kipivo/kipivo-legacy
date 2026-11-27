@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { useCallback, useEffect, useState } from "react";
@@ -15,8 +17,6 @@ type ConsentRecord = {
 
 type EnrichedConsent = ConsentRecord & { clientName?: string };
 
-const displayDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
-
 function isConsentRecord(value: unknown): value is ConsentRecord {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
@@ -28,11 +28,15 @@ function isConsentRecord(value: unknown): value is ConsentRecord {
 }
 
 export function ConnectedAppsSettings() {
+  const { locale } = useLocale();
+  const displayDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   const { refresh } = useAccountSession();
   const [consents, setConsents] = useState<EnrichedConsent[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
-  const [status, setStatus] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
+  const [status, setStatus] = useState<{ kind: "ok" | "error"; message: () => string } | null>(
+    null,
+  );
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -89,10 +93,10 @@ export function ConnectedAppsSettings() {
     try {
       await authRequest("/oauth2/delete-consent", { body: { id } });
       setConsents((current) => (current ? current.filter((item) => item.id !== id) : current));
-      setStatus({ kind: "ok", message: "Application access revoked." });
+      setStatus({ kind: "ok", message: m.settingsConnectedAppsRevoked });
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
-      setStatus({ kind: "error", message: "Could not revoke application access. Try again." });
+      setStatus({ kind: "error", message: m.settingsConnectedAppsRevokeFailed });
     } finally {
       setRevokingId(null);
     }
@@ -101,29 +105,27 @@ export function ConnectedAppsSettings() {
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h3 className="font-medium">Connected applications</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          OAuth and MCP applications you have authorized to access your Kipivo account.
-        </p>
+        <h3 className="font-medium">{m.settingsConnectedApps()}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{m.settingsConnectedAppsHint()}</p>
       </div>
 
       {loadFailed ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span role="alert" className="text-destructive">
-            Could not load connected applications.
+            {m.settingsConnectedAppsLoadFailed()}
           </span>
           <Button type="button" size="sm" variant="outline" onClick={() => void load()}>
-            Retry
+            {m.settingsRetry()}
           </Button>
         </div>
       ) : consents === null ? (
         <p role="status" className="text-sm text-muted-foreground">
-          Loading connected applications…
+          {m.settingsConnectedAppsLoading()}
         </p>
       ) : consents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No connected applications yet.</p>
+        <p className="text-sm text-muted-foreground">{m.settingsConnectedAppsEmpty()}</p>
       ) : (
-        <ul aria-label="Connected OAuth applications" className="divide-y rounded-xl border">
+        <ul aria-label={m.settingsConnectedAppsList()} className="divide-y rounded-xl border">
           {consents.map((consent) => {
             const timestamp = consent.updatedAt ?? consent.createdAt;
             const parsed = timestamp ? new Date(timestamp) : null;
@@ -156,7 +158,9 @@ export function ConnectedAppsSettings() {
                     ))}
                   </ul>
                   {dateText && (
-                    <span className="text-xs text-muted-foreground">Authorized {dateText}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {m.settingsAppAuthorizedDate({ date: dateText })}
+                    </span>
                   )}
                 </div>
                 <Button
@@ -166,7 +170,7 @@ export function ConnectedAppsSettings() {
                   disabled={revokingId === consent.id}
                   onClick={() => void revokeConsent(consent.id)}
                 >
-                  {revokingId === consent.id ? "Revoking…" : "Revoke"}
+                  {revokingId === consent.id ? m.settingsRevoking() : m.settingsRevoke()}
                 </Button>
               </li>
             );
@@ -179,7 +183,7 @@ export function ConnectedAppsSettings() {
           role={status.kind === "error" ? "alert" : "status"}
           className={status.kind === "error" ? "text-sm text-destructive" : "text-sm"}
         >
-          {status.message}
+          {status.message()}
         </p>
       )}
     </section>

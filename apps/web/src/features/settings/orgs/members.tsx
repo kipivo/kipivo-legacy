@@ -1,7 +1,9 @@
+import { m } from "@kipivo/i18n/messages";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import { authRequest } from "@/features/account/auth-client";
 
+import { organizationRoleLabel } from "./role-label";
 import type { FullOrg } from "./types";
 import type { OrganizationActions } from "./use-organizations";
 
@@ -23,9 +25,9 @@ export function OrganizationMembers({
         await authRequest("/organization/remove-member", {
           body: { memberIdOrEmail, organizationId: organization.id },
         });
-        return "Member removed.";
+        return m.settingsOrgMemberRemoved;
       },
-      "Could not remove that member.",
+      () => m.settingsOrgMemberRemoveFailed,
     );
   }
 
@@ -45,7 +47,7 @@ export function OrganizationMembers({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline">{member.role}</Badge>
+            <Badge variant="outline">{organizationRoleLabel(member.role)}</Badge>
             {canManage && member.userId !== accountId && member.role !== "owner" && (
               <Button
                 size="sm"
@@ -53,7 +55,7 @@ export function OrganizationMembers({
                 disabled={busy !== null}
                 onClick={() => void removeMember(member.id)}
               >
-                Remove
+                {m.settingsRemove()}
               </Button>
             )}
           </div>

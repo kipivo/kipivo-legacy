@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import type { ApiClient } from "@kipivo/contract";
 import { Button } from "@kipivo/ui/components/button";
 import { Input } from "@kipivo/ui/components/input";
@@ -10,6 +12,7 @@ import { useAccountSession } from "@/features/account/session";
 type Key = Awaited<ReturnType<ApiClient["accounts"]["me"]["apiKeys"]["list"]>>[number];
 
 export function ApiKeySettings() {
+  const { locale } = useLocale();
   const nameId = useId();
   const { refresh } = useAccountSession();
   const [keys, setKeys] = useState<Key[]>();
@@ -19,7 +22,7 @@ export function ApiKeySettings() {
   const [copy, setCopy] = useState<"copied" | "failed">();
   const [confirm, setConfirm] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<() => string>();
 
   useEffect(() => {
     const request = new AbortController();
@@ -44,7 +47,7 @@ export function ApiKeySettings() {
     const form = event.currentTarget;
     const name = String(new FormData(form).get("name") ?? "").trim();
     if (!name) return;
-    setError("");
+    setError(undefined);
     setBusy(true);
     try {
       const api = await accountClient();
@@ -54,7 +57,7 @@ export function ApiKeySettings() {
       setCopy(undefined);
       form.reset();
     } catch (cause) {
-      setError("Could not create the API key.");
+      setError(() => m.settingsApiKeyCreateFailed);
       if (errorStatus(cause) === 401) void refresh();
     } finally {
       setBusy(false);
@@ -64,14 +67,14 @@ export function ApiKeySettings() {
   async function revoke(id: string) {
     if (busy) return;
     setBusy(true);
-    setError("");
+    setError(undefined);
     try {
       const api = await accountClient();
       await api.accounts.me.apiKeys.revoke({ id });
     } catch (cause) {
       const status = errorStatus(cause);
       if (status !== 404) {
-        setError("Could not revoke the API key.");
+        setError(() => m.settingsApiKeyRevokeFailed);
         if (status === 401) void refresh();
         return;
       }
@@ -83,17 +86,15 @@ export function ApiKeySettings() {
   }
 
   return (
-    <section aria-label="API keys" className="grid gap-3">
+    <section aria-label={m.settingsApiKeys()} className="grid gap-3">
       <div>
-        <h3 className="font-medium">API keys</h3>
-        <p className="text-sm text-muted-foreground">
-          Give scripts access to read your account. Keys expire after 90 days.
-        </p>
+        <h3 className="font-medium">{m.settingsApiKeys()}</h3>
+        <p className="text-sm text-muted-foreground">{m.settingsApiKeysHint()}</p>
       </div>
       {loadFailed && (
         <div className="flex flex-wrap items-center gap-2">
           <p role="alert" className="text-sm text-destructive">
-            Could not load API keys.
+            {m.settingsApiKeysLoadFailed()}
           </p>
           <Button
             size="sm"
@@ -103,45 +104,45 @@ export function ApiKeySettings() {
               setAttempt((current) => current + 1);
             }}
           >
-            Retry
+            {m.settingsRetry()}
           </Button>
         </div>
       )}
       {!loadFailed && !keys && (
         <p role="status" className="text-sm text-muted-foreground">
-          Loading API keys…
+          {m.settingsApiKeysLoading()}
         </p>
       )}
       {keys && (
         <>
           {secret ? (
             <div className="grid gap-2 rounded-lg border p-3">
-              <p className="text-sm">Copy this key before closing. It is shown only once.</p>
-              <code aria-label="New API key" className="select-all break-all text-sm">
+              <p className="text-sm">{m.settingsApiKeyCopyHint()}</p>
+              <code aria-label={m.settingsApiKeyNew()} className="select-all break-all text-sm">
                 {secret}
               </code>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={async () => setCopy(await copyText(secret))}>
-                  Copy API key
+                  {m.settingsApiKeyCopy()}
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setSecret("")}>
-                  Done
+                  {m.settingsDone()}
                 </Button>
               </div>
               {copy === "copied" && (
                 <p role="status" className="text-sm">
-                  Copied.
+                  {m.settingsApiKeyCopied()}
                 </p>
               )}
               {copy === "failed" && (
                 <p role="alert" className="text-sm text-destructive">
-                  Could not copy the key.
+                  {m.settingsApiKeyCopyFailed()}
                 </p>
               )}
             </div>
           ) : (
             <form className="grid gap-2" onSubmit={(event) => void create(event)}>
-              <Label htmlFor={nameId}>Key name</Label>
+              <Label htmlFor={nameId}>{m.settingsApiKeyName()}</Label>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   id={nameId}
@@ -154,22 +155,33 @@ export function ApiKeySettings() {
                   disabled={busy}
                 />
                 <Button size="sm" type="submit" disabled={busy || !!confirm}>
-                  Create API key
+                  {m.settingsApiKeyCreate()}
                 </Button>
               </div>
             </form>
           )}
           {!!keys.length && (
-            <ul aria-label="Personal API keys" className="divide-y rounded-lg border">
+            <ul aria-label={m.settingsApiKeyList()} className="divide-y rounded-lg border">
               {keys.map((key) => (
                 <li key={key.id} className="grid gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                   <div className="min-w-0">
                     <p className="text-sm font-medium wrap-anywhere">{key.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      ••••{key.suffix} · {key.active ? "Expires" : "Inactive"}{" "}
-                      <time dateTime={key.expiresAt}>
-                        {new Date(key.expiresAt).toLocaleDateString()}
-                      </time>
+                      ••••{key.suffix} ·{" "}
+                      {key.active ? (
+                        <time dateTime={key.expiresAt}>
+                          {m.settingsExpires({
+                            date: new Date(key.expiresAt).toLocaleDateString(locale),
+                          })}
+                        </time>
+                      ) : (
+                        <>
+                          {m.settingsApiKeyInactive()}{" "}
+                          <time dateTime={key.expiresAt}>
+                            {new Date(key.expiresAt).toLocaleDateString(locale)}
+                          </time>
+                        </>
+                      )}
                     </p>
                   </div>
                   {confirm === key.id ? (
@@ -180,7 +192,7 @@ export function ApiKeySettings() {
                         disabled={busy}
                         onClick={() => setConfirm(undefined)}
                       >
-                        Cancel
+                        {m.actionCancel()}
                       </Button>
                       <Button
                         size="sm"
@@ -188,18 +200,18 @@ export function ApiKeySettings() {
                         disabled={busy}
                         onClick={() => void revoke(key.id)}
                       >
-                        Confirm revoke
+                        {m.settingsApiKeyConfirmRevoke()}
                       </Button>
                     </div>
                   ) : (
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label={`Revoke ${key.name}`}
+                      aria-label={m.settingsApiKeyRevokeLabel({ name: key.name })}
                       disabled={busy || !!confirm || !!secret}
                       onClick={() => setConfirm(key.id)}
                     >
-                      Revoke
+                      {m.settingsRevoke()}
                     </Button>
                   )}
                 </li>
@@ -210,7 +222,7 @@ export function ApiKeySettings() {
       )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {error()}
         </p>
       )}
     </section>

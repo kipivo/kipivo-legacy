@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import { Button } from "@kipivo/ui/components/button";
 import { Field, FieldLabel } from "@kipivo/ui/components/field";
 import { Input } from "@kipivo/ui/components/input";
@@ -12,13 +14,9 @@ import {
 import { useId, useState, type SubmitEvent } from "react";
 import { authRequest } from "@/features/account/auth-client";
 
+import { organizationRoleLabel } from "./role-label";
 import type { FullOrg } from "./types";
 import type { OrganizationActions } from "./use-organizations";
-
-const inviteRoles = [
-  { value: "member", label: "Member" },
-  { value: "admin", label: "Admin" },
-] as const;
 
 // Keep the draft and copy feedback while the organization or its permissions change.
 export function useInvitationDraft() {
@@ -49,6 +47,11 @@ export function OutgoingInvitations({
   draft: ReturnType<typeof useInvitationDraft>;
   actions: OrganizationActions;
 }) {
+  const { locale } = useLocale();
+  const inviteRoles = [
+    { value: "member", label: m.settingsOrgMember() },
+    { value: "admin", label: m.settingsOrgAdmin() },
+  ] as const;
   const inviteEmailId = useId();
   const inviteRoleId = useId();
 
@@ -68,9 +71,9 @@ export function OutgoingInvitations({
           body: { email, role: inviteRole, organizationId: organization.id },
         });
         setInviteEmail("");
-        return `Invitation created for ${email}.`;
+        return () => m.settingsOrgInviteCreated({ email });
       },
-      "Could not send the invitation. Verify the email and your permissions.",
+      () => m.settingsOrgInvitationSendFailed,
     );
   }
 
@@ -79,9 +82,9 @@ export function OutgoingInvitations({
       `cancel:${invitationId}`,
       async () => {
         await authRequest("/organization/cancel-invitation", { body: { invitationId } });
-        return "Invitation cancelled.";
+        return m.settingsOrgInvitationCancelled;
       },
-      "Could not cancel that invitation.",
+      () => m.settingsOrgInvitationCancelFailed,
     );
   }
 
@@ -91,10 +94,10 @@ export function OutgoingInvitations({
         className="flex flex-col gap-3 rounded-xl border p-3.5"
         onSubmit={(e) => void inviteMember(e)}
       >
-        <p className="text-sm font-medium">Invite member</p>
+        <p className="text-sm font-medium">{m.settingsOrgInviteMember()}</p>
         <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <Field>
-            <FieldLabel htmlFor={inviteEmailId}>Email address</FieldLabel>
+            <FieldLabel htmlFor={inviteEmailId}>{m.settingsEmail()}</FieldLabel>
             <Input
               id={inviteEmailId}
               type="email"
@@ -106,7 +109,7 @@ export function OutgoingInvitations({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor={inviteRoleId}>Role</FieldLabel>
+            <FieldLabel htmlFor={inviteRoleId}>{m.settingsOrgRole()}</FieldLabel>
             <Select
               value={inviteRole}
               items={inviteRoles}
@@ -116,7 +119,7 @@ export function OutgoingInvitations({
               <SelectTrigger id={inviteRoleId} className="min-w-28">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="start" alignItemWithTrigger={false}>
+              <SelectContent lang={locale} align="start" alignItemWithTrigger={false}>
                 <SelectGroup>
                   {inviteRoles.map(({ value, label }) => (
                     <SelectItem key={value} value={value}>
@@ -130,14 +133,16 @@ export function OutgoingInvitations({
         </div>
         <div>
           <Button type="submit" size="sm" disabled={busy !== null}>
-            {busy === "invite" ? "Inviting…" : "Send invitation"}
+            {busy === "invite" ? m.settingsOrgInviting() : m.settingsOrgInviteSend()}
           </Button>
         </div>
       </form>
 
       {pendingOutgoing.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-medium text-muted-foreground">Pending invitations</p>
+          <p className="text-xs font-medium text-muted-foreground">
+            {m.settingsOrgInvitationsPending()}
+          </p>
           <ul className="flex flex-col gap-2">
             {pendingOutgoing.map((invite) => (
               <li
@@ -146,7 +151,11 @@ export function OutgoingInvitations({
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium">{invite.email}</p>
-                  <p className="text-xs text-muted-foreground">Role: {invite.role ?? "member"}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {m.settingsOrgRoleLabel({
+                      role: organizationRoleLabel(invite.role ?? "member"),
+                    })}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
@@ -154,7 +163,9 @@ export function OutgoingInvitations({
                     variant="outline"
                     onClick={() => void copyInviteLink(invite.id)}
                   >
-                    {copiedInviteId === invite.id ? "Copied link" : "Copy link"}
+                    {copiedInviteId === invite.id
+                      ? m.settingsOrgInvitationLinkCopied()
+                      : m.settingsOrgInvitationCopyLink()}
                   </Button>
                   <Button
                     size="sm"
@@ -162,7 +173,7 @@ export function OutgoingInvitations({
                     disabled={busy !== null}
                     onClick={() => void cancelInvitation(invite.id)}
                   >
-                    Cancel
+                    {m.actionCancel()}
                   </Button>
                 </div>
               </li>

@@ -1,3 +1,5 @@
+import { m } from "@kipivo/i18n/messages";
+import { useLocale } from "@/store/locale";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
 import {
@@ -38,7 +40,7 @@ function TotpQrCode({ uri }: { uri: string }) {
   return (
     <svg
       role="img"
-      aria-label="Authenticator setup QR code"
+      aria-label={m.settingsTwoFactorQr()}
       viewBox={`0 0 ${size} ${size}`}
       className="size-44 shrink-0 rounded-lg border bg-white p-2 text-black"
       shapeRendering="crispEdges"
@@ -72,20 +74,17 @@ function BackupCodesBox({ codes, onDismiss }: { codes: readonly string[]; onDism
   return (
     <div className="flex flex-col gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium">Save your backup codes</p>
+        <p className="font-medium">{m.settingsBackupCodesSave()}</p>
         <div className="flex items-center gap-2">
           <Button type="button" size="sm" variant="outline" onClick={() => void copyCodes()}>
-            {copied ? "Copied" : "Copy codes"}
+            {copied ? m.settingsCopied() : m.settingsBackupCodesCopy()}
           </Button>
           <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
-            Done
+            {m.settingsDone()}
           </Button>
         </div>
       </div>
-      <p className="text-muted-foreground">
-        Each code can be used once if you lose access to your authenticator app. Store them in a
-        safe place; they will not be shown again.
-      </p>
+      <p className="text-muted-foreground">{m.settingsBackupCodesHint()}</p>
       <ul className="grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-2">
         {codes.map((code) => (
           <li key={code} className="rounded-md border bg-background px-2.5 py-1.5 text-center">
@@ -106,16 +105,17 @@ export function TwoFactorSection({
 }) {
   const id = useId();
   const { refresh } = useAccountSession();
+  const { locale } = useLocale();
   const [setup, setSetup] = useState<SetupData | null>(null);
   const [savedBackupCodes, setSavedBackupCodes] = useState<string[] | null>(null);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<(() => string) | null>(null);
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [manageDialog, setManageDialog] = useState<"disable" | "backup" | null>(null);
   const [managePassword, setManagePassword] = useState("");
-  const [manageError, setManageError] = useState<string | null>(null);
+  const [manageError, setManageError] = useState<(() => string) | null>(null);
 
   const manualSecret = setup ? readTotpSecret(setup.totpURI) : null;
 
@@ -130,7 +130,7 @@ export function TwoFactorSection({
       });
       const data = (await response.json()) as Partial<SetupData>;
       if (typeof data.totpURI !== "string" || !Array.isArray(data.backupCodes)) {
-        setError("Unexpected response from server. Try again.");
+        setError(() => m.settingsUnexpectedResponse);
         return;
       }
       setSetup({
@@ -141,10 +141,10 @@ export function TwoFactorSection({
       setCode("");
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
-      setError(
+      setError(() =>
         authErrorCode(cause) === "INVALID_PASSWORD"
-          ? "The password is incorrect."
-          : "Could not start two-factor setup. Try again.",
+          ? m.settingsTwoFactorPasswordIncorrect
+          : m.settingsTwoFactorSetupFailed,
       );
     } finally {
       setBusy(false);
@@ -166,9 +166,9 @@ export function TwoFactorSection({
     } catch (cause) {
       const errCode = authErrorCode(cause);
       if (errCode === "INVALID_CODE") {
-        setError("That verification code is invalid. Check your authenticator app and try again.");
+        setError(() => m.settingsTwoFactorCodeInvalid);
       } else {
-        setError("Could not verify the code. Try again.");
+        setError(() => m.settingsTwoFactorVerifyFailed);
       }
     } finally {
       setBusy(false);
@@ -202,10 +202,10 @@ export function TwoFactorSection({
       }
     } catch (cause) {
       if (authErrorStatus(cause) === 401) await refresh();
-      setManageError(
+      setManageError(() =>
         authErrorCode(cause) === "INVALID_PASSWORD"
-          ? "The password is incorrect."
-          : "Could not update two-factor settings. Try again.",
+          ? m.settingsTwoFactorPasswordIncorrect
+          : m.settingsTwoFactorUpdateFailed,
       );
     } finally {
       setBusy(false);
@@ -227,12 +227,12 @@ export function TwoFactorSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="font-medium">Two-factor authentication</h3>
-            <Badge variant={enabled ? "secondary" : "outline"}>{enabled ? "Enabled" : "Off"}</Badge>
+            <h3 className="font-medium">{m.settingsTwoFactor()}</h3>
+            <Badge variant={enabled ? "secondary" : "outline"}>
+              {enabled ? m.settingsTwoFactorEnabled() : m.settingsTwoFactorOff()}
+            </Badge>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Protect password sign-ins with a 6-digit authenticator code and one-time backup codes.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{m.settingsTwoFactorHint()}</p>
         </div>
       </div>
 
@@ -241,16 +241,16 @@ export function TwoFactorSection({
       )}
 
       {!enabled && !hasPassword && (
-        <p className="text-sm text-muted-foreground">
-          Set a password above before enabling two-factor authentication.
-        </p>
+        <p className="text-sm text-muted-foreground">{m.settingsTwoFactorNeedsPassword()}</p>
       )}
 
       {!enabled && hasPassword && !setup && (
         <form className="flex flex-col gap-3" onSubmit={(event) => void startSetup(event)}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor={`${id}-enable-password`}>Current password</FieldLabel>
+              <FieldLabel htmlFor={`${id}-enable-password`}>
+                {m.settingsCurrentPassword()}
+              </FieldLabel>
               <PasswordInput
                 id={`${id}-enable-password`}
                 value={password}
@@ -262,18 +262,16 @@ export function TwoFactorSection({
                   setError(null);
                 }}
               />
-              <FieldDescription>
-                Confirm your password to generate an authenticator QR code.
-              </FieldDescription>
+              <FieldDescription>{m.settingsTwoFactorPasswordHint()}</FieldDescription>
             </Field>
           </FieldGroup>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="outline" disabled={busy || !password}>
-              {busy ? "Preparing…" : "Set up authenticator app"}
+              {busy ? m.settingsTwoFactorPreparing() : m.settingsTwoFactorSetUpApp()}
             </Button>
             {error && (
               <span role="alert" className="text-sm text-destructive">
-                {error}
+                {error()}
               </span>
             )}
           </div>
@@ -285,14 +283,13 @@ export function TwoFactorSection({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <TotpQrCode uri={setup.totpURI} />
             <div className="flex min-w-0 flex-1 flex-col gap-3 text-sm">
-              <p className="font-medium">Scan this QR code in your authenticator app</p>
-              <p className="text-muted-foreground">
-                Use 1Password, Apple Passwords, Google Authenticator, or any TOTP app, then enter
-                the 6-digit code below to finish enabling 2FA.
-              </p>
+              <p className="font-medium">{m.settingsTwoFactorScan()}</p>
+              <p className="text-muted-foreground">{m.settingsTwoFactorScanHint()}</p>
               {manualSecret && (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium text-muted-foreground">Manual key</span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {m.settingsTwoFactorManualKey()}
+                  </span>
                   <div className="flex items-center gap-2">
                     <code className="truncate rounded-md border bg-background px-2.5 py-1.5 font-mono text-xs">
                       {manualSecret}
@@ -303,7 +300,7 @@ export function TwoFactorSection({
                       variant="outline"
                       onClick={() => void copySecret()}
                     >
-                      {copiedSecret ? "Copied" : "Copy"}
+                      {copiedSecret ? m.settingsCopied() : m.settingsCopy()}
                     </Button>
                   </div>
                 </div>
@@ -313,7 +310,7 @@ export function TwoFactorSection({
 
           <form className="flex flex-col gap-3" onSubmit={(event) => void verifySetup(event)}>
             <Field>
-              <FieldLabel htmlFor={`${id}-verify-code`}>Verification code</FieldLabel>
+              <FieldLabel htmlFor={`${id}-verify-code`}>{m.settingsVerificationCode()}</FieldLabel>
               <Input
                 id={`${id}-verify-code`}
                 inputMode="numeric"
@@ -331,7 +328,7 @@ export function TwoFactorSection({
             </Field>
             <div className="flex flex-wrap items-center gap-3">
               <Button type="submit" disabled={busy || !code.trim()}>
-                {busy ? "Verifying…" : "Verify and enable"}
+                {busy ? m.settingsTwoFactorVerifying() : m.settingsTwoFactorVerifyAndEnable()}
               </Button>
               <Button
                 type="button"
@@ -342,11 +339,11 @@ export function TwoFactorSection({
                   setError(null);
                 }}
               >
-                Cancel
+                {m.actionCancel()}
               </Button>
               {error && (
                 <span role="alert" className="text-sm text-destructive">
-                  {error}
+                  {error()}
                 </span>
               )}
             </div>
@@ -365,7 +362,7 @@ export function TwoFactorSection({
               setManageDialog("backup");
             }}
           >
-            Regenerate backup codes
+            {m.settingsBackupCodesRegenerate()}
           </Button>
           <Button
             type="button"
@@ -376,7 +373,7 @@ export function TwoFactorSection({
               setManageDialog("disable");
             }}
           >
-            Disable two-factor
+            {m.settingsTwoFactorDisable()}
           </Button>
         </div>
       )}
@@ -387,22 +384,28 @@ export function TwoFactorSection({
           if (!open) setManageDialog(null);
         }}
       >
-        <DialogContent closeLabel="Close two-factor dialog" className="sm:max-w-md">
+        <DialogContent
+          lang={locale}
+          closeLabel={m.settingsTwoFactorClose()}
+          className="sm:max-w-md"
+        >
           <DialogHeader>
             <DialogTitle>
               {manageDialog === "disable"
-                ? "Disable two-factor authentication?"
-                : "Regenerate backup codes"}
+                ? m.settingsTwoFactorDisableConfirm()
+                : m.settingsBackupCodesRegenerate()}
             </DialogTitle>
             <DialogDescription>
               {manageDialog === "disable"
-                ? "Your account will no longer require an authenticator code during password sign-in."
-                : "Generating new backup codes invalidates all previous unused backup codes."}
+                ? m.settingsTwoFactorDisableHint()
+                : m.settingsBackupCodesRegenerateHint()}
             </DialogDescription>
           </DialogHeader>
           <form className="flex flex-col gap-4" onSubmit={(event) => void submitManage(event)}>
             <Field>
-              <FieldLabel htmlFor={`${id}-manage-password`}>Current password</FieldLabel>
+              <FieldLabel htmlFor={`${id}-manage-password`}>
+                {m.settingsCurrentPassword()}
+              </FieldLabel>
               <PasswordInput
                 id={`${id}-manage-password`}
                 value={managePassword}
@@ -417,12 +420,12 @@ export function TwoFactorSection({
             </Field>
             {manageError && (
               <p role="alert" className="text-sm text-destructive">
-                {manageError}
+                {manageError()}
               </p>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setManageDialog(null)}>
-                Cancel
+                {m.actionCancel()}
               </Button>
               <Button
                 type="submit"
@@ -430,10 +433,10 @@ export function TwoFactorSection({
                 disabled={busy || !managePassword}
               >
                 {busy
-                  ? "Saving…"
+                  ? m.settingsSaving()
                   : manageDialog === "disable"
-                    ? "Disable two-factor"
-                    : "Generate new codes"}
+                    ? m.settingsTwoFactorDisable()
+                    : m.settingsBackupCodesGenerate()}
               </Button>
             </DialogFooter>
           </form>

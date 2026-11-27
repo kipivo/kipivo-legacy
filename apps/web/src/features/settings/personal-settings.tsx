@@ -1,5 +1,4 @@
 import { m } from "@kipivo/i18n/messages";
-import type { Locale } from "@kipivo/i18n/runtime";
 import {
   DashboardIcon,
   EditIcon,
@@ -58,19 +57,13 @@ import { SessionSettings } from "./sessions";
 import { ShortcutSettings } from "./shortcuts";
 
 const sections = {
-  profile: { label: "Profile", icon: EditIcon },
-  preferences: { label: "Preferences", icon: SettingsIcon },
+  profile: { label: m.desktopSettingsProfile, icon: EditIcon },
+  preferences: { label: m.desktopSettingsPreferences, icon: SettingsIcon },
   shortcuts: { label: m.desktopSettingsShortcuts, icon: KeyboardIcon },
-  security: { label: "Security", icon: ShieldUserIcon },
-  devices: { label: "Devices", icon: MonitorIcon },
-  orgs: { label: "Organizations", icon: DashboardIcon },
+  security: { label: m.personalSettingsSecurity, icon: ShieldUserIcon },
+  devices: { label: m.personalSettingsDevices, icon: MonitorIcon },
+  orgs: { label: m.personalSettingsOrganizations, icon: DashboardIcon },
 };
-
-function sectionText(label: (typeof sections)[keyof typeof sections]["label"], locale: Locale) {
-  return typeof label === "string"
-    ? { title: label, lang: "en" }
-    : { title: label({}, { locale }), lang: locale };
-}
 
 function SettingsPanel({
   section,
@@ -82,11 +75,10 @@ function SettingsPanel({
   children: ReactNode;
 }) {
   const { locale } = useLocale();
-  const { title, lang } = sectionText(sections[section].label, locale);
+  const title = sections[section].label({}, { locale });
   return (
     <TabsContent
       value={section}
-      lang={lang}
       keepMounted={keepMounted}
       className="flex min-h-0 min-w-0 flex-col"
     >
@@ -114,17 +106,16 @@ export function PersonalSettings({
       <Tabs defaultValue="profile" orientation="vertical" className="min-h-0 min-w-0 flex-1 gap-0">
         <div className="w-12 shrink-0 overflow-y-auto overscroll-contain border-e bg-muted/45 px-0.5 py-3 @min-[40rem]/settings:w-48 @min-[40rem]/settings:p-3">
           <TabsList
-            aria-label="Personal settings sections"
+            aria-label={m.personalSettingsSections({}, { locale })}
             activateOnFocus
             className="w-full gap-1 bg-transparent p-0"
           >
             {Object.entries(sections).map(([value, { label, icon: Icon }]) => {
-              const { title, lang } = sectionText(label, locale);
+              const title = label({}, { locale });
               return (
                 <TabsTrigger
                   key={value}
                   value={value}
-                  lang={lang}
                   title={title}
                   className="h-9 flex-none gap-2.5 rounded-md px-0 text-[13px] hover:bg-muted group-data-vertical/tabs:justify-center data-active:bg-primary data-active:text-primary-foreground pointer-coarse:min-h-11 @min-[40rem]/settings:px-2.5 @min-[40rem]/settings:group-data-vertical/tabs:justify-start dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
                 >
@@ -175,6 +166,7 @@ export function PersonalSettingsDialog({
   onClose: () => void;
   finalFocus: ComponentProps<typeof DialogContent>["finalFocus"];
 }) {
+  const { locale } = useLocale();
   const { bindings } = useWorkspaceShortcuts();
   const popup = useRef<HTMLDivElement>(null);
 
@@ -206,7 +198,8 @@ export function PersonalSettingsDialog({
       <DialogContent
         ref={popup}
         finalFocus={finalFocus}
-        closeLabel="Close personal settings"
+        lang={locale}
+        closeLabel={m.personalSettingsClose({}, { locale })}
         onKeyDown={(event) => {
           // Base UI handles Escape after nested popups and composition have had a chance to consume it.
           if (event.key === "Escape" || !shouldClose(event.nativeEvent)) return;
@@ -217,10 +210,8 @@ export function PersonalSettingsDialog({
         className="flex h-160 w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>Personal settings</DialogTitle>
-          <DialogDescription>
-            Manage your profile, preferences, sign-in methods, and devices.
-          </DialogDescription>
+          <DialogTitle>{m.desktopPersonalSettings({}, { locale })}</DialogTitle>
+          <DialogDescription>{m.personalSettingsDescription({}, { locale })}</DialogDescription>
         </DialogHeader>
         <PersonalSettings account={account} sessionId={sessionId} />
       </DialogContent>
@@ -234,12 +225,12 @@ function SaveFeedback({ state, label }: { state: SaveState; label: string }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button type="submit" disabled={state === "saving"}>
-        {state === "saving" ? "Saving…" : label}
+        {state === "saving" ? m.settingsSaving() : label}
       </Button>
-      {state === "saved" && <span role="status">Changes saved.</span>}
+      {state === "saved" && <span role="status">{m.settingsSaved()}</span>}
       {state === "failed" && (
         <span role="alert" className="text-destructive">
-          Could not save these settings. Try again.
+          {m.settingsSaveFailed()}
         </span>
       )}
     </div>
@@ -277,7 +268,7 @@ function ProfileSettings({ account }: { account: CurrentAccount }) {
       <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor={nameId}>Display name</FieldLabel>
+            <FieldLabel htmlFor={nameId}>{m.settingsDisplayName()}</FieldLabel>
             <Input
               id={nameId}
               name="name"
@@ -289,10 +280,10 @@ function ProfileSettings({ account }: { account: CurrentAccount }) {
               disabled={state === "saving"}
               onChange={() => setState("idle")}
             />
-            <FieldDescription>This is how your name appears in Kipivo.</FieldDescription>
+            <FieldDescription>{m.settingsDisplayNameHint()}</FieldDescription>
           </Field>
         </FieldGroup>
-        <SaveFeedback state={state} label="Save profile" />
+        <SaveFeedback state={state} label={m.settingsSaveProfile()} />
       </form>
       <EmailVerificationBanner email={account.email} verified={emailVerified} />
       <Separator />
@@ -301,12 +292,12 @@ function ProfileSettings({ account }: { account: CurrentAccount }) {
   );
 }
 
-const menuLabels = [
-  { value: "name", label: "Name" },
-  { value: "email", label: "Email address" },
-] as const;
-
 function PreferenceSettings({ account }: { account: CurrentAccount }) {
+  const { locale } = useLocale();
+  const menuLabels = [
+    { value: "name", label: m.settingsName() },
+    { value: "email", label: m.settingsEmail() },
+  ] as const;
   const labelId = useId();
   const { refresh } = useAccountSession();
   const [state, setState] = useState<SaveState>("idle");
@@ -329,8 +320,8 @@ function PreferenceSettings({ account }: { account: CurrentAccount }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-medium">Appearance</h3>
-          <p className="mt-1 text-muted-foreground">Changes apply to this browser.</p>
+          <h3 className="font-medium">{m.settingsAppearance()}</h3>
+          <p className="mt-1 text-muted-foreground">{m.settingsBrowserOnly()}</p>
         </div>
         <ThemeSwitch />
       </div>
@@ -338,7 +329,7 @@ function PreferenceSettings({ account }: { account: CurrentAccount }) {
       <form className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
         <FieldGroup>
           <Field className="max-w-fit">
-            <FieldLabel htmlFor={labelId}>Show in account menu</FieldLabel>
+            <FieldLabel htmlFor={labelId}>{m.settingsMenuLabel()}</FieldLabel>
             <Select
               name="label"
               items={menuLabels}
@@ -349,7 +340,7 @@ function PreferenceSettings({ account }: { account: CurrentAccount }) {
               <SelectTrigger id={labelId} className="min-w-36">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="start" alignItemWithTrigger={false}>
+              <SelectContent lang={locale} align="start" alignItemWithTrigger={false}>
                 <SelectGroup>
                   {menuLabels.map(({ value, label }) => (
                     <SelectItem key={value} value={value}>
@@ -359,12 +350,10 @@ function PreferenceSettings({ account }: { account: CurrentAccount }) {
                 </SelectGroup>
               </SelectContent>
             </Select>
-            <FieldDescription>
-              This preference follows your account across devices.
-            </FieldDescription>
+            <FieldDescription>{m.settingsMenuLabelHint()}</FieldDescription>
           </Field>
         </FieldGroup>
-        <SaveFeedback state={state} label="Save preferences" />
+        <SaveFeedback state={state} label={m.settingsSavePreferences()} />
       </form>
     </div>
   );
