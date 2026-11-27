@@ -117,7 +117,16 @@ function sampleBuild(
     }
   }
 
-  const lines = Bun.stripANSI(readFileSync(logPath, "utf8")).split("\n");
+  const lines = Bun.stripANSI(readFileSync(logPath, "utf8"))
+    .split("\n")
+    .map((line, index, logLines) => {
+      // Turbo puts the task name and cache status on separate lines in Actions.
+      const next = logLines[index + 1];
+      if (runner === "Turbo" && line.startsWith("::group::") && next?.startsWith("cache ")) {
+        return `${line.slice("::group::".length)}: ${next}`;
+      }
+      return line;
+    });
   const cache: Sample["cache"] = {};
   for (const task of tasks) {
     if (task === "web" && target === "docs") continue;
