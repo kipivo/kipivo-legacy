@@ -1,0 +1,53 @@
+name: Build benchmark
+
+on:
+  push:
+    branches: [codex/vite-plus]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: viteplus
+    steps:
+      - name: Check out Vite+
+        uses: actions/checkout@v7
+        with:
+          path: viteplus
+          persist-credentials: false
+      - name: Check out Turbo baseline
+        uses: actions/checkout@v7
+        with:
+          ref: 809536e558a57c397f349c016861f5641dd65bbb
+          path: baseline
+          persist-credentials: false
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: viteplus
+          install_args: bun node
+      - name: Install locked dependencies
+        run: |
+          mise exec -- bash -e -c '
+            (cd ../baseline && bun install --frozen-lockfile --ignore-scripts)
+            bun install --frozen-lockfile --ignore-scripts
+          '
+      - name: Time Docs and Web builds
+        run: mise exec -- bun scripts/ci/benchmark-builds.ts ../baseline . "$RUNNER_TEMP/build-benchmark"
+      - name: Upload measurements and build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-benchmark
+          path: ${{ runner.temp }}/build-benchmark
+          if-no-files-found: warn
+          retention-days: 7

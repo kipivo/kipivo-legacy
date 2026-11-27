@@ -41,7 +41,7 @@
     "scripts": {
       "entry": [
         "check/i18n-messages.ts",
-        "ci/{plan,result}.ts",
+        "ci/{benchmark-builds,plan,result}.ts",
         "internal/docker-manifests.ts",
         "release/*.ts",
         "smoke/{api-image,changed,compose,http-image,tasks,web}.ts"

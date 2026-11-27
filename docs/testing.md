@@ -76,6 +76,12 @@ Each image job checks the final filesystem for checkout and dotenv files outside
 
 GitHub Actions stores these caches using the workflow's existing access. A cache miss runs the normal install/build path. To reset a cache after changing its layout, increment the `bun-v1` or `vite-plus-v1` prefix in the shared action, or change the corresponding Docker cache scope.
 
+## Build benchmark
+
+The [build benchmark workflow](../.github/workflows/build-benchmark.yml) runs on pushes to `codex/vite-plus`. It compares the checked-out commit with a pinned Turbo baseline on one Linux runner. Docs runs on its own. The Web run includes its Docs dependency. Each cold run starts with an empty task cache and fresh build outputs, then repeats the same command for the warm run.
+
+The job summary reports three-run medians and counts Paraglide cache hits separately from application task hits. The `build-benchmark` artifact contains the individual timings and build logs.
+
 ## Component tests
 
 Run `bun run kpdev test ui install` once, then `bun run kpdev test stories` to run all Storybook stories as Chromium component tests through the Vitest addon. The same tests can be run and watched from Storybook's sidebar testing widget.
