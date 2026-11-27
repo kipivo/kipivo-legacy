@@ -1,0 +1,19 @@
+scripts/ci/benchmark-builds.ts
+  s_171299ca4c62e4::t_496dbd56a82a9d 120-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c37fa4d53e6b49c9e8402080108731cac5cb7a37",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
