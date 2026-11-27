@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::{future::Future, time::Duration};
 
 use cookie::Cookie;
 use keyring::{Entry, Error::NoEntry};
@@ -6,20 +6,39 @@ use keyring::{Entry, Error::NoEntry};
 use keyring_core as keyring;
 use reqwest::{
     header::{HeaderMap, HeaderValue, COOKIE, ORIGIN, SET_COOKIE},
-    Client, StatusCode, Url,
+    Client, RequestBuilder, Response, StatusCode, Url,
 };
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use url::Host;
 
 use super::AuthError;
 
 const SERVICE: &str = "com.kipivo.desktop.session";
-const MAX_SESSION_BYTES: usize = 1024 * 1024;
+const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+const SETTINGS_PATH: &str = "/api/v1/accounts/me/settings";
 
 #[derive(Deserialize, Serialize)]
 pub struct Account {
     name: String,
     email: String,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MenuLabel {
+    Name,
+    Email,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Preferences {
+    menu_label: MenuLabel,
+}
+
+#[derive(Deserialize)]
+struct UpdateProfileResponse {
+    status: bool,
 }
 
 #[derive(Deserialize)]
@@ -38,6 +57,7 @@ pub struct SessionClient {
     url: Url,
     origin: String,
     http: Client,
+    cookie: CachedCookie,
 }
 
 impl SessionClient {
@@ -50,7 +70,12 @@ impl SessionClient {
             .timeout(Duration::from_secs(15))
             .build()
             .map_err(|_| AuthError::ConnectionUnavailable)?;
-        Ok(Self { url, origin, http })
+        Ok(Self {
+            url,
+            origin,
+            http,
+            cookie: CachedCookie::Unread,
+        })
     }
 
     pub fn endpoint(&self, path: &str) -> Url {
@@ -59,7 +84,7 @@ impl SessionClient {
         url
     }
 
-    pub async fn restore(&self) -> Result<Option<Account>, AuthError> {
+    pub async fn restore(&mut self) -> Result<Option<Account>, AuthError> {
         let Some(cookie) = self.stored_cookie().await? else {
             return Ok(None);
         };
@@ -72,7 +97,7 @@ impl SessionClient {
         Ok(account)
     }
 
-    pub async fn exchange(&self, code: &str, verifier: &str) -> Result<Account, AuthError> {
+    pub async fn exchange(&mut self, code: &str, verifier: &str) -> Result<Account, AuthError> {
         let response = self
             .http
             .post(self.endpoint("/api/auth/native/exchange"))
@@ -98,7 +123,7 @@ impl SessionClient {
         Ok(account)
     }
 
-    pub async fn sign_out(&self) -> Result<(), AuthError> {
+    pub async fn sign_out(&mut self) -> Result<(), AuthError> {
         if let Some(cookie) = self.stored_cookie().await? {
             let response = self
                 .http
@@ -120,11 +145,70 @@ impl SessionClient {
         Ok(())
     }
 
+    pub async fn update_profile(&mut self, name: &str) -> Result<Account, AuthError> {
+        let request = self
+            .http
+            .post(self.endpoint("/api/auth/update-user"))
+            .json(&serde_json::json!({ "name": display_name(name)? }));
+        let updated: UpdateProfileResponse = self.settings_request(request).await?;
+        if !updated.status {
+            return Err(AuthError::SettingsFailed);
+        }
+        // Better Auth acknowledges the update without returning a user.
+        self.restore().await?.ok_or(AuthError::SessionMissing)
+    }
+
+    pub async fn get_preferences(&mut self) -> Result<Preferences, AuthError> {
+        self.settings_request(self.http.get(self.endpoint(SETTINGS_PATH)))
+            .await
+    }
+
+    pub async fn update_preferences(
+        &mut self,
+        menu_label: MenuLabel,
+    ) -> Result<Preferences, AuthError> {
+        self.settings_request(
+            self.http
+                .put(self.endpoint(SETTINGS_PATH))
+                .json(&Preferences { menu_label }),
+        )
+        .await
+    }
+
+    async fn settings_request<T: DeserializeOwned>(
+        &mut self,
+        request: RequestBuilder,
+    ) -> Result<T, AuthError> {
+        let cookie = self
+            .stored_cookie()
+            .await?
+            .ok_or(AuthError::SessionMissing)?;
+        let secure = self.url.scheme() == "https";
+        let response = request
+            .header(ORIGIN, &self.origin)
+            .header(COOKIE, cookie_header(&cookie, secure)?)
+            .send()
+            .await
+            .map_err(|_| AuthError::NetworkUnavailable)?;
+        if response.status() == StatusCode::UNAUTHORIZED {
+            self.forget().await?;
+            return Err(AuthError::SessionMissing);
+        }
+        if !response.status().is_success() {
+            return Err(AuthError::SettingsFailed);
+        }
+        if let Some(refreshed) = session_cookie(response.headers(), secure).filter(|s| s != &cookie)
+        {
+            self.store(refreshed).await?;
+        }
+        read_json(response, AuthError::SettingsFailed).await
+    }
+
     async fn read_account(
         &self,
         cookie: &str,
     ) -> Result<(Option<Account>, Option<String>), AuthError> {
-        let mut response = self
+        let response = self
             .http
             .get(self.endpoint("/api/auth/get-session"))
             .header(COOKIE, cookie_header(cookie, self.url.scheme() == "https")?)
@@ -138,54 +222,136 @@ impl SessionClient {
             return Err(AuthError::SessionReadFailed);
         }
         let refreshed = session_cookie(response.headers(), self.url.scheme() == "https");
-        let mut body = Vec::new();
-        while let Some(chunk) = response
-            .chunk()
-            .await
-            .map_err(|_| AuthError::SessionInvalid)?
-        {
-            if chunk.len() > MAX_SESSION_BYTES - body.len() {
-                return Err(AuthError::SessionInvalid);
-            }
-            body.extend_from_slice(&chunk);
-        }
         let session: Option<SessionResponse> =
-            serde_json::from_slice(&body).map_err(|_| AuthError::SessionInvalid)?;
+            read_json(response, AuthError::SessionInvalid).await?;
         Ok((session.map(|session| session.user), refreshed))
     }
 
-    async fn stored_cookie(&self) -> Result<Option<String>, AuthError> {
-        self.credential(|entry| match entry.get_password() {
-            Ok(cookie) => Ok(Some(cookie)),
-            Err(NoEntry) => Ok(None),
-            Err(error) => Err(error),
-        })
-        .await
-    }
-
-    async fn store(&self, cookie: String) -> Result<(), AuthError> {
-        self.credential(move |entry| entry.set_password(&cookie))
+    async fn stored_cookie(&mut self) -> Result<Option<String>, AuthError> {
+        let load = async {
+            let cookie = credential(&self.origin, |entry| match entry.get_password() {
+                Ok(cookie) => Ok(Some(cookie)),
+                Err(NoEntry) => Ok(None),
+                Err(error) => Err(error),
+            })
+            .await?;
+            if let Some(value) = &cookie {
+                cookie_header(value, self.url.scheme() == "https")?;
+            }
+            Ok(cookie)
+        };
+        self.cookie
+            .read(load, delete_credential(&self.origin))
             .await
     }
 
-    async fn forget(&self) -> Result<(), AuthError> {
-        self.credential(|entry| match entry.delete_credential() {
-            Ok(()) | Err(NoEntry) => Ok(()),
-            Err(error) => Err(error),
-        })
-        .await
+    async fn store(&mut self, cookie: String) -> Result<(), AuthError> {
+        let value = cookie.clone();
+        self.cookie
+            .write(
+                cookie,
+                credential(&self.origin, move |entry| entry.set_password(&value)),
+            )
+            .await
     }
 
-    async fn credential<T: Send + 'static>(
-        &self,
-        action: impl FnOnce(Entry) -> keyring::Result<T> + Send + 'static,
-    ) -> Result<T, AuthError> {
-        let origin = self.origin.clone();
-        tauri::async_runtime::spawn_blocking(move || action(credential_entry(&origin)?))
-            .await
-            .map_err(|_| AuthError::StorageUnavailable)?
-            .map_err(|_| AuthError::StorageUnavailable)
+    async fn forget(&mut self) -> Result<(), AuthError> {
+        self.cookie.clear(delete_credential(&self.origin)).await
     }
+}
+
+// One instance per origin, shared by all windows under BrowserAuth's session lock.
+enum CachedCookie {
+    Unread,
+    Loaded(Option<String>),
+    PendingRemoval,
+}
+
+impl CachedCookie {
+    async fn read(
+        &mut self,
+        load: impl Future<Output = Result<Option<String>, AuthError>>,
+        remove: impl Future<Output = Result<(), AuthError>>,
+    ) -> Result<Option<String>, AuthError> {
+        match self {
+            Self::Loaded(cookie) => Ok(cookie.clone()),
+            Self::Unread => {
+                let cookie = load.await?;
+                *self = Self::Loaded(cookie.clone());
+                Ok(cookie)
+            }
+            Self::PendingRemoval => {
+                self.clear(remove).await?;
+                Ok(None)
+            }
+        }
+    }
+
+    async fn write(
+        &mut self,
+        cookie: String,
+        persist: impl Future<Output = Result<(), AuthError>>,
+    ) -> Result<(), AuthError> {
+        if matches!(self, Self::Loaded(_)) {
+            *self = Self::Unread;
+        }
+        persist.await?;
+        *self = Self::Loaded(Some(cookie));
+        Ok(())
+    }
+
+    async fn clear(
+        &mut self,
+        remove: impl Future<Output = Result<(), AuthError>>,
+    ) -> Result<(), AuthError> {
+        // A failed keychain deletion must be retried before serving another window.
+        *self = Self::PendingRemoval;
+        remove.await?;
+        *self = Self::Loaded(None);
+        Ok(())
+    }
+}
+
+async fn delete_credential(origin: &str) -> Result<(), AuthError> {
+    credential(origin, |entry| match entry.delete_credential() {
+        Ok(()) | Err(NoEntry) => Ok(()),
+        Err(error) => Err(error),
+    })
+    .await
+}
+
+async fn credential<T: Send + 'static>(
+    origin: &str,
+    action: impl FnOnce(Entry) -> keyring::Result<T> + Send + 'static,
+) -> Result<T, AuthError> {
+    let origin = origin.to_owned();
+    tauri::async_runtime::spawn_blocking(move || action(credential_entry(&origin)?))
+        .await
+        .map_err(|_| AuthError::StorageUnavailable)?
+        .map_err(|_| AuthError::StorageUnavailable)
+}
+
+async fn read_json<T: DeserializeOwned>(
+    mut response: Response,
+    invalid: AuthError,
+) -> Result<T, AuthError> {
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| invalid)? {
+        if chunk.len() > MAX_RESPONSE_BYTES - body.len() {
+            return Err(invalid);
+        }
+        body.extend_from_slice(&chunk);
+    }
+    serde_json::from_slice(&body).map_err(|_| invalid)
+}
+
+fn display_name(name: &str) -> Result<&str, AuthError> {
+    let name = name.trim();
+    // Match the Web and desktop forms' UTF-16 maxlength.
+    if name.is_empty() || name.encode_utf16().count() > 128 {
+        return Err(AuthError::InvalidName);
+    }
+    Ok(name)
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -266,6 +432,107 @@ fn session_cookie(headers: &HeaderMap, secure: bool) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    async fn unexpected<T>() -> Result<T, AuthError> {
+        panic!("unexpected credential store access")
+    }
+
+    #[test]
+    fn windows_share_persisted_credentials_and_rotations() {
+        tauri::async_runtime::block_on(async {
+            let mut cache = CachedCookie::Unread;
+            let load = async { Ok(Some("first".to_owned())) };
+            assert_eq!(
+                cache.read(load, unexpected()).await.ok(),
+                Some(Some("first".into()))
+            );
+            assert_eq!(
+                cache.read(unexpected(), unexpected()).await.ok(),
+                Some(Some("first".into()))
+            );
+            assert!(cache.write("second".into(), async { Ok(()) }).await.is_ok());
+            assert_eq!(
+                cache.read(unexpected(), unexpected()).await.ok(),
+                Some(Some("second".into()))
+            );
+        });
+    }
+
+    #[test]
+    fn keychain_errors_allow_retry_without_exposing_an_uncommitted_cookie() {
+        tauri::async_runtime::block_on(async {
+            let mut cache = CachedCookie::Unread;
+            assert!(matches!(
+                cache
+                    .read(async { Err(AuthError::StorageUnavailable) }, unexpected())
+                    .await,
+                Err(AuthError::StorageUnavailable)
+            ));
+            let load = async { Ok(Some("persisted".into())) };
+            assert_eq!(
+                cache.read(load, unexpected()).await.ok(),
+                Some(Some("persisted".into()))
+            );
+            assert!(matches!(
+                cache
+                    .write("uncommitted".into(), async {
+                        Err(AuthError::StorageUnavailable)
+                    })
+                    .await,
+                Err(AuthError::StorageUnavailable)
+            ));
+            let reload = async { Ok(Some("persisted".into())) };
+            assert_eq!(
+                cache.read(reload, unexpected()).await.ok(),
+                Some(Some("persisted".into()))
+            );
+        });
+    }
+
+    #[test]
+    fn logout_or_expiry_discards_cached_cookie_even_when_deletion_needs_retry() {
+        tauri::async_runtime::block_on(async {
+            let mut cache = CachedCookie::Loaded(Some("revoked".into()));
+            assert!(matches!(
+                cache
+                    .clear(async { Err(AuthError::StorageUnavailable) })
+                    .await,
+                Err(AuthError::StorageUnavailable)
+            ));
+            assert!(matches!(
+                cache
+                    .read(unexpected(), async { Err(AuthError::StorageUnavailable) })
+                    .await,
+                Err(AuthError::StorageUnavailable)
+            ));
+            assert_eq!(
+                cache.read(unexpected(), async { Ok(()) }).await.ok(),
+                Some(None)
+            );
+            assert_eq!(
+                cache.read(unexpected(), unexpected()).await.ok(),
+                Some(None)
+            );
+        });
+    }
+
+    #[test]
+    fn profile_names_use_the_forms_utf16_length_limit() {
+        assert_eq!(display_name("  李 明  ").ok(), Some("李 明"));
+        assert!(display_name("  ").is_err());
+        assert!(display_name(&"🌱".repeat(64)).is_ok());
+        assert!(display_name(&"🌱".repeat(65)).is_err());
+    }
+
+    #[test]
+    fn menu_label_round_trips_through_the_personal_settings_contract() {
+        for label in ["name", "email"] {
+            let expected = serde_json::json!({ "menuLabel": label });
+            let settings: Preferences = serde_json::from_value(expected.clone()).unwrap();
+            assert_eq!(serde_json::to_value(settings).unwrap(), expected);
+        }
+        assert!(serde_json::from_str::<Preferences>(r#"{"menuLabel":"other"}"#).is_err());
+    }
 
     #[test]
     fn sends_only_one_origin_scoped_session_cookie_from_the_keyring() {

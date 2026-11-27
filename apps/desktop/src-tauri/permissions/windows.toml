@@ -1,0 +1,24 @@
+[[permission]]
+identifier = "account-settings"
+description = "Read the active account and manage its profile and preferences."
+commands.allow = [
+  "auth_session",
+  "auth_update_profile",
+  "auth_get_preferences",
+  "auth_update_preferences",
+]
+
+[[permission]]
+identifier = "workbench"
+description = "Manage sign-in, local files, run history, and the settings window."
+commands.allow = [
+  "auth_sign_in",
+  "auth_cancel_sign_in",
+  "auth_sign_out",
+  "list_local_files",
+  "import_local_file",
+  "delete_local_file",
+  "list_runs",
+  "get_run",
+  "open_settings_window",
+]

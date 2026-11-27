@@ -3,6 +3,7 @@
 mod auth;
 mod files;
 mod runs;
+mod settings;
 mod tray;
 
 use tauri::Manager;
@@ -41,11 +42,15 @@ fn main() {
             auth::auth_sign_in,
             auth::auth_cancel_sign_in,
             auth::auth_sign_out,
+            auth::auth_update_profile,
+            auth::auth_get_preferences,
+            auth::auth_update_preferences,
             files::list_local_files,
             files::import_local_file,
             files::delete_local_file,
             runs::list_runs,
             runs::get_run,
+            settings::open_settings_window,
         ])
         .build(tauri::generate_context!())
         .expect("failed to start Kipivo Desktop")

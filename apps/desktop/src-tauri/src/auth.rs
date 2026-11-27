@@ -5,9 +5,9 @@ use std::{sync::Mutex, time::Duration};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use reqwest::Url;
 use serde::Serialize;
-use session::{Account, SessionClient};
+use session::{Account, MenuLabel, Preferences, SessionClient};
 use sha2::{Digest, Sha256};
-use tauri::{ipc::Channel, AppHandle, State};
+use tauri::{ipc::Channel, AppHandle, Emitter, Manager, State, WebviewWindow};
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::{oneshot, Mutex as AsyncMutex};
 
@@ -36,13 +36,14 @@ pub enum AuthError {
     SessionMissing,
     SessionUnverified,
     SignOutFailed,
+    InvalidName,
+    SettingsFailed,
     SessionReadFailed,
     SessionInvalid,
 }
 
 pub struct BrowserAuth {
-    session: Result<SessionClient, AuthError>,
-    operation: AsyncMutex<()>,
+    session: Result<AsyncMutex<SessionClient>, AuthError>,
     pending: Mutex<Option<PendingCallback>>,
 }
 
@@ -56,13 +57,12 @@ impl BrowserAuth {
         let origin =
             std::env::var("KIPIVO_DESKTOP_WEB_ORIGIN").unwrap_or_else(|_| WEB_ORIGIN.to_owned());
         Self {
-            session: SessionClient::new(&origin),
-            operation: AsyncMutex::new(()),
+            session: SessionClient::new(&origin).map(AsyncMutex::new),
             pending: Mutex::new(None),
         }
     }
 
-    fn session(&self) -> Result<&SessionClient, AuthError> {
+    fn session(&self) -> Result<&AsyncMutex<SessionClient>, AuthError> {
         self.session.as_ref().map_err(|&error| error)
     }
 
@@ -115,10 +115,35 @@ fn random_token() -> Result<String, AuthError> {
     Ok(URL_SAFE_NO_PAD.encode(bytes))
 }
 
+async fn session_expired(app: &AppHandle) {
+    let _ = app.emit_to("main", "desktop-session-expired", ());
+    crate::settings::close(app).await;
+}
+
+async fn check_settings_session<T>(
+    app: &AppHandle,
+    result: Result<T, AuthError>,
+) -> Result<T, AuthError> {
+    if matches!(result, Err(AuthError::SessionMissing)) {
+        session_expired(app).await;
+    }
+    result
+}
+
 #[tauri::command]
-pub async fn auth_session(auth: State<'_, BrowserAuth>) -> Result<Option<Account>, AuthError> {
-    let _operation = auth.operation.lock().await;
-    auth.session()?.restore().await
+pub async fn auth_session(
+    window: WebviewWindow,
+    auth: State<'_, BrowserAuth>,
+) -> Result<Option<Account>, AuthError> {
+    let mut session = auth.session()?.lock().await;
+    let account = session.restore().await?;
+    if account.is_none()
+        && (window.label() == crate::settings::LABEL
+            || window.get_webview_window(crate::settings::LABEL).is_some())
+    {
+        session_expired(window.app_handle()).await;
+    }
+    Ok(account)
 }
 
 #[tauri::command]
@@ -127,8 +152,7 @@ pub async fn auth_sign_in(
     app: AppHandle,
     progress: Channel<&'static str>,
 ) -> Result<Option<Account>, AuthError> {
-    let _operation = auth.operation.try_lock().map_err(|_| AuthError::Busy)?;
-    let session = auth.session()?;
+    let mut session = auth.session()?.try_lock().map_err(|_| AuthError::Busy)?;
 
     // When run directly (including an AppImage), there may be no installer to register the scheme.
     #[cfg(any(target_os = "linux", all(debug_assertions, windows)))]
@@ -186,9 +210,45 @@ pub fn auth_cancel_sign_in(auth: State<'_, BrowserAuth>) {
 }
 
 #[tauri::command]
-pub async fn auth_sign_out(auth: State<'_, BrowserAuth>) -> Result<(), AuthError> {
-    let _operation = auth.operation.lock().await;
-    auth.session()?.sign_out().await
+pub async fn auth_sign_out(app: AppHandle, auth: State<'_, BrowserAuth>) -> Result<(), AuthError> {
+    let mut session = auth.session()?.lock().await;
+    session.sign_out().await?;
+    crate::settings::close(&app).await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn auth_update_profile(
+    app: AppHandle,
+    auth: State<'_, BrowserAuth>,
+    name: String,
+) -> Result<Account, AuthError> {
+    let mut session = auth.session()?.lock().await;
+    let account = check_settings_session(&app, session.update_profile(&name).await).await?;
+    let _ = app.emit_to("main", "desktop-profile-changed", &account);
+    Ok(account)
+}
+
+#[tauri::command]
+pub async fn auth_get_preferences(
+    app: AppHandle,
+    auth: State<'_, BrowserAuth>,
+) -> Result<Preferences, AuthError> {
+    let mut session = auth.session()?.lock().await;
+    check_settings_session(&app, session.get_preferences().await).await
+}
+
+#[tauri::command]
+pub async fn auth_update_preferences(
+    app: AppHandle,
+    auth: State<'_, BrowserAuth>,
+    menu_label: MenuLabel,
+) -> Result<Preferences, AuthError> {
+    let mut session = auth.session()?.lock().await;
+    let preferences =
+        check_settings_session(&app, session.update_preferences(menu_label).await).await?;
+    let _ = app.emit_to("main", "desktop-preferences-changed", &preferences);
+    Ok(preferences)
 }
 
 #[cfg(test)]

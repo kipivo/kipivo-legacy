@@ -14,11 +14,28 @@
       {
         "title": "Kipivo",
         "titleBarStyle": "Overlay",
+        "trafficLightPosition": { "x": 14, "y": 24 },
         "hiddenTitle": true,
-        "width": 1080,
-        "height": 760,
-        "minWidth": 480,
-        "minHeight": 400
+        "width": 1280,
+        "height": 800,
+        "minWidth": 960,
+        "minHeight": 640,
+        "preventOverflow": true
+      },
+      {
+        "label": "settings",
+        "create": false,
+        "url": "/?window=settings",
+        "title": "Settings",
+        "titleBarStyle": "Overlay",
+        "trafficLightPosition": { "x": 14, "y": 24 },
+        "hiddenTitle": true,
+        "width": 800,
+        "height": 600,
+        "minWidth": 640,
+        "minHeight": 480,
+        "center": true,
+        "preventOverflow": true
       }
     ],
     "security": {
