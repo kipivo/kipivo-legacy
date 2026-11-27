@@ -1,0 +1,27 @@
+scripts/internal/vite-task.ts
+  s_171299ca4c62e4::t_46438e0c83fb9c 24-28,30-32
+README.md
+  s_171299ca4c62e4::t_46438e0c83fb9c 14,25,36,40
+  s_171299ca4c62e4::t_2de2635be8851a 19,32,34,38,42
+  s_171299ca4c62e4::t_c1de8fb810d907 21-24,26-30
+package.json
+  s_171299ca4c62e4::t_46438e0c83fb9c 40
+scripts/kpdev.test.ts
+  s_171299ca4c62e4::t_f3c2ed222b8f03 559-585
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "3a1f0336779dab68b36f34a04a21f04e350271e4",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
