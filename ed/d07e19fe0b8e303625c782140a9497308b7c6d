@@ -1,0 +1,30 @@
+vite.config.ts
+  s_171299ca4c62e4::t_94ac90effedcac 3-8,25-28,31
+  s_171299ca4c62e4::t_0406bf47825634 1-2,9-24,32-35
+  s_171299ca4c62e4::t_5e9111611e75a3 29-30
+docs/vite-plus-comparison.md
+  s_171299ca4c62e4::t_3ea1a0bcdcada6 33
+  s_171299ca4c62e4::t_636df292f3986c 19-20,30-32
+  s_171299ca4c62e4::t_166259a5a60f5c 1-8,13-18,21-29,34-42
+  s_171299ca4c62e4::t_5e9111611e75a3 9-12
+bun.lock
+  s_171299ca4c62e4::t_9bcedcf3b6d2b8 16,1145-1147,1263-1264,1535-1538,1541-1556,1571-1572,1663-1664,1675-1676,1683-1698,1761-1762,1963-1964,2331-2332,2919-2920,3007-3008,3071-3072,3179-3180,3273-3274,3315-3322,3435-3436,3575-3652
+package.json
+  s_171299ca4c62e4::t_5a91713b7b56b9 68-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "edd07e19fe0b8e303625c782140a9497308b7c6d",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
