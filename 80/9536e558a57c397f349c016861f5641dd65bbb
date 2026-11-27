@@ -1,0 +1,24 @@
+apps/desktop/src/features/workbench/workspace.tsx
+  s_171299ca4c62e4::t_01ddb0c61edaf5 106-107
+apps/desktop/src-tauri/src/auth/session.rs
+  s_171299ca4c62e4::t_07777e5331a469 22,228-233,526-541
+  s_171299ca4c62e4::t_48be7ec42c39a6 542-543
+apps/desktop/src/features/account/use-session.ts
+  s_171299ca4c62e4::t_07777e5331a469 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "809536e558a57c397f349c016861f5641dd65bbb",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
