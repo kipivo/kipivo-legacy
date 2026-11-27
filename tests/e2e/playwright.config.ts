@@ -25,7 +25,7 @@ export default defineConfig({
     },
     {
       name: "auth-ui",
-      testMatch: "ui/auth-edge.spec.ts",
+      testMatch: "ui/auth-*.spec.ts",
       use: { browserName: "chromium" },
     },
     {

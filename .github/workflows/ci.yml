@@ -27,6 +27,7 @@ jobs:
       desktop: ${{ steps.plan.outputs.desktop }}
       auth-api: ${{ steps.plan.outputs.auth-api }}
       auth: ${{ steps.plan.outputs.auth }}
+      auth-ui: ${{ steps.plan.outputs.auth-ui }}
       e2e: ${{ steps.plan.outputs.e2e }}
       web-e2e: ${{ steps.plan.outputs.web-e2e }}
       web-ui: ${{ steps.plan.outputs.web-ui }}
@@ -325,7 +326,7 @@ jobs:
   auth-ui:
     name: Auth UI E2E (advisory)
     needs: changes
-    if: needs.changes.outputs.auth == 'true'
+    if: needs.changes.outputs.auth-ui == 'true'
     runs-on: ubuntu-26.04
     continue-on-error: true
     services:

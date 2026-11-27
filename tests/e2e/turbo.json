@@ -24,7 +24,6 @@
       "inputs": [
         "specs/journeys/setup.spec.ts",
         "specs/journeys/auth-*.spec.ts",
-        "specs/ui/auth-edge.spec.ts",
         "fixtures/auth-preload.mjs",
         "fixtures/auth-stack.ts",
         "fixtures/database.ts",
@@ -40,7 +39,7 @@
     "ci:auth-ui": {
       "dependsOn": ["api#build", "web#build"],
       "inputs": [
-        "specs/ui/auth-edge.spec.ts",
+        "specs/ui/auth-*.spec.ts",
         "fixtures/auth-preload.mjs",
         "fixtures/auth-stack.ts",
         "fixtures/database.ts",

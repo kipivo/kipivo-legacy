@@ -1,7 +1,7 @@
 import { MonitorIcon } from "@kipivo/ui/icons";
 import { Badge } from "@kipivo/ui/components/badge";
 import { Button } from "@kipivo/ui/components/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { authErrorCode, authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { useAccountSession } from "@/features/account/session";
 import { readLoginSessions, type LoginSession } from "./account-auth";
@@ -39,6 +39,8 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const request = new AbortController();
@@ -86,6 +88,11 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
         if (status === 401 || status === 409) await refresh();
       }
     } finally {
+      // The confirmation controls disappear when the request settles.
+      const active = document.activeElement;
+      if (active === document.body || confirmation.current?.contains(active)) {
+        heading.current?.focus({ preventScroll: true });
+      }
       setPending(undefined);
       setBusy(false);
     }
@@ -107,7 +114,9 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-medium">Active sessions</h3>
+          <h3 ref={heading} tabIndex={-1} className="font-medium">
+            Active sessions
+          </h3>
           <p className="mt-1 text-muted-foreground">
             Review devices currently signed in to this account.
           </p>
@@ -180,7 +189,10 @@ export function SessionSettings({ sessionId }: { sessionId: string }) {
         </ul>
       )}
       {pending ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+        <div
+          ref={confirmation}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+        >
           <p>
             {pending.type === "other" ? "Sign out all other devices?" : "Sign out this device?"}
           </p>

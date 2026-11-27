@@ -146,17 +146,21 @@ describe("CI selection", () => {
     ["crates/cli/src/main.rs", ["cli", "web-e2e"]],
     ["crates/runner/src/store.rs", ["cli", "desktop", "web-e2e"]],
     ["Cargo.lock", ["cli", "desktop", "web-e2e"]],
-    ["packages/runtime/src/runs.ts", ["ui", "auth-api", "auth", "web-e2e", "web-ui", "web-image"]],
+    [
+      "packages/runtime/src/runs.ts",
+      ["ui", "auth-api", "auth", "auth-ui", "web-e2e", "web-ui", "web-image"],
+    ],
     ["tests/e2e/specs/journeys/landing.spec.ts", ["web-e2e"]],
     ["tests/e2e/specs/ui/workspace-nav.spec.ts", ["web-ui"]],
     ["tests/e2e/specs/integration/api.spec.ts", ["e2e", "api-image"]],
     ["tests/e2e/specs/integration/auth-api.spec.ts", ["auth-api"]],
     ["tests/e2e/specs/integration/email-jobs.spec.ts", ["auth-api"]],
     ["tests/e2e/specs/journeys/auth-session.spec.ts", ["auth"]],
-    ["tests/e2e/specs/ui/auth-edge.spec.ts", ["auth"]],
-    ["tests/e2e/fixtures/auth-stack.ts", ["auth-api", "auth"]],
-    ["apps/api/src/index.ts", ["auth-api", "auth", "e2e", "api-image"]],
-    ["packages/auth/src/server.ts", ["auth-api", "auth", "e2e", "api-image"]],
+    ["tests/e2e/specs/ui/auth-edge.spec.ts", ["auth-ui"]],
+    ["tests/e2e/specs/ui/auth-devices.spec.ts", ["auth-ui"]],
+    ["tests/e2e/fixtures/auth-stack.ts", ["auth-api", "auth", "auth-ui"]],
+    ["apps/api/src/index.ts", ["auth-api", "auth", "auth-ui", "e2e", "api-image"]],
+    ["packages/auth/src/server.ts", ["auth-api", "auth", "auth-ui", "e2e", "api-image"]],
     ["scripts/kpdev.ts", ["cli"]],
     [
       "scripts/internal/smoke-process.ts",
@@ -165,7 +169,17 @@ describe("CI selection", () => {
     ["scripts/smoke/changed.ts", []],
     [
       "packages/shared/input.ts",
-      ["ui", "desktop", "auth-api", "auth", "web-e2e", "web-ui", "web-image", "docs-image"],
+      [
+        "ui",
+        "desktop",
+        "auth-api",
+        "auth",
+        "auth-ui",
+        "web-e2e",
+        "web-ui",
+        "web-image",
+        "docs-image",
+      ],
     ],
   ])("selects affected consumers of %s", (path, expected) => {
     expect(selected(planFor([path]))).toEqual(["check", ...expected]);
@@ -370,7 +384,8 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   );
   const authUi = workflow.jobs["auth-ui"];
   expect(authUi["continue-on-error"]).toBe(true);
-  expect(authUi.if).toBe("needs.changes.outputs.auth == 'true'");
+  expect(authUi.if).toBe("needs.changes.outputs.auth-ui == 'true'");
+  expect(workflow.jobs.changes.outputs?.["auth-ui"]).toBe("${{ steps.plan.outputs.auth-ui }}");
   expect(workflow.jobs.ui["continue-on-error"]).toBeUndefined();
   expect(smokeCommands.cli).toContain(ciTasks.cli);
   for (const [job, task] of Object.entries(ciTasks)) {

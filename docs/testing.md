@@ -27,15 +27,15 @@ Keep `tests/e2e/specs/journeys/` focused on user-visible end-to-end outcomes; do
 
 Every pull request runs `check` in parallel with a lightweight `changes` job. The planner uses `turbo run … --affected --dry=json` to select CI tasks from their inputs and dependency graph. Jobs that use `--affected` run against the planner’s Git range, including the PR merge commit. When either CLI smoke or Web E2E is selected, `cli-build` builds one Linux CLI for that workflow run. Each selected suite downloads the executable. Web E2E also runs `web#transit` to prepare its Web dependencies before starting Playwright.
 
-| Affected consumer | Additional jobs                                                     |
-| ----------------- | ------------------------------------------------------------------- |
-| Mobile            | `mobile` (iOS and Android Expo exports)                             |
-| Desktop / Rust    | `desktop` (SPA build, Cargo checks, Clippy, and workspace tests)    |
-| Storybook         | `ui`                                                                |
-| Web               | `ui`, `auth-api`, `auth`, `web-e2e`, `web-ui`, Web image            |
-| API               | `auth-api`, `auth`, `e2e`, API image                                |
-| CLI (`kipivo`)    | `cli`, `web-e2e`                                                    |
-| `tests/e2e`       | Scoped by touched spec (`e2e`/`auth-api`/`auth`/`web-e2e`/`web-ui`) |
+| Affected consumer | Additional jobs                                                               |
+| ----------------- | ----------------------------------------------------------------------------- |
+| Mobile            | `mobile` (iOS and Android Expo exports)                                       |
+| Desktop / Rust    | `desktop` (SPA build, Cargo checks, Clippy, and workspace tests)              |
+| Storybook         | `ui`                                                                          |
+| Web               | `ui`, `auth-api`, `auth`, `auth-ui`, `web-e2e`, `web-ui`, Web image           |
+| API               | `auth-api`, `auth`, `auth-ui`, `e2e`, API image                               |
+| CLI (`kipivo`)    | `cli`, `web-e2e`                                                              |
+| `tests/e2e`       | Scoped by touched spec (`e2e`/`auth-api`/`auth`/`auth-ui`/`web-e2e`/`web-ui`) |
 
 Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"extends": ["//"]`. For example, Storybook's `ci:ui` depends on `web#transit` so changes to Web or its dependencies select the Storybook checks. Shared library changes follow their consumers through Turbo. Root and existing workspace `README.md` / `AGENTS.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or Turbo cannot determine the scope, the planner runs the full suite and reports the error.
 
@@ -47,7 +47,7 @@ Pushes to `next` select affected tests and image checks using the push’s `befo
 
 A newer run cancels the older run on the same PR. Image builds use independent matrix entries with fail-fast disabled. The stable `CI result` check requires `changes`, `check`, and every selected blocking job to succeed. Configure branch protection to require `CI result`. The `changes` summary records the base commit when available and explains which jobs were selected.
 
-Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth-api` gates CI on authentication and email integration tests, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). The `auth` job gates CI on browser authentication journeys and splits them by spec file across two runners with one worker each. Both shards must pass when `auth` is selected. `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
+Storybook component interactions and browser checks are required through `ui` for Web changes. The `e2e` job gates CI on API and resource integrations, `auth-api` gates CI on authentication and email integration tests, and `web-e2e` gates CI on core Web user journeys (`specs/journeys/`). The `auth` job gates CI on core browser authentication journeys, including first-admin setup, sign-in redirects, account recovery, and native authorization. Account, device, and organization settings interactions run in `auth-ui`. `Auth UI E2E (advisory)` and `Web UI E2E (advisory)` run boundary UI regressions (`specs/ui/`) in parallel as non-blocking jobs and upload failure traces to `auth-ui-test-results` and `web-ui-playwright-results`. Railway's **Wait for CI** still waits for the workflow to finish.
 
 Reproduce and test the plan locally:
 
@@ -118,7 +118,7 @@ This command uses Docker to start a temporary `redis:8-alpine` container on a ra
 
 ## Database and authentication tests
 
-Install Chromium with `bun e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. The auth specs create and drop their own databases on the same server, so the test role needs `CREATEDB`. In CI the `auth-api` job and each `auth` shard receive their own tmpfs-backed PostgreSQL service. See the [database setup](auth.md).
+Install Chromium with `bun e2e install`, set `TEST_DATABASE_URL` to a disposable PostgreSQL database, then run `bun run kpdev test auth`. The suite starts the built Web and API on ephemeral loopback ports with API startup migrations enabled, and runs the auth projects in parallel across isolated databases. It verifies registration, session cookies, origin checks, concurrent role changes, and the browser account management flow. The auth specs create and drop their own databases on the same server, so the test role needs `CREATEDB`. In CI the `auth-api` job and the `auth` and `auth-ui` jobs each receive their own tmpfs-backed PostgreSQL service. See the [database setup](auth.md).
 
 ## Smoke tests for changed targets
 

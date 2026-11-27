@@ -162,6 +162,73 @@ test("email authentication persists and revokes sessions through Web", async ({ 
   expect(await (await readSession()).json()).toEqual({ json: null });
 });
 
+test("device revocation requires a fresh session and checks device ownership", async ({
+  request,
+  playwright,
+}) => {
+  const origin = stack.origin;
+  const current = request;
+  const other = await playwright.request.newContext();
+  try {
+    const credentials = {
+      email: `devices-${randomUUID()}@example.test`,
+      name: "Device owner",
+      password: randomUUID(),
+    };
+    const headers = { Origin: origin, "X-Forwarded-For": "198.51.100.119" };
+    const listUrl = `${origin}/api/auth/devices`;
+    const revokeUrl = `${listUrl}/revoke`;
+    expect((await current.get(listUrl)).status()).toBe(401);
+    expect(
+      (
+        await current.post(`${origin}/api/auth/sign-up/email`, { headers, data: credentials })
+      ).status(),
+    ).toBe(200);
+    expect(
+      (
+        await other.post(`${origin}/api/auth/sign-in/email`, { headers, data: credentials })
+      ).status(),
+    ).toBe(200);
+
+    const readDevices = await current.get(listUrl);
+    expect(readDevices.status()).toBe(200);
+    const devices = await readDevices.json();
+    expect(devices).toHaveLength(2);
+    for (const device of devices)
+      expect(Object.keys(device).sort()).toEqual(["expiresAt", "id", "userAgent"]);
+    const [{ id: currentSessionId }, { id: otherId }] = devices;
+    const revoke = (body: object) =>
+      current.post(revokeUrl, { headers, data: { currentSessionId, ...body } });
+    expect(
+      (await current.post(revokeUrl, { data: { type: "other", currentSessionId } })).status(),
+    ).toBe(403);
+    const [adminDevice] = await (await stack.firstAdmin.get(listUrl)).json();
+    expect((await revoke({ type: "single", id: adminDevice.id })).status()).toBe(404);
+    expect((await revoke({ type: "single", id: currentSessionId })).status()).toBe(400);
+    expect((await revoke({ type: "other", currentSessionId: otherId })).status()).toBe(409);
+
+    const sql = postgres(stack.database.url, { max: 1 });
+    try {
+      await sql`update auth_session set created_at = now() - interval '25 hours' where id = ${currentSessionId}`;
+    } finally {
+      await sql.end();
+    }
+
+    for (const [path, data] of [
+      ["/devices/revoke", { type: "other", currentSessionId }],
+      ["/revoke-other-sessions", {}],
+      ["/revoke-sessions", {}],
+      ["/revoke-session", { token: "unused" }],
+    ] as const) {
+      const response = await current.post(`${origin}/api/auth${path}`, { headers, data });
+      expect(response.status()).toBe(403);
+      expect(await response.json()).toMatchObject({ code: "SESSION_NOT_FRESH" });
+    }
+  } finally {
+    await other.dispose();
+  }
+});
+
 test("RPC and REST enforce roles and publish the same API contract through Web", async ({
   request: admin,
   playwright,

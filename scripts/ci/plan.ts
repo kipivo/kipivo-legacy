@@ -12,6 +12,7 @@ export const ciTasks = {
   desktop: "desktop#ci:desktop",
   "auth-api": "@kipivo/e2e#ci:auth-api",
   auth: "@kipivo/e2e#ci:auth",
+  "auth-ui": "@kipivo/e2e#ci:auth-ui",
   e2e: "@kipivo/e2e#ci:integration",
   "web-e2e": "@kipivo/e2e#ci:web-e2e",
   "web-ui": "@kipivo/e2e#ci:web-ui",
