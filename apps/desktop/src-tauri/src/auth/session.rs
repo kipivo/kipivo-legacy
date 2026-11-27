@@ -19,6 +19,7 @@ const SETTINGS_PATH: &str = "/api/v1/accounts/me/settings";
 
 #[derive(Deserialize, Serialize)]
 pub struct Account {
+    id: String,
     name: String,
     email: String,
 }
@@ -224,6 +225,12 @@ impl SessionClient {
         let refreshed = session_cookie(response.headers(), self.url.scheme() == "https");
         let session: Option<SessionResponse> =
             read_json(response, AuthError::SessionInvalid).await?;
+        if session
+            .as_ref()
+            .is_some_and(|session| session.user.id.is_empty())
+        {
+            return Err(AuthError::SessionInvalid);
+        }
         Ok((session.map(|session| session.user), refreshed))
     }
 
@@ -514,6 +521,24 @@ mod tests {
                 Some(None)
             );
         });
+    }
+
+    #[test]
+    fn forwards_the_session_account_id_to_the_webview() {
+        let user = serde_json::json!({
+            "id": "account-a",
+            "name": "Alice",
+            "email": "alice@example.test",
+        });
+        let session: SessionResponse =
+            serde_json::from_value(serde_json::json!({ "user": user })).unwrap();
+        assert_eq!(serde_json::to_value(session.user).unwrap(), user);
+        assert!(
+            serde_json::from_value::<SessionResponse>(serde_json::json!({
+                "user": { "name": "Alice", "email": "alice@example.test" },
+            }))
+            .is_err()
+        );
     }
 
     #[test]

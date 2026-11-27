@@ -4,7 +4,7 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useState } from "react";
 import { observeAccountState } from "./observe-state";
 
-export type DesktopAccount = { name: string; email: string };
+export type DesktopAccount = { id: string; name: string; email: string };
 export type DesktopSession =
   | { status: "checking" }
   | { status: "unavailable" }

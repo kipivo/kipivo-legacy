@@ -103,7 +103,8 @@ export default function SignedInWorkbench({
         >
           <div hidden={currentSection === "files"}>
             <Board
-              scope="desktop"
+              key={account.id}
+              scope={`desktop:account:${account.id}`}
               locale={locale}
               renderFirstTask={(add) => <FirstTaskForm locale={locale} onAdd={add} />}
               laneRefs={laneRefs}
