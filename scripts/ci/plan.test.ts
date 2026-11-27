@@ -157,6 +157,12 @@ describe("CI selection", () => {
     ["tests/e2e/fixtures/auth-stack.ts", ["auth-api", "auth"]],
     ["apps/api/src/index.ts", ["auth-api", "auth", "e2e", "api-image"]],
     ["packages/auth/src/server.ts", ["auth-api", "auth", "e2e", "api-image"]],
+    ["scripts/kpdev.ts", ["cli"]],
+    [
+      "scripts/internal/smoke-process.ts",
+      ["cli", "web-image", "api-image", "gateway-image", "docs-image"],
+    ],
+    ["scripts/smoke/changed.ts", []],
     [
       "packages/shared/input.ts",
       ["ui", "desktop", "auth-api", "auth", "web-e2e", "web-ui", "web-image", "docs-image"],
@@ -335,7 +341,9 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
     expect(download?.with?.path).toBe("apps/cli/dist");
     const commands = consumer.steps?.flatMap((step) => step.run?.split("\n") ?? []) ?? [];
     const suite =
-      job === "cli" ? "kpdev smoke cli --only" : `bun run turbo run '${ciTasks["web-e2e"]}' --only`;
+      job === "cli"
+        ? "bun run kpdev smoke cli --only"
+        : `bun run turbo run '${ciTasks["web-e2e"]}' --only`;
     expect(commands).toContain(suite);
     if (job === "web-e2e") {
       // The prebuilt CLI satisfies one dependency. Web still needs its generated i18n.
@@ -383,4 +391,5 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   );
   expect(workflow.jobs.result.needs).not.toContain("web-ui");
   expect(workflow.jobs.result.needs).not.toContain("auth-ui");
+  expect(devDependencies).not.toHaveProperty("kpdev");
 });

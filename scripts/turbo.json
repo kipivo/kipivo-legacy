@@ -2,19 +2,25 @@
   "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
-    "ci:smoke:shared": {
+    "ci:smoke:process": {
+      "inputs": [
+        "$TURBO_ROOT$/scripts/internal/root.ts",
+        "$TURBO_ROOT$/scripts/internal/smoke-process.ts"
+      ]
+    },
+    "ci:smoke:cli-shared": {
+      "dependsOn": ["ci:smoke:process"],
       "inputs": [
         "$TURBO_ROOT$/scripts/kpdev.ts",
+        "$TURBO_ROOT$/scripts/cmds/runner.ts",
         "$TURBO_ROOT$/scripts/cmds/smoke.ts",
         "$TURBO_ROOT$/scripts/internal/execute.ts",
         "$TURBO_ROOT$/scripts/internal/task-commands.ts",
-        "$TURBO_ROOT$/scripts/internal/root.ts",
-        "$TURBO_ROOT$/scripts/internal/smoke-process.ts",
         "$TURBO_ROOT$/scripts/smoke/targets.ts"
       ]
     },
     "ci:image:shared": {
-      "dependsOn": ["ci:smoke:shared"],
+      "dependsOn": ["ci:smoke:process"],
       "inputs": ["$TURBO_ROOT$/.dockerignore", "$TURBO_ROOT$/scripts/smoke/image-files.ts"]
     },
     "ci:image:api-tests": {
@@ -53,7 +59,7 @@
       ]
     },
     "ci:topology": {
-      "dependsOn": ["ci:smoke:shared"],
+      "dependsOn": ["ci:smoke:process"],
       "inputs": [
         "$TURBO_ROOT$/.railway/topology/**",
         "$TURBO_ROOT$/scripts/smoke/compose.ts",

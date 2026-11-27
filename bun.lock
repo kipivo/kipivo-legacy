@@ -8,7 +8,6 @@
         "@kipivo/tsconfig": "workspace:*",
         "husky": "9.1.7",
         "knip": "6.48.0",
-        "kpdev": "workspace:*",
         "oxfmt": "0.80.0",
         "oxlint": "catalog:",
         "railway": "3.17.0",

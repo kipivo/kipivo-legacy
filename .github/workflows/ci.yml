@@ -70,7 +70,7 @@ jobs:
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: check
-      - run: kpdev check
+      - run: bun run kpdev check
   ui:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
@@ -142,7 +142,7 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy -p kipivo -p kipivo-runner -p kipivo-cli --all-targets --locked -- -D warnings
           cargo test -p kipivo -p kipivo-runner -p kipivo-cli --locked
-      - run: kpdev smoke cli --only
+      - run: bun run kpdev smoke cli --only
   mobile:
     needs: changes
     if: needs.changes.outputs.mobile == 'true'
@@ -227,15 +227,15 @@ jobs:
         if: matrix.app == 'web' || matrix.app == 'docs'
         env:
           SMOKE_APP: ${{ matrix.app }}
-        run: kpdev smoke "$SMOKE_APP" "$IMAGE_TAG"
+        run: bun scripts/smoke/http-image.ts "$SMOKE_APP" "$IMAGE_TAG"
       - name: Verify API image migrations and readiness
         if: matrix.app == 'api'
         timeout-minutes: 10
-        run: kpdev smoke api "$IMAGE_TAG"
+        run: bun scripts/smoke/api-image.ts "$IMAGE_TAG"
       - name: Verify gateway image routing and request preservation
         if: matrix.app == 'gateway'
         timeout-minutes: 5
-        run: kpdev smoke gateway "$IMAGE_TAG"
+        run: bun scripts/smoke/compose.ts gateway "$IMAGE_TAG"
   topology:
     name: Topology smoke (advisory)
     needs: changes

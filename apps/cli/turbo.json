@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "ci:cli": {
-      "dependsOn": ["build", "kpdev#ci:smoke:shared"],
+      "dependsOn": ["build", "kpdev#ci:smoke:cli-shared"],
       "inputs": ["$TURBO_ROOT$/scripts/smoke/cli.ts", "$TURBO_ROOT$/scripts/smoke/turbo.ts"],
       "cache": false
     },
