@@ -3,6 +3,18 @@
 
 @source ".";
 
+:root:has(.workspace-shell) {
+  --primary: #343a36;
+  --primary-foreground: #faf9f5;
+  --primary-hover: #282e2a;
+}
+
+:root.dark:has(.workspace-shell) {
+  --primary: #d6d1c7;
+  --primary-foreground: #242722;
+  --primary-hover: #e5e0d6;
+}
+
 :root[data-desktop-titlebar="overlay"] {
   --desktop-titlebar-inset: 76px;
 }

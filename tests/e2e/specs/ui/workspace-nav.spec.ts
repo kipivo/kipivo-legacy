@@ -333,6 +333,37 @@ test("the workspace settings shortcut respects task editing and the account menu
   await expect(page).toHaveURL(`${localWeb.origin}/workbench`);
 });
 
+for (const theme of ["light", "dark"] as const) {
+  test(`the workbench and personal settings use the homepage primary color in ${theme} mode`, async ({
+    page,
+    localWeb,
+  }) => {
+    await page.addInitScript((value) => localStorage.setItem("kipivo-theme", value), theme);
+    await mockPersonalBoard(page);
+    await page.setViewportSize(desktop);
+    await page.goto(localWeb.origin);
+    const html = page.locator("html");
+    await expect(html).toHaveCSS("color-scheme", theme);
+    const primary = await html.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--primary").trim(),
+    );
+
+    await page.goto(`${localWeb.origin}/workbench`);
+    await expect(html).toHaveCSS("color-scheme", theme);
+    await expect(page.getByRole("button", { name: "New task", exact: true })).toHaveCSS(
+      "background-color",
+      primary,
+    );
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Personal settings" });
+    await expect(dialog.getByRole("tab", { name: "Profile", selected: true })).toHaveCSS(
+      "background-color",
+      primary,
+    );
+  });
+}
+
 test("personal settings filters shortcuts on the page and in the account dialog", async ({
   page,
   localWeb,

@@ -22,16 +22,10 @@
 
 /* Dialogs and menus opened in the workspace are portaled to the document body. */
 :root:has(.workspace-shell) {
-  --primary: #343a36;
-  --primary-foreground: #faf9f5;
-  --primary-hover: #282e2a;
   --workspace-success: #236649;
   --sidebar-accent: color-mix(in oklab, var(--primary) 9%, var(--card));
 }
 :root.dark:has(.workspace-shell) {
-  --primary: #d6d1c7;
-  --primary-foreground: #242722;
-  --primary-hover: #e5e0d6;
   --workspace-success: #89d1ad;
 }
 
