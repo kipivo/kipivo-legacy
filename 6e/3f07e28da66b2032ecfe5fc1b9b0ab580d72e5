@@ -1,0 +1,50 @@
+apps/web/src/features/settings/sessions.tsx
+  s_171299ca4c62e4::t_c3206ac85810f3 4,42-43,91-95,117-119
+  s_171299ca4c62e4::t_a4bea1c136efa1 192-195
+tests/e2e/specs/journeys/auth-session.spec.ts
+  s_171299ca4c62e4::t_a1a155e4ea24b9 3
+scripts/ci/plan.ts
+  s_171299ca4c62e4::t_a1a155e4ea24b9 15
+.github/workflows/ci.yml
+  s_171299ca4c62e4::t_a1a155e4ea24b9 30,329
+tests/e2e/specs/ui/auth-devices.spec.ts
+  s_171299ca4c62e4::t_a1a155e4ea24b9 4
+  s_171299ca4c62e4::t_6ec7686e5c8168 98,131-133
+tests/e2e/specs/integration/auth-api.spec.ts
+  s_171299ca4c62e4::t_6ec7686e5c8168 165-231
+scripts/ci/plan.test.ts
+  s_171299ca4c62e4::t_ac02b76ec59ac6 149-152,172-182
+  s_171299ca4c62e4::t_a1a155e4ea24b9 159-163,387-388
+docs/testing.md
+  s_171299ca4c62e4::t_ac02b76ec59ac6 30-37
+  s_171299ca4c62e4::t_a1a155e4ea24b9 38,50,121
+tests/e2e/playwright.config.ts
+  s_171299ca4c62e4::t_a1a155e4ea24b9 28
+tests/e2e/specs/ui/auth-account-settings.spec.ts
+  s_171299ca4c62e4::t_a1a155e4ea24b9 1-286
+tests/e2e/specs/ui/auth-organizations.spec.ts
+  s_171299ca4c62e4::t_ac02b76ec59ac6 14-16
+  s_171299ca4c62e4::t_a1a155e4ea24b9 1,3
+tests/e2e/turbo.json
+  s_171299ca4c62e4::t_a1a155e4ea24b9 42
+tests/e2e/specs/journeys/auth-native.spec.ts
+  s_171299ca4c62e4::t_eac4332b2c0e9d 1-64
+tests/e2e/specs/journeys/auth-oauth.spec.ts
+  s_171299ca4c62e4::t_4aaff498fa4188 1-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6e3f07e28da66b2032ecfe5fc1b9b0ab580d72e5",
+  "prompts": {},
+  "sessions": {
+    "s_171299ca4c62e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2183d-0efd-7f23-9739-e2d02a4e69cf",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Zack <heyloyep@gmail.com>"
+    }
+  }
+}
