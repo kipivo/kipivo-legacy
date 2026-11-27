@@ -64,13 +64,6 @@
       "skillPath": "skills/tanstack-router/SKILL.md",
       "computedHash": "3a74cd79d04b5b6e8e006902d74c8415d8a3811e0d969cf4d77a702baeada03f"
     },
-    "turborepo": {
-      "source": "vercel/turborepo",
-      "commit": "642c10a85174de65414def1a889d4402b082712d",
-      "sourceType": "github",
-      "skillPath": "skills/turborepo/SKILL.md",
-      "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4"
-    },
     "vercel-composition-patterns": {
       "source": "vercel-labs/agent-skills",
       "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",

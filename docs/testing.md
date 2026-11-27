@@ -25,7 +25,7 @@ Keep `tests/e2e/specs/journeys/` focused on user-visible end-to-end outcomes; do
 
 ## CI job selection
 
-Every pull request runs `check` in parallel with a lightweight `changes` job. The planner uses `turbo run … --affected --dry=json` to select CI tasks from their inputs and dependency graph. Jobs that use `--affected` run against the planner’s Git range, including the PR merge commit. When either CLI smoke or Web E2E is selected, `cli-build` builds one Linux CLI for that workflow run. Each selected suite downloads the executable. Web E2E also runs `web#transit` to prepare its Web dependencies before starting Playwright.
+Every pull request runs `check` in parallel with a lightweight `changes` job. The planner uses Git changes, direct path rules, and workspace dependencies to select jobs for the checked-out merge commit. Selected jobs run their tasks through Vite+. When either CLI smoke or Web E2E is selected, `cli-build` builds one Linux CLI for that workflow run. Each selected suite downloads it. Web E2E also generates the i18n catalog before starting Playwright.
 
 | Affected consumer | Additional jobs                                                               |
 | ----------------- | ----------------------------------------------------------------------------- |
@@ -37,11 +37,11 @@ Every pull request runs `check` in parallel with a lightweight `changes` job. Th
 | CLI (`kipivo`)    | `cli`, `web-e2e`                                                              |
 | `tests/e2e`       | Scoped by touched spec (`e2e`/`auth-api`/`auth`/`auth-ui`/`web-e2e`/`web-ui`) |
 
-Declare CI task inputs and dependencies in the workspace's `turbo.json` with `"extends": ["//"]`. For example, Storybook's `ci:ui` depends on `web#transit` so changes to Web or its dependencies select the Storybook checks. Shared library changes follow their consumers through Turbo. Root and existing workspace `README.md` / `AGENTS.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or Turbo cannot determine the scope, the planner runs the full suite and reports the error.
+The [CI input rules](../scripts/ci/inputs.ts) define direct path triggers and workspace dependency boundaries. For example, Web and its shared libraries select the Storybook checks. Define execution dependencies in each workspace's `vite.config.ts`. Root and existing workspace `README.md` / `AGENTS.md` files and Markdown under `docs/` only require `check` when changed on their own. CI configuration, lockfiles, shared root tooling, and unmapped paths trigger a full task run. When Git or the planner cannot determine the scope, the planner runs the full suite and reports the error.
 
-Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/auth/errors`, `@kipivo/auth/native`, and `@kipivo/auth/oauth-scopes`. The API also tracks the Auth implementation through `@kipivo/auth#server` and the oRPC procedures through `@kipivo/orpc#server`. Changes to the shared public contract select both applications.
+Web tracks the oRPC client sources and the browser-safe Auth exports `@kipivo/auth/errors`, `@kipivo/auth/native`, and `@kipivo/auth/oauth-scopes`. The API also tracks the server-side Auth implementation and oRPC procedures. Changes to the shared public contract select both applications.
 
-The `ci:image:*` tasks in [scripts/turbo.json](../scripts/turbo.json) declare Dockerfiles, image smoke scripts, and gateway configuration as inputs. `.dockerignore` selects all four images. The Web, API, and Docs image tasks also follow their corresponding build tasks. These tasks are used for selection. GitHub Actions and the local smoke runner build and test the selected images.
+The `ci:image:*` rules in [scripts/ci/inputs.ts](../scripts/ci/inputs.ts) match Dockerfiles, image smoke scripts, and gateway configuration. `.dockerignore` selects all four images. The Web, API, and Docs image rules also follow their workspace dependencies. GitHub Actions and the local smoke runner build and test the selected images.
 
 Pushes to `next` select affected tests and image checks using the push’s `before` commit and the new head. Changes from earlier failed or cancelled pushes are outside that range. Pushes to `canary` select affected tests and image checks from the merge base with `origin/next`. A missing ref or comparison error triggers a full run, including on a first `next` push with an all-zero `before` SHA. Pushes to `main` and manual `workflow_dispatch` runs always use the full plan. Automatic topology smoke and Railway deployment run only on `next`.
 
@@ -57,30 +57,30 @@ bun scripts/ci/plan.ts --full
 bun test scripts/ci/plan.test.ts
 ```
 
-The planner tests also run as part of `bun run kpdev check`. The `changes` job installs the pinned Turbo binary without installing workspace dependencies. The planner uses the task graph in the current checkout, so check out the target head before reproducing a CI plan. Use `bun run kpdev smoke plan` to include local edits in a smoke plan.
+The planner tests also run as part of `bun run kpdev check`. The `changes` job runs the planner with Bun and reads the workspace manifests in the current checkout, so check out the target head before reproducing a CI plan. Use `bun run kpdev smoke plan` to include local edits in a smoke plan.
 
 For a local iteration, `bun run kpdev check --changed` checks formatting and validates affected workspaces and their dependents. It uses the local upstream merge base when available, or accepts `--base <ref>` to compare against a specific branch or commit. Changes to shared tooling and the lockfile run the full suite.
 
 ## CI caches
 
-The workflow uses `.github/actions/setup-workspace` to install the pinned Bun version and restore caches through GitHub Actions:
+The workflow uses `.github/actions/setup-workspace` to install the pinned Bun and Node.js versions and restore caches through GitHub Actions:
 
-- Bun's global package cache (`~/.bun/install/cache`) is shared between jobs for the same runner OS, architecture, Bun version, install filter, and lockfile. A version-matched fallback can supply unchanged packages after a lockfile update. CLI smoke installs only the root and `kpdev` workspaces and skips the Turbo and Vite cache.
-- Turbo's task artifacts (`.turbo/cache`) and Vite's default cache directories (`node_modules/.vite` and `apps/*/node_modules/.vite`) are saved per job and commit. Restore keys reuse the latest matching cache for the same toolchain and dependency files. Turbo and Vite validate their own inputs before reusing entries.
+- Bun's global package cache (`~/.bun/install/cache`) is shared between jobs for the same runner OS, architecture, Bun version, install filter, and lockfile. A version-matched fallback can supply unchanged packages after a lockfile update. CLI smoke installs only the root and `kpdev` workspaces and skips the Vite caches.
+- Vite Task artifacts (`node_modules/.vite/task-cache`) and Vite's prebundle caches are saved per job and commit. Restore keys reuse the latest matching cache for the same toolchain and dependency files. Vite Task and Vite validate their own inputs before reusing entries.
 - `cli-build` and Desktop use separate Cargo caches. The Desktop job also installs rustfmt, Clippy, and the Linux Tauri system libraries and runs the workspace tests. Run `cargo test --workspace` locally after installing the [desktop prerequisites](../apps/desktop/AGENTS.md).
-- Vite's disk cache accelerates dependency prebundling in the development server and related test tooling. Turbo restores production build outputs declared in `turbo.json`. The component browser suite builds through Turbo so it can reuse cached build artifacts.
+- Vite's disk cache accelerates dependency prebundling in the development server and related test tooling. Vite Task restores production build outputs declared in `vite.config.ts`. The component browser suite builds through Vite Task so it can reuse cached build artifacts.
 - Browser jobs share a Chromium headless shell cache keyed by Playwright version, runner OS, and architecture. Each browser job ensures the browser is present and installs system dependencies only if Chromium cannot launch. The `auth-api` job uses Playwright’s API request runner and skips browser setup.
 - Docker uses Buildx's GitHub Actions layer cache, with separate scopes for the Web, API, and gateway images. Built images are loaded locally for the existing smoke checks.
 
 Each image job checks the final filesystem for checkout and dotenv files outside third-party dependencies before running its smoke test.
 
-These caches need no remote Turbo account or additional repository secrets. A cache miss runs the normal install/build path. To reset a cache after changing its layout, increment the `bun-v1` or `tasks-v1` prefix in the shared action, or change the corresponding Docker cache scope.
+GitHub Actions stores these caches using the workflow's existing access. A cache miss runs the normal install/build path. To reset a cache after changing its layout, increment the `bun-v1` or `vite-plus-v1` prefix in the shared action, or change the corresponding Docker cache scope.
 
 ## Component tests
 
 Run `bun run kpdev test ui install` once, then `bun run kpdev test stories` to run all Storybook stories as Chromium component tests through the Vitest addon. The same tests can be run and watched from Storybook's sidebar testing widget.
 
-Run `bun run kpdev test ui` to check the Storybook application in Chromium in both light and dark themes. Playwright builds and serves it on loopback port 4384. The suite protects core interactions, accessible labels and descriptions, native Controls and Docs, narrow screens, and browser-composited color contrast without backend services. `bun run kpdev turbo run build --filter=storybook` verifies the static build. See the [component stories guide](../apps/storybook/README.md). CI runs both suites in the `ui` job.
+Run `bun run kpdev test ui` to check the Storybook application in Chromium in both light and dark themes. Playwright builds and serves it on loopback port 4384. The suite protects core interactions, accessible labels and descriptions, native Controls and Docs, narrow screens, and browser-composited color contrast without backend services. `bun run kpdev task build --filter=storybook` verifies the static build. See the [component stories guide](../apps/storybook/README.md). CI runs both suites in the `ui` job.
 
 ## End-to-end tests
 
@@ -167,7 +167,7 @@ E2E_API_ORIGIN=https://<api-domain> bun run --bun --cwd tests/e2e test:e2e --pro
 
 The Web check covers the SSR home page, stylesheet, logo, `/healthz`, and the production `404` for local tasks. The API test checks `/healthz`, calls `system.ping` through the typed oRPC client, and verifies unknown HTTP and RPC paths return `404`.
 
-For a local Web production build, run `bun run kpdev turbo run build --filter=web` and `bun run kpdev start`. Then run `bun scripts/smoke/web.ts http://127.0.0.1:3000 --production`.
+For a local Web production build, run `bun run kpdev task build --filter=web` and `bun run kpdev start`. Then run `bun scripts/smoke/web.ts http://127.0.0.1:3000 --production`.
 
 ## Gateway production image smoke test
 

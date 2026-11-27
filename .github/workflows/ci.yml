@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  TURBO_SCM_HEAD: ${{ github.sha }}
-
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}-{1}', github.run_id, github.run_attempt) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -20,7 +17,6 @@ jobs:
   changes:
     runs-on: ubuntu-26.04
     outputs:
-      base: ${{ steps.plan.outputs.base }}
       ui: ${{ steps.plan.outputs.ui }}
       cli: ${{ steps.plan.outputs.cli }}
       mobile: ${{ steps.plan.outputs.mobile }}
@@ -43,12 +39,6 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           install_args: bun
-      - name: Install only the pinned Turbo binary
-        if: >-
-          github.event_name == 'pull_request' || (github.event_name == 'push' &&
-          (github.ref == 'refs/heads/next' || github.ref == 'refs/heads/canary'))
-        shell: bash
-        run: scripts/ci/install-turbo.sh
       - name: Select CI jobs
         id: plan
         env:
@@ -76,19 +66,15 @@ jobs:
     needs: changes
     if: needs.changes.outputs.ui == 'true'
     runs-on: ubuntu-26.04
-    env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: ui
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: apps/storybook
-      - run: bun run turbo run 'storybook#ci:ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task 'storybook#ci:ui'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -143,33 +129,26 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy -p kipivo -p kipivo-runner -p kipivo-cli --all-targets --locked -- -D warnings
           cargo test -p kipivo -p kipivo-runner -p kipivo-cli --locked
-      - run: bun run kpdev smoke cli --only
+      - run: bun run kpdev smoke cli --ignore-depends-on
   mobile:
     needs: changes
     if: needs.changes.outputs.mobile == 'true'
     runs-on: ubuntu-26.04
-    env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: mobile
-      - run: bun run turbo run 'mobile#build' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task 'mobile#build'
   desktop:
     needs: changes
     if: needs.changes.outputs.desktop == 'true'
     runs-on: ubuntu-26.04
     env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: desktop
@@ -196,7 +175,7 @@ jobs:
             -o APT::Keep-Downloaded-Packages=true \
             libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev pkg-config
           sudo rm -rf "$HOME/.cache/tauri-apt/partial" "$HOME/.cache/tauri-apt/lock"
-      - run: bun run turbo run 'desktop#ci:desktop' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task 'desktop#ci:desktop'
   images:
     needs: changes
     if: needs.changes.outputs.has-images == 'true'
@@ -267,15 +246,12 @@ jobs:
           --health-retries 15
     env:
       TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: auth-api
-      - run: bun run turbo run '@kipivo/e2e#ci:auth-api' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task '@kipivo/e2e#ci:auth-api'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -304,18 +280,15 @@ jobs:
           --health-retries 15
     env:
       TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: auth
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:auth' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task '@kipivo/e2e#ci:auth'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -346,18 +319,15 @@ jobs:
           --health-retries 15
     env:
       TEST_DATABASE_URL: postgresql://kipivo:kipivo_test@127.0.0.1:5432/kipivo_auth_test
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: auth-ui
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:auth-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task '@kipivo/e2e#ci:auth-ui'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -369,16 +339,12 @@ jobs:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-26.04
-    env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:integration' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task '@kipivo/e2e#ci:integration'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -403,8 +369,8 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run 'web#transit'
-      - run: bun run turbo run '@kipivo/e2e#ci:web-e2e' --only
+      - run: bun run kpdev task '@kipivo/i18n#compile:production'
+      - run: bun run kpdev task '@kipivo/e2e#ci:web-e2e' --ignore-depends-on
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -418,19 +384,15 @@ jobs:
     if: needs.changes.outputs.web-ui == 'true'
     runs-on: ubuntu-26.04
     continue-on-error: true
-    env:
-      TURBO_SCM_BASE: ${{ needs.changes.outputs.base }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-workspace
         with:
           cache-scope: web-ui
       - uses: ./.github/actions/setup-playwright
         with:
           workspace: tests/e2e
-      - run: bun run turbo run '@kipivo/e2e#ci:web-ui' ${{ needs.changes.outputs.base && '--affected' || '' }}
+      - run: bun run kpdev task '@kipivo/e2e#ci:web-ui'
       - if: failure()
         uses: actions/upload-artifact@v7
         with:

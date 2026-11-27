@@ -1,18 +1,17 @@
 FROM oven/bun:1.4.5-slim AS bun
 WORKDIR /app
 
-FROM bun AS prune
-RUN bun x --bun turbo@2.11.13 --version
+FROM node:22.23.5-bookworm-slim AS node
+
+FROM bun AS manifests
 COPY . .
-RUN bun x --bun turbo@2.11.13 prune web --docker
+RUN bun scripts/internal/docker-manifests.ts /manifests
 
 FROM bun AS build
-COPY --from=prune /app/out/json/ ./
-COPY --from=prune /app/out/bun.lock ./bun.lock
-COPY bunfig.toml ./
-RUN bun install --frozen-lockfile
-COPY --from=prune /app/out/full/ ./
-COPY assets/logo.svg ./assets/logo.svg
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=manifests /manifests/ ./
+RUN bun install --frozen-lockfile --ignore-scripts --filter . --filter kpdev --filter web
+COPY . .
 ARG VITE_CLOUDFLARE_ANALYTICS_TOKEN
 ARG VITE_UMAMI_WEBSITE_ID
 ARG VITE_STATUS_URL

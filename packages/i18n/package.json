@@ -10,6 +10,7 @@
     "./preference": "./src/preference.ts",
     "./runtime": "./generated/runtime.js",
     "./server": "./generated/server.js",
+    "./settings": "./project.inlang/settings.json",
     "./vite": "./src/vite.ts"
   },
   "scripts": {

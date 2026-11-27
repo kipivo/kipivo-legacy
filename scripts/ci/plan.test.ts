@@ -1,21 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import {
-  copyFileSync,
-  existsSync,
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-  rmSync,
-} from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { devDependencies, packageManager } from "../../package.json";
+import { devDependencies } from "../../package.json";
 import { ROOT } from "../internal/root";
 import { smokeCommands } from "../smoke/targets";
 import { ciTasks, fullPlan, imageDefinitions, jobs, planFromArgs, planWorkingTree } from "./plan";
-import { tasks as smokeTasks } from "../turbo.json";
 import { validateResults } from "./result";
 
 type Plan = ReturnType<typeof planFromArgs>;
@@ -82,33 +73,14 @@ describe("CI selection", () => {
     writeJson("package.json", {
       name: "fixture",
       workspaces: ["apps/*", "packages/*", "tests/*", "scripts"],
-      packageManager,
-      devDependencies: { turbo: devDependencies.turbo },
     });
-    copyFileSync(join(ROOT, "turbo.json"), join(directory, "turbo.json"));
-    const lockWorkspaces = workspaces.map(([path, name, dependencies]) => {
+    for (const [path, name, dependencies] of workspaces) {
       mkdirSync(join(directory, path), { recursive: true });
-      const source = join(ROOT, path, "package.json");
-      const { scripts } = existsSync(source)
-        ? (JSON.parse(readFileSync(source, "utf8")) as { scripts?: Record<string, string> })
-        : { scripts: {} };
-      const manifest = {
+      writeJson(`${path}/package.json`, {
         name,
-        scripts,
         dependencies: Object.fromEntries(dependencies.map((dep) => [dep, "workspace:*"])),
-      };
-      writeJson(`${path}/package.json`, manifest);
-      const config = join(ROOT, path, "turbo.json");
-      if (existsSync(config)) copyFileSync(config, join(directory, path, "turbo.json"));
-      return [path, { name, dependencies: manifest.dependencies }];
-    });
-    writeJson("bun.lock", {
-      lockfileVersion: 2,
-      workspaces: { "": { name: "fixture" }, ...Object.fromEntries(lockWorkspaces) },
-      packages: Object.fromEntries(
-        workspaces.map(([path, name]) => [name, [`${name}@workspace:${path}`]]),
-      ),
-    });
+      });
+    }
     git("add", ".");
     git("commit", "--quiet", "-m", "Base workspace graph");
     base = git("rev-parse", "HEAD");
@@ -151,6 +123,12 @@ describe("CI selection", () => {
       ["ui", "auth-api", "auth", "auth-ui", "web-e2e", "web-ui", "web-image"],
     ],
     ["tests/e2e/specs/journeys/landing.spec.ts", ["web-e2e"]],
+    ["tests/e2e/specs/journeys/quickstart-copy.spec.ts", ["web-e2e"]],
+    ["tests/e2e/fixtures/workbench.ts", ["web-e2e", "web-ui"]],
+    [
+      "tests/e2e/fixtures/new-helper.ts",
+      ["auth-api", "auth", "auth-ui", "e2e", "web-e2e", "web-ui", "api-image"],
+    ],
     ["tests/e2e/specs/ui/workspace-nav.spec.ts", ["web-ui"]],
     ["tests/e2e/specs/integration/api.spec.ts", ["e2e", "api-image"]],
     ["tests/e2e/specs/integration/auth-api.spec.ts", ["auth-api"]],
@@ -161,7 +139,7 @@ describe("CI selection", () => {
     ["tests/e2e/fixtures/auth-stack.ts", ["auth-api", "auth", "auth-ui"]],
     ["apps/api/src/index.ts", ["auth-api", "auth", "auth-ui", "e2e", "api-image"]],
     ["packages/auth/src/server.ts", ["auth-api", "auth", "auth-ui", "e2e", "api-image"]],
-    ["scripts/kpdev.ts", ["cli"]],
+    ["scripts/cmds/runner.ts", ["cli"]],
     [
       "scripts/internal/smoke-process.ts",
       ["cli", "web-image", "api-image", "gateway-image", "docs-image"],
@@ -195,7 +173,15 @@ describe("CI selection", () => {
       "ui",
       "web-image",
     ]);
+    for (const definition of Object.values(imageDefinitions)) {
+      expect(planFor([definition.dockerfile]).images).toEqual([definition]);
+    }
     expect(planFor([".dockerignore"]).images).toEqual(Object.values(imageDefinitions));
+    expect(planFor(["scripts/internal/docker-manifests.ts"]).images.map(({ app }) => app)).toEqual([
+      "web",
+      "api",
+      "docs",
+    ]);
   });
 
   test("topology inputs select topology and preserve other affected jobs", () => {
@@ -206,15 +192,19 @@ describe("CI selection", () => {
     expect(selected(plan)).toEqual(["check", "mobile", "gateway-image"]);
   });
 
-  test.each([".github/workflows/ci.yml", "bun.lock", "apps/unknown/example.ts"])(
-    "%s triggers the full suite",
-    (path) => {
-      const plan = planFor([path]);
-      expect(selected(plan)).toEqual(["check", ...jobs]);
-      expect(plan.topology).toBe(true);
-      expect(plan.base).toBe("");
-    },
-  );
+  test.each([
+    ".github/workflows/ci.yml",
+    "bun.lock",
+    "apps/unknown/example.ts",
+    "scripts/kpdev.ts",
+    "scripts/cmds/task.ts",
+    "scripts/internal/vite-task.ts",
+  ])("%s triggers the full suite", (path) => {
+    const plan = planFor([path]);
+    expect(selected(plan)).toEqual(["check", ...jobs]);
+    expect(plan.topology).toBe(true);
+    expect(plan.base).toBe("");
+  });
 
   test("full mode and invalid refs select the full suite", () => {
     expect(planFromArgs(["--full"])).toEqual(fullPlan("Full run requested"));
@@ -326,7 +316,6 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
       {
         "continue-on-error"?: boolean;
         if?: string;
-        env?: Record<string, string>;
         outputs?: Record<string, string>;
         steps?: { run?: string; uses?: string; with?: Record<string, string> }[];
         needs?: string | string[];
@@ -356,12 +345,12 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
     const commands = consumer.steps?.flatMap((step) => step.run?.split("\n") ?? []) ?? [];
     const suite =
       job === "cli"
-        ? "bun run kpdev smoke cli --only"
-        : `bun run turbo run '${ciTasks["web-e2e"]}' --only`;
+        ? "bun run kpdev smoke cli --ignore-depends-on"
+        : `bun run kpdev task '${ciTasks["web-e2e"]}' --ignore-depends-on`;
     expect(commands).toContain(suite);
     if (job === "web-e2e") {
       // The prebuilt CLI satisfies one dependency. Web still needs its generated i18n.
-      const prepareWeb = commands.indexOf("bun run turbo run 'web#transit'");
+      const prepareWeb = commands.indexOf("bun run kpdev task '@kipivo/i18n#compile:production'");
       expect(prepareWeb).toBeGreaterThanOrEqual(0);
       expect(prepareWeb).toBeLessThan(commands.indexOf(suite));
     }
@@ -390,14 +379,9 @@ test("workflow jobs and smoke tasks agree with the planner", () => {
   expect(smokeCommands.cli).toContain(ciTasks.cli);
   for (const [job, task] of Object.entries(ciTasks)) {
     if (job === "cli" || job === "web-e2e") continue;
-    expect(workflow.jobs[job].env?.TURBO_SCM_BASE).toBe("${{ needs.changes.outputs.base }}");
-    const run = workflow.jobs[job].steps?.find((step) => step.run?.includes(`turbo run '${task}'`));
-    expect(run?.run).toContain("--affected");
-  }
-  for (const { app, dockerfile } of Object.values(imageDefinitions)) {
-    const inputs = smokeTasks[`ci:image:${app}`].inputs;
-    expect(inputs.some((input) => new Bun.Glob(input).match(`$TURBO_ROOT$/${dockerfile}`))).toBe(
-      true,
+    expect(workflow.jobs[job].if).toBe(`needs.changes.outputs.${job} == 'true'`);
+    expect(workflow.jobs[job].steps?.map((step) => step.run)).toContain(
+      `bun run kpdev task '${task}'`,
     );
   }
   expect(workflow.jobs.images.strategy?.matrix).toContain("needs.changes.outputs.images");

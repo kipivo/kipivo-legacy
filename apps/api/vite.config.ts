@@ -5,7 +5,37 @@ import { defineConfig } from "vite";
 
 const migrations = new URL("../../packages/db/drizzle/", import.meta.url);
 
+const taskConfig = {
+  run: {
+    tasks: {
+      "workspace:build": {
+        command: "bun run build",
+        cache: {
+          input: [
+            {
+              auto: true,
+            },
+            "!.output",
+            "!.output/**",
+          ],
+          output: [".output/**"],
+        },
+      },
+      "workspace:typecheck": {
+        command: "bun run typecheck",
+        cache: {
+          output: [],
+        },
+      },
+      "workspace:test": {
+        command: "bun run test",
+      },
+    },
+  },
+};
+
 export default defineConfig({
+  ...taskConfig,
   server: { host: "127.0.0.1", port: 3001, strictPort: true },
   plugins: [
     nitro({

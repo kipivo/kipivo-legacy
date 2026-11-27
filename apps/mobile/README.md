@@ -30,6 +30,6 @@ To sign in from the device’s browser, set `AUTH_URL` on the API server to the 
 
 ## Export, build, and test
 
-- `bun run kpdev turbo run build --filter=mobile` verifies that Metro can export both iOS and Android bundles to `apps/mobile/dist`. Supply `EXPO_PUBLIC_KIPIVO_URL` in the shell environment or `apps/mobile/.env.local` to embed a default address.
+- `bun run kpdev task build --filter=mobile` verifies that Metro can export both iOS and Android bundles to `apps/mobile/dist`. Supply `EXPO_PUBLIC_KIPIVO_URL` in the shell environment or `apps/mobile/.env.local` to embed a default address.
 - An export is not an installable app. With Xcode or the Android SDK set up, use `bun run --cwd apps/mobile expo run:ios` or `bun run --cwd apps/mobile expo run:android` for a local native development build. Physical iOS builds also require signing. Keep generated `ios/` and `android/` files out of version control.
 - `bun run kpdev test --filter=mobile` runs the address and connection tests without a device or a live backend.

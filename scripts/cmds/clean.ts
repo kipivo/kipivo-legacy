@@ -1,10 +1,11 @@
 import { defineStrictCommand } from "../internal/command";
 import { execute } from "../internal/execute";
 
+const taskCache = "node_modules/.vite/task-cache";
+
 const outputPaths = [
   ".DS_Store",
-  ".turbo",
-  "scripts/.turbo",
+  taskCache,
   "target",
   "apps/desktop/src-tauri/gen",
   "apps/storybook/playwright-report",
@@ -15,7 +16,7 @@ const outputPaths = [
 ];
 
 const workspaceOutputs = new Bun.Glob(
-  "{apps,packages,tests}/*/{.DS_Store,.nitro,.output,.tanstack,.turbo,.vitest,coverage,dist}",
+  "{apps,packages,tests}/*/{.DS_Store,.nitro,.output,.tanstack,.vitest,coverage,dist}",
 );
 
 export default defineStrictCommand({
@@ -36,6 +37,13 @@ export default defineStrictCommand({
       "clean",
       "-X",
       args["dry-run"] ? "-n" : "-f",
+      // Descend into the ignored dependency directory to select only the task cache.
+      "-e",
+      "!/node_modules/",
+      "-e",
+      "!/node_modules/.vite/",
+      "-e",
+      `/${taskCache}/`,
       "--",
       ...paths.map((path) => `:(literal)${path}`),
     ]);

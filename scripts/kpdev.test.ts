@@ -30,7 +30,7 @@ beforeAll(() => {
     recursive: true,
     filter: (source) => {
       const name = basename(source);
-      return name !== ".turbo" && name !== "node_modules" && !name.endsWith(".test.ts");
+      return name !== "node_modules" && !name.endsWith(".test.ts");
     },
   });
   chmodSync(join(root, "scripts/kpdev.ts"), 0o755);
@@ -43,11 +43,11 @@ beforeAll(() => {
     join(root, "package.json"),
     JSON.stringify({
       scripts: {
-        turbo: "echo the Turbo executable should take precedence",
         build: "bun build-probe.mjs",
         "build:storybook": "echo build should not run through kpdev",
-        task: "echo parent",
-        "task:sample": "bun probe.mjs",
+        task: "echo the workspace task command should take precedence",
+        sample: "echo parent",
+        "sample:child": "bun probe.mjs",
         prepare: "exit 1",
         kpdev: "exit 1",
       },
@@ -74,6 +74,7 @@ beforeAll(() => {
   writeFileSync(
     join(root, "tests/e2e/package.json"),
     JSON.stringify({
+      name: "@kipivo/e2e",
       scripts: {
         "test:e2e": "bun ../../probe.mjs test",
         "test:e2e:web": "bun ../../probe.mjs shared-web",
@@ -94,18 +95,22 @@ beforeAll(() => {
     }),
   );
   writeFileSync(
-    join(root, "node_modules/.bin/turbo"),
-    `#!/usr/bin/env node
-if (!process.versions.bun) throw new Error("Expected Bun to run the Turbo launcher");
+    join(root, "node_modules/.bin/vp"),
+    `#!/usr/bin/env bun
 const args = process.argv.slice(2);
-if (args.includes("--wait-for-signal")) {
+if (args.includes("--dry-run")) {
+  if (args.includes("--filter=...@kipivo/e2e") && args.at(-1) === "workspace:test") {
+    console.error('error: Task "workspace:test" not found');
+    process.exitCode = 1;
+  }
+} else if (args.includes("--wait-for-signal")) {
   process.on("SIGINT", () => process.exit(0));
   process.on("SIGTERM", () => process.exit(0));
   setInterval(() => {}, 1000);
   console.log("ready");
 } else {
   process.stdout.write([process.cwd(), ...args, ""].join("\\0"));
-  process.exitCode = 23;
+  process.exitCode = args.at(-1) === "workspace:typecheck" ? 0 : 23;
 }
 `,
     {
@@ -138,10 +143,10 @@ function run(...args: string[]) {
 }
 
 test("discovers root scripts and offers scoped help without running a task", () => {
-  const result = run("task", "--help");
+  const result = run("sample", "--help");
   expect(result.code).toBe(0);
-  expect(result.out).toContain("Run the task:sample task");
-  expect(run("task", "sample", "--help").out).toMatch(/USAGE.+kpdev task sample/);
+  expect(result.out).toContain("Run the sample:child task");
+  expect(run("sample", "child", "--help").out).toMatch(/USAGE.+kpdev sample child/);
   expect(stripVTControlCharacters(result.out).match(/^USAGE /gm)).toHaveLength(1);
   const rootHelp = run("--help");
   expect(rootHelp.code).toBe(0);
@@ -150,13 +155,13 @@ test("discovers root scripts and offers scoped help without running a task", () 
 });
 
 test("runs from the repo root and preserves flags, positional arguments and exit status", () => {
-  const result = run("task", "sample", "--", "--grep", "two words", "$HOME");
+  const result = run("sample", "child", "--", "--grep", "two words", "$HOME");
   expect(result.code).toBe(23);
   expect(JSON.parse(result.out)).toEqual({ cwd: root, args: ["--grep", "two words", "$HOME"] });
-  const withFlags = run("task", "sample", "--list", "--help");
+  const withFlags = run("sample", "child", "--list", "--help");
   expect(withFlags.code).toBe(23);
   expect(JSON.parse(withFlags.out).args).toEqual(["--list", "--help"]);
-  const helpArgument = run("task", "sample", "--", "--help");
+  const helpArgument = run("sample", "child", "--", "--help");
   expect(helpArgument.code).toBe(23);
   expect(JSON.parse(helpArgument.out).args).toEqual(["--help"]);
 });
@@ -175,6 +180,7 @@ test("changed checks pass only local paths and include downstream workspaces", (
   }
   const scripts = ["oxfmt", "oxlint"];
   const manifest = join(root, "packages/shared/package.json");
+  const e2eChange = join(root, "tests/e2e/changed.ts");
   try {
     mkdirSync(dirname(manifest), { recursive: true });
     writeFileSync(manifest, '{"name":"@kipivo/shared"}');
@@ -200,10 +206,14 @@ test("changed checks pass only local paths and include downstream workspaces", (
       "Baseline",
     );
     expect(run("check", "--changed").out).toContain("No changes to check.");
+    expect(run("smoke", "cli", "--affected")).toMatchObject({
+      code: 0,
+      out: "No changes affect CLI smoke tests.\n",
+    });
     writeFileSync(join(root, "packages/shared/new.ts"), "export {};\n");
     const result = run("check", "--changed", "--base", "HEAD");
     expect(result.code, result.err).toBe(23);
-    const [format, lint, turbo] = result.out.trim().split("\n");
+    const [format, lint, tasks] = result.out.trim().split("\n");
     expect(JSON.parse(format)).toEqual([
       "oxfmt",
       "--check",
@@ -218,13 +228,31 @@ test("changed checks pass only local paths and include downstream workspaces", (
       "--",
       "packages/shared/new.ts",
     ]);
-    expect(turbo.split("\0").slice(1, -1)).toEqual([
+    expect(tasks.split("\0")).toEqual([
+      root,
       "run",
-      "typecheck",
-      "test",
       "--filter=...@kipivo/shared",
+      "workspace:typecheck",
+      root,
+      "run",
+      "--filter=...@kipivo/shared",
+      "workspace:test",
+      "",
+    ]);
+
+    rmSync(join(root, "packages/shared/new.ts"));
+    writeFileSync(e2eChange, "export {};\n");
+    const e2eOnly = run("check", "--changed", "--base", "HEAD");
+    expect(e2eOnly.code, e2eOnly.err).toBe(0);
+    expect(e2eOnly.out.split("\n")[2].split("\0")).toEqual([
+      root,
+      "run",
+      "--filter=...@kipivo/e2e",
+      "workspace:typecheck",
+      "No test task is defined for the selected workspaces.",
     ]);
   } finally {
+    rmSync(e2eChange, { force: true });
     rmSync(join(root, ".git"), { recursive: true, force: true });
     rmSync(join(root, ".gitignore"), { force: true });
     rmSync(dirname(manifest), { recursive: true, force: true });
@@ -272,13 +300,13 @@ test("commit lint handles nested help and message paths relative to the reposito
 });
 
 test("only runs the selected task when the subprocess returns", () => {
-  const child = runEntry("returning-task.mjs", ["task", "sample"]);
+  const child = runEntry("returning-task.mjs", ["sample", "child"]);
   expect(child.code).toBe(23);
   expect(JSON.parse(child.out)).toEqual({ cwd: root, args: [] });
-  expect(run("task")).toMatchObject({ code: 0, out: "parent\n" });
+  expect(run("sample")).toMatchObject({ code: 0, out: "parent\n" });
 });
 
-test("runs Turbo tests and still exposes Storybook tasks under kpdev test", () => {
+test("runs workspace tests and still exposes Storybook tasks under kpdev test", () => {
   const help = run("test", "--help");
   expect(help).toMatchObject({
     code: 0,
@@ -290,11 +318,27 @@ test("runs Turbo tests and still exposes Storybook tasks under kpdev test", () =
   });
   const defaultUnit = run("test");
   expect(defaultUnit.code).toBe(23);
-  expect(defaultUnit.out.split("\0")).toEqual([root, "run", "test", ""]);
-  const args = ["--filter", "mobile", "--", "--bail"];
-  const unit = run("test", ...args);
+  expect(defaultUnit.out.split("\0")).toEqual([root, "run", "--recursive", "workspace:test", ""]);
+  const unit = run("test", "--filter", "mobile", "--", "--bail");
   expect(unit.code).toBe(23);
-  expect(unit.out.split("\0")).toEqual([root, "run", "test", ...args, ""]);
+  expect(unit.out.split("\0")).toEqual([
+    root,
+    "run",
+    "--filter",
+    "mobile",
+    "workspace:test",
+    "--bail",
+    "",
+  ]);
+  expect(run("test", "--", "--filter", "unit case").out.split("\0")).toEqual([
+    root,
+    "run",
+    "--recursive",
+    "workspace:test",
+    "--filter",
+    "unit case",
+    "",
+  ]);
   for (const [words, task] of [
     [["stories"], "stories"],
     [["ui"], "ui"],
@@ -381,14 +425,14 @@ test("runs a public script by its exact name and hands off the remaining argumen
   expect(help.out).toMatch(/USAGE.+kpdev run.+SCRIPT/);
   expect(help.out).toContain("--list");
   expect(run("run")).toMatchObject({ code: 0, out: help.out });
-  const result = run("run", "task:sample", "two words", "--grep", "$HOME", "--help", "--list");
+  const result = run("run", "sample:child", "two words", "--grep", "$HOME", "--help", "--list");
   expect(result.code).toBe(23);
   expect(JSON.parse(result.out)).toEqual({
     cwd: root,
     args: ["two words", "--grep", "$HOME", "--help", "--list"],
   });
-  expect(JSON.parse(run("run", "task:sample", "--", "--help").out).args).toEqual(["--help"]);
-  for (const script of ["build", "prepare", "turbo", "missing", "smoke:plan"]) {
+  expect(JSON.parse(run("run", "sample:child", "--", "--help").out).args).toEqual(["--help"]);
+  for (const script of ["build", "prepare", "task", "missing", "smoke:plan"]) {
     expect(run("run", script)).toMatchObject({ code: 1, err: expect.stringContaining(script) });
   }
 });
@@ -396,7 +440,7 @@ test("runs a public script by its exact name and hands off the remaining argumen
 test("lists only root scripts and rejects built-in test tasks by script name", () => {
   const result = run("run", "--list");
   expect(result.code).toBe(0);
-  expect(result.out.trim().split("\n")).toEqual(["task", "task:sample"]);
+  expect(result.out.trim().split("\n")).toEqual(["sample", "sample:child"]);
   for (const name of ["test", "test:e2e", "test:stories", "test:ui:install"]) {
     expect(run("run", name)).toMatchObject({
       code: 1,
@@ -404,9 +448,9 @@ test("lists only root scripts and rejects built-in test tasks by script name", (
     });
   }
   expect(run("run", "--list", "task").code).toBe(1);
-  expect(run("run", "task:sampel")).toMatchObject({
+  expect(run("run", "sample:chlid")).toMatchObject({
     code: 1,
-    err: expect.stringContaining('Did you mean "task:sample"?'),
+    err: expect.stringContaining('Did you mean "sample:child"?'),
   });
   expect(run("run", "unrelated").err).toContain("Run kpdev run --list.");
 });
@@ -414,8 +458,8 @@ test("lists only root scripts and rejects built-in test tasks by script name", (
 test("the installed entry resolves its checkout when invoked from elsewhere", () => {
   const child = invoke([
     join(root, "node_modules/.bin/kpdev"),
-    "task",
     "sample",
+    "child",
     "--",
     "two words",
   ]);
@@ -427,13 +471,14 @@ test.each([
   ["SIGINT", 130],
   ["SIGTERM", 143],
 ] as const)(
-  "CLI smoke reports %s even when Turbo handles it and exits successfully",
+  "CLI smoke reports %s even when its task handles it and exits successfully",
   async (signal, status) => {
     const child = Bun.spawn(
       [
         process.execPath,
-        join(root, "scripts/smoke/turbo.ts"),
+        join(root, "scripts/smoke/tasks.ts"),
         "kipivo#ci:cli",
+        "--",
         "--wait-for-signal",
       ],
       { cwd: tmpdir(), stdout: "pipe", stderr: "inherit" },
@@ -463,19 +508,46 @@ test("forwards runner subcommands to the product CLI", () => {
   ]);
 });
 
-test("forwards Turbo commands and keeps builds under the turbo subcommand", () => {
-  const args = ["run", "build", "--filter=web", "--", "--mode", "local test"];
-  const turbo = run("turbo", ...args);
-  expect(turbo.code).toBe(23);
-  expect(turbo.out.split("\0")).toEqual([root, ...args, ""]);
-  expect(runEntry("returning-task.mjs", ["turbo", ...args])).toMatchObject({
+test("normalizes runner flags and keeps task arguments after the workspace task", () => {
+  const args = ["build", "--filter=web", "--", "--mode", "local test"];
+  const build = run("task", ...args);
+  expect(build.code).toBe(23);
+  expect(build.out.split("\0")).toEqual([
+    root,
+    "run",
+    "--filter=web",
+    "workspace:build",
+    "--mode",
+    "local test",
+    "",
+  ]);
+  expect(runEntry("returning-task.mjs", ["task", ...args])).toMatchObject({
     code: 23,
-    out: turbo.out,
+    out: build.out,
   });
-  expect(run("turbo", "--", "--help").out.split("\0")).toEqual([root, "--", "--help", ""]);
-  expect(run("turbo", "query", "--help").out.split("\0")).toEqual([root, "query", "--help", ""]);
+  expect(run("task", "build").out.split("\0")).toEqual([
+    root,
+    "run",
+    "--recursive",
+    "workspace:build",
+    "",
+  ]);
+  expect(run("task", "--json").out.split("\0")).toEqual([root, "run", "--json", ""]);
+  expect(run("task", "web#ci:ui", "--ignore-depends-on").out.split("\0")).toEqual([
+    root,
+    "run",
+    "--ignore-depends-on",
+    "web#workspace:ci:ui",
+    "",
+  ]);
+  expect(run("task", "@kipivo/i18n#compile:production").out.split("\0")).toEqual([
+    root,
+    "run",
+    "@kipivo/i18n#compile:production",
+    "",
+  ]);
   const help = run().out;
-  expect(help).toContain("Run Turborepo commands");
+  expect(help).toContain("Run Vite+ workspace tasks");
   expect(help).not.toContain("`build`");
   for (const buildArgs of [["build"], ["build", "storybook"], ["build:storybook"]]) {
     const result = run(...buildArgs);
@@ -500,7 +572,7 @@ test("runs smoke targets directly and passes through the supplied tag", () => {
   expect(JSON.parse(web.out)).toEqual({ cwd: root, args: ["web", "example:local"] });
   const cli = run("smoke", "cli", "--affected");
   expect(cli.code).toBe(23);
-  expect(cli.out.split("\0")).toEqual([root, "run", "kipivo#ci:cli", "--affected", ""]);
+  expect(cli.out.split("\0")).toEqual([root, "run", "kipivo#workspace:ci:cli", ""]);
   expect(run("smoke", "unregistered")).toMatchObject({
     code: 1,
     err: expect.stringContaining('Unknown smoke target "unregistered"'),
@@ -526,11 +598,11 @@ test("shows shared smoke help and forwards options for the selected target", () 
 });
 
 test("rejects unknown tasks, including typos below a known task", () => {
-  const result = run("task", "sample", "typo");
+  const result = run("sample", "child", "typo");
   expect(result.code).toBe(1);
   expect(result.err).toContain("Unknown command");
   expect(run("test", "missing", "--help").code).toBe(1);
-  for (const command of ["help", "smoke:plan", "turbo:build"]) {
+  for (const command of ["help", "smoke:plan", "task:build"]) {
     expect(run(command)).toMatchObject({
       code: 1,
       err: expect.stringContaining("Unknown command"),
@@ -542,13 +614,13 @@ test("clean previews and removes only ignored outputs at known paths", () => {
   const git = (...args: string[]) => invoke(["git", "-C", root, ...args]);
   const outputs = [
     ".DS_Store",
-    ".turbo/cache/artifact",
+    "node_modules/.vite/task-cache/artifact",
     "target/release/kipivo",
     "apps/desktop/dist/index.html",
     "apps/cli/dist/kipivo",
     "apps/web[old]/.output/server/index.mjs",
     "apps/web/dist/bundle.js",
-    "packages/old/.turbo/build.log",
+    "packages/old/.vitest/results.log",
     "apps/desktop/src-tauri/gen/schemas/desktop-schema.json",
     "tests/e2e/test-results/report.json",
   ];
@@ -558,6 +630,7 @@ test("clean previews and removes only ignored outputs at known paths", () => {
     ".env.local",
     "apps/web/.env",
     "apps/web/node_modules/.bin/tool",
+    "node_modules/.vite/deps/vite.js",
     "packages/i18n/generated/messages.js",
     "local.sqlite",
     "notes.txt",
@@ -575,7 +648,8 @@ test("clean previews and removes only ignored outputs at known paths", () => {
   expect(preview.code).toBe(0);
   expect(preview.out).toContain("apps/web/dist/bundle.js");
   expect(preview.out).toContain("apps/web[old]/.output/");
-  expect(preview.out).not.toContain("node_modules");
+  expect(preview.out).toContain("node_modules/.vite/task-cache/");
+  expect(preview.out).not.toContain("node_modules/.vite/deps");
   expect(run("clean", "--dr-run").code).toBe(1);
   for (const path of [...outputs, ...kept]) expect(existsSync(join(root, path))).toBe(true);
 

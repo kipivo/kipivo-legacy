@@ -1,6 +1,8 @@
 import { baseLocale, isLocale, locales, type Locale } from "@kipivo/i18n/runtime";
 import type { I18nConfig } from "fumadocs-core/i18n";
-import { docsBase } from "../mount.js";
+import { guideUrl } from "../mount.js";
+
+export { guideUrl } from "../mount.js";
 
 export const i18n: I18nConfig<Locale> = {
   languages: [...locales],
@@ -13,10 +15,6 @@ export function guidePath(splat = "") {
   const prefix = slugs[0];
   const language = isLocale(prefix) ? prefix : baseLocale;
   return { language, slugs: language === baseLocale ? slugs : slugs.slice(1) };
-}
-
-export function guideUrl(slugs: string[], language: string = baseLocale) {
-  return [docsBase, ...(language === baseLocale ? [] : [language]), ...slugs].join("/");
 }
 
 export function guideMarkdownUrl(slugs: string[], language: Locale) {

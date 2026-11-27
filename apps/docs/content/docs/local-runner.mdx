@@ -24,10 +24,10 @@ To keep a check with a task, sign in to [Workbench](http://localhost:3000/workbe
 
 ## Build the CLI
 
-Install with `npm install -g kipivo` or run `npx kipivo --help`. npm selects the native executable for macOS (Apple Silicon or Intel), Linux with glibc (arm64 or x64), or Windows x64. Building from source requires Rust, and running the checkout’s check script requires Bun. To build from source, run these commands from the repository root.
+Install with `npm install -g kipivo` or run `npx kipivo --help`. npm selects the native executable for macOS (Apple Silicon or Intel), Linux with glibc (arm64 or x64), or Windows x64. A source build uses Rust and the Bun and Node.js versions pinned in the checkout. Run these commands from the repository root.
 
 ```sh
-bun run kpdev turbo run build --filter=kipivo
+mise exec -- bun run kpdev task build --filter=kipivo
 ./apps/cli/dist/kipivo --help
 ```
 

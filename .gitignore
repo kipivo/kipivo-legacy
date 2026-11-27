@@ -61,7 +61,6 @@ typings/
 /apps/desktop/src-tauri/gen/
 
 # Monorepo and web build output
-.turbo/
 .output/
 .nitro/
 .tanstack/

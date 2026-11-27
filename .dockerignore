@@ -1,7 +1,7 @@
 .git
 .github
 **/node_modules
-**/.turbo
+**/.vite
 **/dist
 **/.output
 **/.nitro
@@ -16,6 +16,8 @@ tests/e2e/playwright-report
 **/.dev.vars*
 **/.wrangler
 apps/web/src/routeTree.gen.ts
+packages/i18n/generated
+packages/i18n/project.inlang/cache
 apps/mobile/android
 apps/mobile/ios
 apps/mobile/expo-env.d.ts

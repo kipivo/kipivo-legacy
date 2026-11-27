@@ -1,9 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync } from "node:fs";
 import { changedPaths, workingTreeBase } from "../internal/git-changes";
-import { ROOT } from "../internal/root";
-import { tasks as smokeTasks } from "../turbo.json";
+import { affectedJobs } from "./inputs";
 
 export const ciTasks = {
   ui: "storybook#ci:ui",
@@ -42,28 +40,6 @@ const IMAGE_JOBS = Object.keys(imageDefinitions) as ImageJob[];
 export const jobs = [...CI_JOBS, ...IMAGE_JOBS];
 const TOPOLOGY_TASK = "kpdev#ci:topology";
 const imageTaskId = (job: ImageJob) => `kpdev#ci:image:${imageDefinitions[job].app}` as const;
-const smokeTaskIds = new Set<string>([...IMAGE_JOBS.map(imageTaskId), TOPOLOGY_TASK]);
-const ALL_TASKS = [...Object.values(ciTasks), ...smokeTaskIds];
-
-// Root paths already tracked by Turbo tasks in scripts/turbo.json or workspace configs.
-const declaredTurboInputs = [
-  ...Object.values(smokeTasks).flatMap((task) => task.inputs),
-  "Cargo.toml",
-  "Cargo.lock",
-  "crates/**", // Shared Cargo inputs in the CLI and desktop workspace configs
-  "scripts/release/copy-cli.ts",
-].map((input) => new Bun.Glob(input.replace(/^\$TURBO_ROOT\$\//, "")));
-const knownRootInputs = new Set([
-  "assets/logo.svg",
-  "scripts/kpdev.test.ts",
-  "scripts/smoke/changed.ts",
-  "scripts/smoke/cli.ts",
-  "scripts/smoke/turbo.ts",
-  "scripts/check/workspace-lint.ts",
-  "scripts/check/workspace-lint.test.ts",
-]);
-const TURBO_BIN = join(ROOT, "node_modules", ".bin", "turbo");
-
 export function imageMatrix(plan: Record<ImageJob, boolean>) {
   return IMAGE_JOBS.filter((job) => plan[job]).map((job) => imageDefinitions[job]);
 }
@@ -86,60 +62,26 @@ export function fullPlan(reason: string) {
   return makePlan(Object.fromEntries([...jobs, "topology"].map((job) => [job, [reason]])));
 }
 
-function run(command: string, args: string[], env = process.env) {
-  const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024, env });
+function run(command: string, args: string[]) {
+  const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${command} failed: ${result.stderr.trim()}`);
   return result.stdout;
 }
 
-function fullRunReason(paths: string[]) {
-  for (const path of paths) {
-    if (
-      /^README\.md$/i.test(path) ||
-      /^docs\/.*\.md$/i.test(path) ||
-      path.startsWith("scripts/cmds/") ||
-      knownRootInputs.has(path) ||
-      declaredTurboInputs.some((glob) => glob.match(path))
-    )
-      continue;
-    const workspace = /^(?:apps|packages|tests)\/[^/]+(?=\/)/.exec(path)?.[0];
-    if (!workspace) return `Repository input changed: ${path}`;
-    if (!existsSync(`${workspace}/package.json`)) return `Unmapped path in ${workspace}`;
-  }
-}
-
-function affectedTasks(base: string, head: string) {
-  const summary = JSON.parse(
-    run(process.execPath, [TURBO_BIN, "run", ...ALL_TASKS, "--affected", "--dry=json"], {
-      ...process.env,
-      TURBO_SCM_BASE: base,
-      TURBO_SCM_HEAD: head,
-    }),
-  ) as { tasks: { command: string; taskId: string }[] };
-  return new Set(
-    summary.tasks
-      .filter(({ command, taskId }) => command !== "<NONEXISTENT>" || smokeTaskIds.has(taskId))
-      .map(({ taskId }) => taskId),
-  );
-}
-
 function selectPlan(base: string, head?: string) {
-  const paths = changedPaths(process.cwd(), base, head);
+  const cwd = process.cwd();
+  const paths = changedPaths(cwd, base, head);
   if (!paths.length) return makePlan({}, base);
-  const full = fullRunReason(paths);
-  if (full) return fullPlan(full);
+  const selection = affectedJobs(cwd, paths);
+  if ("full" in selection) return fullPlan(selection.full);
 
-  const selected = affectedTasks(base, head ?? "HEAD");
   const reasons: Reasons = {};
-  for (const job of CI_JOBS) {
-    if (selected.has(ciTasks[job])) reasons[job] = [ciTasks[job]];
+  for (const job of selection.jobs) {
+    if (job === "topology") reasons.topology = [TOPOLOGY_TASK];
+    else if (job in ciTasks) reasons[job] = [ciTasks[job as CiJob]];
+    else reasons[job] = [imageTaskId(job as ImageJob)];
   }
-  for (const job of IMAGE_JOBS) {
-    const task = imageTaskId(job);
-    if (selected.has(task)) reasons[job] = [task];
-  }
-  if (selected.has(TOPOLOGY_TASK)) reasons.topology = [TOPOLOGY_TASK];
   return makePlan(reasons, base);
 }
 
@@ -173,7 +115,6 @@ export function writePlan(plan: Plan) {
   if (process.env.GITHUB_OUTPUT) {
     const selection = Object.fromEntries(jobs.map((job) => [job, plan[job]]));
     const outputs = [
-      `base=${plan.base}`,
       ...jobs.map((job) => `${job}=${plan[job]}`),
       `has-images=${plan.images.length > 0}`,
       `run-topology=${plan.topology}`,

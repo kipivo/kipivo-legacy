@@ -1,5 +1,5 @@
 name: Set up workspace
-description: Install the pinned mise toolchain and workspace dependencies with Bun, Turbo, Vite, and Storybook caches.
+description: Install the pinned mise toolchain and workspace dependencies with Bun, Vite+, and Storybook caches.
 
 inputs:
   cache-scope:
@@ -18,10 +18,10 @@ inputs:
     description: Restore the Bun package cache and install workspace dependencies.
     default: "true"
   install-filter:
-    description: Install the root workspace and workspaces matching this filter.
+    description: Install the root, kpdev, and workspaces matching this filter.
     default: ""
   cache-build:
-    description: Restore and save Turbo task artifacts, Vite dependencies, and Storybook caches.
+    description: Restore and save Vite+ task artifacts, Vite dependencies, and Storybook caches.
     default: "true"
 
 runs:
@@ -29,7 +29,7 @@ runs:
   steps:
     - uses: jdx/mise-action@v5
       with:
-        install_args: bun
+        install_args: bun node
     - uses: dtolnay/rust-toolchain@stable
       if: inputs.rust == 'true'
       with:
@@ -58,18 +58,20 @@ runs:
         BUN_WORKSPACE_FILTER: ${{ inputs.install-filter }}
       run: |
         args=(--frozen-lockfile)
-        if [[ -n "$BUN_WORKSPACE_FILTER" ]]; then args+=(--filter . --filter "$BUN_WORKSPACE_FILTER"); fi
+        if [[ -n "$BUN_WORKSPACE_FILTER" ]]; then
+          args+=(--filter . --filter kpdev --filter "$BUN_WORKSPACE_FILTER")
+        fi
         bun install "${args[@]}"
         printf '%s\n' "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
-    - name: Cache Turbo tasks, Vite dependencies, and Storybook
+    - name: Cache Vite+ tasks, Vite dependencies, and Storybook
       if: inputs.cache-build == 'true'
       uses: actions/cache@v6
       with:
+        # The root Vite cache includes Vite+ task-cache.
         path: |
-          .turbo/cache
           node_modules/.vite
           apps/*/node_modules/.vite
           apps/storybook/node_modules/.cache/storybook
-        key: tasks-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-scope }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'mise.toml', 'mise.lock') }}-${{ github.sha }}
+        key: vite-plus-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-scope }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'mise.toml', 'mise.lock') }}-${{ github.sha }}
         restore-keys: |
-          tasks-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-scope }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'mise.toml', 'mise.lock') }}-
+          vite-plus-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-scope }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'mise.toml', 'mise.lock') }}-

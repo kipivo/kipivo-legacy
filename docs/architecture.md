@@ -11,7 +11,7 @@ Applications assemble their runtime behavior. Shared workspaces expose explicit 
 | Shared packages  | Consumers import the public entries in the owning package's `exports`. Extract platform-independent rules when another app needs them. Add model, client, or server entries only for concrete callers.       |
 | UI and Storybook | `@kipivo/ui` owns DOM primitives and semantic tokens. Web features own product layouts. Storybook demonstrates component states and interactions. Expo renders native controls and can consume shared rules. |
 
-The root Bun catalog pins Hono, Zod, Vite, and Vitest for the workspaces that use them. Each consumer declares `catalog:` in its own manifest so Turbo and the CI planner can follow the dependency graph.
+The root Bun catalog pins Hono, Zod, Vite, and Vitest for the workspaces that use them. Each consumer declares `catalog:` in its own manifest so Vite Task and the CI planner can follow the dependency graph.
 
 For changes local to a feature, start with the module that owns the behavior and its tests. The workbench store owns browser data, backups and recovery. Its hook owns browser events and UI state. For authentication, the runtime binds the setup check and email operations once for both the API and the standalone entry. Authentication email jobs persist in PostgreSQL. The API and standalone auth runtime share the worker scheduler and delivery implementation. Core use cases depend on domain operations, and the workspace lint rule checks production imports of database and HTTP adapters.
 

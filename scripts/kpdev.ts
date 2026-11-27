@@ -30,7 +30,7 @@ async function main(argv: string[]) {
     runner: () => import("./cmds/runner").then((module) => module.default),
     smoke: () => import("./cmds/smoke").then((module) => module.default),
     test: () => import("./cmds/test").then((module) => module.default),
-    turbo: () => import("./cmds/turbo").then((module) => module.default),
+    task: () => import("./cmds/task").then((module) => module.default),
   };
   const runnableScripts = listRunnableScripts(scripts, commands);
   const { words, options } = splitTaskArgs(argv);

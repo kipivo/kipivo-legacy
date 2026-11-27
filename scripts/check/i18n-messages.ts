@@ -11,7 +11,7 @@ import { analyzeMessageUsage } from "./i18n-usage.ts";
  */
 const MESSAGES = join(ROOT, "packages/i18n/messages/en.json");
 const SCAN_ROOTS = [join(ROOT, "apps"), join(ROOT, "packages")];
-const SKIPPED = new Set(["node_modules", "dist", ".turbo", ".output", "paraglide", "generated"]);
+const SKIPPED = new Set(["node_modules", "dist", ".output", "paraglide", "generated"]);
 const MESSAGES_ENTRY = "@kipivo/i18n/messages";
 
 async function* sourceFiles(directory: string): AsyncGenerator<string> {

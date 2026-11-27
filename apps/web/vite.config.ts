@@ -13,7 +13,52 @@ import { defineConfig } from "vite";
 const docsAssets = fileURLToPath(new URL("../docs/.output/public", import.meta.url));
 const docsDev = `http://127.0.0.1:${docsPort}`;
 
+const taskConfig = {
+  run: {
+    tasks: {
+      "workspace:dev": {
+        command: "bun run dev",
+        cache: false,
+      },
+      "workspace:build": {
+        command: "bun run build",
+        dependsOn: ["docs#workspace:build"],
+        cache: {
+          input: [
+            {
+              auto: true,
+            },
+            "!.output",
+            "!.output/**",
+            "!src/routeTree.gen.ts",
+          ],
+          output: [".output/**", "src/routeTree.gen.ts"],
+          env: ["VITE_CLOUDFLARE_ANALYTICS_TOKEN", "VITE_UMAMI_WEBSITE_ID", "VITE_STATUS_URL"],
+        },
+      },
+      "workspace:typecheck": {
+        command: "bun run typecheck",
+        dependsOn: ["@kipivo/i18n#compile:production"],
+        cache: {
+          input: [
+            {
+              auto: true,
+            },
+            "!src/routeTree.gen.ts",
+          ],
+          output: ["src/routeTree.gen.ts"],
+        },
+      },
+      "workspace:test": {
+        command: "bun run test",
+        dependsOn: ["@kipivo/i18n#compile:production"],
+      },
+    },
+  },
+};
+
 export default defineConfig({
+  ...taskConfig,
   cacheDir: process.env.KIPIVO_E2E_VITE_CACHE_DIR,
   resolve: { tsconfigPaths: true, dedupe: ["react", "react-dom"] },
   server: {

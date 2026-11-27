@@ -1,7 +1,7 @@
 import { defineCommand, runCommand } from "citty";
 import { execute, runSync } from "../internal/execute";
 import { createTaskCommands, splitTaskArgs } from "../internal/task-commands";
-import turbo from "./turbo";
+import task from "./task";
 
 type TestTask = (args: string[]) => void | Promise<void>;
 
@@ -80,7 +80,7 @@ function stripBunSeparator(args: string[]) {
 function defineTestCommand(
   meta: { name: string; description: string },
   tasks: Record<string, TestTask>,
-  defaultTask: TestTask,
+  defaultTask: (args: string[], options: string[]) => void | Promise<void>,
 ) {
   return defineCommand({
     meta,
@@ -90,7 +90,7 @@ function defineTestCommand(
         Object.keys(tasks).sort(),
         options,
         (name, args) => tasks[name](stripBunSeparator(args)),
-        { meta, run: (args) => defaultTask(stripBunSeparator(args)) },
+        { meta, run: (args) => defaultTask(stripBunSeparator(args), options) },
       );
       await runCommand(command, { rawArgs: words });
     },
@@ -106,7 +106,7 @@ export const e2e = defineTestCommand(
 export default defineTestCommand(
   { name: "kpdev test", description: "Run the test task" },
   testTasks,
-  async (args) => {
-    await runCommand(turbo, { rawArgs: ["run", "test", ...args] });
+  async (_args, options) => {
+    await runCommand(task, { rawArgs: ["test", ...options] });
   },
 );

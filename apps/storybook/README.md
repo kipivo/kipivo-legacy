@@ -32,15 +32,15 @@ Follow the [theme contrast constraints](../../packages/ui/README.md#contrast-con
 ## Build and verify
 
 ```sh
-bun run kpdev turbo run build --filter=storybook
+bun run kpdev task build --filter=storybook
 bun run kpdev test ui install
 bun run kpdev test stories
 bun run kpdev test ui
 ```
 
-The static build is written to `apps/storybook/dist` and cached by Turbo. `bun run --cwd apps/storybook preview` serves it on port 6006. Playwright builds through Turbo and serves the same output on loopback port 4384. Tests cover component states, labels/errors, dialog/menu focus, tooltips, native Controls and documentation, theme switching, the inspector, clipboard fallback, narrow screens, and browser-composited contrast.
+Vite Task caches the static build in `apps/storybook/dist`. `bun run --cwd apps/storybook preview` serves it on port 6006. Playwright builds through Vite Task and serves the same output on loopback port 4384. Tests cover component states, labels/errors, dialog/menu focus, tooltips, native Controls and documentation, theme switching, the inspector, clipboard fallback, narrow screens, and browser-composited contrast.
 
-CI retains Bun's package cache, Turbo artifacts, Vite dependencies, and Storybook's manager/builder cache. It runs browser tests in the `ui` job and retains traces/screenshots on failure. On Linux, add `--with-deps` to browser installation if system libraries are missing.
+CI retains Bun's package cache, Vite Task artifacts, Vite dependencies, and Storybook's manager/builder cache. It runs browser tests in the `ui` job and retains traces/screenshots on failure. On Linux, add `--with-deps` to browser installation if system libraries are missing.
 
 `bun run kpdev check` covers formatting, lint, types, unused code, and unit tests. Browser checks run separately. The [Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/) turns stories into Chromium component tests. Run them with `bun run kpdev test stories`, or use **Run tests** in Storybook's sidebar testing widget. Its eye toggle reruns affected stories while editing. Stories with a `play` function also check their documented interactions.
 

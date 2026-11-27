@@ -24,10 +24,10 @@ description: 使用 Kipivo CLI 启动运行器、查看检查状态和读取日�
 
 ## 构建 CLI
 
-可用 `npm install -g kipivo` 安装，或直接运行 `npx kipivo --help`。npm 支持 macOS（Apple 芯片或 Intel）、使用 glibc 的 Linux（arm64 或 x64）和 Windows x64。源码构建需要 Rust，执行仓库检查需要 Bun。要从源码构建，请在代码库根目录运行以下命令。
+可用 `npm install -g kipivo` 安装，或直接运行 `npx kipivo --help`。npm 支持 macOS（Apple 芯片或 Intel）、使用 glibc 的 Linux（arm64 或 x64）和 Windows x64。源码构建需要 Rust 和项目锁定版本的 Bun、Node.js。请在代码库根目录运行以下命令。
 
 ```sh
-bun run kpdev turbo run build --filter=kipivo
+mise exec -- bun run kpdev task build --filter=kipivo
 ./apps/cli/dist/kipivo --help
 ```
 

@@ -1,7 +1,7 @@
 # oRPC
 
 - Use [the public API contract](../contract/AGENTS.md) for server procedures and client types.
-- Keep the `/client` and `/errors` exports safe to import in a browser. The [typed client](src/client/index.ts) calls `/rpc` at the supplied origin and accepts injectable headers and fetch. Keep their runtime dependencies in `src/client/` or declare workspace dependencies in the client transit task. The [API build](../../apps/api/turbo.json) also tracks the server implementation.
+- Keep the `/client` and `/errors` exports safe to import in a browser. The [typed client](src/client/index.ts) calls `/rpc` at the supplied origin and accepts injectable headers and fetch. Keep their runtime dependencies in `src/client/` or declare workspace dependencies in the workspace manifest. The [CI input rules](../../scripts/ci/inputs.ts) track the server implementation for API jobs.
 - Implement handlers by domain in [`src/procedures/`](src/procedures/) and compose them in [router.ts](src/procedures/router.ts).
 - Use the [authenticated builder](src/procedures/builders.ts) for protected operations. It resolves the actor from the request identity and enforces the trusted Origin decision for writes declared by the contract. The account and settings operations enforce resource permissions.
 - Use the [core settings interfaces](../core/src/settings.ts) for personal, directory, and email settings operations.

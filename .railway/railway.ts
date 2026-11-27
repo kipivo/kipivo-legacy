@@ -2,16 +2,25 @@ import { defineRailway, github, postgres, preserve, project, redis, service } fr
 
 export default defineRailway(() => {
   const source = github("kipivo/kipivo", { branch: "next", checkSuites: true });
-  const common = [
+  const buildInputs = [
     "/package.json",
     "/bun.lock",
-    "/turbo.json",
+    "/mise.toml",
+    "/mise.lock",
+    "/vite.config.ts",
     "/bunfig.toml",
     "/.dockerignore",
-    "/packages/env/**",
-    "/packages/email/**",
+    "/scripts/package.json",
+    "/scripts/kpdev.ts",
+    "/scripts/cmds/task.ts",
+    "/scripts/internal/docker-manifests.ts",
+    "/scripts/internal/execute.ts",
+    "/scripts/internal/root.ts",
+    "/scripts/internal/task-commands.ts",
+    "/scripts/internal/vite-task.ts",
     "/packages/tsconfig/**",
   ];
+  const common = [...buildInputs, "/packages/env/**", "/packages/email/**"];
   const db = postgres("postgres");
   const cache = redis("redis");
   const gateway = service("gateway", {
@@ -101,7 +110,6 @@ export default defineRailway(() => {
         "/apps/docs/**",
         "/packages/auth/package.json",
         "/packages/auth/tsconfig.json",
-        "/packages/auth/turbo.json",
         "/packages/auth/src/errors.ts",
         "/packages/auth/src/native/contract.ts",
         "/packages/auth/src/oauth/scopes.ts",
@@ -110,7 +118,6 @@ export default defineRailway(() => {
         "/packages/contract/**",
         "/packages/orpc/package.json",
         "/packages/orpc/tsconfig.json",
-        "/packages/orpc/turbo.json",
         "/packages/orpc/src/client/**",
         "/packages/rbac/**",
         "/packages/shared/**",
@@ -138,12 +145,7 @@ export default defineRailway(() => {
       builder: "DOCKERFILE",
       dockerfilePath: "/apps/docs/Dockerfile",
       watchPatterns: [
-        "/package.json",
-        "/bun.lock",
-        "/turbo.json",
-        "/bunfig.toml",
-        "/.dockerignore",
-        "/packages/tsconfig/**",
+        ...buildInputs,
         "/packages/shared/**",
         "/packages/ui/**",
         "/packages/i18n/**",
