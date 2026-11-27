@@ -25,6 +25,7 @@
     "@kipivo/ui": "workspace:*",
     "@kipivo/workbench": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",
+    "@tanstack/hotkeys": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "docs": "workspace:*",

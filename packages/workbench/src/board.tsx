@@ -4,7 +4,15 @@ import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
 import { WorkspacePageHeader } from "@kipivo/ui/blocks/page";
-import { useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { cn } from "@kipivo/ui/lib/utils";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { BoardToolbar } from "./toolbar";
 import { QuickAdd } from "./quick-add";
 import { laneCopy } from "./lane-copy";
@@ -16,6 +24,11 @@ import { useBoard } from "./use-board";
 import assembly from "./assembly.webp";
 
 export type { Stage } from "./tasks";
+
+export type BoardShortcutMatcher = (
+  action: "createTask" | "discardDraft" | "clearTaskSearch",
+  event: KeyboardEvent,
+) => boolean;
 
 const focusPanel =
   "relative isolate flex items-stretch overflow-hidden rounded-panel bg-plate text-on-plate dark:inset-ring dark:inset-ring-border before:absolute before:inset-0 before:-z-1 before:bg-[radial-gradient(circle,#ffffff21_0.7px,transparent_1px)] before:bg-size-[12px_12px] before:mask-[linear-gradient(90deg,transparent_24%,black_72%,transparent)]";
@@ -32,7 +45,9 @@ function saveTask(current: Task[], task: Task) {
 type BoardViewProps = {
   description: string;
   locale?: Locale;
+  matchesShortcut?: BoardShortcutMatcher;
   laneRefs?: Readonly<Record<Stage, Ref<HTMLElement>>>;
+  renderFirstTask?: (add: (title: string) => Promise<boolean>) => ReactNode;
   renderTaskDetails?: (id: string) => ReactNode;
 };
 
@@ -56,7 +71,9 @@ export function Board({ scope, locale = "en", ...props }: BoardViewProps & { sco
 export function BoardView({
   description,
   locale = "en",
+  matchesShortcut,
   laneRefs,
+  renderFirstTask,
   renderTaskDetails,
   model,
   notice,
@@ -79,6 +96,13 @@ export function BoardView({
   const visibleTasks = query ? tasks.filter(matches) : tasks;
   const opener = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const firstTaskId = useRef<string | null>(null);
+  const focusFirstTask = useCallback((button: HTMLButtonElement | null) => {
+    if (button && button.dataset.taskId === firstTaskId.current) {
+      firstTaskId.current = null;
+      button.focus();
+    }
+  }, []);
   const active = tasks.find((task) => task.stage === "active");
   const focus = active ?? tasks.find((task) => task.stage === "todo");
   const done = tasks.filter((task) => task.stage === "done").length;
@@ -102,6 +126,12 @@ export function BoardView({
     return saved;
   }
 
+  function addFirstTask(title: string) {
+    const id = firstTaskId.current ?? crypto.randomUUID();
+    firstTaskId.current = id;
+    return addTask({ id, title, stage: "todo", note: "" });
+  }
+
   const headerProps = {
     title: m.workbenchTitle({}, options),
     description: ready ? (
@@ -113,6 +143,7 @@ export function BoardView({
       <Button
         ref={addButton}
         size="lg"
+        variant={renderFirstTask && tasks.length === 0 ? "outline" : "default"}
         className="px-3 pointer-coarse:px-4"
         disabled={saving}
         onClick={(event) => openDraft("todo", event.currentTarget)}
@@ -152,11 +183,6 @@ export function BoardView({
     <>
       {header}
       {notice}
-      {restore && tasks.length === 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <RestoreBoardButton locale={locale} restore={restore} />
-        </div>
-      )}
       {tasks.length === 0 ? (
         <section className={`${focusPanel} min-h-24`} aria-labelledby="first-task-title">
           <img
@@ -164,15 +190,30 @@ export function BoardView({
             alt=""
             width="900"
             height="600"
-            className="pointer-events-none absolute inset-y-0 right-2 -z-1 h-full w-[clamp(5rem,24%,14rem)] object-contain object-right mask-[linear-gradient(to_right,transparent,black_35%)]"
+            className={cn(
+              "pointer-events-none absolute inset-y-0 right-2 -z-1 h-full w-[clamp(5rem,24%,14rem)] object-contain object-right mask-[linear-gradient(to_right,transparent,black_35%)]",
+              renderFirstTask &&
+                "workspace-compact:top-1 workspace-compact:h-12 workspace-compact:w-14",
+            )}
           />
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-4 py-3 pr-[clamp(6rem,25%,14rem)] workspace-compact:pl-3">
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 flex-col justify-center pr-[clamp(6rem,25%,14rem)]",
+              renderFirstTask
+                ? "gap-3 py-5 pl-5 workspace-compact:px-4 workspace-compact:py-4"
+                : "gap-1 py-3 pl-4 workspace-compact:pl-3",
+            )}
+          >
             <h2 id="first-task-title" className={focusTitle}>
               {m.workbenchFirstTask({}, options)}
             </h2>
-            <p className="max-w-[64ch] text-sm/5 text-[#e5d9cf]">
-              {m.workbenchFirstTaskHint({}, options)}
-            </p>
+            {renderFirstTask ? (
+              renderFirstTask(addFirstTask)
+            ) : (
+              <p className="max-w-[64ch] text-sm/5 text-[#e5d9cf]">
+                {m.workbenchFirstTaskHint({}, options)}
+              </p>
+            )}
           </div>
         </section>
       ) : (
@@ -259,10 +300,12 @@ export function BoardView({
       <section className="mt-5 workspace-compact:mt-3" aria-labelledby="board-title">
         <BoardToolbar
           locale={locale}
+          matchesShortcut={matchesShortcut}
           search={search}
           onSearch={setSearch}
           visible={visibleTasks.length}
           total={tasks.length}
+          emptyAction={restore && <RestoreBoardButton locale={locale} restore={restore} />}
         />
         {warning && (
           <p role="alert" className="mb-3 text-sm text-destructive">
@@ -285,6 +328,7 @@ export function BoardView({
                 <QuickAdd
                   laneLabel={label}
                   locale={locale}
+                  matchesShortcut={matchesShortcut}
                   disabled={Boolean(saving)}
                   add={(id, title) => addTask({ id, stage: lane.id, title, note: "" })}
                 >
@@ -307,6 +351,8 @@ export function BoardView({
                     {items.map((task) => (
                       <li key={task.id} className="min-w-0 only:col-span-full">
                         <button
+                          ref={renderFirstTask ? focusFirstTask : undefined}
+                          data-task-id={renderFirstTask ? task.id : undefined}
                           type="button"
                           disabled={saving}
                           className="control-focus block min-h-10 w-full cursor-pointer rounded-lg border bg-card px-3 py-2 text-left wrap-anywhere hover:border-input pointer-coarse:min-h-11 workspace-compact:min-h-11"

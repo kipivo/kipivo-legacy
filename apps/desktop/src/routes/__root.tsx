@@ -28,7 +28,7 @@ function Document({ children }: { children: ReactNode }) {
       <body>
         {/* The packaged HTML contains only the shell until the client resolves its route. */}
         <ClientOnly>
-          <ThemeProvider defaultPreference="system">
+          <ThemeProvider defaultPreference="system" animateChanges={false}>
             <TooltipProvider>
               <LocaleProvider>
                 <WindowPreferences />

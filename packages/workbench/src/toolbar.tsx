@@ -3,20 +3,25 @@ import type { Locale } from "@kipivo/i18n/runtime";
 import { Button } from "@kipivo/ui/components/button";
 import { Input } from "@kipivo/ui/components/input";
 import { CloseIcon, SearchIcon } from "@kipivo/ui/icons";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
+import type { BoardShortcutMatcher } from "./board";
 
 export function BoardToolbar({
   locale,
   search,
   onSearch,
+  matchesShortcut,
   visible,
   total,
+  emptyAction,
 }: {
   locale: Locale;
   search: string;
   onSearch(value: string): void;
+  matchesShortcut?: BoardShortcutMatcher;
   visible: number;
   total: number;
+  emptyAction?: ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const options = { locale };
@@ -45,7 +50,7 @@ export function BoardToolbar({
           </span>
         )}
       </div>
-      {(total > 0 || search) && (
+      {total > 0 || search ? (
         <div className="relative w-52 max-w-full workspace-compact:w-40">
           <SearchIcon
             aria-hidden="true"
@@ -60,9 +65,15 @@ export function BoardToolbar({
             className={`ps-8 [&::-webkit-search-cancel-button]:appearance-none ${search ? "pe-9 pointer-coarse:pe-11" : "pe-2"}`}
             onChange={(event) => onSearch(event.currentTarget.value)}
             onKeyDown={(event) => {
-              if (event.key === "Escape" && !event.nativeEvent.isComposing && search) {
+              const key = event.nativeEvent;
+              if (!search || event.defaultPrevented || key.isComposing || key.keyCode === 229)
+                return;
+              if (matchesShortcut?.("clearTaskSearch", key) ?? key.key === "Escape") {
                 event.preventDefault();
                 clear();
+              } else if (key.key === "Escape") {
+                // Search inputs also implement Escape natively in some browsers.
+                event.preventDefault();
               }
             }}
           />
@@ -80,6 +91,8 @@ export function BoardToolbar({
             </Button>
           )}
         </div>
+      ) : (
+        emptyAction
       )}
     </div>
   );

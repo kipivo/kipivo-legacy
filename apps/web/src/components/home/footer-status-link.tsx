@@ -21,7 +21,7 @@ function isStatus(value: unknown): value is Status {
 export function FooterStatusLink({ className }: { className: string }) {
   const { origin } = useRouter();
   const href = getStatusPageUrl(origin);
-  const locale = useLocale();
+  const { locale } = useLocale();
   const link = useRef<HTMLAnchorElement>(null);
   const [status, setStatus] = useState<Status>("unknown");
 

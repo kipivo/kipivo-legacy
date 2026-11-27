@@ -43,7 +43,8 @@ export function RegistrationVerification({
   const container = useRef<HTMLDivElement>(null);
   const config = useRef<TurnstileConfig>(undefined);
   const [failed, setFailed] = useState(false);
-  const language = widgetLanguages[useLocale()];
+  const { locale } = useLocale();
+  const language = widgetLanguages[locale];
 
   useEffect(() => {
     onToken(undefined);

@@ -110,6 +110,59 @@ for (const laneName of ["In progress", "Done"]) {
   });
 }
 
+test("custom task shortcuts replace native input bindings and keep submit buttons usable", async ({
+  page,
+  localWeb,
+}) => {
+  const { accountId, state } = await mockPersonalBoard(page);
+  await page.addInitScript((id) => {
+    localStorage.setItem(
+      `kipivo-shortcuts:${id}`,
+      JSON.stringify({
+        createTask: ["Shift+Enter"],
+        discardDraft: ["Shift+Escape"],
+        clearTaskSearch: ["Shift+Escape"],
+      }),
+    );
+  }, accountId);
+  await page.goto(`${localWeb.origin}/workbench`);
+  const { lane, add, input } = quickAdd(page, "To do");
+  await add.click();
+  await input.fill("First draft");
+  await input.dispatchEvent("keydown", {
+    key: "Enter",
+    code: "Enter",
+    shiftKey: true,
+    isComposing: true,
+  });
+  await input.press("Enter");
+  await input.press("Escape");
+  await expect(input).toHaveValue("First draft");
+  await input.press("Shift+Escape");
+  await expect(add).toBeFocused();
+  expect(state.board.tasks).toHaveLength(0);
+
+  await add.click();
+  await input.press("Shift+Enter");
+  await expect(input).toBeFocused();
+  await input.fill("Custom submit");
+  await input.press("Shift+Enter");
+  await expect(lane.getByRole("button", { name: "Custom submit" })).toBeVisible();
+  await add.click();
+  await input.fill("Button submit");
+  await lane.getByRole("button", { name: "Add task", exact: true }).press("Enter");
+  await expect(lane.getByRole("button", { name: "Button submit" })).toBeVisible();
+  expect(state.board.tasks).toHaveLength(2);
+
+  const search = page.getByRole("searchbox", { name: "Search tasks" });
+  await search.fill("Custom");
+  await search.press("Escape");
+  await expect(search).toHaveValue("Custom");
+  await search.press("Shift+Escape");
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+});
+
 test("editing and adding tasks keeps filtered results and keyboard focus usable", async ({
   page,
   localWeb,

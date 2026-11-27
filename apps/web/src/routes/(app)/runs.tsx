@@ -27,7 +27,7 @@ export const Route = createFileRoute("/(app)/runs")({
 });
 
 function RunsRoute() {
-  const locale = useLocale();
+  const { locale } = useLocale();
   const { run } = Route.useSearch();
   const navigate = Route.useNavigate();
   const navigateToRun = useCallback(

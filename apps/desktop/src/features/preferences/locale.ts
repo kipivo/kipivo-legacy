@@ -5,6 +5,7 @@ import {
   toLocale,
   type Locale,
 } from "@kipivo/i18n/runtime";
+import { useEffect } from "react";
 
 const storageKey = "kipivo-locale";
 
@@ -18,7 +19,7 @@ function readLocale(): Locale {
   return extractLocaleFromNavigator() ?? baseLocale;
 }
 
-export const { LocaleProvider, useLocale, useSetLocale } = createLocale({
+export const { LocaleProvider, useLocale } = createLocale({
   getLocale: readLocale,
   setLocale(locale) {
     try {
@@ -28,3 +29,13 @@ export const { LocaleProvider, useLocale, useSetLocale } = createLocale({
     }
   },
 });
+
+export function useSyncWindowLocale(setLocale: (locale: Locale) => void) {
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === storageKey) setLocale(readLocale());
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [setLocale]);
+}

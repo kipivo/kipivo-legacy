@@ -3,7 +3,7 @@ import { setLocalePreference } from "@kipivo/i18n/preference";
 import { getLocale } from "@kipivo/i18n/runtime";
 
 /** One binding per app; every screen shares the same locale state. */
-export const { LocaleProvider, useLocale, useSetLocale } = createLocale({
+export const { LocaleProvider, useLocale } = createLocale({
   getLocale,
   setLocale: setLocalePreference,
 });

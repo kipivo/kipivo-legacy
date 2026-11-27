@@ -1,6 +1,9 @@
+import { m } from "@kipivo/i18n/messages";
+import type { Locale } from "@kipivo/i18n/runtime";
 import {
   DashboardIcon,
   EditIcon,
+  KeyboardIcon,
   MonitorIcon,
   SettingsIcon,
   ShieldUserIcon,
@@ -26,11 +29,21 @@ import {
 } from "@kipivo/ui/components/select";
 import { Separator } from "@kipivo/ui/components/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@kipivo/ui/components/tabs";
-import { useId, useState, type ComponentProps, type SubmitEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
 import { authErrorStatus, authRequest } from "@/features/account/auth-client";
 import { accountClient, errorStatus, type CurrentAccount } from "@/features/account/client";
 import { useAccountSession } from "@/features/account/session";
 import { ThemeSwitch } from "@/features/i18n/theme-switch";
+import { matchesUserShortcut } from "@/features/workspace/shortcuts";
+import { useLocale } from "@/store/locale";
+import { useWorkspaceShortcuts } from "@/store/shortcuts";
 import {
   ChangeEmailSection,
   DeleteAccountSection,
@@ -42,14 +55,50 @@ import { GitHubAuthorizationNotice } from "./github-authorization";
 import { OrgsSettings } from "./orgs/settings";
 import { SecuritySettings } from "./security";
 import { SessionSettings } from "./sessions";
+import { ShortcutSettings } from "./shortcuts";
 
-const sections = [
-  { value: "profile", label: "Profile", icon: EditIcon },
-  { value: "preferences", label: "Preferences", icon: SettingsIcon },
-  { value: "security", label: "Security", icon: ShieldUserIcon },
-  { value: "devices", label: "Devices", icon: MonitorIcon },
-  { value: "orgs", label: "Organizations", icon: DashboardIcon },
-] as const;
+const sections = {
+  profile: { label: "Profile", icon: EditIcon },
+  preferences: { label: "Preferences", icon: SettingsIcon },
+  shortcuts: { label: m.desktopSettingsShortcuts, icon: KeyboardIcon },
+  security: { label: "Security", icon: ShieldUserIcon },
+  devices: { label: "Devices", icon: MonitorIcon },
+  orgs: { label: "Organizations", icon: DashboardIcon },
+};
+
+function sectionText(label: (typeof sections)[keyof typeof sections]["label"], locale: Locale) {
+  return typeof label === "string"
+    ? { title: label, lang: "en" }
+    : { title: label({}, { locale }), lang: locale };
+}
+
+function SettingsPanel({
+  section,
+  keepMounted,
+  children,
+}: {
+  section: keyof typeof sections;
+  keepMounted?: boolean;
+  children: ReactNode;
+}) {
+  const { locale } = useLocale();
+  const { title, lang } = sectionText(sections[section].label, locale);
+  return (
+    <TabsContent
+      value={section}
+      lang={lang}
+      keepMounted={keepMounted}
+      className="flex min-h-0 min-w-0 flex-col"
+    >
+      <h2 className="shrink-0 border-b ps-4 pe-12 py-3.5 text-base font-semibold tracking-tight @min-[40rem]/settings:ps-6">
+        {title}
+      </h2>
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 @min-[32rem]/settings:px-5 @min-[40rem]/settings:p-6">
+        {children}
+      </div>
+    </TabsContent>
+  );
+}
 
 export function PersonalSettings({
   account,
@@ -58,51 +107,60 @@ export function PersonalSettings({
   account: CurrentAccount;
   sessionId: string;
 }) {
+  const { locale } = useLocale();
   return (
-    <Tabs defaultValue="profile" className="min-h-0 flex-1 gap-0">
+    <div className="@container/settings flex min-h-0 min-w-0 flex-1 flex-col">
       <GitHubAuthorizationNotice />
-      <div className="shrink-0 overflow-x-auto border-b px-2 sm:px-6">
-        <TabsList
-          aria-label="Personal settings sections"
-          variant="line"
-          className="flex h-auto min-h-12 w-max min-w-full gap-0 py-0 md:min-w-0 md:gap-3"
-        >
-          {sections.map(({ value, label, icon: Icon }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="min-h-12 flex-auto gap-1 rounded-none px-0.5 text-xs group-data-horizontal/tabs:after:bottom-0 md:gap-2 md:px-3 md:text-sm"
-            >
-              <Icon aria-hidden="true" className="hidden md:block" />
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <TabsContent value="profile" keepMounted className="px-4 py-5 sm:px-6 sm:py-6">
+      <Tabs defaultValue="profile" orientation="vertical" className="min-h-0 min-w-0 flex-1 gap-0">
+        <div className="w-12 shrink-0 overflow-y-auto overscroll-contain border-e bg-muted/45 px-0.5 py-3 @min-[40rem]/settings:w-48 @min-[40rem]/settings:p-3">
+          <TabsList
+            aria-label="Personal settings sections"
+            activateOnFocus
+            className="w-full gap-1 bg-transparent p-0"
+          >
+            {Object.entries(sections).map(([value, { label, icon: Icon }]) => {
+              const { title, lang } = sectionText(label, locale);
+              return (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  lang={lang}
+                  title={title}
+                  className="h-9 flex-none gap-2.5 rounded-md px-0 text-[13px] hover:bg-muted group-data-vertical/tabs:justify-center data-active:bg-primary data-active:text-primary-foreground pointer-coarse:min-h-11 @min-[40rem]/settings:px-2.5 @min-[40rem]/settings:group-data-vertical/tabs:justify-start dark:data-active:border-transparent dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+                >
+                  <Icon aria-hidden="true" />
+                  <span className="sr-only @min-[40rem]/settings:not-sr-only">{title}</span>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </div>
+        <SettingsPanel section="profile" keepMounted>
           <ProfileSettings account={account} />
-        </TabsContent>
-        <TabsContent value="preferences" keepMounted className="px-4 py-5 sm:px-6 sm:py-6">
+        </SettingsPanel>
+        <SettingsPanel section="preferences" keepMounted>
           <PreferenceSettings account={account} />
-        </TabsContent>
-        <TabsContent value="security" className="px-4 py-5 sm:px-6 sm:py-6">
+        </SettingsPanel>
+        <SettingsPanel section="shortcuts">
+          <ShortcutSettings />
+        </SettingsPanel>
+        <SettingsPanel section="security">
           <SecuritySettings account={account} />
           <Separator className="my-5" />
           <ApiKeySettings key={account.id} />
           <Separator className="my-5" />
           <DeleteAccountSection account={account} />
-        </TabsContent>
-        <TabsContent value="devices" className="px-4 py-5 sm:px-6 sm:py-6">
+        </SettingsPanel>
+        <SettingsPanel section="devices">
           <SessionSettings key={sessionId} sessionId={sessionId} />
           <Separator className="my-5" />
           <ConnectedAppsSettings />
-        </TabsContent>
-        <TabsContent value="orgs" className="px-4 py-5 sm:px-6 sm:py-6">
+        </SettingsPanel>
+        <SettingsPanel section="orgs">
           <OrgsSettings accountId={account.id} />
-        </TabsContent>
-      </div>
-    </Tabs>
+        </SettingsPanel>
+      </Tabs>
+    </div>
   );
 }
 
@@ -117,23 +175,50 @@ export function PersonalSettingsDialog({
   onClose: () => void;
   finalFocus: ComponentProps<typeof DialogContent>["finalFocus"];
 }) {
+  const { bindings } = useWorkspaceShortcuts();
+  const popup = useRef<HTMLDivElement>(null);
+
+  function shouldClose(event: KeyboardEvent) {
+    if (!matchesUserShortcut(event, bindings.closeDialog)) return false;
+    const target = event.target;
+    if (!(target instanceof Element) || !popup.current) return false;
+    return (
+      target.closest('[role="dialog"], [role="alertdialog"]') === popup.current &&
+      !target.closest('[data-shortcut-recorder], [role="menu"], [role="listbox"]') &&
+      !popup.current.querySelector(
+        '[aria-haspopup][aria-expanded="true"], [role="combobox"][aria-expanded="true"]',
+      )
+    );
+  }
+
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
+      onOpenChange={(open, details) => {
+        if (details.reason === "escape-key" && !shouldClose(details.event)) {
+          details.cancel();
+          details.allowPropagation();
+          return;
+        }
         if (!open) onClose();
       }}
     >
       <DialogContent
+        ref={popup}
         finalFocus={finalFocus}
         closeLabel="Close personal settings"
+        onKeyDown={(event) => {
+          // Base UI handles Escape after nested popups and composition have had a chance to consume it.
+          if (event.key === "Escape" || !shouldClose(event.nativeEvent)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        }}
         className="flex h-160 w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
       >
-        <DialogHeader className="shrink-0 px-4 pt-5 pb-2 pe-12 sm:px-6 sm:pe-12">
-          <DialogTitle className="text-lg font-semibold tracking-tight">
-            Personal settings
-          </DialogTitle>
-          <DialogDescription className="sr-only">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Personal settings</DialogTitle>
+          <DialogDescription>
             Manage your profile, preferences, sign-in methods, and devices.
           </DialogDescription>
         </DialogHeader>

@@ -3,6 +3,7 @@ import { getGlobalStartContext } from "@tanstack/react-start";
 import type { Locale } from "@kipivo/i18n/runtime";
 import type { PolicyUrls } from "./env";
 import { createWebHistory } from "@/features/home/history";
+import { LocaleProvider } from "@/store/locale";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -11,6 +12,7 @@ export function getRouter() {
   return createRouter({
     routeTree,
     context,
+    Wrap: ({ children }) => <LocaleProvider>{children}</LocaleProvider>,
     history: typeof window === "undefined" ? undefined : createWebHistory(),
     scrollRestoration: true,
     ssr: { nonce: startContext?.nonce },

@@ -12,7 +12,7 @@ export function PolicyLinks({ className }: { className?: string }) {
     from: "__root__",
     select: (ctx) => ctx.policyLinks,
   });
-  const locale = useLocale();
+  const { locale } = useLocale();
   const options = { locale };
 
   return (

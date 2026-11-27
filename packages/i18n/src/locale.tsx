@@ -16,43 +16,38 @@ export interface LocaleProviderProps<L extends string = string> {
 
 export interface LocaleController<L extends string = string> {
   LocaleProvider: (props: LocaleProviderProps<L>) => ReactNode;
-  /** The locale this tree renders in. */
-  useLocale: () => L;
-  /** Change the locale without a reload; the caller persists it. */
-  useSetLocale: () => (locale: L) => void;
+  useLocale: () => LocaleState<L>;
 }
 
 interface LocaleState<L extends string> {
-  locale: L;
-  change: (locale: L) => void;
+  /** The locale this tree renders in. */
+  readonly locale: L;
+  /** Change the locale without a reload; the app owns persistence. */
+  readonly setLocale: (locale: L) => void;
 }
 
 export function createLocale<L extends string>(runtime: LocaleRuntime<L>): LocaleController<L> {
   const LocaleContext = createContext<StoreApi<LocaleState<L>> | null>(null);
 
-  function useLocaleStore() {
+  function useLocale() {
     const store = useContext(LocaleContext);
     if (store === null) throw new Error("LocaleProvider is required");
-    return store;
+    return useStore(store);
   }
 
   function LocaleProvider({ children, initialLocale }: LocaleProviderProps<L>) {
     // Each rendered tree starts from its own request or desktop window preference.
     const [store] = useState(() =>
-      createStore<LocaleState<L>>((set) => ({
+      createStore<LocaleState<L>>((set, get) => ({
         locale: initialLocale ?? runtime.getLocale(),
-        change(locale) {
+        setLocale(locale) {
           runtime.setLocale(locale, { reload: false });
-          set({ locale });
+          if (get().locale !== locale) set({ locale });
         },
       })),
     );
     return <LocaleContext.Provider value={store}>{children}</LocaleContext.Provider>;
   }
 
-  return {
-    LocaleProvider,
-    useLocale: () => useStore(useLocaleStore(), (state) => state.locale),
-    useSetLocale: () => useStore(useLocaleStore(), (state) => state.change),
-  };
+  return { LocaleProvider, useLocale };
 }

@@ -1,7 +1,8 @@
 import { m } from "@kipivo/i18n/messages";
 import type { Locale } from "@kipivo/i18n/runtime";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { observeAccountState } from "./observe-state";
 
 export type DesktopAccount = { name: string; email: string };
 export type DesktopSession =
@@ -24,6 +25,7 @@ const errorMessages = {
   linkExpired: m.desktopAuthLinkExpired,
   exchangeFailed: m.desktopAuthExchangeFailed,
   sessionMissing: m.desktopAuthSessionMissing,
+  sessionExpired: m.desktopAuthSessionExpired,
   sessionUnverified: m.desktopAuthSessionUnverified,
   signOutFailed: m.desktopAuthSignOutFailed,
   sessionReadFailed: m.desktopAuthSessionReadFailed,
@@ -50,20 +52,23 @@ export function useDesktopSession(locale: Locale) {
 
   useEffect(() => {
     if (!native) return;
-    let active = true;
-    void invoke<DesktopAccount | null>("auth_session").then(
-      (account) => {
-        if (active) setSession({ status: "ready", account });
+    return observeAccountState<DesktopAccount | null | "expired">({
+      read: () => invoke<DesktopAccount | null>("auth_session"),
+      subscribeToMain: (appWindow, publish) => [
+        appWindow.listen<DesktopAccount>("desktop-profile-changed", ({ payload }) =>
+          publish(payload),
+        ),
+        appWindow.listen("desktop-session-expired", () => publish("expired")),
+      ],
+      onValue(account) {
+        setSession({ status: "ready", account: account === "expired" ? null : account });
+        setError(account === "expired" ? "sessionExpired" : undefined);
       },
-      (cause) => {
-        if (!active) return;
+      onError(cause) {
         setError(errorCode(cause));
         setSession({ status: "unavailable" });
       },
-    );
-    return () => {
-      active = false;
-    };
+    });
   }, [attempt, native]);
 
   async function signIn() {
@@ -98,6 +103,13 @@ export function useDesktopSession(locale: Locale) {
     }
   }
 
+  const updateAccount = useCallback((account: DesktopAccount | null) => {
+    setSession((current) =>
+      current.status === "ready" && current.account ? { status: "ready", account } : current,
+    );
+    setError(account ? undefined : "sessionExpired");
+  }, []);
+
   function cancelSignIn() {
     if (!native) return;
     void invoke("auth_cancel_sign_in").catch((cause) => setError(errorCode(cause)));
@@ -116,6 +128,7 @@ export function useDesktopSession(locale: Locale) {
     errorMessage: error ? errorMessages[error]({}, { locale }) : null,
     signIn,
     signOut,
+    updateAccount,
     cancelSignIn,
     retry,
   };

@@ -53,7 +53,7 @@ export const Route = createFileRoute("/(public)/")({
 
 function Home() {
   const { pageRef, activeSection } = useHomeScroll();
-  const locale = useLocale();
+  const { locale } = useLocale();
   const isZh = locale.startsWith("zh");
   const { session } = useAccountSession();
   const member = session.status === "signed-in";

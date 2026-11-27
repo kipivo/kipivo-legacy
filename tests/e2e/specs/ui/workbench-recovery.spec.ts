@@ -617,15 +617,17 @@ test("English-only screens declare their language while preserving the Chinese p
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   await page.route("**/rpc/auth/session/get", (route) => route.fulfill({ json: { json: null } }));
-  for (const path of ["/magic-link", "/email-code", "/authorize"]) {
+  for (const path of ["/authorize", "/magic-link", "/email-code"]) {
     const response = await page.goto(`${localWeb.origin}${path}`);
     expect(await response!.text()).toMatch(/<html\b[^>]*lang="en"/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator('[data-slot="theme-selector"]')).toHaveAttribute("lang", "zh-CN");
   }
-  await page.goto(`${localWeb.origin}/sign-in`);
+  await page.getByRole("link", { name: "Back to sign in" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.getByRole("heading", { name: "登录 Kipivo", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   expect((await page.context().cookies()).find((cookie) => cookie.name === "locale")?.value).toBe(
     "zh-CN",
   );

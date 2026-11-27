@@ -16,8 +16,10 @@ import {
   SidebarMenuItem,
 } from "@kipivo/ui/components/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kipivo/ui/components/tooltip";
+import { ariaShortcut, useWindowShortcut } from "@kipivo/ui/lib/use-window-shortcut";
 import { cn } from "@kipivo/ui/lib/utils";
-import { Link, useHydrated, useLocation } from "@tanstack/react-router";
+import { formatForDisplay, type HotkeyChord } from "@tanstack/hotkeys";
+import { Link, useHydrated, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useAccountSession } from "@/features/account/session";
 import { useLocale } from "@/store/locale";
@@ -30,6 +32,7 @@ import {
   workspaceDestinations,
   type NavigationDestination,
 } from "@/features/workspace/destinations";
+import { useWorkspaceShortcuts } from "@/store/shortcuts";
 import { useSidebarStore } from "@/store/sidebar";
 
 const mobileLinkLimit = 4;
@@ -81,12 +84,15 @@ function WorkspaceLink({
   destination,
   compact,
   className,
+  shortcut,
 }: {
   destination: NavigationDestination;
   compact: boolean;
   className?: string;
+  shortcut?: readonly HotkeyChord[];
 }) {
   const { label, icon: Icon } = destination;
+  const shortcutLabel = shortcut?.[0] && formatForDisplay(shortcut[0]);
   return (
     <SidebarMenuItem className={className}>
       <Tooltip disabled={!compact}>
@@ -95,15 +101,25 @@ function WorkspaceLink({
             <SidebarMenuButton
               className={menuButtonClass}
               aria-label={label}
+              aria-keyshortcuts={shortcut?.map(ariaShortcut).join(" ") || undefined}
               render={destinationAnchor(destination)}
             />
           }
         >
           <Icon strokeWidth={1.7} aria-hidden="true" />
           <span className="sidebar-label sidebar-collapsed:absolute">{label}</span>
+          {shortcutLabel && (
+            <kbd
+              aria-hidden="true"
+              className="ms-auto hidden text-xs text-muted-foreground md:block sidebar-collapsed:hidden"
+            >
+              {shortcutLabel}
+            </kbd>
+          )}
         </TooltipTrigger>
         <TooltipContent side="right" sideOffset={8} className="max-md:hidden">
           {label}
+          {shortcutLabel && ` (${shortcutLabel})`}
         </TooltipContent>
       </Tooltip>
     </SidebarMenuItem>
@@ -164,12 +180,20 @@ function MoreDestinations({
 export function WorkspaceNav() {
   const { session } = useAccountSession();
   const loading = session.status === "loading";
-  const locale = useLocale();
+  const { locale } = useLocale();
   const permissions = session.status === "signed-in" ? session.account.permissions : undefined;
   const compact = useSidebarStore((state) => state.collapsed);
   const ref = useRef<HTMLElement>(null);
   const pathname = useLocation({ select: (location) => location.pathname });
+  const navigate = useNavigate();
+  const hydrated = useHydrated();
   const workspace = visibleDestinations(workspaceDestinations, permissions);
+  const settings = workspace.find((destination) => destination.to === "/settings");
+  const { bindings } = useWorkspaceShortcuts();
+  useWindowShortcut(bindings.openSettings, () => void navigate({ to: "/settings" }), {
+    enabled: !!settings && !isCurrentDestination(settings, pathname),
+    ignoreInputs: true,
+  });
   // Reserve the signed-in slots during session discovery. Public links stay usable.
   const primary = loading ? visibleDestinations(workspaceDestinations, []) : workspace;
   const secondary = [
@@ -233,6 +257,7 @@ export function WorkspaceNav() {
               destination={destination}
               compact={compact}
               className={className}
+              shortcut={hydrated && destination === settings ? bindings.openSettings : undefined}
             />
           );
         })}

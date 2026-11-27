@@ -1,19 +1,54 @@
 import { m } from "@kipivo/i18n/messages";
+import { Button } from "@kipivo/ui/components/button";
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useDesktopSession } from "../features/account/use-session";
 import { WelcomeScreen } from "../features/account/welcome";
-import { useLocale, useSetLocale } from "../features/preferences/locale";
+import { useLocale } from "../features/preferences/locale";
 
-const SignedInWorkbench = lazy(() => import("../features/workbench/workspace"));
+const loadWorkbench = () => import("../features/workbench/workspace");
+const SettingsWindow = lazy(() => import("../features/preferences/standalone"));
 
-export const Route = createFileRoute("/")({ component: Workbench });
+export const Route = createFileRoute("/")({ component: DesktopWindow });
+
+function DesktopWindow() {
+  if (isTauri() && getCurrentWindow().label === "settings") {
+    return (
+      <Suspense fallback={null}>
+        <SettingsWindow />
+      </Suspense>
+    );
+  }
+  return <Workbench />;
+}
 
 function Workbench() {
-  const locale = useLocale();
-  const setLocale = useSetLocale();
-  const { session, activity, errorMessage, signIn, signOut, cancelSignIn, retry } =
+  const { locale, setLocale } = useLocale();
+  const { session, activity, errorMessage, signIn, signOut, updateAccount, cancelSignIn, retry } =
     useDesktopSession(locale);
+  const [workspace, setWorkspace] = useState<Awaited<ReturnType<typeof loadWorkbench>>>();
+  const [loadFailed, setLoadFailed] = useState(false);
+  const signedIn = session.status === "ready" && Boolean(session.account);
+  const preparing = session.status === "checking" || activity !== "idle";
+
+  useEffect(() => {
+    if (workspace || (!preparing && !signedIn)) return;
+    let active = true;
+    void loadWorkbench().then(
+      (module) => {
+        if (active) setWorkspace(module);
+      },
+      () => {
+        // A failed preload can be retried once the session is ready.
+        if (active && signedIn) setLoadFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [preparing, signedIn, workspace]);
 
   if (session.status !== "ready" || !session.account) {
     return (
@@ -30,22 +65,35 @@ function Workbench() {
     );
   }
 
-  return (
-    <Suspense
-      fallback={
-        <main className="grid min-h-dvh place-items-center">
+  if (!workspace) {
+    return (
+      <main className="grid min-h-dvh place-content-center justify-items-center gap-3 px-6 text-center">
+        {loadFailed ? (
+          <>
+            <p role="alert" className="text-sm">
+              {m.desktopWorkbenchOpenFailed({}, { locale })}
+            </p>
+            <Button onClick={() => window.location.reload()}>
+              {m.desktopAuthRetry({}, { locale })}
+            </Button>
+          </>
+        ) : (
           <p role="status" className="text-sm text-muted-foreground">
             {m.workbenchOpening({}, { locale })}
           </p>
-        </main>
-      }
-    >
-      <SignedInWorkbench
-        account={session.account}
-        activity={activity}
-        error={errorMessage}
-        onSignOut={signOut}
-      />
-    </Suspense>
+        )}
+      </main>
+    );
+  }
+
+  const SignedInWorkbench = workspace.default;
+  return (
+    <SignedInWorkbench
+      account={session.account}
+      activity={activity}
+      error={errorMessage}
+      onSignOut={signOut}
+      onAccountChange={updateAccount}
+    />
   );
 }

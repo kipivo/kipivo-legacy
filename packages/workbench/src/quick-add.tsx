@@ -4,18 +4,21 @@ import type { Locale } from "@kipivo/i18n/runtime";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@kipivo/ui/components/button";
 import { Input } from "@kipivo/ui/components/input";
+import type { BoardShortcutMatcher } from "./board";
 
 export function QuickAdd({
   children,
   laneLabel,
   locale,
   disabled,
+  matchesShortcut,
   add,
 }: {
   children: ReactNode;
   laneLabel: string;
   locale: Locale;
   disabled: boolean;
+  matchesShortcut?: BoardShortcutMatcher;
   add: (id: string, title: string) => boolean | Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
@@ -80,9 +83,22 @@ export function QuickAdd({
             if (saved) close();
           }}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && !event.nativeEvent.isComposing && !pending) {
+            const key = event.nativeEvent;
+            if (pending || event.defaultPrevented || key.isComposing || key.keyCode === 229) return;
+            const inTitle = event.target === input.current;
+            if (!inTitle && (key.key === "Enter" || key.key === " ")) return;
+            if (matchesShortcut?.("discardDraft", key) ?? key.key === "Escape") {
               event.preventDefault();
               close();
+              return;
+            }
+            if (!inTitle || !matchesShortcut) return;
+            if (matchesShortcut("createTask", key)) {
+              event.preventDefault();
+              event.currentTarget.requestSubmit();
+            } else if (key.key === "Enter") {
+              // A text input submits its form on Enter even after the user unbinds it.
+              event.preventDefault();
             }
           }}
         >

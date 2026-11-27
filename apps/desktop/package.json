@@ -15,11 +15,13 @@
     "@kipivo/i18n": "workspace:*",
     "@kipivo/ui": "workspace:*",
     "@kipivo/workbench": "workspace:*",
+    "@tanstack/hotkeys": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "@tauri-apps/api": "2.12.5",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@kipivo/tsconfig": "workspace:*",

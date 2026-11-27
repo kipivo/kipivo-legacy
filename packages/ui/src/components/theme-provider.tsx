@@ -99,9 +99,11 @@ function applyAppearance(appearance: Appearance) {
 export function ThemeProvider({
   children,
   defaultPreference = defaultTheme,
+  animateChanges = true,
 }: {
   children: ReactNode;
   defaultPreference?: ThemePreference;
+  animateChanges?: boolean;
 }) {
   const [theme, setTheme] = useState<ThemePreference>();
   const activeTransition = useRef<ViewTransition | null>(null);
@@ -154,6 +156,7 @@ export function ThemeProvider({
     const updateAppearance = () => applyAppearance(resolveAppearance(value, system.matches));
     const nextDark = resolveAppearance(value, system.matches) === "dark";
     if (
+      animateChanges &&
       typeof document.startViewTransition === "function" &&
       !window.matchMedia(reducedMotionQuery).matches &&
       root.classList.contains("dark") !== nextDark

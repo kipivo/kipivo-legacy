@@ -24,11 +24,11 @@ import {
 } from "@kipivo/ui/components/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kipivo/ui/components/tooltip";
 import type { Stage } from "@kipivo/workbench";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLocale } from "../preferences/locale";
+import { useCompactViewport } from "../preferences/use-compact-viewport";
+import { useSidebarLayout } from "./use-preferences";
 
-const compactViewport = "(width < 52rem)";
-const sidebarPreference = "kipivo-desktop-sidebar";
 export type WorkspaceSection = "overview" | "files" | Stage;
 
 const overview = { section: "overview", label: m.workbenchTitle, icon: DashboardIcon } as const;
@@ -38,56 +38,74 @@ const sections = [
   { section: "done", label: m.workbenchDone, icon: CheckIcon },
 ] as const;
 
-function subscribeToViewport(onChange: () => void) {
-  const query = window.matchMedia(compactViewport);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
+export function useSidebar(allowNarrowToggle: boolean) {
+  const narrow = useCompactViewport();
+  const [sidebarLayout, setSidebarLayout] = useSidebarLayout();
+  const [expandedWhileNarrow, setExpandedWhileNarrow] = useState(false);
+  const collapsed = sidebarLayout === "collapsed";
 
-function isCompactViewport() {
-  return window.matchMedia(compactViewport).matches;
-}
-
-export function useSidebar() {
-  const narrow = useSyncExternalStore(subscribeToViewport, isCompactViewport, () => false);
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(sidebarPreference) === "collapsed";
-    } catch {
-      return false;
-    }
-  });
+  useEffect(() => {
+    if (!narrow) setExpandedWhileNarrow(false);
+  }, [narrow]);
 
   function toggle() {
-    const next = !collapsed;
-    setCollapsed(next);
-    try {
-      localStorage.setItem(sidebarPreference, next ? "collapsed" : "expanded");
-    } catch {
-      // The current window can still toggle the sidebar when storage is unavailable.
+    if (narrow) {
+      setExpandedWhileNarrow((expanded) => !expanded);
+      return;
     }
+    setSidebarLayout(collapsed ? "expanded" : "collapsed");
   }
 
-  return { compact: narrow || collapsed, toggle: narrow ? undefined : toggle };
+  return {
+    compact: narrow ? !expandedWhileNarrow : collapsed,
+    toggle: narrow && !allowNarrowToggle ? undefined : toggle,
+  };
+}
+
+export function SidebarToggle({
+  compact,
+  onToggle,
+  tooltipSide,
+}: {
+  compact: boolean;
+  onToggle: () => void;
+  tooltipSide: "bottom" | "right";
+}) {
+  const { locale } = useLocale();
+  const label = (compact ? m.homeOpenNavigation : m.homeCloseNavigation)({}, { locale });
+  const Icon = compact ? PanelLeftOpenIcon : PanelLeftCloseIcon;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground" />}
+        onClick={onToggle}
+        aria-label={label}
+        aria-expanded={!compact}
+        aria-controls="desktop-sidebar-navigation"
+      >
+        <Icon aria-hidden="true" />
+      </TooltipTrigger>
+      <TooltipContent side={tooltipSide}>{label}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 export function WorkspaceSidebar({
   compact,
   currentSection,
   onSelectSection,
-  onToggle,
+  toggleButton,
   children,
 }: {
   compact: boolean;
   currentSection: WorkspaceSection;
   onSelectSection: (section: WorkspaceSection) => void;
-  onToggle?: () => void;
+  toggleButton: ReactNode;
   children: ReactNode;
 }) {
-  const locale = useLocale();
+  const { locale } = useLocale();
   const options = { locale };
-  const toggleLabel = (compact ? m.homeOpenNavigation : m.homeCloseNavigation)({}, options);
-  const ToggleIcon = compact ? PanelLeftOpenIcon : PanelLeftCloseIcon;
 
   function shortcut({ section, label, icon: Icon }: typeof overview | (typeof sections)[number]) {
     const name = label({}, options);
@@ -117,12 +135,10 @@ export function WorkspaceSidebar({
   }
 
   return (
-    <Sidebar compact={compact}>
-      <div
-        data-tauri-drag-region
-        aria-hidden="true"
-        className="hidden h-9 shrink-0 select-none in-data-[desktop-titlebar=overlay]:block"
-      />
+    <Sidebar
+      compact={compact}
+      className="in-data-[desktop-titlebar=overlay]:top-11 in-data-[desktop-titlebar=overlay]:h-[calc(100dvh-2.75rem)]"
+    >
       <SidebarHeader data-tauri-drag-region>
         <button
           type="button"
@@ -132,22 +148,7 @@ export function WorkspaceSidebar({
         >
           <Wordmark name="Kipivo" logo={logo} variant="framed" />
         </button>
-        {onToggle && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground" />
-              }
-              onClick={onToggle}
-              aria-label={toggleLabel}
-              aria-expanded={!compact}
-              aria-controls="desktop-sidebar-navigation"
-            >
-              <ToggleIcon aria-hidden="true" />
-            </TooltipTrigger>
-            <TooltipContent side="right">{toggleLabel}</TooltipContent>
-          </Tooltip>
-        )}
+        {toggleButton}
       </SidebarHeader>
       <SidebarContent id="desktop-sidebar-navigation" aria-label={m.workbenchBoard({}, options)}>
         <SidebarMenu>

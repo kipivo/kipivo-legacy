@@ -25,7 +25,7 @@ import { homeSections, type HomeSectionId } from "@/features/home/sections";
 const sectionLinks = homeSections.map(({ id, label }) => ({ href: `#${id}`, section: id, label }));
 
 function useHomeLinks() {
-  const locale = useLocale();
+  const { locale } = useLocale();
   return [...sectionLinks, { href: guideUrl([], locale), section: null, label: m.homeDocs }];
 }
 
@@ -196,7 +196,8 @@ export function HomeMenu({ activeSection }: { activeSection: HomeSectionId | nul
 
 export function HomeFooter() {
   const homeLinks = useHomeLinks();
-  const workspaceGuide = guideUrl(["workspace-guide"], useLocale());
+  const { locale } = useLocale();
+  const workspaceGuide = guideUrl(["workspace-guide"], locale);
 
   useEffect(() => {
     // Fragments never reach the server. Forward bookmarks for the former homepage guide.

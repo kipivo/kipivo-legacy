@@ -1,5 +1,12 @@
 @import "@kipivo/ui/globals.css";
-@import "@kipivo/ui/theme-transition.css";
 @import "@kipivo/workbench/styles.css";
 
 @source ".";
+
+:root[data-desktop-titlebar="overlay"] {
+  --desktop-titlebar-inset: 76px;
+}
+
+:root[data-desktop-titlebar="overlay"][data-desktop-fullscreen="true"] {
+  --desktop-titlebar-inset: 0px;
+}

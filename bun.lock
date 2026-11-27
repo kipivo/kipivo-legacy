@@ -62,11 +62,13 @@
         "@kipivo/i18n": "workspace:*",
         "@kipivo/ui": "workspace:*",
         "@kipivo/workbench": "workspace:*",
+        "@tanstack/hotkeys": "catalog:",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-start": "catalog:",
         "@tauri-apps/api": "2.12.5",
         "react": "catalog:",
         "react-dom": "catalog:",
+        "zustand": "5.1.0",
       },
       "devDependencies": {
         "@kipivo/tsconfig": "workspace:*",
@@ -169,6 +171,7 @@
         "@kipivo/ui": "workspace:*",
         "@kipivo/workbench": "workspace:*",
         "@simplewebauthn/browser": "14.0.0",
+        "@tanstack/hotkeys": "catalog:",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-start": "catalog:",
         "docs": "workspace:*",
@@ -446,6 +449,7 @@
         "@fontsource-variable/geist": "5.3.0",
         "@hugeicons/core-free-icons": "4.4.0",
         "@kipivo/i18n": "workspace:*",
+        "@tanstack/hotkeys": "catalog:",
         "class-variance-authority": "0.7.1",
         "cn": "0.5.2",
         "shadcn": "4.23.0",
@@ -521,6 +525,7 @@
   },
   "catalog": {
     "@tailwindcss/vite": "4.3.5",
+    "@tanstack/hotkeys": "0.36.0",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.169.7",
     "@types/react": "19.3.1",
@@ -1459,6 +1464,8 @@
     "@tailwindcss/vite": ["@tailwindcss/vite@4.3.5", "", { "dependencies": { "@tailwindcss/node": "4.3.5", "@tailwindcss/oxide": "4.3.5", "tailwindcss": "4.3.5" }, "peerDependencies": { "vite": "^5.2.0 || ^6 || ^7 || ^8" } }, "sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ=="],
 
     "@tanstack/history": ["@tanstack/history@1.162.5", "", {}, "sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA=="],
+
+    "@tanstack/hotkeys": ["@tanstack/hotkeys@0.36.0", "", {}, "sha512-kgpt1ri0zpEJ6zAzPtngKDhxU/SWRnMGTb/Re/5iJyXKO9+D6fn7+vvJNYFEnD2ss+oZDTUFAS87NwoFcfYUWw=="],
 
     "@tanstack/react-router": ["@tanstack/react-router@1.170.46", "", { "dependencies": { "@tanstack/history": "1.162.5", "@tanstack/react-store": "^0.11.2", "@tanstack/router-core": "1.171.39", "isbot": "^5.1.22" }, "peerDependencies": { "react": ">=18.0.0 || >=19.0.0", "react-dom": ">=18.0.0 || >=19.0.0" } }, "sha512-ez1iNIhsPjGlaDHg3BXWs67EWVIYzB2tbopEHYDESdkO7owgkGb5de52+5Kv2v1fxdkggcNzo35bdk4arTVGQw=="],
 

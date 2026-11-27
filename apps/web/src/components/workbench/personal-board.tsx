@@ -9,6 +9,7 @@ import { accountClient } from "@/features/account/client";
 import { BoardLoading } from "./board-loading";
 import { BoardHeader } from "./board-header";
 import { useRemoteBoard, type BoardSnapshot } from "@/features/workbench/use-remote-board";
+import { useBoardShortcuts } from "@/features/workbench/use-shortcuts";
 import { localCheckDetails } from "./local-check";
 
 const messages = {
@@ -22,6 +23,7 @@ const messages = {
 type LegacyBoard = ReturnType<ReturnType<typeof createBrowserBoard>["load"]>;
 
 export function PersonalBoard({ id, scope }: { id: string; scope: ReactNode }) {
+  const matchesShortcut = useBoardShortcuts();
   const store = useMemo(() => createBrowserBoard(`account:${id}`), [id]);
   const importKey = `${store.key}:imported`;
   const [legacy, setLegacy] = useState<LegacyBoard>();
@@ -75,6 +77,7 @@ export function PersonalBoard({ id, scope }: { id: string; scope: ReactNode }) {
   return (
     <BoardView
       key={model.accessVersion}
+      matchesShortcut={matchesShortcut}
       renderTaskDetails={localCheckDetails(["account", id])}
       description={m.workbenchAccountStorage()}
       model={model}

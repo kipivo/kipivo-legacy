@@ -13,7 +13,7 @@ export function RunHistory({
   selectedId?: string;
   onSelect(id: string): void;
 }) {
-  const locale = useLocale();
+  const { locale } = useLocale();
   return (
     <section aria-label="Run history" className={workspacePanel}>
       <div className={sectionHeader}>
